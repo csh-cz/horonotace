@@ -1,8 +1,8 @@
 <svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
 <defs></defs>
 <rect width="940" height="560" fill="#f4eedd"/>
-<text x="40" y="44" font-size="21" fill="#1f1c14">Italian tower movement (imaginary)</text>
-<text x="40" y="66" font-size="12" fill="#6b6253">Dial view (layer D). Concentric scales (Italian + French hours, minutes); positions illustrative.</text>
+<text x="40" y="38" font-size="21" fill="#1f1c14">Italian tower movement (imaginary)</text>
+<text x="40" y="58" font-size="12" fill="#6b6253">Dial view (layer D). Concentric scales (Italian + French hours, minutes); positions illustrative.</text>
 <circle cx="470" cy="300" r="218" fill="none" stroke="#b0863a" stroke-width="8" stroke-opacity="0.85"/>
 <circle cx="470" cy="300" r="202" fill="none" stroke="#7d5e26" stroke-width="0.8"/>
 <line x1="470.0" y1="86.0" x2="470.0" y2="78.0" stroke="#f4eedd" stroke-width="1.1"/>

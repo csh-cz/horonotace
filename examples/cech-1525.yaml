@@ -1,0 +1,199 @@
+# Stolní hodiny Jakuba Čecha (Jacob Zech), Praha 1525 — hodiny se šnekem
+# (závitkem). Society of Antiquaries of London, LDSAL 131, zapůjčeno
+# do British Museum.
+#
+# Zdroje:
+#   - B. L. Vulliamy, in: W. H. Smyth, Archaeologia XXXIII (1849), s. 32–35 (popis stroje,
+#     písmena kol A–L převodu pod ciferníkem).
+#   - W. H. Smyth, Archaeologia XXXIII (1849), s. 20–31; Archaeologia XXXIV (1851).
+#   - H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal 1930–1931.
+# Počty zubů se u Vulliamyho a Otta shodují (DOLOŽENO). Rozměry a polohy hřídelí
+# jsou ODHAD z kreseb a fotografií (±5–10 %, ciferník ±3 %).
+#
+# Soubor používá přírůstky notace 0.2 (návrh): funkce stroje, odvozený pohon ústrojí,
+# druh ozubení, uložení na hřídeli, číselné průměry, spojku, krokový převod, směr osy,
+# rozdílovou indikaci a popis ciferníku prstenci.
+#
+# Souřadnice `poloha` pocházejí z CAD rekonstrukce: počátek ve středu desek, x doprava,
+# y nahoru, POHLED OD VÍKA (strana stroje, jako Vulliamyho kresba) — `pohled: zezadu`.
+# Od ciferníku je obraz zrcadlový.
+# yaml-language-server: $schema=../schema/horonotace.schema.json
+
+horonotace: "0.2"
+
+hlavicka:
+  nazev: "Stolní hodiny Jakuba Čecha (1525)"
+  autor: "Jakub Čech (Jacob Zech)"
+  misto: "Praha"
+  datace: "1525"
+  typ: stolni
+  funkce: [astronomicke, hodinovy-signal]
+  inv: "LDSAL 131"
+  sbirka: "Society of Antiquaries of London (zapůjčeno British Museum)"
+  pozn: "Válcová skříň ⌀ 242 × 125 mm, ciferník nahoře. Pero se šnekem, vřetenový krok s lihýřem, hodinový signál bez vlastního pohonu, Slunce a Měsíc ve zvěrokruhu. Doba chodu 8 × 6 h = 48 h."
+
+stroj:
+  # Dvě železné desky ⌀ 217 mm, čtyři sloupky, světlost mezi deskami ≈ 57 mm. Deska u ciferníku
+  # je plná, protější je vyříznutá do tvaru rámu. Převod pod ciferníkem leží mezi deskou
+  # a ciferníkem pod křížovým můstkem (≈ 22 mm nad deskou). Lihýř kývá nad strojem
+  # na straně víka (proti ciferníku).
+  konstrukce: { typ: desky, pohled: zezadu, material: "železo", prumer: "217 mm", pozn: "dvě desky, 4 sloupky, světlost mezi deskami ≈ 57 mm; deska u ciferníku plná, protější vyříznutá do rámu" }
+
+  ustroji:
+    - { id: pohon,     typ: pohon,          nazev: "Pohon" }
+    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Jicí soukolí" }
+    - { id: krok,      typ: krok,           nazev: "Vřetenový krok" }
+    - { id: oscilator, typ: oscilator,      nazev: "Lihýř" }
+    # Jeden úder za hodinu, bez vlastního pohonu a bez počítání úderů.
+    - { id: signal,    typ: soukoli-bici, pohon: odvozeny, nazev: "Hodinový signál" }
+    - { id: ukazovaci, typ: ukazovaci,  umisteni: cifernik, nazev: "Ukazovací ústrojí" }
+    - { id: astro,     typ: komplikace, umisteni: cifernik, nazev: "Slunce a Měsíc" }
+
+  prvky:
+    # --- pohon: pero v perovníku → střívková struna → šnek → (rohatka se západkou) → hlavní kolo ---
+    - { id: pero,     typ: pero,     ustroji: pohon, material: "mosaz", zavity: 13.5, pozn: "mosazné pero, 13½ závitu" }
+    - { id: perovnik, typ: perovnik, ustroji: pohon, material: "mosaz", vnejsi_prumer: 92.4, pozn: "plášť ⌀ 92,4 mm, víčka ⌀ 101 mm, výška 40 mm" }
+    - { id: rohatka-predpeti, typ: rohatka, ustroji: pohon, zuby: 25, zuby_nejistota: 1, vnejsi_prumer: 72, pozn: "rohatka předpětí pera na hřídeli perovníku (věnec vrtaných otvorů); přes hroty 71–72,5 mm" }
+    - { id: zapadka-predpeti, typ: zapadka, ustroji: pohon, pozn: "západka předpětí, přinýtovaná k rámu" }
+    - { id: struna, typ: struna-snekova, ustroji: pohon, material: "střívko", pozn: "střívková struna z perovníku na šnek; v 18. století ji nahradil ocelový řetízek" }
+    - { id: snek, typ: snek, ustroji: pohon, ulozeni: volne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "šnek (závitek), 8 pracovních závitů, kužel 46 mm, základna ⌀ 31 mm; otáčí se volně na hřídeli hlavního kola" }
+    - { id: rohatka-natahu, typ: rohatka, ustroji: pohon, zuby: 18, vnejsi_prumer: 45, pozn: "natahovací rohatka na šneku" }
+    - { id: zapadka-natahu, typ: zapadka, ustroji: pohon, pozn: "západka s pružinou na hlavním kole" }
+    - { id: ctyrhran, typ: natahovaci-ctyrhran, ustroji: pohon, pozn: "natahování klíčkem, 8 otáček" }
+    - { id: klicek,   typ: klicek,              ustroji: pohon }
+    - { id: zarazka-natahu, typ: zarazka-natahu, ustroji: pohon, pozn: "páka s hákem na rámu vedle šneku" }
+
+    # --- jicí soukolí: 60/10 · 56/8 · 48/6 = 336 ---
+    - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 60, roztecny_prumer: 111, pozn: "1 ot. / 6 h" }
+    - { id: p-druhe,     typ: pastorek,           ustroji: jdouci, zuby: 10, roztecny_prumer: 18.5 }
+    - { id: druhe-kolo,  typ: kolo,               ustroji: jdouci, zuby: 56, roztecny_prumer: 90, pozn: "druhé kolo, 1 ot./h" }
+    - { id: p-pricne,    typ: pastorek,           ustroji: jdouci, zuby: 8,  roztecny_prumer: 13 }
+    - { id: pricne-kolo, typ: kolo, role: pricne, ozubeni: pricne, ustroji: jdouci, zuby: 48, roztecny_prumer: 68, pozn: "příčné (kontrátní) kolo: obrací pohyb o 90°" }
+    - { id: p-korunove,  typ: pastorek,           ustroji: jdouci, zuby: 6,  roztecny_prumer: 8.5 }
+
+    # --- vřetenový krok + lihýř: 2 352 kyvů/h, kyv 1,53 s ---
+    - { id: korunove-kolo, typ: korunove-kolo, ustroji: krok, zuby: 21, vnejsi_prumer: 26.5, pozn: "korunové kolo, ⌀ 23–30 mm (odhad)" }
+    - { id: vreteno,  typ: vreteno, ustroji: krok, pozn: "vřeteno se dvěma paletami, kolmé k deskám" }
+    - { id: krok-typ, typ: krok, druh: vretenovy, ustroji: krok, pozn: "odkaz /kroky/vretenovy" }
+    - { id: lihyr,    typ: lihyr, ustroji: oscilator, pozn: "lihýř se dvěma olověnými závažíčky na závitu ramen (posouváním se seřizuje chod); rozkyv omezují dva dorazy; kyv 1,53 s (2 352 kyvů/h)" }
+
+    # --- hodinový signál: 36/36 z hřídele druhého kola, jeden úder za hodinu ---
+    - { id: kolo-signal-hnaci, typ: kolo, ustroji: signal, zuby: 36, roztecny_prumer: 51, pozn: "na hřídeli druhého kola" }
+    - { id: kolo-signal,       typ: kolo, ustroji: signal, zuby: 36, roztecny_prumer: 51, pozn: "1 ot./h" }
+    # 33 pilových zubů není ozubení záběru: kolem se pootáčí prstem.
+    - { id: kolo-kolikove, typ: kolo, role: kolickove, ozubeni: rohatkove, ulozeni: treci, ustroji: signal, zuby: 33, vnejsi_prumer: 56, material: "mosaz", pozn: "kolo s 33 pilovými zuby; na hřídeli drží třením (hvězdicová pružina). Okamžik úderu se staví pootočením prstem otvorem ve skříni; totéž kolo slouží při natahování jako ruční pomocný pohon." }
+    - { id: kolik-signalu, typ: koliky, ustroji: signal, zuby: 1, pozn: "kolík na spodní straně kola s 33 zuby; zvedá patku kladiva" }
+    - { id: kladivko, typ: kladivko, ustroji: signal, poloha: [5.0, 66.0], pozn: "čep kladiva; poloha odhadem" }
+    - { id: zvon,     typ: zvon, pocet: 1, ustroji: signal, poloha: [-39.5, 70.2], pozn: "poloha odhadem" }
+
+    # --- ukazovací ústrojí pod ciferníkem (Vulliamy: A, B) ---
+    - { id: pastorek-a, typ: pastorek, ustroji: ukazovaci, zuby: 15, roztecny_prumer: 20.6, pozn: "A: na čtyřhranu hřídele hlavního kola, za deskou u ciferníku; 1 ot. / 6 h" }
+    - { id: kolo-b, typ: kolo, role: hodinove, ulozeni: treci, ustroji: ukazovaci, zuby: 60, roztecny_prumer: 82.4, pozn: "B: hodinové kolo, 1 ot. / 24 h; drží třením (mosazná hvězdicová pružina), aby šla stavět ručka" }
+    - id: cifernik
+      typ: cifernik
+      ustroji: ukazovaci
+      sablona: prstence
+      pozn: "průměry ±3 %; zvěrokruh i čísla stáří Měsíce běží po směru hodinových ruček"
+      prstence:                       # od okraje ke středu
+        - { druh: hodiny, vnejsi: 242, vnitrni: 220, pohyb: pevny, cislice: rimske, pocet: 12, opakovani: 2, nahore: "12", pozn: "pevný kruh I–XII dvakrát" }
+        - druh: hodiny
+          prvek: prstenec-24
+          vnejsi: 220
+          vnitrni: 195
+          pohyb: otocny
+          cislice: arabske
+          pocet: 24
+          hmatniky: true
+          znacky: [ { u: 18, druh: ukazatel }, { u: 24, druh: dvojity-knoflik } ]
+          pozn: "otočný mosazný prstenec 1–24 se čtvrtěmi; u každé hodiny hmatový knoflík"
+        - { druh: stupne, prvek: zverokruh, vnejsi: 195, vnitrni: 175, pohyb: pevny, deleni: 5, pozn: "každé znamení děleno po 5° (5–30)" }
+        - { druh: zverokruh, prvek: zverokruh, vnejsi: 175, vnitrni: 131, pohyb: pevny, nahore: rak, smer: po-smeru, pozn: "obrazy znamení; spojnice obou XII prochází nahoře hranicí Blíženci/Rak, dole Střelec/Kozoroh. V polích Blíženců a Raka řady písmen C A P A T G / C L V L S S" }
+        - druh: napis
+          prvek: zverokruh
+          vnejsi: 131
+          vnitrni: 115
+          pohyb: pevny
+          texty: { beran: BONUM, byk: MALUM, blizenci: MALUM, rak: MEDIUM, lev: MALUM, panna: MEDIUM, vahy: BONUM, stir: MEDIUM, strelec: BONUM, kozoroh: MALUM, vodnar: BONUM, ryby: MEDIUM }
+        - { druh: ukazatel, prvek: ukazatel-mesic, nosic: ukazatel-mesic, pohyb: hnany, znak: mesic, pozn: "měsíční kotouč leží pod slunečním: vidět je jen jeho okraj a ukazatel se srpkem" }
+        - { druh: lunace, prvek: stari-mesice, nosic: ukazatel-slunce, pohyb: hnany, vnejsi: 115, pozn: "stupnice 1–29½ na okraji slunečního kotouče" }
+        - { druh: ukazatel, prvek: ukazatel-slunce, nosic: ukazatel-slunce, pohyb: hnany, znak: slunce, pozn: "ukazatel s tváří Slunce" }
+        - { druh: aspekty, prvek: aspekty, nosic: ukazatel-slunce, pohyb: hnany, pozn: "trojúhelník, čtverec a šesticípá hvězda" }
+        - { druh: kotouc, nosic: rucka-hodin, pohyb: hnany, vnejsi: 39, pozn: "středový kotouč ručky se štítkem" }
+        - { druh: rucka, prvek: rucka-hodin, nosic: rucka-hodin, pohyb: hnany, delka: 100 }
+    - { id: rucka-hodin, typ: rucka, ukazuje: "hodiny (24 h)", ustroji: ukazovaci, delka: 100, pozn: "jediná ručka, 1 ot. / 24 h, po směru hodin" }
+    - { id: prstenec-24, typ: indikace, druh: staroceske-hodiny, nastaveni: rucni, ukazuje: "staročeské (italské) hodiny", ustroji: ukazovaci, pozn: "otočný prstenec 1–24, stavěný rukou. Výklad jako staročeské (italské) hodiny je Davida Knespla; Smyth a Otto prstenec vykládají jako stupnici hvězdného času a pomůcku pro čtení hmatem." }
+
+    # --- Slunce a Měsíc (Vulliamy: C, D, K, L, G) ---
+    # Kolík → hvězdice je krokový převod: jeden paprsek za 4 h, hvězdice 1 ot. / 48 h.
+    - { id: kolicky-b,  typ: koliky,   ustroji: astro, zuby: 6,  roztecny_prumer: 48, pozn: "6 kolíků u hodinového kola B (na šestiramenné pružině), na kružnici ⌀ 48 mm" }
+    - { id: hvezdice-c, typ: hvezdice, ustroji: astro, zuby: 12, vnejsi_prumer: 73, pozn: "C: hvězdice s 12 paprsky, přes hroty ≈ 73 mm, u pat ≈ 37 mm; 1 ot. / 48 h" }
+    - { id: p-hvezdice, typ: pastorek, ustroji: astro, zuby: 6, roztecny_prumer: 7 }
+    - { id: kolo-d, typ: kolo, role: mesic,   ustroji: astro, zuby: 82, roztecny_prumer: 94, pozn: "D: měsíční kolo, 656 h = 27 d 8 h; nese měsíční kotouč a pod sebou kolo K" }
+    - { id: kolo-k, typ: kolo,                ustroji: astro, zuby: 36, roztecny_prumer: 50.3, pozn: "K: pevně pod kolem D" }
+    - { id: kolo-l, typ: kolo, role: vlozene, ustroji: astro, zuby: 36, roztecny_prumer: 50.3, pozn: "L: vložené kolo" }
+    - { id: p-vlozene, typ: pastorek,         ustroji: astro, zuby: 6, roztecny_prumer: 7 }
+    - { id: kolo-g, typ: kolo, role: slunce,  ustroji: astro, zuby: 81, roztecny_prumer: 94, pozn: "G: sluneční kolo, 8 856 h = 369 d; nese sluneční kotouč" }
+    - { id: zverokruh, typ: indikace, druh: zverokruh, ustroji: astro, pozn: "pevný prstenec zvěrokruhu: 12 znamení, dělení po 5°" }
+    - { id: ukazatel-slunce, typ: rucka, ukazuje: "Slunce ve zvěrokruhu", ustroji: astro, cil: "365,2422 d (tropický rok)", pozn: "ukazatel na slunečním kotouči; ze soukolí 369 d" }
+    - { id: ukazatel-mesic,  typ: rucka, ukazuje: "Měsíc ve zvěrokruhu",  ustroji: astro, cil: "27,3216 d (siderický měsíc)", pozn: "ukazatel na měsíčním kotouči; ze soukolí 27,3333 d" }
+    - { id: stari-mesice, typ: indikace, druh: lunace, ukazuje: "stáří Měsíce", ustroji: astro, cte: { stupnice: ukazatel-slunce, ukazatel: ukazatel-mesic }, cil: "29,5306 d (synodický měsíc)", pozn: "stupnice 1–29½ na okraji slunečního kotouče, čte ji ukazatel Měsíce; ze soukolí 29,5200 d" }
+    - { id: aspekty, typ: indikace, druh: aspekty, ukazuje: "aspekty", ustroji: astro, cte: { stupnice: ukazatel-slunce, ukazatel: ukazatel-mesic }, pozn: "obrazec aspektů (trojúhelník, čtverec, šesticípá hvězda) na slunečním kotouči, čte ho ukazatel Měsíce" }
+
+  hridele:
+    # Šnek se otáčí volně na hřídeli hlavního kola (společná osa); spojuje je
+    # natahovací rohatka se západkou (vazba `spojka`).
+    - { id: h-hlavni, osa: o-hlavni, nese: [hlavni-kolo, pastorek-a], perioda: "6 h", poloha: [-1.0, -51.5] }
+    - { id: h-snek,   osa: o-hlavni, nese: [snek, rohatka-natahu, ctyrhran], perioda: "6 h", poloha: [-1.0, -51.5], pozn: "čtyřhran na horním čepu šneku (strana víka)" }
+    - { id: h-druhe,  nese: [p-druhe, druhe-kolo, kolo-signal-hnaci], perioda: "1 h", poloha: [-0.9, 13.4] }
+    - { id: h-pricne, nese: [p-pricne, pricne-kolo], perioda: "8 min 34 s", poloha: [48.5, -0.9] }
+    # Hřídel korunového kola leží rovnoběžně s deskami; poloha = průmět středu korunového kola.
+    - { id: h-korunove, nese: [p-korunove, korunove-kolo], perioda: "64,3 s", smer: rovnobezna, azimut: 0, vyska: 47.5, poloha: [-1.4, -0.9] }
+    - { id: h-vreteno, nese: [vreteno, lihyr], poloha: [-3.0, -0.9], pozn: "vřeteno kolmo k deskám, na straně víka nese lihýř" }
+    - { id: h-signal,  nese: [kolo-signal, kolo-kolikove, kolik-signalu], perioda: "1 h", poloha: [42.7, 40.6] }
+    - { id: h-perovnik, nese: [perovnik, pero, rohatka-predpeti], poloha: [-58.0, 0.0], pozn: "perovník se otáčí na své hřídeli; hřídel drží rohatka předpětí (nemá čtyřhran)" }
+    # Střed: hodinová hřídel a na ní dvě soustředné trubky. Od desky k ciferníku: B · G · K+D.
+    - { id: h-hodinova, osa: stred, nese: [kolo-b, kolicky-b], perioda: "24 h", poloha: [0, 0] }
+    - { id: h-slunce,   osa: stred, nese: [kolo-g], perioda: "8856 h", poloha: [0, 0], pozn: "trubka na hodinové hřídeli; 369 d" }
+    - { id: h-mesic,    osa: stred, nese: [kolo-k, kolo-d], perioda: "656 h", poloha: [0, 0], pozn: "trubka na trubce slunečního kola; 27 d 8 h" }
+    - { id: h-hvezdice, nese: [hvezdice-c, p-hvezdice], perioda: "48 h", poloha: [20.9, -46.1] }
+    - { id: h-vlozene,  nese: [kolo-l, p-vlozene], perioda: "656 h", poloha: [-22.1, 45.2] }
+
+  vazby:
+    # pohon
+    - { typ: pohon, z: pero, do: perovnik }
+    - { typ: pohon, z: perovnik, do: snek, pres: struna }
+    - { typ: spojka, druh: rohatka, z: snek, do: hlavni-kolo, pozn: "natahovací rohatka (18 zubů) na šneku a západka na hlavním kole: při chodu unáší, při natahování přeskakuje" }
+    - { typ: blokuje, z: zapadka-natahu,   do: rohatka-natahu }
+    - { typ: blokuje, z: zapadka-predpeti, do: rohatka-predpeti, pozn: "drží předpětí pera" }
+    - { typ: blokuje, z: zarazka-natahu,   do: snek,             pozn: "zastaví natahování" }
+    - { typ: spousteni, z: klicek, do: ctyrhran, pozn: "natahování" }
+    # jicí soukolí
+    - { typ: zaber, z: hlavni-kolo, do: p-druhe }                 # 60/10 = 6
+    - { typ: zaber, z: druhe-kolo,  do: p-pricne }                # 56/8  = 7
+    - { typ: zaber, z: pricne-kolo, do: p-korunove, uhel: 90 }    # 48/6  = 8
+    - { typ: tok, z: pohon,  do: jdouci }
+    - { typ: tok, z: jdouci, do: krok }
+    - { typ: tok, z: krok,   do: oscilator }
+    # hodinový signál
+    - { typ: zaber, z: kolo-signal-hnaci, do: kolo-signal }       # 36/36 = 1
+    - { typ: spojka, druh: pevna, z: kolo-kolikove, do: kolik-signalu }
+    - { typ: spousteni, z: kolik-signalu, do: kladivko, pozn: "kolík zvedne kladivo jednou za otáčku (1 h)" }
+    - { typ: spousteni, z: kladivko, do: zvon, pozn: "jeden úder na zvon" }
+    - { typ: tok, z: jdouci, do: signal }
+    # ukazovací ústrojí
+    - { typ: zaber, z: pastorek-a, do: kolo-b }                   # 60/15 = 4 → 24 h
+    - { typ: pohani, z: kolo-b, do: rucka-hodin }
+    - { typ: tok, z: jdouci, do: ukazovaci }
+    # Slunce a Měsíc
+    - { typ: zaber, druh: krokovy, z: kolicky-b, do: hvezdice-c } # 12/6 = 2 → 48 h
+    - { typ: zaber, z: p-hvezdice, do: kolo-d }                   # 82/6 → 656 h
+    - { typ: zaber, z: kolo-k,     do: kolo-l }                   # 36/36 = 1
+    - { typ: zaber, z: p-vlozene,  do: kolo-g }                   # 81/6 → 8 856 h
+    - { typ: pohani, z: kolo-g, do: ukazatel-slunce }
+    - { typ: pohani, z: kolo-d, do: ukazatel-mesic }
+    - { typ: tok, z: ukazovaci, do: astro }
+
+reference:
+  - "B. L. Vulliamy, in: W. H. Smyth, Archaeologia XXXIII (1849), s. 32–35."
+  - "W. H. Smyth, Archaeologia XXXIII (1849), s. 20–31; Archaeologia XXXIV (1851)."
+  - "H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal 1930–1931."

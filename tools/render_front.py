@@ -7,13 +7,14 @@ střed (hřídel/osa). Dva režimy:
 
   • schématický (default) — polohy hřídelí se dopočtou z počtů zubů (konstantní
     modul; meshující kružnice se dotýkají, sousední hřídele zigzag doprava),
-  • věrný (depthing plán) — když KAŽDÁ ozubená hřídel má pole `poloha: [x, y]`
-    (mm), kreslí se podle skutečných poloh (měřítko se dopočte tak, aby záběry
-    seděly nejlépe).
+  • věrný (plán stroje) — když KAŽDÁ hřídel s ozubením má pole `poloha: [x, y]`
+    (mm), kreslí se podle skutečných poloh a průměrů (`roztecny_prumer`,
+    `vnejsi_prumer`); patra stroje (mezi deskami × pod ciferníkem) mají vlastní
+    panel ve stejném měřítku a pohledu; hřídel rovnoběžná s deskami se kreslí z boku.
 
 Použití: python3 tools/render_front.py examples/x.yaml render/x-front.svg
 """
-import os, sys, math, html
+import os, sys, math, html, re
 from collections import defaultdict, deque
 import yaml
 
@@ -36,10 +37,489 @@ def median(xs):
     return xs[n // 2] if n else 0.0
 
 
+def T(cs, en):
+    """Popisek tvořený rendererem (ne z modelu): v EN se píše rovnou anglicky."""
+    return en if LANG == "en" else cs
+
+
+def tw(txt, size):
+    t = str(txt)
+    if LANG == "en":
+        t = i18n.TR.get(t, t)
+    return len(t) * size * 0.52
+
+
+class Sheet:
+    """Plátno: kresba + texty navrch s podkladem v barvě papíru; hlídá překryvy popisků."""
+    def __init__(self):
+        self.g, self.t, self.boxes, self.W = [], [], [], None
+
+    def draw(self, x): self.g.append(x)
+
+    def box(self, x, y, txt, size, anchor="start"):
+        w = tw(txt, size)
+        x0 = x - w if anchor == "end" else (x - w / 2 if anchor == "middle" else x)
+        return (x0, y - size * 0.8, x0 + w, y + size * 0.25)
+
+    def free(self, b, pad=1.5):
+        return not any(b[0] < o[2] + pad and o[0] - pad < b[2] and b[1] < o[3] + pad and o[1] - pad < b[3]
+                       for o in self.boxes)
+
+    def text(self, x, y, txt, size, fill, anchor="start", style="", raw=None):
+        a = f'<text x="{round(x,1)}" y="{round(y,1)}" font-size="{size}" text-anchor="{anchor}" {style}'
+        body = raw if raw is not None else esc(txt)
+        self.t.append(f'{a} aria-hidden="true" fill="{PAPER}" stroke="{PAPER}" stroke-width="3" '
+                      f'stroke-linejoin="round">{body}</text>')
+        self.t.append(f'{a} fill="{fill}">{body}</text>')
+        self.boxes.append(self.box(x, y, txt, size, anchor))
+
+    def put(self, cands, txt, size, fill, style=""):
+        """Popisek na první volné místo z kandidátů [(x, y, anchor)…], jinak tam, kde se kryje nejméně."""
+        bs = [self.box(c[0], c[1], txt, size, c[2]) for c in cands]
+        def ovl(b):
+            return sum(max(0, min(b[2], o[2]) - max(b[0], o[0])) * max(0, min(b[3], o[3]) - max(b[1], o[1]))
+                       for o in self.boxes)
+        ok = [i for i, b in enumerate(bs) if self.W is None or (b[0] >= 4 and b[2] <= self.W - 4)] \
+            or list(range(len(bs)))               # popisek nesmí přetéct plátno
+        i = next((i for i in ok if self.free(bs[i])), None)
+        if i is None:
+            i = min(ok, key=lambda k: ovl(bs[k]))
+        self.text(cands[i][0], cands[i][1], txt, size, fill, cands[i][2], style)
+
+    def svg(self, W, H, title=""):
+        head = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
+                f'font-family="Georgia,\'Times New Roman\',serif" role="img">',
+                f'<title>{esc(title)}</title>',
+                f'<rect width="{W}" height="{H}" fill="{PAPER}"/>']
+        return "\n".join(head + self.g + self.t + ['</svg>'])
+
+
+def legend_rows(items, x0, width):
+    """Rozdělí položky legendy [(šířka, …)] do řádků, aby nepřetekly šířku plátna."""
+    rows, cur, x = [], [], x0
+    for it in items:
+        if cur and x + it[0] > x0 + width:
+            rows.append(cur); cur, x = [], x0
+        cur.append((x, it)); x += it[0] + 18
+    if cur:
+        rows.append(cur)
+    return rows
+
+
+def num(v):
+    return f"{v:g}".replace(".", ",") if LANG != "en" else f"{v:g}"
+
+
+def is_faithful(B):
+    """Věrný režim: každá hřídel, která nese ozubení, má `poloha`."""
+    hr = B["doc"]["stroj"].get("hridele", [])
+    gear_h = [h for h in hr if any(B["is_gear"](e) for e in h.get("nese", []) if e in B["P"])]
+    have = [h for h in gear_h if h.get("poloha")]
+    if have and len(have) < len(gear_h):
+        miss = [h["id"] for h in gear_h if not h.get("poloha")]
+        print(f"⚠ poloha zadána jen u části hřídelí ({len(have)}/{len(gear_h)}); "
+              f"věrný režim vypnut, kreslím schématicky. Chybí: {', '.join(miss)}", file=sys.stderr)
+    return bool(gear_h) and len(have) == len(gear_h)
+
+
+def plan(B):
+    """Věrný čelní pohled: skutečné polohy hřídelí a průměry kol (mm), patra v samostatných panelech."""
+    doc, P, vazby = B["doc"], B["P"], B["vazby"]
+    st = doc["stroj"]
+    hr = st.get("hridele", [])
+    konstr = st.get("konstrukce", {})
+    ust = {u["id"]: u for u in st.get("ustroji", [])}
+    blocks = list(ust)
+    uclr = {b: PAL[i % len(PAL)] for i, b in enumerate(blocks)}
+    def color(e): return uclr.get(P[e].get("ustroji"), INK)
+    def level(e):
+        return 1 if ust.get(P[e].get("ustroji"), {}).get("umisteni") == "cifernik" else 0
+    h_of = {e: h for h in hr for e in h.get("nese", [])}
+    def par(h): return h.get("smer") == "rovnobezna"
+
+    # --- poloměry (mm): roztečný podle modelu, jinak z modulu stroje ---
+    mods = [p["roztecny_prumer"] / p["zuby"] for p in P.values()
+            if p.get("roztecny_prumer") and isinstance(p.get("zuby"), int) and p["zuby"] > 1]
+    mod = median(mods) if mods else None
+    def pitch(e):
+        p = P[e]
+        if p.get("roztecny_prumer"): return p["roztecny_prumer"] / 2
+        if p.get("vnejsi_prumer"): return None
+        if mod and isinstance(p.get("zuby"), int): return mod * p["zuby"] / 2
+        return None
+    def outer(e):
+        p = P[e]
+        return p["vnejsi_prumer"] / 2 if p.get("vnejsi_prumer") else None
+    def nums(sv):                                # čísla z textového rozměru („23,6 → 11,2 mm")
+        return [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", str(sv or ""))]
+
+    def kind(e):
+        p = P[e]; t = p.get("typ")
+        if t == "rohatka" or p.get("ozubeni") == "rohatkove": return "ratchet"
+        if t == "hvezdice" or p.get("ozubeni") == "hvezdice": return "star"
+        if t == "koliky" or p.get("ozubeni") == "koliky": return "pins"
+        if t == "perovnik": return "barrel"
+        if t == "pero": return "spring"
+        if t in ("snek", "zavitek"): return "fusee"
+        if t == "natahovaci-ctyrhran": return "square"
+        if t == "vreteno": return "verge"
+        if t in ("lihyr", "foliot", "setrvacka"): return "foliot"
+        if t in ("kladivko",): return "hammer"
+        if t in ("zvon", "cimbal"): return "bell"
+        if B["is_gear"](e): return "gear"
+        return None
+
+    def pos(e):                                  # poloha prvku v mm (hřídel, nebo vlastní `poloha`)
+        if P[e].get("poloha"): return tuple(P[e]["poloha"])
+        h = h_of.get(e)
+        return tuple(h["poloha"]) if h and h.get("poloha") else None
+
+    def rdraw(e):                                # poloměr, který prvek v plánu zabírá
+        k = kind(e)
+        if k == "fusee": return (max(nums(P[e].get("prumer")) or [20]) / 2)
+        return pitch(e) or outer(e) or 4.0
+
+    items = [e for e in P if kind(e) and pos(e) is not None]
+    levels = sorted({level(e) for e in items}) or [0]
+    LNAME = {0: T("Mezi deskami", "Between the plates"), 1: T("Pod ciferníkem", "Under the dial")}
+
+    # --- měřítko: všechny panely stejné, podle obrysu desky nebo největšího rozsahu ---
+    plate = (nums(konstr.get("prumer")) or [None])[0]
+    ext = max([math.hypot(*pos(e)) + rdraw(e) for e in items] + [(plate or 0) / 2]) + 3
+    S = 236.0                                    # poloviční šířka panelu (px)
+    k = S / ext                                  # px na mm
+    GAP, TOP = 46, 118
+    n = len(levels)
+    W = round(2 * MARGIN + n * 2 * S + (n - 1) * GAP)
+    mirror = konstr.get("pohled") == "zepredu"   # y vždy nahoru; pohled jen popisuje, odkud se díváme
+    def P2(lv, xy):
+        i = levels.index(lv)
+        return (MARGIN + S + i * (2 * S + GAP) + xy[0] * k, TOP + S - xy[1] * k)
+
+    sh = Sheet()
+    sh.W = W
+    A = sh.draw
+
+    # --- záběry: bod dotyku, odchylka od osové vzdálenosti ---
+    devs, contacts, steps, side = [], [], [], {}
+    for v in vazby:
+        if v.get("typ") != "zaber": continue
+        z, d = v.get("z"), v.get("do")
+        if z not in P or d not in P or pos(z) is None or pos(d) is None: continue
+        hz, hd = h_of.get(z, {}), h_of.get(d, {})
+        if v.get("druh") == "krokovy":
+            steps.append((z, d)); continue
+        if par(hz) != par(hd):                   # úhlový záběr: pastorek leží tam, kde osa protíná roztečnou kružnici
+            pe, we = (z, d) if par(hz) else (d, z)
+            hp = h_of[pe]; az = math.radians(hp.get("azimut", 0))
+            u = (math.cos(az), math.sin(az)); a0 = pos(pe); c0 = pos(we); r = pitch(we) or outer(we) or 0
+            bx, by = a0[0] - c0[0], a0[1] - c0[1]
+            b_ = bx * u[0] + by * u[1]; c_ = bx * bx + by * by - r * r
+            disc = b_ * b_ - c_
+            t_ = min((-b_ + sg * math.sqrt(disc) for sg in (-1, 1)), key=abs) if disc >= 0 else -b_
+            side[pe] = (a0[0] + t_ * u[0], a0[1] + t_ * u[1])
+            contacts.append((level(we), side[pe]))
+            continue
+        if par(hz): continue
+        r1, r2 = pitch(z), pitch(d)
+        if not (r1 and r2): continue
+        (x1, y1), (x2, y2) = pos(z), pos(d)
+        dist = math.hypot(x2 - x1, y2 - y1)
+        if dist <= 0: continue
+        devs.append((abs(dist - (r1 + r2)) / dist, z, d))
+        t_ = r1 / (r1 + r2)
+        contacts.append((level(z), (x1 + (x2 - x1) * t_, y1 + (y2 - y1) * t_)))
+        a, b = P2(level(z), (x1, y1)), P2(level(z), (x2, y2))
+        A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
+          f'stroke="{THIN}" stroke-width="0.6" stroke-dasharray="2 3"/>')
+
+    # --- panely: obrys desky, název patra ---
+    for lv in levels:
+        c0 = P2(lv, (0, 0))
+        if plate:
+            A(f'<circle cx="{round(c0[0],1)}" cy="{round(c0[1],1)}" r="{round(plate/2*k,1)}" fill="none" '
+              f'stroke="{THIN}" stroke-width="1" stroke-dasharray="1 4"/>')
+        A(f'<path d="M{round(c0[0]-5,1)},{round(c0[1],1)} h10 M{round(c0[0],1)},{round(c0[1]-5,1)} v10" '
+          f'stroke="{THIN}" stroke-width="0.6"/>')
+        sh.text(c0[0] - S + 2, TOP - 14, LNAME[lv], 13.5, INK)
+
+    def lab_around(c, rpx, txt, size, fill, style="", xy=(0, 0)):
+        cands = []
+        base = math.degrees(math.atan2(xy[1], xy[0])) if math.hypot(*xy) > 3 else 55   # nejdřív ven od středu stroje
+        for off in (0, 32, -32, 64, -64, 100, -100, 140, -140, 180):
+            ang = base + off
+            a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+            anc = "start" if ca > 0.3 else ("end" if ca < -0.3 else "middle")
+            cands.append((c[0] + (rpx + 5) * ca, c[1] - (rpx + 5) * sa + (size * 0.35 if abs(sa) < 0.5 else
+                                                                         (0 if sa > 0 else size * 0.75)), anc))
+        sh.put(cands, txt, size, fill, style)
+
+    labels = []                                  # popisky až po kresbě (kvůli pořadí a kolizím)
+    drawn_r = defaultdict(list)                  # souosé kružnice téhož poloměru → jeden společný popisek
+    order = sorted(items, key=lambda e: -rdraw(e))
+    for e in order:
+        p, kd, lv, clr = P[e], kind(e), level(e), color(e)
+        h = h_of.get(e, {})
+        z = p.get("zuby")
+        if par(h):                               # hřídel rovnoběžná s deskami: prvky z boku (obdélník)
+            az = math.radians(h.get("azimut", 0)); u = (math.cos(az), math.sin(az)); nn = (-u[1], u[0])
+            ctr = side.get(e) or pos(e)
+            half = (pitch(e) or outer(e) or 4.0)
+            th = 3.0 if p.get("typ") == "pastorek" else 2.2      # poloviční tloušťka (schematicky)
+            pts = [P2(lv, (ctr[0] + a_ * th * u[0] + b_ * half * nn[0], ctr[1] + a_ * th * u[1] + b_ * half * nn[1]))
+                   for a_, b_ in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            A('<path d="M' + " L".join(f"{round(x,1)},{round(y,1)}" for x, y in pts) + f' z" fill="{clr}" '
+              f'fill-opacity="{0.18 if p.get("typ") == "pastorek" else 0.05}" stroke="{clr}" stroke-width="1.4"/>')
+            if p.get("typ") == "korunove-kolo":  # zuby na čele, obrácené k vřeteni
+                vx = next((pos(x) for x in P if kind(x) == "verge" and pos(x)), None)
+                sg = -1 if (vx and (vx[0] - ctr[0]) * u[0] + (vx[1] - ctr[1]) * u[1] < 0) else 1
+                m = 7
+                for i in range(m):
+                    f0 = -1 + 2 * i / m; f1 = -1 + 2 * (i + 1) / m
+                    q = [P2(lv, (ctr[0] + sg * th * u[0] + f0 * half * nn[0], ctr[1] + sg * th * u[1] + f0 * half * nn[1])),
+                         P2(lv, (ctr[0] + sg * (th + 2.2) * u[0] + f0 * half * nn[0], ctr[1] + sg * (th + 2.2) * u[1] + f0 * half * nn[1])),
+                         P2(lv, (ctr[0] + sg * th * u[0] + f1 * half * nn[0], ctr[1] + sg * th * u[1] + f1 * half * nn[1]))]
+                    A('<path d="M' + " L".join(f"{round(x,1)},{round(y,1)}" for x, y in q) +
+                      f'" fill="none" stroke="{clr}" stroke-width="0.9"/>')
+                labels.append((lv, ctr, half * k, T("korunové kolo", "crown wheel") + f" {z}", clr, 10))
+            elif z:
+                labels.append((lv, ctr, half * k, str(z), clr, 10))
+            continue
+        c = P2(lv, pos(e)); rr = rdraw(e) * k
+        cxs, cys = round(c[0], 1), round(c[1], 1)
+        if kd == "gear":
+            key = (lv, round(c[0]), round(c[1]), round(rr))
+            if key in drawn_r:                   # druhé kolo téhož průměru na téže ose: popisek se spojí
+                drawn_r[key].append((z, clr))
+                continue
+            drawn_r[key].append((z, clr))
+            if p.get("typ") == "pastorek":
+                A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="{clr}" fill-opacity="0.18" '
+                  f'stroke="{clr}" stroke-width="1.3"/>')
+            else:
+                A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" stroke-width="1.5"/>')
+                if p.get("ozubeni") == "pricne":  # příčné kolo: zuby na čele → dvojitá kružnice
+                    A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr-3,1)}" fill="none" stroke="{clr}" '
+                      f'stroke-width="0.7" stroke-dasharray="2 2"/>')
+            labels.append((lv, pos(e), rr, key, clr, 11))
+        elif kd == "ratchet":
+            m = int(z) if isinstance(z, int) else 20
+            pts = []
+            for i in range(m):
+                a0 = 2 * math.pi * i / m; a1 = 2 * math.pi * (i + 1) / m
+                pts.append(f"L{round(c[0]+rr*math.cos(a0),1)},{round(c[1]-rr*math.sin(a0),1)} "
+                           f"L{round(c[0]+(rr-3.2)*math.cos(a1),1)},{round(c[1]-(rr-3.2)*math.sin(a1),1)}")
+            A('<path d="M' + " ".join(pts)[1:] + f' z" fill="none" stroke="{clr}" stroke-width="1.1"/>')
+            nm = T("rohatka", "ratchet") if p.get("typ") == "rohatka" else T("pilové zuby", "saw teeth")
+            unc = f" ±{p['zuby_nejistota']}" if p.get("zuby_nejistota") else ""
+            labels.append((lv, pos(e), rr, f"{nm} {z}{unc}" if z else nm, clr, 9.5))
+        elif kd == "star":
+            m = int(z) if isinstance(z, int) else 12
+            ri = rr * 0.5
+            pts = []
+            for i in range(m):
+                a0 = 2 * math.pi * i / m; a1 = a0 + math.pi / m
+                pts.append(f"{round(c[0]+rr*math.cos(a0),1)},{round(c[1]-rr*math.sin(a0),1)}")
+                pts.append(f"{round(c[0]+ri*math.cos(a1),1)},{round(c[1]-ri*math.sin(a1),1)}")
+            A(f'<path d="M{" L".join(pts)} z" fill="{clr}" fill-opacity="0.06" stroke="{clr}" stroke-width="1.2"/>')
+            labels.append((lv, pos(e), rr, T("hvězdice", "star wheel") + f" {z}", clr, 9.5))
+        elif kd == "pins":
+            m = int(z) if isinstance(z, int) else 1
+            if not (pitch(e) or outer(e)):       # poloměr neznámý → u obvodu největšího souosého prvku
+                co = [rdraw(x) for x in items if x != e and h_of.get(x) is h and level(x) == lv]
+                rr = (max(co) * 0.72 if co else 6.0) * k
+            if m > 1:
+                A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" '
+                  f'stroke-width="0.6" stroke-dasharray="1 3"/>')
+            for i in range(m):
+                a0 = 2 * math.pi * i / m + math.pi / 2
+                A(f'<circle cx="{round(c[0]+rr*math.cos(a0),1)}" cy="{round(c[1]-rr*math.sin(a0),1)}" r="2.6" fill="{clr}"/>')
+            labels.append((lv, pos(e), rr, (T("kolíky", "pins") + f" {m}") if m > 1 else T("kolík", "pin"), clr, 9.5))
+        elif kd == "barrel":
+            A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="{clr}" fill-opacity="0.05" stroke="{clr}" stroke-width="1.6"/>')
+            sp = []
+            for i in range(0, 109):               # pero: tři závity (schematicky)
+                a0 = i * math.pi / 18; r_ = 4 + (rr - 8) * i / 108
+                sp.append(f"{round(c[0]+r_*math.cos(a0),1)},{round(c[1]-r_*math.sin(a0),1)}")
+            A(f'<path d="M{" L".join(sp)}" fill="none" stroke="{clr}" stroke-width="0.7" stroke-opacity="0.4"/>')
+            d_ = f" ⌀{num(p['vnejsi_prumer'])} mm" if p.get("vnejsi_prumer") else ""
+            labels.append((lv, pos(e), rr, T("perovník", "barrel") + d_, clr, 10))
+        elif kd == "fusee":
+            ds = nums(p.get("prumer"))
+            for d_ in (ds or [rr * 2 / k]):
+                A(f'<circle cx="{cxs}" cy="{cys}" r="{round(d_/2*k,1)}" fill="{clr}" fill-opacity="0.08" stroke="{clr}" stroke-width="1.4"/>')
+            labels.append((lv, pos(e), rr, T("šnek", "fusee") + (f" ⌀{p['prumer']}" if p.get("prumer") else ""), clr, 10))
+        elif kd == "square":
+            A(f'<rect x="{round(c[0]-4,1)}" y="{round(c[1]-4,1)}" width="8" height="8" fill="{PAPER}" stroke="{clr}" '
+              f'stroke-width="1.2" transform="rotate(45 {cxs} {cys})"/>')
+        elif kd == "verge":
+            A(f'<circle cx="{cxs}" cy="{cys}" r="3.2" fill="{PAPER}" stroke="{clr}" stroke-width="1.6"/>')
+            labels.append((lv, pos(e), 4, T("vřeteno", "verge"), clr, 9.5))
+        elif kd == "foliot":
+            ln = ((nums(p.get("delka")) or [None])[0] or (plate * 0.42 if plate else 60.0)) / 2 * k
+            a0 = math.radians(28)
+            x1, y1 = c[0] - ln * math.cos(a0), c[1] + ln * math.sin(a0)
+            x2, y2 = c[0] + ln * math.cos(a0), c[1] - ln * math.sin(a0)
+            A(f'<line x1="{round(x1,1)}" y1="{round(y1,1)}" x2="{round(x2,1)}" y2="{round(y2,1)}" stroke="{clr}" '
+              f'stroke-width="1.2" stroke-dasharray="7 3"/>')
+            for xx, yy in ((x1, y1), (x2, y2)):
+                A(f'<rect x="{round(xx-3.5,1)}" y="{round(yy-3.5,1)}" width="7" height="7" fill="{clr}"/>')
+            sh.put([(x2 + 8, y2 + 3, "start"), (x2, y2 - 8, "middle"), (x1 - 8, y1 + 3, "end")],
+                   T("lihýř", "foliot") + ("" if p.get("delka") else T(" (délka schematicky)", " (length schematic)")),
+                   9.5, clr)
+        elif kd == "hammer":
+            A(f'<circle cx="{cxs}" cy="{cys}" r="2.2" fill="{INK}"/>')
+            A(f'<line x1="{cxs}" y1="{cys}" x2="{round(c[0]+16,1)}" y2="{round(c[1]-12,1)}" stroke="{INK}" stroke-width="1.5"/>')
+            A(f'<rect x="{round(c[0]+14,1)}" y="{round(c[1]-17,1)}" width="8" height="7" fill="{INK}"/>')
+            labels.append((lv, pos(e), 20, T("kladivo", "hammer"), INK, 9.5))
+        elif kd == "bell":
+            A(f'<path d="M{round(c[0]-11,1)},{round(c[1]+8,1)} q0,-19 11,-19 q11,0 11,19 z" fill="none" stroke="{INK}" stroke-width="1.5"/>')
+            A(f'<line x1="{round(c[0]-14,1)}" y1="{round(c[1]+8,1)}" x2="{round(c[0]+14,1)}" y2="{round(c[1]+8,1)}" stroke="{INK}" stroke-width="1.2"/>')
+            labels.append((lv, pos(e), 16, T("zvon", "bell") if p.get("typ") == "zvon" else T("cimbál", "bell"), INK, 9.5))
+
+    # --- hřídel rovnoběžná s deskami: osa ---
+    for h in hr:
+        if not (par(h) and h.get("poloha")): continue
+        es = [e for e in h.get("nese", []) if e in P and kind(e)]
+        pp = [side.get(e) or pos(e) for e in es]
+        if len(pp) < 2: continue
+        az = math.radians(h.get("azimut", 0)); u = (math.cos(az), math.sin(az))
+        ts = [(q[0] - pp[0][0]) * u[0] + (q[1] - pp[0][1]) * u[1] for q in pp]
+        a = P2(level(es[0]), (pp[0][0] + (min(ts) - 5) * u[0], pp[0][1] + (min(ts) - 5) * u[1]))
+        b = P2(level(es[0]), (pp[0][0] + (max(ts) + 5) * u[0], pp[0][1] + (max(ts) + 5) * u[1]))
+        A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
+          f'stroke="{INK}" stroke-width="1.1" stroke-dasharray="8 2 1 2"/>')
+
+    # --- struna / řetízek: tečna z perovníku na šnek ---
+    for v in vazby:
+        z, d = v.get("z"), v.get("do")
+        if v.get("typ") == "pohon" and z in P and d in P and kind(z) == "barrel" and kind(d) == "fusee" \
+                and pos(z) and pos(d):
+            (x1, y1), (x2, y2) = pos(z), pos(d); r1, r2 = rdraw(z), rdraw(d)
+            dist = math.hypot(x2 - x1, y2 - y1)
+            if dist > abs(r1 - r2):
+                best = None                       # ze dvou vnějších tečen ta dál od středu stroje (strana schematicky)
+                for sg in (1, -1):
+                    th = math.atan2(y2 - y1, x2 - x1) + sg * math.acos((r1 - r2) / dist)
+                    qa = (x1 + r1 * math.cos(th), y1 + r1 * math.sin(th))
+                    qb = (x2 + r2 * math.cos(th), y2 + r2 * math.sin(th))
+                    far = math.hypot((qa[0] + qb[0]) / 2, (qa[1] + qb[1]) / 2)
+                    if best is None or far > best[0]: best = (far, qa, qb)
+                a, b = P2(level(z), best[1]), P2(level(z), best[2])
+                A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
+                  f'stroke="{color(z)}" stroke-width="1.1"/>')
+                ch = P.get(v.get("pres"), {})
+                nm = ch.get("material") or T("struna", "line")
+                sh.put([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 5, "middle"),
+                        ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 12, "middle")], nm, 9, color(z), 'font-style="italic"')
+
+    # --- krokový převod (kolíky → hvězdice): čárkovaná spojnice středů ---
+    for z, d in steps:
+        a, b = P2(level(z), pos(z)), P2(level(z), pos(d))
+        A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
+          f'stroke="{INK}" stroke-width="1.1" stroke-dasharray="5 3"/>')
+    for lv, q in contacts:                       # body záběru
+        c = P2(lv, q)
+        A(f'<circle cx="{round(c[0],1)}" cy="{round(c[1],1)}" r="2.6" fill="{PAPER}" stroke="{ACC}" stroke-width="1.2"/>')
+
+    # --- středy hřídelí; hřídel, která prochází do druhého patra, má kroužek ---
+    cen = defaultdict(set)
+    for e in items:
+        h = h_of.get(e)
+        if h and not par(h): cen[tuple(pos(e))].add(level(e))
+    through = False
+    for xy, lvs in cen.items():
+        for lv in levels:
+            c = P2(lv, xy)
+            if lv in lvs:
+                A(f'<circle cx="{round(c[0],1)}" cy="{round(c[1],1)}" r="2.1" fill="{INK}"/>')
+            if len(lvs) > 1:
+                through = True
+                A(f'<circle cx="{round(c[0],1)}" cy="{round(c[1],1)}" r="5.5" fill="none" stroke="{INK}" stroke-width="0.9"/>')
+
+    # --- popisky (počty zubů, názvy zvláštních prvků) ---
+    for lv, xy, rpx, txt, clr, size in sorted(labels, key=lambda t: t[2]):
+        if isinstance(txt, tuple):               # kolo: počet zubů (souosá kola téhož průměru společně)
+            zz = [str(z) for z, _ in drawn_r[txt] if z is not None]
+            if not zz: continue
+            txt = " + ".join(zz)
+        lab_around(P2(lv, xy), rpx, txt, size, clr, 'font-style="italic"' if size == 11 else "", xy)
+
+    # --- měřítko ---
+    bar = 20 if ext > 45 else 5
+    bx, by = MARGIN + 4, TOP + 2 * S + 14
+    A(f'<path d="M{bx},{by-4} v8 M{bx},{by} h{round(bar*k,1)} M{round(bx+bar*k,1)},{by-4} v8" fill="none" stroke="{INK}" stroke-width="1.1"/>')
+    sh.text(bx + bar * k + 8, by + 4, f"{bar} mm", 10.5, THIN)
+    if plate:
+        sh.text(bx + bar * k + 62, by + 4, T(f"tečkovaně: obrys desky ⌀{num(plate)} mm",
+                                             f"dotted: plate outline ⌀{num(plate)} mm"), 10.5, THIN, style='font-style="italic"')
+
+    # --- hlavička ---
+    hl = doc.get("hlavicka", {})
+    name = hl.get("nazev", "Soukolí")
+    sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
+            raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
+    view = {"zezadu": T("pohled od víka (zezadu); ze strany ciferníku je obraz zrcadlový",
+                        "seen from the back (lid side); mirrored when seen from the dial"),
+            "zepredu": T("pohled od ciferníku (zepředu)", "seen from the dial (front)")}.get(konstr.get("pohled"), "")
+    sh.text(MARGIN, 58, T("kola = roztečné kružnice ve skutečných průměrech · záběr = dotyk kružnic · "
+                          "režim: věrný (polohy hřídelí a průměry z modelu, mm)",
+                          "wheels = pitch circles at true diameters · mesh = circles touching · "
+                          "mode: faithful (arbor positions and diameters from the model, mm)"), 11, THIN)
+    if view:
+        sh.text(MARGIN, 74, view + (T(" · obě patra ve stejném pohledu", " · both levels in the same view")
+                                    if n > 1 else ""), 11, THIN, style='font-style="italic"')
+
+    # --- legenda: ústrojí + značky; zalamuje se do šířky plátna ---
+    present = [b for b in blocks if any(P[e].get("ustroji") == b for e in items)]
+    its = [(15 + tw(B["ust_name"].get(u, u), 10), "ust", u) for u in present]
+    kinds = {kind(e) for e in items}
+    syms = [("mesh", T("bod záběru", "point of mesh"))]
+    if "ratchet" in kinds: syms.append(("ratchet", T("pilové zuby: rohatka, není záběr", "saw teeth: ratchet, not a mesh")))
+    if "pins" in kinds: syms.append(("pins", T("kolíky", "pins")))
+    if steps: syms.append(("step", T("krokový převod", "stepped transmission")))
+    if any(par(h) for h in hr): syms.append(("side", T("hřídel rovnoběžná s deskami (kola z boku)",
+                                                        "arbor parallel to the plates (wheels edge-on)")))
+    if through: syms.append(("thru", T("hřídel prochází do druhého patra", "arbor passes to the other level")))
+    its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
+    rows = legend_rows(its, MARGIN, W - 2 * MARGIN)
+    ly = TOP + 2 * S + 44
+    for row in rows:
+        for x, (w_, what, dat) in row:
+            if what == "ust":
+                A(f'<circle cx="{x+5}" cy="{ly-4}" r="5" fill="none" stroke="{uclr[dat]}" stroke-width="1.4"/>')
+                sh.text(x + 15, ly, B["ust_name"].get(dat, dat), 10, THIN)
+                continue
+            sk, t = dat
+            if sk == "mesh":
+                A(f'<circle cx="{x+8}" cy="{ly-4}" r="2.6" fill="{PAPER}" stroke="{ACC}" stroke-width="1.2"/>')
+            elif sk == "ratchet":
+                A(f'<path d="M{x},{ly-1} l4,-6 v6 l4,-6 v6 l4,-6 v6 l4,-6 v6" fill="none" stroke="{INK}" stroke-width="1"/>')
+            elif sk == "pins":
+                A(f'<circle cx="{x+4}" cy="{ly-4}" r="2.6" fill="{INK}"/><circle cx="{x+13}" cy="{ly-4}" r="2.6" fill="{INK}"/>')
+            elif sk == "step":
+                A(f'<line x1="{x}" y1="{ly-4}" x2="{x+18}" y2="{ly-4}" stroke="{INK}" stroke-width="1.1" stroke-dasharray="5 3"/>')
+            elif sk == "side":
+                A(f'<line x1="{x}" y1="{ly-4}" x2="{x+18}" y2="{ly-4}" stroke="{INK}" stroke-width="1.1" stroke-dasharray="8 2 1 2"/>')
+                A(f'<rect x="{x+6}" y="{ly-10}" width="5" height="12" fill="none" stroke="{INK}" stroke-width="1"/>')
+            elif sk == "thru":
+                A(f'<circle cx="{x+8}" cy="{ly-4}" r="5.5" fill="none" stroke="{INK}" stroke-width="0.9"/>'
+                  f'<circle cx="{x+8}" cy="{ly-4}" r="2.1" fill="{INK}"/>')
+            sh.text(x + 24, ly, t, 10, THIN)
+        ly += 17
+    H = round(ly + 16)
+    sh.text(W - MARGIN, H - 12, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
+    worst = max(devs)[0] * 100 if devs else 0.0
+    plan.report = (len(devs), worst)
+    return sh.svg(W, H, name)
+
+
 def front(B):
+    if is_faithful(B):
+        return plan(B)
     doc = B["doc"]
     P, meshes, col_of = B["P"], B["meshes"], B["col_of"]
-    corder, col_gears = B["corder"], B["col_gears"]
+    corder, col_gears = B.get("corder0", B["corder"]), B["col_gears"]
     ust_name = B["ust_name"]
 
     gear_cols = [c for c in corder if col_gears[c]]
@@ -71,35 +551,8 @@ def front(B):
         cadj[cz].append((cd, z, d))
         cadj[cd].append((cz, d, z))
 
-    # polohy hřídelí (mm) → sloupce
-    hridele = doc["stroj"].get("hridele", [])
-    osa_of = {h["id"]: h.get("osa", h["id"]) for h in hridele}
-    col_poloha = {}
-    for h in hridele:
-        if h.get("poloha"):
-            col_poloha[osa_of[h["id"]]] = h["poloha"]
-    faithful = bool(gear_cols) and all(c in col_poloha for c in gear_cols)
-    if col_poloha and not faithful:            # částečné poloha → schématický režim, data se zahazují
-        miss = [c for c in gear_cols if c not in col_poloha]
-        print(f"⚠ poloha zadána jen u části hřídelí ({len(col_poloha)}/{len(gear_cols)}); "
-              f"věrný režim vypnut, kreslím schématicky. Chybí: {', '.join(map(str, miss))}",
-              file=sys.stderr)
-
     center = {}
-    if faithful:                                       # věrný režim — skutečné polohy
-        ratios = []
-        for z, d in meshes:
-            cz, cd = col_of(z), col_of(d)
-            if cz in col_poloha and cd in col_poloha and cz != cd:
-                (x1, y1), (x2, y2) = col_poloha[cz], col_poloha[cd]
-                dmm = math.hypot(x2 - x1, y2 - y1)
-                if dmm > 0:
-                    ratios.append((rad(z) + rad(d)) / dmm)   # px na mm
-        pxmm = median(ratios) or 1.0
-        for c in gear_cols:
-            x, y = col_poloha[c]
-            center[c] = (x * pxmm, y * pxmm)
-    else:                                              # schématický režim — BFS zigzag
+    if True:                                           # schématický režim — BFS zigzag
         ALT = math.radians(24)
         counter = 0
         placed = set()
@@ -139,19 +592,22 @@ def front(B):
     minx, miny = (min(xs), min(ys)) if xs else (0, 0)
     ox, oy = MARGIN - minx, TITLE_H + MARGIN - miny
     def pt(c): x, y = center[c]; return (round(x + ox, 1), round(y + oy, 1))
-    W = round(max((max(xs) - minx) + 2 * MARGIN if xs else 400, 600), 1)
-    H = round((max(ys) - miny) + TITLE_H + 2 * MARGIN + 30, 1) if ys else 300
-
-    out = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
-           f'font-family="Georgia,\'Times New Roman\',serif">']
-    A = out.append
-    A(f'<rect width="{W}" height="{H}" fill="{PAPER}"/>')
     h = doc.get("hlavicka", {})
-    A(f'<text x="{MARGIN}" y="40" font-size="17" fill="{INK}">{esc(h.get("nazev","Soukolí"))} '
-      f'<tspan font-size="12" fill="{THIN}">— čelní pohled</tspan></text>')
-    rezim = "věrný (depthing plán)" if faithful else "schématický (z počtu zubů)"
-    A(f'<text x="{MARGIN}" y="58" font-size="11" fill="{THIN}">kola = roztečné kružnice (⌀ ∝ zubům) · '
-      f'záběr = dotyk kružnic · režim: {rezim}</text>')
+    name = h.get("nazev", "Soukolí")
+    sub = ("kola = roztečné kružnice (⌀ ∝ zubům) · záběr = dotyk kružnic · režim: schématický (z počtu zubů)")
+    # legenda ústrojí se zalamuje; šířka plátna pojme i titulek a podtitul
+    W = round(max((max(xs) - minx) + 2 * MARGIN if xs else 400, 600,
+                  tw(name, 17) + tw("— čelní pohled", 12) + 2 * MARGIN + 12, tw(sub, 11) + 2 * MARGIN), 1)
+    its = [(15 + tw(ust_name.get(u, u), 10), u) for u in usts]
+    rows = legend_rows(its, MARGIN, W - 2 * MARGIN - 150)        # vpravo dole zůstává místo na razítko
+    H = round((max(ys) - miny) + TITLE_H + 2 * MARGIN + 30 + 17 * (len(rows) - 1), 1) if ys else 300
+
+    sh = Sheet()
+    sh.W = W
+    A = sh.draw
+    sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
+            raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
+    sh.text(MARGIN, 58, sub, 11, THIN)
 
     # spojnice středů (osa záběru)
     drawn = set()
@@ -196,29 +652,27 @@ def front(B):
         # popisek největšího kola (počet zubů) na horním okraji
         big = max(col_gears[c], key=lambda e: rad(e))
         if P[big].get("zuby"):
-            A(f'<text x="{cx}" y="{round(cy-rad(big)-4,1)}" font-size="11" fill="{color(big)}" '
-              f'text-anchor="middle">{P[big]["zuby"]}</text>')
+            rb = rad(big)
+            sh.put([(cx, cy - rb - 4, "middle"), (cx, cy + rb + 12, "middle"), (cx + rb + 4, cy + 4, "start"),
+                    (cx - rb - 4, cy + 4, "end")], P[big]["zuby"], 11, color(big))
         # menší soustředná kola: čísla u středu (stohovaná, ať se nepřekrývají)
         i = 0
         for e in col_gears[c]:
             if e is big or not P[e].get("zuby"):
                 continue
-            A(f'<text x="{cx+6}" y="{round(cy+3+i*11,1)}" font-size="9" fill="{color(e)}">{P[e]["zuby"]}</text>')
+            sh.text(cx + 6, cy + 3 + i * 11, P[e]["zuby"], 9, color(e))
             i += 1
         A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
 
-    # legenda ústrojí
-    ly = H - 16
-    lx = MARGIN
-    for u in usts:
-        A(f'<circle cx="{lx+5}" cy="{ly-4}" r="5" fill="none" stroke="{uclr[u]}" stroke-width="1.4"/>')
-        nm = esc(ust_name.get(u, u))
-        A(f'<text x="{lx+15}" y="{ly}" font-size="10" fill="{THIN}">{nm}</text>')
-        lx += 15 + 7 * len(nm) + 18
-    A(f'<text x="{W-MARGIN}" y="40" font-size="10" fill="{THIN}" text-anchor="end" '
-      f'font-style="italic">horonotace · vrstva E</text>')
-    A('</svg>')
-    return "\n".join(out)
+    # legenda ústrojí (zalomená do šířky) + razítko vpravo dole
+    ly = H - 16 - 17 * (len(rows) - 1)
+    for row in rows:
+        for x, (w_, u) in row:
+            A(f'<circle cx="{x+5}" cy="{ly-4}" r="5" fill="none" stroke="{uclr[u]}" stroke-width="1.4"/>')
+            sh.text(x + 15, ly, ust_name.get(u, u), 10, THIN)
+        ly += 17
+    sh.text(W - MARGIN, H - 16, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
+    return sh.svg(W, H, name)
 
 
 def main():
@@ -241,7 +695,11 @@ def main():
     with open(dst, "w", encoding="utf-8") as f:
         f.write(svg)
     nc = len([c for c in B["corder"] if B["col_gears"][c]])
-    print(f"→ {dst}  ({nc} hřídelí se soukolím)")
+    extra = ""
+    if getattr(plan, "report", None) and is_faithful(B):
+        nm, worst = plan.report
+        extra = f"; věrný režim: {nm} čelních záběrů, největší odchylka dotyku {worst:.2f} % osové vzdálenosti"
+    print(f"→ {dst}  ({nc} hřídelí se soukolím{extra})")
 
 
 if __name__ == "__main__":

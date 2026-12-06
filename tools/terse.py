@@ -11,6 +11,7 @@ qualifiers, and drops ids, notes, names, materials and positions.
     96/12      mesh (zaber), driver/driven — the classic train count
     -          same arbor (hridel)
     >> >       pohon / pohani          ~ ! #   tok / spousteni / blokuje
+    +          spojka (coupling, 0.2 draft)
     ( ... )    branch                  ^1      cross reference (label)
     @1         concentric axis (osa)   {1 h}   period
     J: B: Z:   going / striking / chiming train; lowercase label = komplikace
@@ -62,7 +63,7 @@ assert len(SYM2TYP) == len(SYMBOLS), "duplicate symbol"
 
 # vazba.typ <-> operator, in canonical order
 OPS = [("zaber", "/"), ("pohon", ">>"), ("pohani", ">"), ("tok", "~"),
-       ("spousteni", "!"), ("blokuje", "#")]
+       ("spousteni", "!"), ("blokuje", "#"), ("spojka", "+")]   # spojka: horonotace 0.2 (návrh)
 OP_OF = dict(OPS)
 TYP_OF_OP = {o: t for t, o in OPS}
 OP_ORDER = {t: i for i, (t, _) in enumerate(OPS)}
@@ -568,7 +569,7 @@ class _Parser:
         ops = []
         while True:
             self.ws()
-            m = self.take(r">>|[>/~!#-]")
+            m = self.take(r">>|[>/~!#+-]")
             if not m:
                 return ops
             ops.append(m.group(0))

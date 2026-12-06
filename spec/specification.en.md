@@ -174,9 +174,12 @@ yields a real seconds pendulum.
 ## 7. Dial view (layer D)
 
 The elevation shows the *mechanics*, not **how the indication looks from the front**.
-Layer D draws a schematic front view. So far it has two templates: **concentric scales**
-(rings of hours, minutes, calendar) and a **stereographic astrolabe** (astronomical
-clocks).
+Layer D draws a schematic front view. It has three templates: **concentric scales**
+(rings of hours, minutes, calendar), a **stereographic astrolabe** (astronomical
+clocks) and, since version 0.2 (draft), **rings from the model** — a dial described by
+the `prstence` field is drawn to scale from the rim to the centre. The dial's `sablona`
+field chooses the template; without it the template is guessed from the indication
+names.
 
 **Example — an imaginary Italian tower movement, concentric dial:**
 
@@ -217,7 +220,12 @@ Two modes:
   counts (constant module; separate movements, e.g. going and striking, are drawn one
   below the other),
 - **faithful (depthing plan)** — when each toothed arbor has a `poloha: [x, y]` field
-  (mm), it is drawn according to the actual measured positions.
+  (mm), it is drawn according to the actual measured positions and diameters
+  (`roztecny_prumer`, `vnejsi_prumer`; where missing, from the module of the movement).
+  The levels of the movement (between the plates × under the dial) get panels of their
+  own at the same scale; an arbor parallel to the plates is drawn edge-on, and ratchets,
+  pins and star wheels unlike meshing wheels. The renderer reports the largest deviation
+  of touching circles from the centre distance.
 
 **Example — a tower movement (going train above, striking train below):**
 
@@ -302,6 +310,45 @@ depend on the type (the model is extensible).
 | `spousteni` | the going train releases the striking; a lever frees a lever (let-off / actuation) | element/train → element/train |
 | `blokuje` | a member locks/blocks another (the striking-work lock, a pawl) | lever/wheel → train/element |
 | `pohani` | the train drives an indication element | element → hand/indication |
+| `spojka` **[0.2]** | a coupling without meshing (`druh`: `rohatka`, `treci`, `pevna`) | element → element |
+
+### 8.5a Additions in 0.2 (draft)
+
+Version **0.2 (draft)** only adds; every file valid for 0.1 stays valid and no existing
+field changes its meaning. A file that uses the new means states `horonotace: "0.2"`.
+The trigger was the table clock by Jakub Čech (1525,
+[examples/cech-1525.yaml](../examples/cech-1525.yaml)), which 0.1 could not describe
+without improvisation. For the vocabulary values see [slovnik-typu.md](slovnik-typu.md)
+(items marked **[0.2]**).
+
+| Where | Field / value | Meaning |
+|---|---|---|
+| `hlavicka` | `funkce: [slug, …]` | functions of the clock (e.g. `astronomicke`, `hodinovy-signal`) |
+| `konstrukce` | `pohled: zepredu \| zezadu` | the side the `poloha` plan is seen from (x right, y up, origin at the centre of the plates, mm) |
+| `ustroji` | `pohon: vlastni \| odvozeny` | a train without its own power (e.g. a signal driven by the going train) |
+| element | `zuby_nejistota` | ± on a tooth count |
+| element | `ozubeni: celni \| pricne \| korunove \| rohatkove \| koliky \| hvezdice` | kind of toothing; `rohatkove` = saw teeth that do not mesh |
+| element | `ulozeni: pevne \| treci \| volne` | how a wheel sits on its arbor (fixed, friction, loose) |
+| element | `roztecny_prumer`, `vnejsi_prumer`, `delka`, `zavity` (numbers, mm) | dimensions for faithful drawing |
+| element | `material`, `poloha: [x, y]` | material; position of an element off any arbor (hammer, bell) |
+| element | new types `struna-snekova`, `zarazka-natahu`, `koliky`, `hvezdice`; roles `pricne`, `vlozene` | fusee gut line, fusee stop, pins, star wheel, contrate and intermediate wheel |
+| indication | `cte: {stupnice, ukazatel}`, `nastaveni: rucni \| strojem`, `cil` | what an indication reads (scale on one carrier, pointer on another), how it is set, target period |
+| indication | `druh: aspekty` | aspect figure (trine, square, sextile, opposition) |
+| dial | `sablona: prstence \| astrolab \| koncentricky \| kalendar` | the model, not a guess from names, chooses the layer-D template |
+| dial | `prstence: [{druh, vnejsi, vnitrni, pohyb, …}]` | rings from the rim to the centre: hours, degrees, zodiac, inscriptions, lunation, aspects, disc, pointer, hand |
+| arbor | `smer: kolma \| rovnobezna`, `azimut`, `vyska` | an arbor parallel to the plates (e.g. of a crown wheel): direction in degrees from +x, height above the dial-side plate |
+| link | `typ: spojka` + `druh: rohatka \| treci \| pevna` | a coupling of two elements without meshing (ratchet and click, friction, fixed) |
+| link | `zaber` + `druh: krokovy` | stepped transmission (a pin advances a star wheel by one ray) |
+| link | `uhel`, `pres` | angle between the axes of a mesh (contrate wheel 90°); the flexible member the drive runs over (gut line, chain) |
+
+The renderers use the new data as follows: **C** draws a crown wheel as the escape wheel
+of a verge escapement with the verge and foliot, the motion work under the dial beyond the
+frame (the same arbor joined by a dashed line), a ring for a wheel held by friction and a
+dashed stepped transmission; **D** draws the `prstence` template from the list of rings,
+to scale, with a legend from the rim to the centre; **E** draws a faithful plan from the
+true diameters, the levels (between the plates × under the dial) in separate panels, an
+arbor parallel to the plates edge-on, and ratchets, pins and the star wheel unlike
+meshing wheels.
 
 ### 8.6 The complete controlled vocabulary
 

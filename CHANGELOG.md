@@ -13,6 +13,36 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **`tools/terse.py`** — referenční kanonizátor (A → B) a parser (B → A, výstup YAML),
   zkrácený tvar `--short` a kontrola tam a zpět `--check` nad všemi příklady.
 - Živý editor ukazuje pod modelem jeho zápis ve vrstvě B.
+- **Notace 0.2 (návrh)** — jen přidávací rozšíření; soubory `horonotace: "0.1"` platí
+  beze změny. Nové prostředky: `hlavicka.funkce`, `konstrukce.pohled`, `ustroji.pohon`,
+  u prvku `ozubeni`, `ulozeni`, `zuby_nejistota`, `roztecny_prumer`, `vnejsi_prumer`,
+  `delka`, `zavity`, `material`, `poloha`; u indikace `cte`, `nastaveni`, `cil`
+  a `druh: aspekty`; u ciferníku `sablona` a `prstence`; u hřídele `smer`, `azimut`,
+  `vyska`; vazba `spojka` (`rohatka` / `treci` / `pevna`), krokový `zaber`, `uhel`
+  a `pres`; typy `struna-snekova`, `zarazka-natahu`, `koliky`, `hvezdice` a role
+  `pricne`, `vlozene`. Popis ve [spec/specifikace.md](spec/specifikace.md) §8.5a,
+  [spec/specification.en.md](spec/specification.en.md) §8.5a,
+  [spec/horonotace-0.1.md](spec/horonotace-0.1.md) §2.5 a ve slovníku typů.
+- **Příklad `examples/cech-1525.yaml`** — stolní hodiny Jakuba Čecha (1525): vřetenový
+  krok s lihýřem, pero se šnekem a střívkovou strunou, hodinový signál a ciferník se
+  Sluncem, Měsícem, stářím Měsíce a aspekty; rendery C, D, E v `render/`.
+- **Vrstva D — šablona `prstence`**: ciferník popsaný seznamem prstenců se kreslí
+  v měřítku, s legendou od okraje ke středu a s odečtem stáří Měsíce.
+- **Vrstva E — věrný plán**: skutečné průměry kol, patra stroje v samostatných panelech,
+  hřídel rovnoběžná s deskami z boku, perovník a šnek se strunou, rohatky, kolíky
+  a hvězdice odlišené od kol v záběru; měřítko, obrys desky a kontrola dotyku záběrů.
+- **Vrstva B — operátor `+`** pro vazbu `spojka`.
+
+### Změněno
+- **Čitelnost renderů C, D, E (všechny příklady)**: texty se kreslí navrch s podkladem
+  v barvě papíru; popisky ústrojí nad elevací mají vlastní řádky a vyhýbají se popiskům
+  ukazatelů i svislicím trubek; značky a popisky pák, kladiv a zvonů se umisťují mimo kola,
+  záběry a jiné popisky; komplikace na straně ciferníku začínají až za rámem; titulek
+  a legenda čelního pohledu nepřetékají plátno; v astrolábu se nepřekrývá „crepusculum",
+  „nox" a „jarní bod". Rendery v `render/` jsou přegenerované.
+- **Vrstva C — vřetenový krok**: korunové kolo se kreslí jako krokové kolo se štítkem
+  „krok: vřetenový", u vřetena jsou palety a pod deskou lihýř (týká se i
+  `italske-vezni`).
 
 ### Opraveno
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už

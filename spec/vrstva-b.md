@@ -113,6 +113,7 @@ Operátor stojí mezi dvěma prvky a čte se zleva doprava.
 | `~` | tok (`tok`) | `&J~&astrolab` |
 | `!` | spouštění (`spousteni`) | `Vp!Zr` |
 | `#` | blokuje (`blokuje`) | `Za:pocitadlo#^3` |
+| `+` | spojka (`spojka`, horonotace 0.2 návrh) | `Sn+60.hlavni` šnek unáší hlavní kolo přes rohatku |
 
 Zápis záběru je zároveň **zlomek převodu**: `96/12` zrychluje osmkrát a celkový
 převod soukolí je součin zlomků po cestě.
@@ -204,7 +205,7 @@ návěští   = ("J" | "B" | "Z") [ číslo ] | slug-komplikace
 složka    = řetěz
 řetěz     = uzel { "(" vazba řetěz ")" } [ vazba řetěz ]
 vazba     = operátor { operátor }
-operátor  = "-" | "/" | ">>" | ">" | "~" | "!" | "#"
+operátor  = "-" | "/" | ">>" | ">" | "~" | "!" | "#" | "+"
 uzel      = prvek | "^" číslo | "&" návěští [ "." dílčí ]
 dílčí     = "pohon" | "krok" | "oscilator" | "ukazovaci"
 prvek     = jádro { upřesnění }
@@ -224,6 +225,13 @@ Při převodu A → B se ztrácí:
 - hlavička (citace), `id` prvků, hřídelí a ústrojí (kromě `id` komplikací),
 - `pozn`, `nazev`, `material`, `prumer`, `lano`, `otacky`, `pocet`, `poloha`,
   `umisteni`,
+- přírůstky horonotace 0.2 (návrh) kromě vazby `spojka`: `hlavicka.funkce`,
+  `konstrukce.pohled`, `ustroji.pohon`, `ozubeni`, `ulozeni`, `zuby_nejistota`,
+  rozměry (`roztecny_prumer`, `vnejsi_prumer`, `delka`, `zavity`), `cte`, `nastaveni`,
+  `cil`, `sablona` a `prstence` ciferníku, u hřídele `smer`, `azimut`, `vyska`, u vazby
+  `druh` (`spojka` i krokový `zaber`), `uhel` a `pres`. Nové typy prvků (`koliky`,
+  `hvezdice`, `struna-snekova`, `zarazka-natahu`) se píší výslovně jako `<slug>`;
+  vlastní značky zatím nemají.
 - pořadí prvků na hřídeli (`nese`).
 
 Při převodu B → A se model **normalizuje**:

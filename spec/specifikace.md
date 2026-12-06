@@ -156,8 +156,11 @@ stroj 19. století, ale převod jicího soukolí dává reálné vteřinové kyv
 ## 7. Pohled na ciferník (vrstva D)
 
 Elevace ukáže *mechaniku*, ne to, **jak indikace vypadá zepředu**. Vrstva D kreslí
-schématický čelní pohled. Zatím má dvě šablony: **soustředné stupnice** (prsteny hodin,
-minut, kalendáře) a **stereografický astroláb** (astronomické hodiny).
+schématický čelní pohled. Má tři šablony: **soustředné stupnice** (prsteny hodin,
+minut, kalendáře), **stereografický astroláb** (astronomické hodiny) a od verze 0.2
+(návrh) **prstence podle modelu** — ciferník popsaný polem `prstence` se kreslí v měřítku
+od okraje ke středu. Šablonu volí pole `sablona` ciferníku; bez něj se odhadne z názvů
+indikací.
 
 **Příklad — imaginární italský věžní stroj, koncentrický číselník:**
 
@@ -192,7 +195,11 @@ Dva režimy:
 - **schématický** (bez nových dat) — polohy hřídelí se dopočtou z počtů zubů (konstantní
   modul; samostatné stroje, např. jicí a bicí, se kreslí pod sebou),
 - **věrný (depthing plán)** — když každá ozubená hřídel má pole `poloha: [x, y]` (mm),
-  kreslí se podle skutečných změřených poloh.
+  kreslí se podle skutečných změřených poloh a průměrů (`roztecny_prumer`,
+  `vnejsi_prumer`; chybí-li, z modulu stroje). Patra stroje (mezi deskami × pod
+  ciferníkem) mají vlastní panel ve stejném měřítku; hřídel rovnoběžná s deskami se kreslí
+  z boku, rohatky, kolíky a hvězdice jinak než kola v záběru. Renderer vypíše největší
+  odchylku dotyku kružnic od osové vzdálenosti.
 
 **Příklad — věžní stroj (jicí soukolí nahoře, bicí dole):**
 
@@ -276,6 +283,43 @@ Vše hmotné je typovaný prvek. Společná pole `id`, `typ`; další pole závi
 | `spousteni` | jdoucí soukolí spouští bicí; páka uvolní páku (let-off / aktuace) | prvek/ústrojí → prvek/ústrojí |
 | `blokuje` | člen zamyká/blokuje druhý (zámek bicího stroje, západka) | páka/kolo → soukolí/prvek |
 | `pohani` | soukolí pohání ukazovací prvek | prvek → rucka/indikace |
+| `spojka` **[0.2]** | spojení bez záběru (`druh`: `rohatka`, `treci`, `pevna`) | prvek → prvek |
+
+### 8.5a Přírůstky 0.2 (návrh)
+
+Verze **0.2 (návrh)** jen přidává; každý soubor platný pro 0.1 zůstává platný a žádné
+existující pole nemění význam. Soubor, který nové prostředky používá, uvádí
+`horonotace: "0.2"`. Podnětem byl zápis stolních hodin Jakuba Čecha (1525,
+[examples/cech-1525.yaml](../examples/cech-1525.yaml)), který 0.1 neuměl zapsat bez
+improvizací. Hodnoty slovníku viz [slovnik-typu.md](slovnik-typu.md) (položky **[0.2]**).
+
+| Kde | Pole / hodnota | Význam |
+|---|---|---|
+| `hlavicka` | `funkce: [slug, …]` | funkce stroje (např. `astronomicke`, `hodinovy-signal`) |
+| `konstrukce` | `pohled: zepredu \| zezadu` | odkud se dívá plán `poloha` (osa x doprava, y nahoru, počátek ve středu desek, mm) |
+| `ustroji` | `pohon: vlastni \| odvozeny` | ústrojí bez vlastního pohonu (např. signál poháněný jicím soukolím) |
+| prvek | `zuby_nejistota` | ± u počtu zubů |
+| prvek | `ozubeni: celni \| pricne \| korunove \| rohatkove \| koliky \| hvezdice` | druh ozubení; `rohatkove` = pilové zuby, které nejsou v záběru |
+| prvek | `ulozeni: pevne \| treci \| volne` | jak kolo drží na hřídeli |
+| prvek | `roztecny_prumer`, `vnejsi_prumer`, `delka`, `zavity` (čísla, mm) | rozměry pro věrné kreslení |
+| prvek | `material`, `poloha: [x, y]` | materiál; poloha prvku mimo hřídel (kladivo, zvon) |
+| prvek | nové typy `struna-snekova`, `zarazka-natahu`, `koliky`, `hvezdice`; role `pricne`, `vlozene` | střívková struna šneku, zarážka natahování, kolíky, hvězdice, příčné a vložené kolo |
+| indikace | `cte: {stupnice, ukazatel}`, `nastaveni: rucni \| strojem`, `cil` | co indikace čte (stupnice na jednom nosiči, ukazatel na druhém), jak se staví, cílová perioda |
+| indikace | `druh: aspekty` | obrazec aspektů (trigon, kvadrát, sextil, opozice) |
+| ciferník | `sablona: prstence \| astrolab \| koncentricky \| kalendar` | šablonu vrstvy D určuje model, ne odhad z názvů |
+| ciferník | `prstence: [{druh, vnejsi, vnitrni, pohyb, …}]` | prstence od okraje ke středu: hodiny, stupně, zvěrokruh, nápisy, lunace, aspekty, kotouč, ukazatel, ručka |
+| hřídel | `smer: kolma \| rovnobezna`, `azimut`, `vyska` | hřídel rovnoběžná s deskami (např. korunového kola): směr ve stupních od +x, výška nad deskou u ciferníku |
+| vazba | `typ: spojka` + `druh: rohatka \| treci \| pevna` | spojení dvou prvků bez záběru (rohatka se západkou, tření, pevně) |
+| vazba | `zaber` + `druh: krokovy` | krokový převod (kolík posune hvězdici o jeden paprsek) |
+| vazba | `uhel`, `pres` | úhel os záběru (příčné kolo 90°); pružný člen, přes který vede pohon (struna, řetízek) |
+
+Renderery nové údaje využívají takto: **C** kreslí korunové kolo jako krokové kolo
+vřetenového kroku s vřetenem a lihýřem, ukazovací soukolí pod ciferníkem za rámem (táž
+hřídel je spojena čárkovaně), kroužek u kola drženého třením a čárkovaně krokový převod;
+**D** kreslí šablonu `prstence` podle seznamu prstenců v měřítku a s legendou od okraje ke
+středu; **E** kreslí věrný plán ze skutečných průměrů, patra (mezi deskami × pod
+ciferníkem) v samostatných panelech, hřídel rovnoběžnou s deskami z boku a rohatky, kolíky
+a hvězdici odlišně od kol v záběru.
 
 ### 8.6 Úplný řízený slovník
 

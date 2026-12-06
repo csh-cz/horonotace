@@ -8,6 +8,10 @@ Dietzschold 1905), aby se notace nemusela přepisovat při růstu.
 
 Slug = ASCII kebab-case (bez diakritiky). Český termín = preferovaný tvar z glosáře.
 
+Položky označené **[0.2]** patří k přírůstkům „0.2 (návrh)" — jsou jen přidávací,
+soubory `horonotace: "0.1"` zůstávají platné. Kde u nich není cizojazyčný termín ověřený
+v pramenech, stojí „k ověření".
+
 ## 1. Pohon (`pohon`, `pohon-b`, …)
 
 | `typ` | cs (glosář) | en | de | poznámka |
@@ -18,11 +22,26 @@ Slug = ASCII kebab-case (bez diakritiky). Český termín = preferovaný tvar z 
 | `perovnik` | perovník | mainspring barrel | Federhaus | var. *bubínek pérový* (Sušický) |
 | `snek` / `zavitek` | závitek / šnek | fusee | Schnecke | vyrovnává tah pera; POZOR: „šnek" = i šnekový převod (níže) |
 | `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette | |
+| `struna-snekova` **[0.2]** | střívková struna (šneku) | gut line | Darmsaite | ohebný člen starších strojů se šnekem; `material: "střívko"`. Hrana `pohon` ji uvádí polem `pres` |
 | `rohatka` | rohatka | ratchet wheel | Sperrad | s západkou drží nátah |
 | `zapadka` | západka | pawl / click | Sperrklinke | var. *základka* (Sušický) |
 | `klika` | natahovací klika | winding crank | Aufzugskurbel | klika na čtyřhranu, natahuje závaží |
 | `natahovaci-ctyrhran` | natahovací čtyřhran | winding square | Aufzugsvierkant | čtyřhran na natahovacím čepu |
 | `klicek` | natahovací klíček | winding key | Aufzugschlüssel | pružinové/menší stroje |
+| `zarazka-natahu` **[0.2]** | zarážka nátahu | fusee stop (stop-work) | k ověření | páka s hákem u šneku: po posledním závitu ji struna zvedne a zastaví natahování; hrana `blokuje` → šnek |
+
+**Rohatka** [0.2]: `zuby` u `typ: rohatka` je počet zubů rohatky — rohatka se nikdy
+nekreslí jako kolo v záběru (ozubení `rohatkove`, viz §2). Nejistý počet zapisuje
+`zuby: 25` + `zuby_nejistota: 1` (= 25 ± 1).
+
+**Spojka** [0.2]: souosé spojení, které přenáší sílu, zapisuje hrana `typ: spojka`
+s polem `druh`:
+
+| `druh` | cs | poznámka |
+|---|---|---|
+| `rohatka` | jednosměrná spojka (rohatka se západkou) | šnek → hlavní kolo: při chodu unáší, při natahování přeskakuje |
+| `treci` | třecí spojka | lze prokluzovat (nastavování); u jednoho prvku stačí `ulozeni: treci` |
+| `pevna` | pevné spojení | dva souosé prvky na různých hřídelích spojené napevno |
 
 Natahování: v elevaci se na hnacím (natahovacím) čepu kreslí čtyřhran + klika
 a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `klika`.
@@ -47,6 +66,38 @@ a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `
 | `pastorek` | pastorek | pinion | Trieb | `zuby` = počet ceví/listů |
 | `cevkovy-pastorek` | cévkový pastorek | lantern pinion | Laternengetriebe | tradiční u věžních |
 
+**Další role a typy [0.2]:**
+
+| slug | cs | en | de | poznámka |
+|---|---|---|---|---|
+| `role: pricne` | příčné (kontrátní) kolo | contrate wheel | k ověření (něm. *Kronrad* značí i korunové kolo) | zuby kolmo k rovině kola, záběr s pastorkem na kolmé ose; k tomu `ozubeni: pricne` a u hrany `zaber` pole `uhel: 90` |
+| `role: vlozene` | vložené kolo | idle wheel | k ověření | mění jen směr otáčení / překlenuje vzdálenost, převod nemění |
+| `typ: koliky` | kolíky (na čele kola) | pins | Stifte | `zuby` = počet kolíků; pohánějí hvězdici nebo zvedají kladivo |
+| `typ: hvezdice` | hvězdice | star wheel | Sternrad | `zuby` = počet paprsků; posouvá se krokově |
+
+**Druh ozubení — `ozubeni` [0.2].** Pole `zuby` je počet členů ozubení; o jaké ozubení
+jde, říká `ozubeni`. Bez pole platí `celni`, u typů `rohatka`, `koliky`, `hvezdice`
+a `korunove-kolo` se druh odvodí z typu.
+
+| `ozubeni` | cs | kreslí se jako kolo v záběru |
+|---|---|---|
+| `celni` | čelní ozubení na obvodu (výchozí) | ano |
+| `pricne` | příčné ozubení (zuby kolmo k rovině kola) | ano, s osou pastorku kolmo |
+| `korunove` | pilové zuby korunového kola | ne — krokové kolo |
+| `rohatkove` | pilové zuby rohatky | ne |
+| `koliky` | kolíky | ne — krokový převod |
+| `hvezdice` | paprsky hvězdice | ne — krokový převod |
+
+Krokový převod (kolík → hvězdice) je hrana `zaber` s `druh: krokovy`: převodový poměr
+se počítá stejně (počet kolíků : počet paprsků), pohyb ale není plynulý.
+
+**Uložení na hřídeli — `ulozeni` [0.2]:** `pevne` (výchozí) · `treci` (drží třením,
+dá se pootočit — hodinové kolo při stavění ručky) · `volne` (otáčí se na hřídeli volně).
+
+**Rozměry [0.2]:** `roztecny_prumer`, `vnejsi_prumer` a `delka` jsou čísla v mm
+(dosavadní `prumer` zůstává volný text). Čelní pohled (vrstva E) kreslí kola podle
+`roztecny_prumer`; kde chybí, dopočte průměr z počtu zubů a modulu záběru.
+
 **Role indikačních / astronomických kol** (u orlojů a astronomických strojů; `role` je
 volný string, tabulka pojmenovává doložené hodnoty):
 
@@ -58,6 +109,9 @@ volný string, tabulka pojmenovává doložené hodnoty):
 | `venec` | věnec (vnitřní ozubení) | prstencové kolo, např. koule fáze Měsíce |
 | `kalendar` | kalendářní kolo | 1 ot./rok (365/366) |
 | `hvezdny` / `slunecni` / `mesicni` | (siderický / solární / lunární běh) | rozlišení period souosých kol astrolábu (365/366/379) |
+
+Role `slunce` a `mesic` říkají, čí ukazatel kolo nese; periodu udává `hridel.perioda`
+(u astrolábu 24 h, u ukazatele Slunce ve zvěrokruhu rok).
 
 ## 3. Krok (`krok`) — `druh:`
 
@@ -82,6 +136,8 @@ Z glosáře:
 Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsrad),
 `korunove-kolo` (crown / Kronrad — vřetenový krok s lihýřem), `kolickove-kolo`
 (pin / Stiftenrad — Amant), `cylindrove-kolo` (cylinder / Zylinderrad).
+[0.2] Hřídel korunového kola, která leží rovnoběžně s deskami, se zapisuje
+`hridel.smer: rovnobezna` (+ `azimut`, `vyska`).
 **Typy kotev / zachycujících členů**: `kotva` (vratná / recoil), `kotva-grahamova`
 (klidová / deadbeat), `vreteno` (verge / Spindel), `kotva-pakova` (páková / lever),
 `paleta-kolikova` (pin pallet / Amant), `cylindr` (cylinder), `detent` (chronometr),
@@ -132,7 +188,39 @@ páka), `blokuje` (zámek — závěrná páka / početník blokuje bicí soukol
 
 Hodnoty `indikace.druh` (řízené, rozšiřitelné): `kalendar`, `lunace`, `faze-mesice`,
 `astrolab`, `tellurium`, `planetarium`, `equation` (rovnice času), `zverokruh`,
-`staroceske-hodiny`, `italske-hodiny`, `francouzske-hodiny`, `automat` (pohyblivé figury).
+`staroceske-hodiny`, `italske-hodiny`, `francouzske-hodiny`, `automat` (pohyblivé figury),
+**[0.2]** `aspekty` (obrazec aspektů: trojúhelník, čtverec, šesticípá hvězda). `lunace`
+je stáří Měsíce (dny od novu), `faze-mesice` jeho zobrazená fáze.
+
+**Pole indikace [0.2]:**
+
+| pole | význam |
+|---|---|
+| `cte: { stupnice, ukazatel }` | rozdílová indikace — údaj dává vzájemná poloha dvou pohyblivých prvků (stáří Měsíce: stupnice na slunečním kotouči, čte ukazatel Měsíce) |
+| `nastaveni: rucni` | indikace se staví jen rukou a se strojem není spojena (bez hrany `pohani`); výchozí je `strojem` |
+| `cil` | skutečná perioda, kterou má indikace napodobit (např. `"29,5306 d (synodický měsíc)"`) — k porovnání s periodou ze soukolí |
+
+**Popis ciferníku [0.2]** — u `typ: cifernik`: `sablona` (`prstence` · `astrolab` ·
+`koncentricky` · `kalendar`) výslovně volí šablonu vrstvy D; `prstence` popisuje ciferník
+jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstence[].druh`:
+
+| `druh` | cs | hlavní pole |
+|---|---|---|
+| `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `znacky`, `hmatniky` |
+| `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních) |
+| `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |
+| `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč) |
+| `lunace` | stupnice stáří Měsíce 1–29½ | `nosic` |
+| `aspekty` | obrazec aspektů | `nosic` |
+| `kotouc` | hladký kotouč | `nosic` |
+| `ukazatel` | ukazatel nesený kotoučem | `prvek`, `delka`, `znak` (`slunce` · `mesic`) |
+| `rucka` | ručka | `prvek`, `delka` |
+
+Společná pole: `vnejsi`, `vnitrni` (průměry v mm), `pohyb` (`pevny` · `otocny` = stavěný
+rukou · `hnany` = poháněný strojem), `nosic` (id ručky/ukazatele, se kterým se prstenec
+otáčí), `prvek` (id prvku modelu, který prstenec zobrazuje). Znamení mají slugy `beran`,
+`byk`, `blizenci`, `rak`, `lev`, `panna`, `vahy`, `stir`, `strelec`, `kozoroh`, `vodnar`,
+`ryby`.
 
 ## 7. Konstrukce (`stroj.konstrukce.typ`)
 
@@ -141,6 +229,21 @@ Hodnoty `indikace.druh` (řízené, rozšiřitelné): `kalendar`, `lunace`, `faz
 | `desky` | plotny / desky | plates | Platinen |
 | `klecovy-ram` | klecový rám | birdcage / posted frame | Vogelkäfig-Gestell |
 | `flatbed-ram` | flatbed rám | flatbed frame | Flachbett-Gestell |
+
+**Souřadnice a směr os [0.2].** `hridel.poloha` (a `prvek.poloha` u prvků mimo hřídel)
+je `[x, y]` v mm: počátek ve středu desky, x doprava, y nahoru. Stranu, ze které se
+na desku díváme, udává `konstrukce.pohled`: `zepredu` = od ciferníku (výchozí), `zezadu`
+= od zadní desky / víka. Z druhé strany je obraz zrcadlový. Hřídel má `smer: kolma`
+(výchozí) nebo `rovnobezna` s deskami; u rovnoběžné udává `azimut` směr osy v rovině
+desky (stupně od +x proti směru hodinových ruček) a `vyska` výšku osy nad deskou
+u ciferníku v mm.
+
+## 8. Hlavička a ústrojí [0.2]
+
+| pole | hodnoty | význam |
+|---|---|---|
+| `hlavicka.funkce` | seznam slugů, např. `astronomicke`, `bici`, `budik`, `kalendarni` | co stroj umí; `hlavicka.typ` dál říká provedení (stolní, věžní…) |
+| `ustroji.pohon` | `vlastni` (výchozí) · `odvozeny` | `odvozeny` = ústrojí nemá vlastní pohon a bere sílu z jiného (hodinový signál z jicího soukolí) |
 
 ## Zdroj a údržba
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://csh.cz/horonotace/schema/0.1",
   "title": "Horonotace",
-  "description": "Strukturní model hodinového stroje (vrstva A). Verze 0.1. — Structured model of a clock movement (layer A). Version 0.1.",
+  "description": "Strukturní model hodinového stroje (vrstva A). Verze 0.1 s přírůstky 0.2 (návrh); přírůstky jsou jen přidávací, soubory 0.1 zůstávají platné. — Structured model of a clock movement (layer A). Version 0.1 with the 0.2 (draft) additions; the additions are purely additive, 0.1 files remain valid.",
   "type": "object",
   "required": ["horonotace", "stroj"],
   "additionalProperties": false,
@@ -10,7 +10,7 @@
     "horonotace": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
-      "description": "Verze formátu, např. \"0.1\". — Format version, e.g. \"0.1\"."
+      "description": "Verze formátu, např. \"0.1\"; soubor, který používá přírůstky 0.2 (návrh), uvádí \"0.2\". — Format version, e.g. \"0.1\"; a file that uses the 0.2 (draft) additions states \"0.2\"."
     },
     "hlavicka": { "$ref": "#/$defs/hlavicka" },
     "stroj": { "$ref": "#/$defs/stroj" },
@@ -32,6 +32,13 @@
         "typ": {
           "type": "string",
           "enum": ["vezni", "stolni", "nastenne", "skrinove", "astronomicke", "orloj", "jine"]
+        },
+        "funkce": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "uniqueItems": true,
+          "description": "[0.2 návrh] Funkce stroje nezávisle na provedení (pole `typ` říká, JAK hodiny vypadají: stolní, věžní…; `funkce` říká, CO umějí). Např. [astronomicke, bici]. — [0.2 draft] What the movement does, independent of its form (`typ` says what the clock looks like: table, tower…; `funkce` says what it can do). E.g. [astronomicke, bici].",
+          "examples": [["astronomicke"], ["bici", "kalendarni"], ["budik"]]
         },
         "inv": { "type": "string" },
         "sbirka": { "type": "string" },
@@ -61,6 +68,11 @@
           "description": "Nosná konstrukce. desky = plotny/Platine (interiérové/astronomické, Oechslinova elevace); klecovy-ram = birdcage (věžní); flatbed-ram = horizontální litinový rám (věžní). — Supporting construction: desky = plates/Platine (interior/astronomical, Oechslin elevation); klecovy-ram = birdcage (tower); flatbed-ram = horizontal cast-iron frame (tower)."
         },
         "material": { "type": "string" },
+        "pohled": {
+          "type": "string",
+          "enum": ["zepredu", "zezadu"],
+          "description": "[0.2 návrh] Strana, ze které jsou zapsané souřadnice `poloha`: zepredu = pohled od ciferníku (default); zezadu = pohled od zadní desky / víka (strana stroje). Osy: x doprava, y nahoru, počátek ve středu desky, jednotka mm. Z druhé strany je obraz zrcadlový podle svislé osy. — [0.2 draft] The side from which the `poloha` coordinates are given: zepredu = seen from the dial (default); zezadu = seen from the back plate / lid (movement side). Axes: x to the right, y up, origin at the centre of the plate, unit mm. Seen from the other side the image is mirrored about the vertical axis."
+        },
         "pozn": { "type": "string" }
       }
     },
@@ -82,6 +94,11 @@
           "enum": ["ram", "cifernik"],
           "description": "Kde ústrojí sedí. ram = uvnitř nosné konstrukce (default); cifernik = samostatná sestava na straně ukazatele, mimo rám. — Where the assembly sits: ram = inside the supporting construction (default); cifernik = separate assembly on the dial side, outside the frame."
         },
+        "pohon": {
+          "type": "string",
+          "enum": ["vlastni", "odvozeny"],
+          "description": "[0.2 návrh] Odkud ústrojí bere sílu: vlastni = má vlastní pohon (závaží, pero; default); odvozeny = bez vlastního pohonu, bere sílu z jiného ústrojí (např. hodinový signál poháněný z jicího soukolí). — [0.2 draft] Where the assembly takes its power from: vlastni = it has its own drive (weight, spring; default); odvozeny = no drive of its own, power is taken from another assembly (e.g. an hour signal driven from the going train)."
+        },
         "nazev": { "type": "string" },
         "pozn": { "type": "string" }
       }
@@ -96,8 +113,8 @@
           "type": "string",
           "description": "Typ prvku ze slovníku (rozšiřitelný). Viz spec §2.2. — Element type from the vocabulary (extensible). See spec §2.2.",
           "examples": [
-            "zavazi", "buben", "pero", "perovnik", "snek", "retizek-snekovy", "rohatka", "zapadka",
-            "kolo", "pastorek", "cevkovy-pastorek",
+            "zavazi", "buben", "pero", "perovnik", "snek", "retizek-snekovy", "struna-snekova", "rohatka", "zapadka", "zarazka-natahu",
+            "kolo", "pastorek", "cevkovy-pastorek", "koliky", "hvezdice",
             "krok", "krokove-kolo", "kotva", "paleta",
             "kyvadlo", "lihyr", "foliot", "setrvacka", "vlasek",
             "zaverka", "pocitadlo", "pocetnik", "stupnice", "srdcovka", "posuvka", "vypousteci-kolo", "vetrnik", "kladivko", "cimbal", "zvon",
@@ -106,13 +123,109 @@
         },
         "role": { "type": "string", "description": "Funkční role, např. hlavni|minutove|kolickove. — Functional role, e.g. hlavni|minutove|kolickove." },
         "ustroji": { "$ref": "#/$defs/id", "description": "ID bloku úrovně 1, kam prvek patří. — ID of the level-1 block the element belongs to." },
-        "zuby": { "type": "integer", "minimum": 1, "description": "Počet zubů kola / ceví pastorku. — Number of teeth (wheel) / leaves (pinion)." },
+        "zuby": { "type": "integer", "minimum": 1, "description": "Počet zubů kola / ceví pastorku; obecně počet členů ozubení (zubů rohatky, kolíků, paprsků hvězdice) — o jaké ozubení jde, říká `ozubeni`. — Number of teeth (wheel) / leaves (pinion); in general the number of members of the toothing (ratchet teeth, pins, rays of a star) — `ozubeni` says which kind." },
+        "zuby_nejistota": { "type": "integer", "minimum": 1, "description": "[0.2 návrh] Nejistota počtu zubů: `zuby: 25` a `zuby_nejistota: 1` znamená 25 ± 1 (nespočítáno, odhad z kresby nebo fotografie). — [0.2 draft] Uncertainty of the tooth count: `zuby: 25` with `zuby_nejistota: 1` means 25 ± 1 (not counted; estimated from a drawing or photograph)." },
+        "ozubeni": {
+          "type": "string",
+          "enum": ["celni", "pricne", "korunove", "rohatkove", "koliky", "hvezdice"],
+          "description": "[0.2 návrh] Druh ozubení. celni = čelní ozubení na obvodu (default); pricne = zuby kolmo k rovině kola (příčné/kontrátní kolo), záběr s pastorkem na ose kolmé; korunove = pilové zuby korunového (krokového) kola; rohatkove = pilové zuby rohatky (nezabírají s jiným kolem); koliky = kolíky na čele kola; hvezdice = paprsky hvězdice (krokový převod). Kreslení: jako kola v záběru se kreslí jen celni a pricne. — [0.2 draft] Kind of toothing. celni = spur teeth on the rim (default); pricne = teeth perpendicular to the plane of the wheel (contrate wheel), meshing with a pinion on a perpendicular axis; korunove = saw teeth of a crown (escape) wheel; rohatkove = ratchet teeth (not meshing with another wheel); koliky = pins on the face of a wheel; hvezdice = rays of a star wheel (intermittent transmission). Drawing: only celni and pricne are drawn as meshing wheels."
+        },
+        "ulozeni": {
+          "type": "string",
+          "enum": ["pevne", "treci", "volne"],
+          "description": "[0.2 návrh] Jak prvek sedí na své hřídeli: pevne = pevně (default); treci = drží třením (třecí spojka — lze jím pootočit a nastavit ho); volne = otáčí se na hřídeli volně. — [0.2 draft] How the element sits on its arbor: pevne = fixed (default); treci = held by friction (friction clutch — it can be turned and set); volne = turns freely on the arbor."
+        },
+        "roztecny_prumer": { "type": "number", "exclusiveMinimum": 0, "description": "[0.2 návrh] Roztečný průměr v mm (číslo). Čelní pohled (vrstva E) ho použije místo průměru dopočteného z počtu zubů. — [0.2 draft] Pitch diameter in mm (a number). The front view (layer E) uses it instead of a diameter derived from the tooth count." },
+        "vnejsi_prumer": { "type": "number", "exclusiveMinimum": 0, "description": "[0.2 návrh] Vnější (hlavový) průměr v mm (číslo) — pro prvky bez roztečné kružnice (rohatka, hvězdice, perovník, kotouč) nebo jako doplněk. — [0.2 draft] Outside (tip) diameter in mm (a number) — for elements without a pitch circle (ratchet, star, barrel, disc) or as a complement." },
+        "delka": { "type": "number", "exclusiveMinimum": 0, "description": "[0.2 návrh] Délka v mm (číslo), např. ručky od středu ke špičce. — [0.2 draft] Length in mm (a number), e.g. of a hand from centre to tip." },
+        "zavity": { "type": "number", "exclusiveMinimum": 0, "description": "[0.2 návrh] Počet závitů (pera, drážky šneku). — [0.2 draft] Number of turns (of a spring, of the fusee groove)." },
+        "material": { "type": "string", "description": "[0.2 návrh] Materiál, např. \"mosaz\", \"střívko\". — [0.2 draft] Material, e.g. \"mosaz\" (brass), \"střívko\" (gut)." },
         "prumer": { "type": "string", "description": "Průměr (např. lanového bubnu), např. \"180 mm\". — Diameter (e.g. of a cable drum), e.g. \"180 mm\"." },
         "otacky": { "type": "number", "description": "Počet otáček (např. návinů lana na bubnu) za celý chod. — Number of turns (e.g. rope windings on the drum) over the full run." },
         "lano": { "type": "string", "description": "Druh tažného prvku: lano / řetízek / ocelové lano. — Type of pulling element: rope / chain / steel cable." },
         "druh": { "type": "string", "description": "Poddruh, např. krok druh=kotvovy. — Subtype, e.g. krok druh=kotvovy (anchor escapement)." },
         "ukazuje": { "type": "string", "description": "Co ručka/indikace ukazuje. — What the hand/indication shows." },
         "pocet": { "type": "integer", "minimum": 1, "description": "Počet (cimbálů, zvonů…). — Count (bells, gongs…)." },
+        "poloha": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[0.2 návrh] Poloha prvku, který nesedí na hřídeli (čep kladívka, zvon, zarážka), [x, y] v mm ve stejné soustavě jako `hridel.poloha`. — [0.2 draft] Position of an element that does not sit on an arbor (hammer pivot, bell, stop), [x, y] in mm in the same coordinate system as `hridel.poloha`."
+        },
+        "cte": {
+          "type": "object",
+          "required": ["stupnice", "ukazatel"],
+          "additionalProperties": false,
+          "properties": {
+            "stupnice": { "$ref": "#/$defs/id", "description": "Prvek, který nese stupnici. — The element that carries the scale." },
+            "ukazatel": { "$ref": "#/$defs/id", "description": "Prvek, který stupnici čte. — The element that reads the scale." }
+          },
+          "description": "[0.2 návrh] Rozdílová indikace: údaj vzniká vzájemnou polohou dvou pohyblivých prvků (např. stáří Měsíce = stupnice na slunečním kotouči, čtená ukazatelem Měsíce). Nahrazuje dvojici hran `pohani`. — [0.2 draft] Differential indication: the reading results from the mutual position of two moving elements (e.g. the age of the Moon = a scale on the Sun disc read by the Moon pointer). It replaces a pair of `pohani` edges."
+        },
+        "nastaveni": {
+          "type": "string",
+          "enum": ["rucni", "strojem"],
+          "description": "[0.2 návrh] Čím se indikace staví: strojem = pohání ji stroj (default); rucni = jen rukou, se strojem není spojena (nemá hranu `pohani`). — [0.2 draft] How the indication is set: strojem = driven by the movement (default); rucni = by hand only, not connected to the movement (it has no `pohani` edge)."
+        },
+        "cil": { "type": "string", "description": "[0.2 návrh] Skutečná (astronomická) perioda, kterou má indikace napodobit, např. \"29,5306 d (synodický měsíc)\" — k porovnání s periodou spočtenou ze soukolí. — [0.2 draft] The true (astronomical) period the indication is meant to reproduce, e.g. \"29,5306 d (synodic month)\" — for comparison with the period computed from the train." },
+        "sablona": {
+          "type": "string",
+          "enum": ["prstence", "astrolab", "koncentricky", "kalendar"],
+          "description": "[0.2 návrh] Jen u `typ: cifernik` — výslovná volba šablony pohledu na ciferník (vrstva D): prstence = soustředné prstence popsané polem `prstence`; astrolab = astroláb se stereografickou projekcí; koncentricky = soustředné ručky; kalendar = kalendářní deska. Bez pole volí renderer šablonu odhadem z indikací. — [0.2 draft] Only for `typ: cifernik` — explicit choice of the dial-view template (layer D): prstence = concentric rings described by `prstence`; astrolab = astrolabe with stereographic projection; koncentricky = concentric hands; kalendar = calendar plate. Without the field the renderer guesses the template from the indications."
+        },
+        "prstence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/prstenec" },
+          "minItems": 1,
+          "description": "[0.2 návrh] Jen u `typ: cifernik` — popis ciferníku jako soustředných prstenců a kotoučů, v pořadí od okraje ke středu. — [0.2 draft] Only for `typ: cifernik` — the dial described as concentric rings and discs, ordered from the rim to the centre."
+        },
+        "pozn": { "type": "string" }
+      }
+    },
+    "prstenec": {
+      "type": "object",
+      "required": ["druh"],
+      "additionalProperties": true,
+      "description": "[0.2 návrh] Jeden prstenec, kotouč nebo ukazatel ciferníku. — [0.2 draft] One ring, disc or pointer of the dial.",
+      "properties": {
+        "druh": {
+          "type": "string",
+          "enum": ["hodiny", "stupne", "zverokruh", "napis", "lunace", "aspekty", "kotouc", "ukazatel", "rucka"],
+          "description": "Co prstenec nese: hodiny = hodinové číslice; stupne = dělení zvěrokruhu po stupních; zverokruh = pás znamení; napis = nápisy (po znameních nebo volné); lunace = stupnice stáří Měsíce 1–29½; aspekty = obrazec aspektů; kotouc = hladký kotouč; ukazatel = ukazatel nesený kotoučem; rucka = ručka. — What the ring carries: hodiny = hour numerals; stupne = degree divisions of the zodiac; zverokruh = band of signs; napis = inscriptions (per sign or free); lunace = scale of the age of the Moon 1–29½; aspekty = aspect figure; kotouc = plain disc; ukazatel = pointer carried by a disc; rucka = hand."
+        },
+        "prvek": { "$ref": "#/$defs/id", "description": "ID prvku modelu (indikace, ručky), který prstenec zobrazuje. — ID of the model element (indication, hand) this ring depicts." },
+        "vnejsi": { "type": "number", "exclusiveMinimum": 0, "description": "Vnější průměr v mm. — Outer diameter in mm." },
+        "vnitrni": { "type": "number", "minimum": 0, "description": "Vnitřní průměr v mm (kotouč: vynechat). — Inner diameter in mm (omit for a disc)." },
+        "delka": { "type": "number", "exclusiveMinimum": 0, "description": "Ukazatel/ručka: délka od středu ke špičce v mm. — Pointer/hand: length from the centre to the tip in mm." },
+        "pohyb": {
+          "type": "string",
+          "enum": ["pevny", "otocny", "hnany"],
+          "description": "pevny = nehybný (default); otocny = otočný, stavěný rukou; hnany = poháněný strojem (otáčí se s prvkem v poli `nosic`). — pevny = fixed (default); otocny = rotatable, set by hand; hnany = driven by the movement (turns with the element given in `nosic`)."
+        },
+        "nosic": { "$ref": "#/$defs/id", "description": "ID ručky/ukazatele, se kterým se prstenec otáčí (prstence se stejným nosičem tvoří jeden kotouč). — ID of the hand/pointer the ring turns with (rings with the same carrier form one disc)." },
+        "cislice": { "type": "string", "enum": ["rimske", "arabske"], "description": "Druh číslic. — Kind of numerals." },
+        "pocet": { "type": "integer", "minimum": 1, "description": "Počet dílků jedné řady (12, 24…). — Number of divisions in one series (12, 24…)." },
+        "opakovani": { "type": "integer", "minimum": 1, "description": "Kolikrát se řada po obvodu opakuje (2 = I–XII dvakrát). — How many times the series repeats around the circle (2 = I–XII twice)." },
+        "deleni": { "type": "number", "exclusiveMinimum": 0, "description": "Krok dělení ve stupních zvěrokruhu (např. 5). — Division step in degrees of the zodiac (e.g. 5)." },
+        "nahore": { "type": "string", "description": "Co leží nahoře (na 12 hodinách): číslo řady (\"12\") nebo u zvěrokruhu znamení, které tam ZAČÍNÁ ve směru `smer` (např. \"rak\" = nahoře je hranice Blíženci/Rak). — What lies at the top (12 o'clock): a number of the series (\"12\") or, for the zodiac, the sign that BEGINS there in the direction `smer` (e.g. \"rak\" = the Gemini/Cancer boundary is at the top)." },
+        "smer": { "type": "string", "enum": ["po-smeru", "proti-smeru"], "description": "Směr, kterým řada roste při pohledu na ciferník (default po-smeru hodinových ruček). — Direction in which the series increases seen from the dial (default po-smeru = clockwise)." },
+        "texty": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Nápisy: klíč = znamení (slug) nebo volný klíč, hodnota = text. — Inscriptions: key = sign (slug) or a free key, value = text." },
+        "znacky": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["u", "druh"],
+            "additionalProperties": true,
+            "properties": {
+              "u": { "type": "number", "description": "U kterého čísla řady značka je. — At which number of the series the mark sits." },
+              "druh": { "type": "string", "description": "Druh značky, např. ukazatel, knoflik, dvojity-knoflik. — Kind of mark, e.g. ukazatel (pointer), knoflik (knob), dvojity-knoflik (double knob)." }
+            }
+          },
+          "description": "Zvláštní značky na prstenci. — Special marks on the ring."
+        },
+        "znak": { "type": "string", "enum": ["slunce", "mesic"], "description": "Ukazatel: značka, kterou nese (tvář Slunce, srpek Měsíce). — Pointer: the emblem it carries (Sun face, Moon crescent)." },
+        "hmatniky": { "type": "boolean", "description": "U každého čísla hmatový knoflík (čtení po hmatu). — A touch knob at every numeral (reading by touch)." },
         "pozn": { "type": "string" }
       }
     },
@@ -135,8 +248,15 @@
           "items": { "type": "number" },
           "minItems": 2,
           "maxItems": 2,
-          "description": "Skutečná poloha hřídele v plotně/rámu [x, y] v mm (volitelně). Použije ji čelní pohled (vrstva E) pro věrný depthing plán; bez ní se polohy dopočtou schématicky z počtů zubů. — Used by the front view (layer E) for a faithful depthing plan; without it, positions are derived schematically from tooth counts."
+          "description": "Skutečná poloha hřídele v plotně/rámu [x, y] v mm (volitelně). Použije ji čelní pohled (vrstva E) pro věrný depthing plán; bez ní se polohy dopočtou schématicky z počtů zubů. [0.2 návrh] Osy: x doprava, y nahoru, počátek ve středu desky; stranu pohledu udává `konstrukce.pohled`. U hřídele rovnoběžné s deskami (`smer: rovnobezna`) je to průmět středu neseného kola. — Used by the front view (layer E) for a faithful depthing plan; without it, positions are derived schematically from tooth counts. [0.2 draft] Axes: x to the right, y up, origin at the centre of the plate; the viewing side is given by `konstrukce.pohled`. For an arbor parallel to the plates (`smer: rovnobezna`) it is the projection of the centre of the wheel it carries."
         },
+        "smer": {
+          "type": "string",
+          "enum": ["kolma", "rovnobezna"],
+          "description": "[0.2 návrh] Směr osy vůči deskám/rámu: kolma = kolmo k deskám (default); rovnobezna = rovnoběžně s deskami (např. hřídel korunového kola vřetenového kroku). — [0.2 draft] Direction of the axis relative to the plates/frame: kolma = perpendicular to the plates (default); rovnobezna = parallel to the plates (e.g. the crown-wheel arbor of a verge escapement)."
+        },
+        "azimut": { "type": "number", "description": "[0.2 návrh] U `smer: rovnobezna`: směr osy v rovině desky ve stupních, od osy +x proti směru hodinových ruček (0 = vodorovně, 90 = svisle). — [0.2 draft] For `smer: rovnobezna`: direction of the axis in the plane of the plate in degrees, from the +x axis counter-clockwise (0 = horizontal, 90 = vertical)." },
+        "vyska": { "type": "number", "description": "[0.2 návrh] U `smer: rovnobezna`: výška osy v mm nad vnitřní plochou desky u ciferníku. — [0.2 draft] For `smer: rovnobezna`: height of the axis in mm above the inner face of the dial-side plate." },
         "pozn": { "type": "string" }
       }
     },
@@ -147,11 +267,18 @@
       "properties": {
         "typ": {
           "type": "string",
-          "enum": ["pohon", "zaber", "tok", "spousteni", "pohani", "blokuje"],
-          "description": "Hrana. blokuje = jeden člen zamyká/blokuje druhý (zámek bicího stroje, západka). — Edge. blokuje = one member locks/blocks another (striking-train lock, click)."
+          "enum": ["pohon", "zaber", "tok", "spousteni", "pohani", "blokuje", "spojka"],
+          "description": "Hrana. blokuje = jeden člen zamyká/blokuje druhý (zámek bicího stroje, západka). [0.2 návrh] spojka = souosé spojení dvou prvků, které přenáší sílu (šnek → hlavní kolo přes rohatku a západku); druh spojky je v poli `druh`. — Edge. blokuje = one member locks/blocks another (striking-train lock, click). [0.2 draft] spojka = a coaxial coupling of two elements that transmits power (fusee → great wheel through ratchet and click); the kind of coupling is given in `druh`."
         },
         "z": { "$ref": "#/$defs/id" },
         "do": { "$ref": "#/$defs/id" },
+        "druh": {
+          "type": "string",
+          "description": "[0.2 návrh] Upřesnění hrany. U `spojka`: rohatka (jednosměrná, rohatka se západkou) | treci (třecí) | pevna. U `zaber`: krokovy = krokový převod (kolík posune hvězdici o paprsek, pohyb není plynulý). — [0.2 draft] Refinement of the edge. For `spojka`: rohatka (one-way, ratchet and click) | treci (friction) | pevna (rigid). For `zaber`: krokovy = intermittent transmission (a pin advances a star by one ray; the motion is not continuous).",
+          "examples": ["rohatka", "treci", "pevna", "krokovy"]
+        },
+        "uhel": { "type": "number", "description": "[0.2 návrh] U `zaber`: úhel mezi osami obou kol ve stupních (default 0 = osy rovnoběžné; 90 = příčné kolo s pastorkem). — [0.2 draft] For `zaber`: angle between the axes of the two wheels in degrees (default 0 = parallel axes; 90 = contrate wheel and pinion)." },
+        "pres": { "$ref": "#/$defs/id", "description": "[0.2 návrh] U `pohon`: ohebný člen, který sílu přenáší (struna, řetízek, lano). — [0.2 draft] For `pohon`: the flexible member that transmits the power (gut line, chain, rope)." },
         "pozn": { "type": "string" }
       }
     },

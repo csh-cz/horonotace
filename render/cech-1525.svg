@@ -1,0 +1,309 @@
+<svg viewBox="0 0 1612.6 824" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
+<title>Stolní hodiny Jakuba Čecha (1525)</title><desc>Schématická elevace soukolí (horonotace, vrstva C).</desc>
+<rect width="1612.6" height="824" fill="#f4eedd"/>
+<defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#33506b"/></marker></defs>
+<line x1="80" y1="182" x2="899.5" y2="182" stroke="#1f1c14" stroke-width="2.2"/>
+<line x1="80" y1="654" x2="899.5" y2="654" stroke="#1f1c14" stroke-width="2.2"/>
+<line x1="917.5" y1="176" x2="917.5" y2="660" stroke="#6b6253" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M274.0,160 L274.0,152 L683.5,152 L683.5,160" fill="none" stroke="#9a3b2e" stroke-width="1.2"/>
+<line x1="517.7" y1="152" x2="517.7" y2="144" stroke="#9a3b2e" stroke-width="0.8" stroke-opacity="0.7"/>
+<path d="M348.2,160 L348.2,145 L476.4,145 L476.4,160" fill="none" stroke="#33506b" stroke-width="1.2"/>
+<path d="M631.5,160 L631.5,145 L683.5,145 L683.5,160" fill="none" stroke="#5b4b8a" stroke-width="1.2"/>
+<path d="M931.5,160 L931.5,152 L1226.6,152 L1226.6,160" fill="none" stroke="#3f7d56" stroke-width="1.2"/>
+<line x1="1079.0" y1="152" x2="1079.0" y2="144" stroke="#3f7d56" stroke-width="0.8" stroke-opacity="0.7"/>
+<path d="M1081.5,160 L1081.5,145 L1318.6,145 L1318.6,160" fill="none" stroke="#6f7a2a" stroke-width="1.2"/>
+<line x1="150.0" y1="182" x2="150.0" y2="654" stroke="#6b6253" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="145.5" y1="182" x2="154.5" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="145.5" y1="654" x2="154.5" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="300.0" y1="182" x2="300.0" y2="654" stroke="#9a3b2e" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="295.5" y1="182" x2="304.5" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="295.5" y1="654" x2="304.5" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="374.2" y1="182" x2="374.2" y2="654" stroke="#9a3b2e" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="369.7" y1="182" x2="378.7" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="369.7" y1="654" x2="378.7" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="450.4" y1="182" x2="450.4" y2="654" stroke="#33506b" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="445.9" y1="182" x2="454.9" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="445.9" y1="654" x2="454.9" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="600.4" y1="182" x2="600.4" y2="654" stroke="#9a3b2e" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="595.9" y1="182" x2="604.9" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="595.9" y1="654" x2="604.9" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="657.5" y1="182" x2="657.5" y2="654" stroke="#9a3b2e" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="653.0" y1="182" x2="662.0" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="653.0" y1="654" x2="662.0" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="807.5" y1="182" x2="807.5" y2="654" stroke="#6b6253" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="803.0" y1="182" x2="812.0" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="803.0" y1="654" x2="812.0" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="957.5" y1="182" x2="957.5" y2="654" stroke="#9a3b2e" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="953.0" y1="182" x2="962.0" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="953.0" y1="654" x2="962.0" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="1107.5" y1="182" x2="1107.5" y2="654" stroke="#6f7a2a" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="1103.0" y1="182" x2="1112.0" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="1103.0" y1="654" x2="1112.0" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="1200.6" y1="654" x2="1200.6" y2="90" stroke="#2e5e8c" stroke-width="1.2"/>
+<line x1="1194.6" y1="654" x2="1194.6" y2="105" stroke="#2f7d5a" stroke-width="1.2"/>
+<line x1="1206.6" y1="654" x2="1206.6" y2="105" stroke="#2f7d5a" stroke-width="1.2"/>
+<line x1="1188.6" y1="654" x2="1188.6" y2="120" stroke="#9a5a2e" stroke-width="1.2"/>
+<line x1="1212.6" y1="654" x2="1212.6" y2="120" stroke="#9a5a2e" stroke-width="1.2"/>
+<line x1="1186.6" y1="182" x2="1214.6" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="1186.6" y1="654" x2="1214.6" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="1292.6" y1="182" x2="1292.6" y2="654" stroke="#6f7a2a" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="1288.1" y1="182" x2="1297.1" y2="182" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="1288.1" y1="654" x2="1297.1" y2="654" stroke="#1f1c14" stroke-width="1.8"/>
+<path d="M345.4,246 H356.0 V246 H366.59999999999997" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="353.0" y1="243.0" x2="359.0" y2="249.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M416.5,310 H505.45 V310 H594.4" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="502.45" y1="307.0" x2="508.45" y2="313.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M636.6999999999999,374 H644.8499999999999 V374 H653.0" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="641.8499999999999" y1="371.0" x2="647.8499999999999" y2="377.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M401.4,374 H412.29999999999995 V374 H423.2" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="409.29999999999995" y1="371.0" x2="415.29999999999995" y2="377.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M968.8,310 H1062.0 V310 H1155.1999999999998" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="1059.0" y1="307.0" x2="1065.0" y2="313.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M1196.1,374 H1156.35 V374 H1116.6" fill="none" stroke="#1f1c14" stroke-width="1.4" stroke-dasharray="5 3"/>
+<line x1="1153.35" y1="371.0" x2="1159.35" y2="377.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M1112.0,438 H1125.3 V566 H1138.6" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="1122.3" y1="499.0" x2="1128.3" y2="505.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M1227.8,502 H1246.6 V374 H1265.3999999999999" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="1243.6" y1="435.0" x2="1249.6" y2="441.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M1288.1,438 H1274.9499999999998 V438 H1261.8" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="1271.9499999999998" y1="435.0" x2="1277.9499999999998" y2="441.0" stroke="#1f1c14" stroke-width="1"/>
+<line x1="254.6" y1="246" x2="345.4" y2="246" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="254.6" y1="241" x2="254.6" y2="251" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="345.4" y1="241" x2="345.4" y2="251" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="297.0" y="243" width="6" height="6" fill="#9a3b2e"/>
+<line x1="366.59999999999997" y1="246" x2="381.8" y2="246" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="366.59999999999997" y1="241" x2="366.59999999999997" y2="251" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="381.8" y1="241" x2="381.8" y2="251" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="371.2" y="243" width="6" height="6" fill="#9a3b2e"/>
+<line x1="331.9" y1="310" x2="416.5" y2="310" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="331.9" y1="305" x2="331.9" y2="315" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="416.5" y1="305" x2="416.5" y2="315" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="371.2" y="307" width="6" height="6" fill="#9a3b2e"/>
+<line x1="347.0" y1="374" x2="401.4" y2="374" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="347.0" y1="369" x2="347.0" y2="379" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="401.4" y1="369" x2="401.4" y2="379" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="371.2" y="371" width="6" height="6" fill="#9a3b2e"/>
+<line x1="423.2" y1="374" x2="477.59999999999997" y2="374" stroke="#33506b" stroke-width="1.9"/>
+<line x1="423.2" y1="369" x2="423.2" y2="379" stroke="#33506b" stroke-width="1.3"/>
+<line x1="477.59999999999997" y1="369" x2="477.59999999999997" y2="379" stroke="#33506b" stroke-width="1.3"/>
+<rect x="447.4" y="371" width="6" height="6" fill="#33506b"/>
+<line x1="425.4" y1="438" x2="475.4" y2="438" stroke="#33506b" stroke-width="1.9"/>
+<path d="M425.4,443 L425.4,433 L431.4,437" fill="none" stroke="#33506b" stroke-width="1.4"/>
+<path d="M475.4,443 L475.4,433 L469.4,437" fill="none" stroke="#33506b" stroke-width="1.4"/>
+<circle cx="450.4" cy="438" r="3.6" fill="#f4eedd" stroke="#33506b" stroke-width="1.3"/>
+<circle cx="459.4" cy="445" r="2.3" fill="#33506b"/>
+<line x1="594.4" y1="310" x2="606.4" y2="310" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="594.4" y1="305" x2="594.4" y2="315" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="606.4" y1="305" x2="606.4" y2="315" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="597.4" y="307" width="6" height="6" fill="#9a3b2e"/>
+<line x1="564.1" y1="374" x2="636.6999999999999" y2="374" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="564.1" y1="374" x2="564.1" y2="382" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="636.6999999999999" y1="374" x2="636.6999999999999" y2="382" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="597.4" y="371" width="6" height="6" fill="#9a3b2e"/>
+<line x1="653.0" y1="374" x2="662.0" y2="374" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="653.0" y1="369" x2="653.0" y2="379" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="662.0" y1="369" x2="662.0" y2="379" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="654.5" y="371" width="6" height="6" fill="#9a3b2e"/>
+<line x1="641.6" y1="438" x2="673.4" y2="438" stroke="#9a3b2e" stroke-width="1.9"/>
+<path d="M641.6,443 L641.6,433 L647.6,437" fill="none" stroke="#9a3b2e" stroke-width="1.4"/>
+<path d="M673.4,443 L673.4,433 L667.4,437" fill="none" stroke="#9a3b2e" stroke-width="1.4"/>
+<rect x="654.5" y="435" width="6" height="6" fill="#9a3b2e"/>
+<line x1="946.2" y1="310" x2="968.8" y2="310" stroke="#9a3b2e" stroke-width="1.9"/>
+<line x1="946.2" y1="305" x2="946.2" y2="315" stroke="#9a3b2e" stroke-width="1.3"/>
+<line x1="968.8" y1="305" x2="968.8" y2="315" stroke="#9a3b2e" stroke-width="1.3"/>
+<rect x="954.5" y="307" width="6" height="6" fill="#9a3b2e"/>
+<line x1="1098.4" y1="374" x2="1116.6" y2="374" stroke="#6f7a2a" stroke-width="1.9"/>
+<path d="M1098.4,370 L1091.4,374 L1098.4,378" fill="none" stroke="#6f7a2a" stroke-width="1.3"/>
+<path d="M1116.6,370 L1123.6,374 L1116.6,378" fill="none" stroke="#6f7a2a" stroke-width="1.3"/>
+<rect x="1104.5" y="371" width="6" height="6" fill="#6f7a2a"/>
+<line x1="1103.0" y1="438" x2="1112.0" y2="438" stroke="#6f7a2a" stroke-width="1.9"/>
+<line x1="1103.0" y1="433" x2="1103.0" y2="443" stroke="#6f7a2a" stroke-width="1.3"/>
+<line x1="1112.0" y1="433" x2="1112.0" y2="443" stroke="#6f7a2a" stroke-width="1.3"/>
+<rect x="1104.5" y="435" width="6" height="6" fill="#6f7a2a"/>
+<line x1="1155.1999999999998" y1="310" x2="1246.0" y2="310" stroke="#2e5e8c" stroke-width="1.9"/>
+<line x1="1155.1999999999998" y1="305" x2="1155.1999999999998" y2="315" stroke="#2e5e8c" stroke-width="1.3"/>
+<line x1="1246.0" y1="305" x2="1246.0" y2="315" stroke="#2e5e8c" stroke-width="1.3"/>
+<circle cx="1200.6" cy="310" r="3.6" fill="#f4eedd" stroke="#2e5e8c" stroke-width="1.3"/>
+<line x1="1196.1" y1="374" x2="1205.1" y2="374" stroke="#2e5e8c" stroke-width="1.9"/>
+<circle cx="1196.1" cy="374" r="2.3" fill="#2e5e8c"/>
+<circle cx="1205.1" cy="374" r="2.3" fill="#2e5e8c"/>
+<rect x="1197.6" y="371" width="6" height="6" fill="#2e5e8c"/>
+<line x1="1139.3999999999999" y1="438" x2="1261.8" y2="438" stroke="#2f7d5a" stroke-width="1.9"/>
+<line x1="1139.3999999999999" y1="433" x2="1139.3999999999999" y2="443" stroke="#2f7d5a" stroke-width="1.3"/>
+<line x1="1261.8" y1="433" x2="1261.8" y2="443" stroke="#2f7d5a" stroke-width="1.3"/>
+<rect x="1191.6" y="435" width="6" height="6" fill="#2f7d5a"/>
+<rect x="1203.6" y="435" width="6" height="6" fill="#2f7d5a"/>
+<line x1="1173.3999999999999" y1="502" x2="1227.8" y2="502" stroke="#9a5a2e" stroke-width="1.9"/>
+<line x1="1173.3999999999999" y1="497" x2="1173.3999999999999" y2="507" stroke="#9a5a2e" stroke-width="1.3"/>
+<line x1="1227.8" y1="497" x2="1227.8" y2="507" stroke="#9a5a2e" stroke-width="1.3"/>
+<rect x="1185.6" y="499" width="6" height="6" fill="#9a5a2e"/>
+<rect x="1209.6" y="499" width="6" height="6" fill="#9a5a2e"/>
+<line x1="1138.6" y1="566" x2="1262.6" y2="566" stroke="#9a5a2e" stroke-width="1.9"/>
+<line x1="1138.6" y1="561" x2="1138.6" y2="571" stroke="#9a5a2e" stroke-width="1.3"/>
+<line x1="1262.6" y1="561" x2="1262.6" y2="571" stroke="#9a5a2e" stroke-width="1.3"/>
+<rect x="1185.6" y="563" width="6" height="6" fill="#9a5a2e"/>
+<rect x="1209.6" y="563" width="6" height="6" fill="#9a5a2e"/>
+<line x1="1265.3999999999999" y1="374" x2="1319.8" y2="374" stroke="#6f7a2a" stroke-width="1.9"/>
+<line x1="1265.3999999999999" y1="369" x2="1265.3999999999999" y2="379" stroke="#6f7a2a" stroke-width="1.3"/>
+<line x1="1319.8" y1="369" x2="1319.8" y2="379" stroke="#6f7a2a" stroke-width="1.3"/>
+<rect x="1289.6" y="371" width="6" height="6" fill="#6f7a2a"/>
+<line x1="1288.1" y1="438" x2="1297.1" y2="438" stroke="#6f7a2a" stroke-width="1.9"/>
+<line x1="1288.1" y1="433" x2="1288.1" y2="443" stroke="#6f7a2a" stroke-width="1.3"/>
+<line x1="1297.1" y1="433" x2="1297.1" y2="443" stroke="#6f7a2a" stroke-width="1.3"/>
+<rect x="1289.6" y="435" width="6" height="6" fill="#6f7a2a"/>
+<circle cx="1200.6" cy="90" r="2.8" fill="#2e5e8c"/>
+<line x1="1200.6" y1="90" x2="1224.6" y2="90" stroke="#2e5e8c" stroke-width="2"/>
+<path d="M1224.6,87 l6,3 l-6,3 z" fill="#2e5e8c"/>
+<circle cx="1206.6" cy="105" r="2.8" fill="#2f7d5a"/>
+<line x1="1206.6" y1="105" x2="1230.6" y2="105" stroke="#2f7d5a" stroke-width="2"/>
+<path d="M1230.6,102 l6,3 l-6,3 z" fill="#2f7d5a"/>
+<circle cx="1212.6" cy="120" r="2.8" fill="#9a5a2e"/>
+<line x1="1212.6" y1="120" x2="1236.6" y2="120" stroke="#9a5a2e" stroke-width="2"/>
+<path d="M1236.6,117 l6,3 l-6,3 z" fill="#9a5a2e"/>
+<line x1="679.4" y1="438" x2="800.5" y2="438" stroke="#9a3b2e" stroke-width="1" stroke-dasharray="2 3"/>
+<path d="M807.5,429 l-7,-3" fill="none" stroke="#1f1c14" stroke-width="2.2"/>
+<path d="M807.5,447 l-7,3" fill="none" stroke="#1f1c14" stroke-width="2.2"/>
+<line x1="807.5" y1="422" x2="807.5" y2="454" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="783.5" y1="684" x2="831.5" y2="684" stroke="#1f1c14" stroke-width="1.6"/>
+<line x1="807.5" y1="654" x2="807.5" y2="684" stroke="#1f1c14" stroke-width="1.3"/>
+<rect x="779.5" y="680" width="8" height="8" fill="#1f1c14"/>
+<rect x="827.5" y="680" width="8" height="8" fill="#1f1c14"/>
+<circle cx="150.0" cy="614" r="15" fill="#f4eedd" stroke="#705f31" stroke-width="1.6"/>
+<polyline points="152.0,614.0 152.1,614.8 151.9,615.6 151.4,616.4 150.6,616.9 149.5,617.2 148.3,617.1 147.2,616.5 146.3,615.5 145.8,614.1 145.7,612.6 146.2,611.1 147.3,609.8 148.9,608.9 150.7,608.5 152.6,608.9 154.4,609.9 155.7,611.5 156.5,613.6 156.5,615.9 155.7,618.1 154.1,620.0 151.9,621.3 149.3,621.7 146.6,621.2 144.2,619.8 142.3,617.6 141.3,614.8 141.3,611.8 142.3,608.8 144.4,606.3 147.3,604.6 150.6,604.0 154.1,604.6 157.2,606.3 159.6,609.1 160.9,612.6 161.0,616.5 159.7,620.2 157.2,623.3 153.7,625.4" fill="none" stroke="#705f31" stroke-width="1.0"/>
+<path d="M288.0,628 L293.0,600 L307.0,600 L312.0,628 z" fill="#f4eedd" stroke="#705f31" stroke-width="1.6"/>
+<line x1="291.0" y1="603" x2="309.0" y2="606" stroke="#705f31" stroke-width="0.7"/>
+<line x1="291.7" y1="609" x2="308.3" y2="612" stroke="#705f31" stroke-width="0.7"/>
+<line x1="292.4" y1="615" x2="307.6" y2="618" stroke="#705f31" stroke-width="0.7"/>
+<line x1="293.1" y1="621" x2="306.9" y2="624" stroke="#705f31" stroke-width="0.7"/>
+<line x1="293.8" y1="627" x2="306.2" y2="630" stroke="#705f31" stroke-width="0.7"/>
+<line x1="165.0" y1="614" x2="290.0" y2="614" stroke="#705f31" stroke-width="1.1"/>
+<rect x="296.0" y="198" width="8" height="8" fill="none" stroke="#705f31" stroke-width="1.2" transform="rotate(45 300.0 202)"/>
+<line x1="300.0" y1="202" x2="317.0" y2="202" stroke="#705f31" stroke-width="1.6"/>
+<ellipse cx="323.0" cy="202" rx="6" ry="8" fill="none" stroke="#705f31" stroke-width="1.5"/>
+<circle cx="300.0" cy="221" r="6.5" fill="none" stroke="#705f31" stroke-width="1.1"/>
+<path d="M294.0,218 l2,-4 l2,4 l2,-4 l2,4 l2,-4" fill="none" stroke="#705f31" stroke-width="0.9"/>
+<circle cx="312.0" cy="212" r="1.5" fill="#705f31"/>
+<path d="M312.0,212 l-7,7" fill="none" stroke="#705f31" stroke-width="1.2"/>
+<circle cx="303.0" cy="574" r="1.8" fill="#1f1c14"/>
+<path d="M303.0,574 L321.0,585 M303.0,574 L307.0,588" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<circle cx="453.4" cy="410" r="1.6" fill="#1f1c14"/>
+<line x1="453.4" y1="410" x2="469.4" y2="398" stroke="#1f1c14" stroke-width="1.4"/>
+<rect x="467.4" y="394" width="7" height="6" fill="#1f1c14"/>
+<path d="M500.4,444 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="498.4" y1="444" x2="518.4" y2="444" stroke="#1f1c14" stroke-width="1.2"/>
+<path d="M312.0,580 L300.0,614" fill="none" stroke="#9a3b2e" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="301.0" y1="593.0" x2="311.0" y2="601.0" stroke="#9a3b2e" stroke-width="2"/>
+<path d="M450.4,438 L462.4,404" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M462.4,404 L508.4,438" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M300.0,654 V712 H957.5 V654" fill="none" stroke="#9a3b2e" stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="6 3"/>
+<circle cx="730" cy="790" r="3.6" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.3"/>
+<line x1="914" y1="790" x2="938" y2="790" stroke="#1f1c14" stroke-width="1.4" stroke-dasharray="5 3"/>
+<rect x="150" y="785" width="9" height="9" fill="#1f1c14"/>
+<line x1="400" y1="783" x2="400" y2="796" stroke="#6b6253" stroke-width="1.1"/>
+<line x1="397" y1="786" x2="397" y2="796" stroke="#6b6253" stroke-width="1"/>
+<line x1="403" y1="786" x2="403" y2="796" stroke="#6b6253" stroke-width="1"/>
+<line x1="394" y1="789" x2="394" y2="796" stroke="#6b6253" stroke-width="1"/>
+<line x1="406" y1="789" x2="406" y2="796" stroke="#6b6253" stroke-width="1"/>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Stolní hodiny Jakuba Čecha (1525)</text>
+<text x="150" y="38" font-size="21" fill="#1f1c14">Stolní hodiny Jakuba Čecha (1525)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">Jakub Čech (Jacob Zech) · 1525</text>
+<text x="150" y="59" font-size="12" fill="#6b6253">Jakub Čech (Jacob Zech) · 1525</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="177" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">Platine</text>
+<text x="899.5" y="177" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">Platine</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="649" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">Platine</text>
+<text x="899.5" y="649" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">Platine</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="925.5" y="170" font-size="11.5" fill="#f4eedd" font-style="italic">na straně ciferníku (mimo rám)</text>
+<text x="925.5" y="170" font-size="11.5" fill="#6b6253" font-style="italic">na straně ciferníku (mimo rám)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="517.7" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Jicí soukolí</text>
+<text x="517.7" y="140" font-size="12.5" fill="#9a3b2e" text-anchor="middle">Jicí soukolí</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="412.3" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Hodinový signál</text>
+<text x="412.3" y="140" font-size="12.5" fill="#33506b" text-anchor="middle">Hodinový signál</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="657.5" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Vřetenový krok</text>
+<text x="657.5" y="140" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Vřetenový krok</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1079.0" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Ukazovací ústrojí</text>
+<text x="1079.0" y="140" font-size="12.5" fill="#3f7d56" text-anchor="middle">Ukazovací ústrojí</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1266.8" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Slunce a Měsíc</text>
+<text x="1266.8" y="140" font-size="12.5" fill="#6f7a2a" text-anchor="middle">Slunce a Měsíc</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="649.8" y="386.0" font-size="9" fill="#f4eedd" font-style="italic">90°</text>
+<text x="649.8" y="386.0" font-size="9" fill="#6b6253" font-style="italic">90°</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="300.0" y="238" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">60</text>
+<text x="300.0" y="238" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">60</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="374.2" y="238" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">10</text>
+<text x="374.2" y="238" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">10</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="374.2" y="302" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">56</text>
+<text x="374.2" y="302" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">56</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="374.2" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">36</text>
+<text x="374.2" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">36</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="450.4" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">36</text>
+<text x="450.4" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">36</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="450.4" y="430" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">33</text>
+<text x="450.4" y="430" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">33</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="600.4" y="302" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">8</text>
+<text x="600.4" y="302" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">8</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="600.4" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">48</text>
+<text x="600.4" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">48</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="657.5" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">6</text>
+<text x="657.5" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">6</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="657.5" y="453" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">21</text>
+<text x="657.5" y="453" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">21</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="681.4" y="431" font-size="10" font-style="italic" fill="#f4eedd">krok: vřetenový</text>
+<text x="681.4" y="431" font-size="10" font-style="italic" fill="#9a3b2e">krok: vřetenový</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="957.5" y="302" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">15</text>
+<text x="957.5" y="302" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">15</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1107.5" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">12</text>
+<text x="1107.5" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">12</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1107.5" y="430" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">6</text>
+<text x="1107.5" y="430" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">6</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1200.6" y="302" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">60</text>
+<text x="1200.6" y="302" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">60</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1200.6" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">6</text>
+<text x="1200.6" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">6</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1200.6" y="430" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">81</text>
+<text x="1200.6" y="430" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">81</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1200.6" y="494" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">36</text>
+<text x="1200.6" y="494" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">36</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1200.6" y="558" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">82</text>
+<text x="1200.6" y="558" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">82</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1292.6" y="366" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">36</text>
+<text x="1292.6" y="366" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">36</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1292.6" y="430" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">6</text>
+<text x="1292.6" y="430" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">6</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1234.6" y="93" font-size="10.5" fill="#f4eedd">hodiny (24 h)</text>
+<text x="1234.6" y="93" font-size="10.5" fill="#2e5e8c">hodiny (24 h)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1240.6" y="108" font-size="10.5" fill="#f4eedd">Slunce ve zvěrokruhu</text>
+<text x="1240.6" y="108" font-size="10.5" fill="#2f7d5a">Slunce ve zvěrokruhu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1246.6" y="123" font-size="10.5" fill="#f4eedd">Měsíc ve zvěrokruhu</text>
+<text x="1246.6" y="123" font-size="10.5" fill="#9a5a2e">Měsíc ve zvěrokruhu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="815.5" y="441" font-size="10" fill="#f4eedd">vřeteno</text>
+<text x="815.5" y="441" font-size="10" fill="#6b6253">vřeteno</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="837.5" y="688" font-size="11" fill="#f4eedd">lihýř</text>
+<text x="837.5" y="688" font-size="11" fill="#6b6253">lihýř</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="170.0" y="607" font-size="9.5" fill="#f4eedd">perovník ⌀92,4 mm</text>
+<text x="170.0" y="607" font-size="9.5" fill="#705f31">perovník ⌀92,4 mm</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="317.0" y="617" font-size="9.5" fill="#f4eedd">šnek (závitek)</text>
+<text x="317.0" y="617" font-size="9.5" fill="#705f31">šnek (závitek)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="227.5" y="627" font-size="9" fill="#f4eedd" text-anchor="middle" font-style="italic">střívko</text>
+<text x="227.5" y="627" font-size="9" fill="#705f31" text-anchor="middle" font-style="italic">střívko</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="334.0" y="205" font-size="9" fill="#f4eedd">natahování klíčkem, 8 otáček</text>
+<text x="334.0" y="205" font-size="9" fill="#705f31">natahování klíčkem, 8 otáček</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="327.0" y="577" font-size="9" text-anchor="start" fill="#f4eedd">zarážka nátahu</text>
+<text x="327.0" y="577" font-size="9" text-anchor="start" fill="#1f1c14">zarážka nátahu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="477.4" y="401" font-size="9" text-anchor="start" fill="#f4eedd">kladivo</text>
+<text x="477.4" y="401" font-size="9" text-anchor="start" fill="#1f1c14">kladivo</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="523.4" y="435" font-size="9" text-anchor="start" fill="#f4eedd">zvon</text>
+<text x="523.4" y="435" font-size="9" text-anchor="start" fill="#1f1c14">zvon</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="628.8" y="726" font-size="10" fill="#f4eedd" text-anchor="middle" font-style="italic">táž hřídel — prochází deskou k ciferníku</text>
+<text x="628.8" y="726" font-size="10" fill="#6b6253" text-anchor="middle" font-style="italic">táž hřídel — prochází deskou k ciferníku</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="740" y="794" font-size="11" fill="#f4eedd">kroužek = kolo drží třením</text>
+<text x="740" y="794" font-size="11" fill="#6b6253">kroužek = kolo drží třením</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="946" y="794" font-size="11" fill="#f4eedd">krokový převod</text>
+<text x="946" y="794" font-size="11" fill="#6b6253">krokový převod</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="164" y="794" font-size="11" fill="#f4eedd">klíny = kolo spojené se svou dráhou</text>
+<text x="164" y="794" font-size="11" fill="#6b6253">klíny = kolo spojené se svou dráhou</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="414" y="794" font-size="11" fill="#f4eedd">osa (nejdelší) + kratší trubky → ukazatele</text>
+<text x="414" y="794" font-size="11" fill="#6b6253">osa (nejdelší) + kratší trubky → ukazatele</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="812" font-size="10" fill="#f4eedd" font-style="italic">barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)</text>
+<text x="150" y="812" font-size="10" fill="#6b6253" font-style="italic">barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="1582.6" y="810" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · vrstva C</text>
+<text x="1582.6" y="810" font-size="10" fill="#6b6253" text-anchor="end" font-style="italic">horonotace · vrstva C</text>
+</svg>

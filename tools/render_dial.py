@@ -97,8 +97,10 @@ def astrolabe(cx, cy, R, names):
     s.append(f'<text x="{cx-rEq+4:.0f}" y="{cy-6}" font-size="9.5" fill="{GOLD}" font-style="italic">ortus</text>')
     s.append(f'<text x="{cx+rEq-4:.0f}" y="{cy-6}" font-size="9.5" fill="{GOLD}" text-anchor="end" font-style="italic">occasus</text>')
     s.append(f'<text x="{cx}" y="{cy-rCan*0.55:.0f}" font-size="9.5" fill="{GOLD2}" text-anchor="middle" font-style="italic">dies (den)</text>')
-    s.append(f'<text x="{cx}" y="{cy+rCan*0.40:.0f}" font-size="9" fill="{DUSK}" text-anchor="middle" font-style="italic">crepusculum</text>')
-    s.append(f'<text x="{cx}" y="{twiY+4:.0f}" font-size="9.5" fill="#9fb0c4" text-anchor="middle" font-style="italic">nox</text>')
+    # soumrak: popisek do pásu mezi kružnicí soumraku a horizontem (vlevo); noc: pod pás zvěrokruhu
+    xh = math.sqrt(max(hR ** 2 - (twiY - horY) ** 2, 0.0))
+    s.append(f'<text x="{cx-(tR+min(xh, rCan))/2:.0f}" y="{twiY+3:.0f}" font-size="9" fill="#5a3410" text-anchor="middle" font-style="italic">crepusculum</text>')
+    s.append(f'<text x="{cx}" y="{twiY+tR*0.55:.0f}" font-size="9.5" fill="#9fb0c4" text-anchor="middle" font-style="italic">nox</text>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="1.8" fill="{GOLD2}"/>')   # střed = jižní pól (osa rotace réteu)
 
     # --- ekliptika (zvěrokruh): excentrická kružnice, znamení v projekci ---
@@ -153,7 +155,9 @@ def astrolabe(cx, cy, R, names):
     sx, sy = eclpt(0.0)
     dxh, dyh = sx - cx, sy - cy; dh = math.hypot(dxh, dyh) or 1
     s.append(f'<line x1="{cx}" y1="{cy}" x2="{cx+dxh/dh*(R-6):.1f}" y2="{cy+dyh/dh*(R-6):.1f}" stroke="{GOLD2}" stroke-width="1.6"/>')
-    s.append(f'<text x="{cx+dxh/dh*(R+14):.1f}" y="{cy+dyh/dh*(R+14):.1f}" font-size="10" fill="{GOLD2}" text-anchor="end" font-style="italic">jarní bod</text>')
+    # popisek uvnitř prstence pod ručkou (vně by se kryl s číslicí a se sousedním kalendáriem)
+    s.append(f'<text x="{cx+dxh/dh*(R-36):.1f}" y="{cy+dyh/dh*(R-36)+13:.1f}" font-size="10" fill="{INK}" '
+             f'text-anchor="{"end" if dxh >= 0 else "start"}" font-style="italic">jarní bod</text>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="4.5" fill="{GOLD2}"/>')
     return s
 
@@ -230,26 +234,310 @@ def concentric(cx, cy, R, names):
     return s
 
 
+SIGNS = ["beran", "byk", "blizenci", "rak", "lev", "panna",
+         "vahy", "stir", "strelec", "kozoroh", "vodnar", "ryby"]
+SIGN_CS = ["Beran", "Býk", "Blíženci", "Rak", "Lev", "Panna",
+           "Váhy", "Štír", "Střelec", "Kozoroh", "Vodnář", "Ryby"]
+SIGN_EN = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+           "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+DEMO_ANGLES = [182.0, 62.0, 305.0, 130.0, 250.0, 20.0]   # ukázkové polohy nosičů (° od vrchu, po směru)
+DEMO_TURN = 37.5                                         # ukázkové pootočení ručně stavěných prstenců
+LUNATION = 29.5
+
+
+def T(cs, en):
+    """Popisek šablony prstenců — česky, nebo rovnou anglicky (--lang=en)."""
+    return en if LANG == "en" else cs
+
+
+def dial_def(doc):
+    """Šablona, kterou VÝSLOVNĚ určuje model: (sablona, prvek ciferníku) nebo (None, None)."""
+    for p in doc["stroj"].get("prvky", []):
+        if p.get("typ") == "cifernik" and (p.get("sablona") or p.get("prstence")):
+            return (p.get("sablona") or "prstence"), p
+    return None, None
+
+
+def rings(doc, cif, cx, cy, R, lx):
+    """Ciferník ze soustředných prstenců podle pole `prstence` (od okraje ke středu).
+
+    Nic se neodhaduje z názvů indikací: každý prstenec nese svůj druh, průměry, pohyb
+    a nosič. Polohy poháněných kotoučů a natočení ručně stavěných prstenců jsou ukázkové.
+    """
+    P = {p["id"]: p for p in doc["stroj"].get("prvky", [])}
+    items = cif.get("prstence", [])
+    s = []
+    dmax = max([float(it.get("vnejsi", 0)) for it in items]
+               + [2 * float(it.get("delka", 0)) for it in items] + [1.0])
+    k = R / (dmax / 2)
+
+    def rpx(d): return float(d) / 2 * k
+    def name(pid):
+        p = P.get(pid, {})
+        n = p.get("ukazuje") or p.get("druh") or pid or ""
+        return i18n.TR.get(n, n) if LANG == "en" else n
+    def fnum(v):
+        t = f"{float(v):g}"
+        return t if LANG == "en" else t.replace(".", ",")
+
+    ang = {}                                         # ukázkový úhel každého nosiče
+    for it in items:
+        n = it.get("nosic")
+        if n and n not in ang:
+            ang[n] = DEMO_ANGLES[len(ang) % len(DEMO_ANGLES)]
+
+    zod = next((it for it in items if it.get("druh") == "zverokruh"), {})
+    ztop = SIGNS.index(zod["nahore"]) if zod.get("nahore") in SIGNS else 0
+    zdir = -1 if zod.get("smer") == "proti-smeru" else 1
+    def zang(sign_i, deg=0.0):                       # úhel bodu zvěrokruhu (znamení, stupeň v něm)
+        return (((sign_i - ztop) % 12) * 30 + deg) * zdir
+
+    def ring(ro, ri, fill="none", op=1.0):
+        if fill != "none":
+            s.append(f'<circle cx="{cx}" cy="{cy}" r="{ro:.1f}" fill="{fill}" fill-opacity="{op}"/>')
+            if ri > 0:
+                s.append(f'<circle cx="{cx}" cy="{cy}" r="{ri:.1f}" fill="{PAPER}"/>')
+        for r_ in (ro, ri):
+            if r_ > 0:
+                s.append(f'<circle cx="{cx}" cy="{cy}" r="{r_:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
+
+    def tick(a, r1, r2, w=0.7, clr=GOLD2):
+        x1, y1 = pol(cx, cy, r1, a); x2, y2 = pol(cx, cy, r2, a)
+        s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{clr}" stroke-width="{w}"/>')
+
+    def label(a, r_, txt, size, clr=INK, along=False, font=None):
+        x, y = pol(cx, cy, r_, a)
+        if font:                                     # značky znamení: textový (ne emoji) řez písma
+            s.append(f'<text x="{x:.1f}" y="{y + size * 0.36:.1f}" font-size="{size}" fill="{clr}" '
+                     f'text-anchor="middle" font-family="{font}">{esc(txt)}</text>')
+            return
+        if along:                                    # text po obvodu (čitelný i v dolní polovině)
+            rot = a % 360
+            if 90 < rot < 270: rot += 180
+            s.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{clr}" text-anchor="middle" '
+                     f'dominant-baseline="central" transform="rotate({rot:.1f} {x:.1f} {y:.1f})">{esc(txt)}</text>')
+        else:
+            s.append(f'<text x="{x:.1f}" y="{y + size * 0.36:.1f}" font-size="{size}" fill="{clr}" '
+                     f'text-anchor="middle">{esc(txt)}</text>')
+
+    def inner_default(i, ro):                        # vnitřní poloměr: zadaný, jinak další prstenec uvnitř
+        it = items[i]
+        if it.get("vnitrni") is not None: return rpx(it["vnitrni"])
+        nxt = [rpx(j["vnejsi"]) for j in items[i + 1:] if j.get("vnejsi") and rpx(j["vnejsi"]) < ro - 1]
+        return max(max(nxt) if nxt else 0.0, ro - 0.16 * R) if it.get("druh") == "lunace" else (max(nxt) if nxt else 0.0)
+
+    st = next((it for it in items if it.get("druh") == "stupne"), None)
+    fixed_in = [rpx(it["vnitrni"]) for it in items
+                if it.get("pohyb", "pevny") != "hnany" and it.get("vnitrni") is not None]
+    tip_default = rpx(st["vnitrni"]) if st and st.get("vnitrni") is not None else (min(fixed_in) if fixed_in else R * 0.8)
+
+    def pointer(a, r0, r1, clr, znak):
+        x0, y0 = pol(cx, cy, r0, a); x1, y1 = pol(cx, cy, r1, a)
+        bl = pol(cx, cy, r0, a - 4); br = pol(cx, cy, r0, a + 4)
+        s.append(f'<path d="M{bl[0]:.1f},{bl[1]:.1f} L{x1:.1f},{y1:.1f} L{br[0]:.1f},{br[1]:.1f} z" '
+                 f'fill="{clr}" fill-opacity="0.85" stroke="{GOLD2}" stroke-width="0.6"/>')
+        gx_, gy_ = pol(cx, cy, r0 + (r1 - r0) * 0.6, a)
+        if znak == "slunce":
+            s.append(f'<circle cx="{gx_:.1f}" cy="{gy_:.1f}" r="6.5" fill="{SUN}" stroke="{GOLD2}"/>')
+            for kk in range(8):
+                p1 = pol(gx_, gy_, 8, kk * 45); p2 = pol(gx_, gy_, 11.5, kk * 45)
+                s.append(f'<line x1="{p1[0]:.1f}" y1="{p1[1]:.1f}" x2="{p2[0]:.1f}" y2="{p2[1]:.1f}" stroke="{SUN}" stroke-width="1.2"/>')
+        elif znak == "mesic":
+            s.append(f'<circle cx="{gx_:.1f}" cy="{gy_:.1f}" r="7" fill="{MOON}" stroke="{GOLD2}"/>')
+            s.append(f'<circle cx="{gx_ + 3.2:.1f}" cy="{gy_:.1f}" r="5.6" fill="{PAPER}"/>')
+
+    disc_r = {}                                      # poloměr kotouče každého nosiče (pro patu ukazatele)
+    for it in items:
+        if it.get("nosic") and it.get("vnejsi") and it.get("druh") not in ("ukazatel", "rucka"):
+            disc_r[it["nosic"]] = max(disc_r.get(it["nosic"], 0.0), rpx(it["vnejsi"]))
+    all_discs = sorted(disc_r.values(), reverse=True)
+
+    legend = []
+    deferred = []                                    # středové kotouče ruček se kreslí až přes ručku
+    hand_carriers = {it.get("nosic") or it.get("prvek") for it in items if it.get("druh") == "rucka"}
+
+    def movement(it):
+        m = it.get("pohyb", "pevny")
+        if m == "otocny": return T("otočný, staví se rukou", "rotatable, set by hand")
+        if m == "hnany":
+            n = it.get("nosic")
+            if n and n != it.get("prvek"):
+                return T("otáčí se s: ", "turns with: ") + name(n)
+            return T("poháněný strojem", "driven by the movement")
+        return T("pevný", "fixed")
+
+    def dims(it):
+        if it.get("delka") is not None:
+            return T("délka ", "length ") + fnum(it["delka"]) + " mm"
+        if it.get("vnejsi") is not None and it.get("vnitrni") is not None:
+            return f'⌀ {fnum(it["vnejsi"])} / {fnum(it["vnitrni"])} mm'
+        if it.get("vnejsi") is not None:
+            return f'⌀ {fnum(it["vnejsi"])} mm'
+        return ""
+
+    def draw(i, it):
+        d = it.get("druh")
+        ro = rpx(it["vnejsi"]) if it.get("vnejsi") is not None else 0.0
+        ri = inner_default(i, ro) if ro else 0.0
+        mid = (ro + ri) / 2
+        wid = ro - ri
+        turn = (DEMO_TURN if it.get("pohyb") == "otocny" else 0.0) + ang.get(it.get("nosic"), 0.0)
+        if d == "hodiny":
+            n = int(it.get("pocet", 12)); rep_ = int(it.get("opakovani", 1)); tot = n * rep_
+            ring(ro, ri, GOLD if it.get("pohyb") == "otocny" else "none", 0.22)
+            top = int(it["nahore"]) if str(it.get("nahore", "")).isdigit() else n
+            step = 360.0 / tot
+            marks = {int(m["u"]): m.get("druh") for m in it.get("znacky", []) if "u" in m}
+            for j in range(tot):
+                a = turn + j * step
+                num = (top - 1 + j) % n + 1
+                tick(a + step / 2, ri, ro, 0.5)
+                txt = roman(num) if it.get("cislice") == "rimske" else str(num)
+                label(a, mid - (1.5 if it.get("hmatniky") else 0), txt, round(min(12.0, wid * 0.55), 1))
+                if it.get("hmatniky") and marks.get(num) != "dvojity-knoflik":
+                    x, y = pol(cx, cy, ro - 3.2, a)
+                    s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.7" fill="{GOLD2}"/>')
+                mk = marks.get(num)
+                if mk == "dvojity-knoflik":
+                    for da in (-1.5, 1.5):
+                        x, y = pol(cx, cy, ro - 3.2, a + da)
+                        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.9" fill="{INK}"/>')
+                elif mk == "ukazatel":
+                    p1 = pol(cx, cy, ro + 5, a); p2 = pol(cx, cy, ro - 2, a - 2.2); p3 = pol(cx, cy, ro - 2, a + 2.2)
+                    s.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} L{p3[0]:.1f},{p3[1]:.1f} z" fill="{DUSK}" stroke="{GOLD2}" stroke-width="0.5"/>')
+            rng = (f"{roman(1)}–{roman(n)}" if it.get("cislice") == "rimske" else f"1–{n}")
+            main = T("číslice ", "numerals ") + rng
+            if rep_ == 2: main += T(" (dvakrát)", " (twice)")
+            elif rep_ > 2: main += f" ({rep_}×)"
+            if it.get("prvek"): main += " — " + name(it["prvek"])
+        elif d == "stupne":
+            dd = float(it.get("deleni", 5))
+            ring(ro, ri)
+            nn = int(round(30 / dd))
+            for si in range(12):
+                for q in range(nn):
+                    a = zang(si, (q + 1) * dd)
+                    tick(a, ri, ro if q == nn - 1 else ri + wid * 0.45, 0.9 if q == nn - 1 else 0.5)
+                    label(zang(si, (q + 0.5) * dd), ri + wid * 0.68, f"{(q + 1) * dd:g}", round(min(6.5, wid * 0.32), 1), THIN)
+            main = T(f"dělení zvěrokruhu po {dd:g}°", f"zodiac divided every {dd:g}°")
+        elif d == "zverokruh":
+            ring(ro, ri)
+            for si in range(12):
+                tick(zang(si, 0), ri, ro, 0.9)
+                a = zang(si, 15)
+                label(a, mid + wid * 0.13, ZOD[si] + "\ufe0e", round(min(17.0, wid * 0.42), 1), GOLD2,
+                      font="'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2','DejaVu Sans',sans-serif")
+                label(a, mid - wid * 0.34, T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK)
+            main = T("zvěrokruh — 12 znamení", "zodiac — 12 signs")
+        elif d == "napis":
+            ring(ro, ri)
+            tx = it.get("texty", {})
+            seen = []
+            for si, sg in enumerate(SIGNS):
+                if sg in tx:
+                    tick(zang(si, 0), ri, ro, 0.6)
+                    label(zang(si, 15), mid, tx[sg], round(min(7.0, wid * 0.5), 1), INK, along=True)
+                    if tx[sg] not in seen: seen.append(tx[sg])
+            for kx, v in tx.items():
+                if kx not in SIGNS and v not in seen: seen.append(v)
+            main = T("nápisy: ", "inscriptions: ") + " · ".join(seen)
+        elif d == "lunace":
+            a0 = ang.get(it.get("nosic"), 0.0)
+            s.append(f'<circle cx="{cx}" cy="{cy}" r="{ro:.1f}" fill="#efe2bd"/>')
+            ring(ro, ri)
+            for dday in range(1, 30):
+                a = a0 + dday / LUNATION * 360
+                tick(a, ro, ro - wid * 0.3, 0.6)
+                label(a, ri + wid * 0.36, str(dday), round(min(7.0, wid * 0.42), 1), INK)
+            tick(a0, ro, ri, 1.0)
+            main = T("stupnice stáří Měsíce 1–29½", "scale of the age of the Moon 1–29½")
+            rd = P.get(it.get("prvek"), {}).get("cte") or {}
+            if rd.get("ukazatel") in ang and rd.get("stupnice") in ang:
+                age = ((ang[rd["ukazatel"]] - ang[rd["stupnice"]]) % 360) / 360 * LUNATION
+                main += T(f" (zde {fnum(round(age, 1))} d)", f" (here {fnum(round(age, 1))} d)")
+        elif d == "aspekty":
+            a0 = ang.get(it.get("nosic"), 0.0)
+            inner = [r_ for r_ in all_discs if r_ < 1e9]
+            ra = ro if ro else (min([rpx(j["vnejsi"]) - (rpx(j["vnejsi"]) - inner_default(items.index(j), rpx(j["vnejsi"])))
+                                     for j in items if j.get("druh") == "lunace" and j.get("vnejsi")] + [R * 0.4]))
+            def poly(nv, off=0.0, w=0.9):
+                pts = [pol(cx, cy, ra, a0 + off + q * 360.0 / nv) for q in range(nv)]
+                dpath = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " z"
+                s.append(f'<path d="{dpath}" fill="none" stroke="{GOLD2}" stroke-width="{w}"/>')
+            poly(3); poly(4); poly(3, 60.0, 0.6)       # trojúhelník, čtverec, druhý trojúhelník = šesticípá hvězda
+            main = T("obrazec aspektů", "aspect figure")
+        elif d == "kotouc":
+            s.append(f'<circle cx="{cx}" cy="{cy}" r="{ro:.1f}" fill="#e6d6a8" stroke="{GOLD2}" stroke-width="1"/>')
+            s.append(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{GOLD2}"/>')
+            main = T("kotouč", "disc")
+        elif d in ("ukazatel", "rucka"):
+            car = it.get("nosic") or it.get("prvek")
+            a = ang.get(car, 0.0)
+            tip = rpx(2 * it["delka"]) if it.get("delka") is not None else tip_default
+            if d == "rucka":
+                x1, y1 = pol(cx, cy, tip, a); bx, by = pol(cx, cy, 16, a + 180)
+                s.append(f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>')
+                p1 = pol(cx, cy, tip + 7, a); p2 = pol(cx, cy, tip - 9, a - 2.4); p3 = pol(cx, cy, tip - 9, a + 2.4)
+                s.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} L{p3[0]:.1f},{p3[1]:.1f} z" fill="{INK}"/>')
+                main = T("ručka: ", "hand: ") + name(it.get("prvek"))
+            else:
+                own = disc_r.get(car)
+                base = own if own else max([r_ for r_ in all_discs if r_ < tip] + [8.0])
+                pointer(a, base * 0.92, tip, SUN if it.get("znak") == "slunce" else MOON, it.get("znak"))
+                main = T("ukazatel: ", "pointer: ") + name(it.get("prvek"))
+        else:
+            main = str(d)
+        return main
+
+    for i, it in enumerate(items):
+        if it.get("druh") == "kotouc" and it.get("nosic") in hand_carriers:
+            deferred.append((i, it)); legend.append((i, it, None)); continue
+        legend.append((i, it, draw(i, it)))
+    done = {i: draw(i, it) for i, it in deferred}
+    legend = [(i, it, done.get(i, m)) for i, it, m in legend]
+
+    # --- popis prstenců: od okraje ke středu ---
+    s.append(f'<text x="{lx}" y="104" font-size="12.5" fill="{INK}" font-style="italic">'
+             f'{T("Od okraje ke středu", "From the rim to the centre")}</text>')
+    rowh = min(38.0, 420.0 / max(1, len(legend)))
+    for q, (i, it, main) in enumerate(legend):
+        y = 128 + q * rowh
+        s.append(f'<circle cx="{lx + 8}" cy="{y - 4:.1f}" r="8.5" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
+        s.append(f'<text x="{lx + 8}" y="{y:.1f}" font-size="10" fill="{GOLD2}" text-anchor="middle">{q + 1}</text>')
+        s.append(f'<text x="{lx + 24}" y="{y - 1:.1f}" font-size="11.5" fill="{INK}">{esc(main)}</text>')
+        sub = " · ".join(x for x in (movement(it), dims(it)) if x)
+        s.append(f'<text x="{lx + 24}" y="{y + 12:.1f}" font-size="9.5" fill="{THIN}">{esc(sub)}</text>')
+    return s
+
+
 def render(doc):
     names = indicators(doc)
     has = " ".join(n.lower() for n, _ in names)
     astro = ("slun" in has) and ("měs" in has or "mesic" in has or "luna" in has)
     ital = ("ital" in has) or ("koncentr" in has)
     cal = "kalend" in has
+    sab, cif = dial_def(doc)                  # výslovná volba šablony modelem má přednost před odhadem
+    if sab:
+        astro, ital, cal = sab == "astrolab", sab == "koncentricky", sab == "kalendar"
     W, H = 940, 560
     s = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
          f'font-family="Georgia,\'Times New Roman\',serif" role="img">',
          f'<defs></defs>', f'<rect width="{W}" height="{H}" fill="{PAPER}"/>']
     hl = doc.get("hlavicka", {})
-    s.append(f'<text x="40" y="44" font-size="21" fill="{INK}">{esc(hl.get("nazev",""))}</text>')
-    if astro:
+    s.append(f'<text x="40" y="38" font-size="21" fill="{INK}">{esc(hl.get("nazev",""))}</text>')
+    if sab == "prstence":
+        sub = T("Pohled na číselník (vrstva D). Prstence podle modelu, v měřítku; polohy kotoučů "
+                "a natočení otočných prstenců jsou ukázkové.",
+                "Dial view (layer D). Rings as described by the model, to scale; the positions of the "
+                "discs and the setting of the rotatable rings are illustrative.")
+    elif astro:
         sub = ("Pohled na číselník (vrstva D). Astroláb = stereografická projekce ZE SEV. pólu "
                "(Rak vnější, Kozoroh vnitřní); polohy ukazatelů ilustrativní.")
     elif ital:
         sub = "Pohled na číselník (vrstva D). Soustředné stupnice (italské + francouzské hodiny, minuty); polohy ilustrativní."
     else:
         sub = "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní."
-    s.append(f'<text x="40" y="66" font-size="12" fill="{THIN}">{sub}</text>')
+    s.append(f'<text x="40" y="58" font-size="12" fill="{THIN}">{sub}</text>')
     # defs (clipy) musí být uvnitř svg; vložíme je z astrolabe() na začátek
     body = []
     if astro:
@@ -258,7 +546,9 @@ def render(doc):
         body += concentric(300 if cal else 470, 300, 218, names)
     if cal:
         body += calendar(710, 318, 150, names)
-    if not astro and not ital and not cal:
+    if sab == "prstence":
+        body += rings(doc, cif, 292, 316, 226, 572)
+    elif not astro and not ital and not cal:
         body.append(f'<text x="{W/2}" y="{H/2}" font-size="14" fill="{THIN}" text-anchor="middle">Pro tento stroj zatím není šablona číselníku.</text>')
     # clipPath musí být před použitím — astrolabe je vrací jako první prvky, OK
     s += body

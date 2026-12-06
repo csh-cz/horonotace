@@ -1,8 +1,8 @@
 <svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
 <defs></defs>
 <rect width="940" height="560" fill="#f4eedd"/>
-<text x="40" y="44" font-size="21" fill="#1f1c14">Staroměstský orloj — astronomický číselník</text>
-<text x="40" y="66" font-size="12" fill="#6b6253">Pohled na číselník (vrstva D). Astroláb = stereografická projekce ZE SEV. pólu (Rak vnější, Kozoroh vnitřní); polohy ukazatelů ilustrativní.</text>
+<text x="40" y="38" font-size="21" fill="#1f1c14">Staroměstský orloj — astronomický číselník</text>
+<text x="40" y="58" font-size="12" fill="#6b6253">Pohled na číselník (vrstva D). Astroláb = stereografická projekce ZE SEV. pólu (Rak vnější, Kozoroh vnitřní); polohy ukazatelů ilustrativní.</text>
 <clipPath id="disk"><circle cx="280" cy="300" r="184.0"/></clipPath>
 <g clip-path="url(#disk)">
 <circle cx="280" cy="300" r="184.0" fill="#bcd3e2"/>
@@ -17,8 +17,8 @@
 <text x="163" y="294" font-size="9.5" fill="#b0863a" font-style="italic">ortus</text>
 <text x="397" y="294" font-size="9.5" fill="#b0863a" text-anchor="end" font-style="italic">occasus</text>
 <text x="280" y="199" font-size="9.5" fill="#7d5e26" text-anchor="middle" font-style="italic">dies (den)</text>
-<text x="280" y="374" font-size="9" fill="#d2853a" text-anchor="middle" font-style="italic">crepusculum</text>
-<text x="280" y="376" font-size="9.5" fill="#9fb0c4" text-anchor="middle" font-style="italic">nox</text>
+<text x="149" y="375" font-size="9" fill="#5a3410" text-anchor="middle" font-style="italic">crepusculum</text>
+<text x="280" y="431" font-size="9.5" fill="#9fb0c4" text-anchor="middle" font-style="italic">nox</text>
 <circle cx="280" cy="300" r="1.8" fill="#7d5e26"/>
 <circle cx="280" cy="247.6" r="131.6" fill="none" stroke="#b0863a" stroke-width="6" stroke-opacity="0.9"/>
 <circle cx="280" cy="247.6" r="136.6" fill="none" stroke="#7d5e26" stroke-width="0.8"/>
@@ -102,7 +102,7 @@
 <path d="M223.4,359.0 A7.5 7.5 0 0 0 223.4,374.0 Z" fill="#1f1c14"/>
 <text x="129.6" y="479.6" font-size="11" fill="#7d5e26" text-anchor="end">Měsíc</text>
 <line x1="280" y1="300" x2="492.0" y2="300.0" stroke="#7d5e26" stroke-width="1.6"/>
-<text x="512.0" y="300.0" font-size="10" fill="#7d5e26" text-anchor="end" font-style="italic">jarní bod</text>
+<text x="462.0" y="313.0" font-size="10" fill="#1f1c14" text-anchor="end" font-style="italic">jarní bod</text>
 <circle cx="280" cy="300" r="4.5" fill="#7d5e26"/>
 <circle cx="710" cy="318" r="150" fill="none" stroke="#b0863a" stroke-width="8" stroke-opacity="0.85"/>
 <circle cx="710" cy="318" r="138" fill="none" stroke="#7d5e26" stroke-width="0.8"/>
