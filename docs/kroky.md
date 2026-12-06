@@ -102,3 +102,7 @@ Krokové kolo (`krokove-kolo`) je ověřené v pramenech: cs „krokové kolo“
 Michal 1987), dříve „kolo chodové“ a „stupní kolo“ (Špatný 1882); en *escape wheel*
 (Saunier 1887, Britten 1922; Encyclopaedia Britannica 1911 *scape-wheel*); de *Hemmungsrad*
 (Špatný 1882), u věžních hodin *Steigrad* (Bassermann-Jordan 1914, patent DE13237C).
+
+Kotva vratná (`kotva`): de *Hakenanker* (Martínek – Řehoř 1968), krok *Hakengang* /
+*Hakenhemmung* (Neureiter 2019, Schröder – Urbanek 2015); en *recoil anchor* (Encyclopaedia
+Britannica 1911: „Anchor or Recoil Escapement“). Dřívější „Ankerrad-Anker“ byl chybný.

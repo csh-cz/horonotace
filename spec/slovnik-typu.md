@@ -148,6 +148,11 @@ Steigrad“; patent DE13237C).
 (klidová / deadbeat), `vreteno` (verge / Spindel), `kotva-pakova` (páková / lever),
 `paleta-kolikova` (pin pallet / Amant), `cylindr` (cylinder), `detent` (chronometr),
 `paleta` (pallet; `paleta-vstupni`, `paleta-vystupni`). Mapování na `druh` viz docs/kroky.md.
+Kotva vratná (`kotva`): cs „kotva“ (Špatný 1882: „Anker m. kotva“; Michal 1987: „kotva
+s činnými plochami, tzv. paletami“), „vratný“ krok u Sušického 1900 a Michala 1987; en
+*recoil anchor* (Encyclopaedia Britannica 1911: „Anchor or Recoil Escapement“); de
+*Hakenanker* (Martínek – Řehoř 1968: „Hakenhemmung … Hakenanker“), krok *Hakengang*
+(Neureiter 2019: „Hakengang mit langem Pendel“ podle Clementa).
 
 ## 4. Oscilátor (`oscilator`)
 

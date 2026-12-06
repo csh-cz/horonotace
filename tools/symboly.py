@@ -350,7 +350,7 @@ SYM = [
     ("korunove-kolo", "korunové kolo", "crown wheel", "Kronrad", "Krokové kolo", g_korunove_kolo),
     ("kolickove-kolo", "kolíčkové krokové kolo", "pin escape wheel", "Stiftenrad", "Krokové kolo", g_kolickove_kolo),
     ("cylindrove-kolo", "cylindrové (válcové) kolo", "cylinder escape wheel", "Zylinderrad", "Krokové kolo", g_cylindrove_kolo),
-    ("kotva", "kotva vratná", "recoil anchor", "Ankerrad-Anker", "Kotva / krok", g_kotva),
+    ("kotva", "kotva vratná", "recoil anchor", "Hakenanker", "Kotva / krok", g_kotva),
     ("kotva-grahamova", "kotva klidová (Graham)", "deadbeat anchor", "ruhender Anker", "Kotva / krok", g_kotva_grahamova),
     ("vreteno", "vřeteno", "verge", "Spindel", "Kotva / krok", g_vreteno),
     ("kotva-pakova", "kotva páková (volná)", "lever", "Ankerhebel", "Kotva / krok", g_kotva_pakova),

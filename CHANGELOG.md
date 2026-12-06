@@ -111,6 +111,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   wheel" (Saunier 1887, Britten 1922) a de „Hemmungsrad" (Špatný 1882) ověřeny, beze
   změny. Ve slovníku typů a v `docs/kroky.md` doplněny citace a starší varianty
   („kolo chodové", „stupní kolo", *scape-wheel*, *Steigrad*).
+- **Překlad `kotva`**: de „Hakenanker" (Martínek – Řehoř 1968; krok „Hakengang"
+  u Neureitera 2019) místo chybného „Ankerrad-Anker"; en „recoil anchor" (Encyclopaedia
+  Britannica 1911) a cs „kotva vratná" ověřeny. Ve slovníku typů a v `docs/kroky.md`
+  doplněny citace.
 
 ## [0.1] — 2026-07-03
 
