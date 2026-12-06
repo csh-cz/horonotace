@@ -83,7 +83,7 @@ stroj:
     # 33 pilových zubů není ozubení záběru: kolem se pootáčí prstem.
     - { id: kolo-kolikove, typ: kolo, role: kolickove, ozubeni: rohatkove, ulozeni: treci, ustroji: signal, zuby: 33, vnejsi_prumer: 56, material: "mosaz", pozn: "kolo s 33 pilovými zuby; na hřídeli drží třením (hvězdicová pružina). Okamžik úderu se staví pootočením prstem otvorem ve skříni; totéž kolo slouží při natahování jako ruční pomocný pohon." }
     - { id: kolik-signalu, typ: koliky, ustroji: signal, zuby: 1, pozn: "kolík na spodní straně kola s 33 zuby; zvedá patku kladiva" }
-    - { id: kladivko, typ: kladivko, ustroji: signal, poloha: [5.0, 66.0], pozn: "čep kladiva; poloha odhadem" }
+    - { id: kladivko, typ: kladivko, ustroji: signal, poloha: [9.0, 88.0], pozn: "čep kladiva; poloha podle Vulliamyho půdorysu (tečkovaný střed)" }
     - { id: zvon,     typ: zvon, pocet: 1, ustroji: signal, poloha: [-39.5, 70.2], pozn: "poloha odhadem" }
 
     # --- ukazovací ústrojí pod ciferníkem (Vulliamy: A, B) ---
