@@ -8,7 +8,7 @@ ručka s fází) a samostatné kalendárium. Polohy ručiček jsou ilustrativní
 
 Usage:  python3 tools/render_dial.py examples/praga-orloj.yaml render/praga-orloj-cifernik.svg
 """
-import sys, os, math, html
+import sys, os, math, html, re
 import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n
@@ -300,27 +300,49 @@ def rings(doc, cif, cx, cy, R, lx):
             if ri > 0:
                 s.append(f'<circle cx="{cx}" cy="{cy}" r="{ri:.1f}" fill="{PAPER}"/>')
         for r_ in (ro, ri):
-            if r_ > 0:
-                s.append(f'<circle cx="{cx}" cy="{cy}" r="{r_:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
+            if r_ > 0:                               # obvod prstence zůstává nad podkladem popisků
+                over.append(f'<circle cx="{cx}" cy="{cy}" r="{r_:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
 
     def tick(a, r1, r2, w=0.7, clr=GOLD2):
         x1, y1 = pol(cx, cy, r1, a); x2, y2 = pol(cx, cy, r2, a)
         s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{clr}" stroke-width="{w}"/>')
 
+    labs = []                                        # popisky prstenců: kreslí se až po čarách prstenců
+    over = []                                        # obvody prstenců a značky: navrch přes podklad popisků
+    disc = re.compile(rf'<circle cx="{cx}" cy="{cy}" r="([\d.]+)" fill="(#[0-9a-fA-F]+)"'
+                      r'(?: fill-opacity="([\d.]+)")?')
+
+    def ground(r_):
+        """Plochy pod poloměrem r_ (od spodu): [(barva, krytí)…] podle dosud nakreslených kotoučů."""
+        lay = [(PAPER, 1.0)]
+        for el in s:
+            m = disc.match(el)
+            if m and float(m.group(1)) >= r_:
+                op = float(m.group(3)) if m.group(3) else 1.0
+                lay = [(m.group(2), op)] if op >= 1.0 else lay + [(m.group(2), op)]
+        return lay
+
+    def flush():                                     # popisky navrch přes čáry, ale pod ručky
+        s.extend(labs); s.extend(over); labs.clear(); over.clear()
+
     def label(a, r_, txt, size, clr=INK, along=False, font=None):
         x, y = pol(cx, cy, r_, a)
-        if font:                                     # značky znamení: textový (ne emoji) řez písma
-            s.append(f'<text x="{x:.1f}" y="{y + size * 0.36:.1f}" font-size="{size}" fill="{clr}" '
-                     f'text-anchor="middle" font-family="{font}">{esc(txt)}</text>')
+        if font:                                     # značky znamení: textový (ne emoji) řez písma, bez podkladu
+            labs.append(f'<text x="{x:.1f}" y="{y + size * 0.36:.1f}" font-size="{size}" fill="{clr}" '
+                        f'text-anchor="middle" font-family="{font}">{esc(txt)}</text>')
             return
         if along:                                    # text po obvodu (čitelný i v dolní polovině)
             rot = a % 360
             if 90 < rot < 270: rot += 180
-            s.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{clr}" text-anchor="middle" '
-                     f'dominant-baseline="central" transform="rotate({rot:.1f} {x:.1f} {y:.1f})">{esc(txt)}</text>')
+            t = (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{clr}" text-anchor="middle" '
+                 f'dominant-baseline="central" transform="rotate({rot:.1f} {x:.1f} {y:.1f})">{esc(txt)}</text>')
         else:
-            s.append(f'<text x="{x:.1f}" y="{y + size * 0.36:.1f}" font-size="{size}" fill="{clr}" '
-                     f'text-anchor="middle">{esc(txt)}</text>')
+            t = (f'<text x="{x:.1f}" y="{y + size * 0.36:.1f}" font-size="{size}" fill="{clr}" '
+                 f'text-anchor="middle">{esc(txt)}</text>')
+        for col, op in ground(r_):                   # podklad v barvě prstence pod popiskem
+            h = styly.halo(t, col)
+            labs.append(h if op >= 1.0 else f'<g aria-hidden="true" opacity="{op:g}">{h}</g>')
+        labs.append(t)
 
     def inner_default(i, ro):                        # vnitřní poloměr: zadaný, jinak další prstenec uvnitř
         it = items[i]
@@ -398,15 +420,15 @@ def rings(doc, cif, cx, cy, R, lx):
                 label(a, mid - (1.5 if it.get("hmatniky") else 0), txt, round(min(12.0, wid * 0.55), 1))
                 if it.get("hmatniky") and marks.get(num) != "dvojity-knoflik":
                     x, y = pol(cx, cy, ro - 3.2, a)
-                    s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.7" fill="{GOLD2}"/>')
+                    over.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.7" fill="{GOLD2}"/>')
                 mk = marks.get(num)
                 if mk == "dvojity-knoflik":
                     for da in (-1.5, 1.5):
                         x, y = pol(cx, cy, ro - 3.2, a + da)
-                        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.9" fill="{INK}"/>')
+                        over.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.9" fill="{INK}"/>')
                 elif mk == "ukazatel":
                     p1 = pol(cx, cy, ro + 5, a); p2 = pol(cx, cy, ro - 2, a - 2.2); p3 = pol(cx, cy, ro - 2, a + 2.2)
-                    s.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} L{p3[0]:.1f},{p3[1]:.1f} z" fill="{DUSK}" stroke="{GOLD2}" stroke-width="0.5"/>')
+                    over.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} L{p3[0]:.1f},{p3[1]:.1f} z" fill="{DUSK}" stroke="{GOLD2}" stroke-width="0.5"/>')
             rng = (f"{roman(1)}–{roman(n)}" if it.get("cislice") == "rimske" else f"1–{n}")
             main = T("číslice ", "numerals ") + rng
             if rep_ == 2: main += T(" (dvakrát)", " (twice)")
@@ -476,6 +498,7 @@ def rings(doc, cif, cx, cy, R, lx):
             s.append(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{GOLD2}"/>')
             main = T("kotouč", "disc")
         elif d in ("ukazatel", "rucka"):
+            flush()
             car = it.get("nosic") or it.get("prvek")
             a = ang.get(car, 0.0)
             tip = rpx(2 * it["delka"]) if it.get("delka") is not None else tip_default
@@ -498,7 +521,9 @@ def rings(doc, cif, cx, cy, R, lx):
         if it.get("druh") == "kotouc" and it.get("nosic") in hand_carriers:
             deferred.append((i, it)); legend.append((i, it, None)); continue
         legend.append((i, it, draw(i, it)))
+    flush()
     done = {i: draw(i, it) for i, it in deferred}
+    flush()
     legend = [(i, it, done.get(i, m)) for i, it, m in legend]
 
     # --- popis prstenců: od okraje ke středu ---

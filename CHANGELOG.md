@@ -44,6 +44,17 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Popisky ve vrstvě E mimo vyplněné kotouče** — popisky nezasahují do vyplněných kotoučů
+  pastorků, perovníku ani šneku (jejich podklad by do kotouče vyřízl světlý pruh, např.
+  „korunové kolo 21" přes pastorek 10 u Čecha). Přednost má místo mimo kotouče; popisek celý
+  uvnitř kotouče dostane podklad v jeho odstínu. Popisek rohatky může stát i vně souosého
+  perovníku; počty zubů souosých kol ve schematickém režimu stojí vně pastorku.
+- **Podklad popisků i ve vrstvách C a D** — popisky ve vrstvě C mají stejný podklad (halo)
+  jako ve vrstvě E, asi půl em široký v barvě papíru. Ve vrstvě D (šablona prstenců) mají
+  popisky podklad v barvě prstence pod nimi a kreslí se až po dělicích čarách; obvody
+  prstenců, hmatníky, značky a ručky zůstávají nad nimi. Společná funkce `styly.halo()`;
+  podklad se ve stylech převádí jako plocha. Specifikace (§6, §7, §7b, nový §7c Styly
+  vykreslení) a README popisují spouštění kladiva, popisek *deska* a podklad popisků.
 - **Popisky desek ve vrstvě C** — česky „deska" místo německého „Platine" (anglicky dál „plate").
 - **Popisky ve vrstvě E mimo čáry** — popisky se nekladou přes rameno lihýře, ramena kladiva
   ani šipky spouštění; podklad v barvě papíru čárkovanou čáru mezi písmeny nezakryl

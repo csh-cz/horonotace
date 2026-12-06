@@ -98,52 +98,52 @@
 <line x1="403" y1="645" x2="403" y2="655" stroke="#6b6253" stroke-width="1"/>
 <line x1="394" y1="648" x2="394" y2="655" stroke="#6b6253" stroke-width="1"/>
 <line x1="406" y1="648" x2="406" y2="655" stroke="#6b6253" stroke-width="1"/>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Italský věžní stroj (imaginární)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="11.55" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Italský věžní stroj (imaginární)</text>
 <text x="150" y="38" font-size="21" fill="#1f1c14">Italský věžní stroj (imaginární)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">ilustrativní (sloh 16.–17. stol.)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">ilustrativní (sloh 16.–17. stol.)</text>
 <text x="150" y="59" font-size="12" fill="#6b6253">ilustrativní (sloh 16.–17. stol.)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="84" y="157" font-size="12" fill="#f4eedd" font-style="italic">Rám — klecový</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="84" y="157" font-size="12" fill="#f4eedd" font-style="italic">Rám — klecový</text>
 <text x="84" y="157" font-size="12" fill="#6b6253" font-style="italic">Rám — klecový</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="295.8" y="127" font-size="12.5" fill="#f4eedd" text-anchor="middle">Jicí soukolí</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="295.8" y="127" font-size="12.5" fill="#f4eedd" text-anchor="middle">Jicí soukolí</text>
 <text x="295.8" y="127" font-size="12.5" fill="#9a3b2e" text-anchor="middle">Jicí soukolí</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="428.6" y="127" font-size="12.5" fill="#f4eedd" text-anchor="middle">Vřetenový krok</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="428.6" y="127" font-size="12.5" fill="#f4eedd" text-anchor="middle">Vřetenový krok</text>
 <text x="428.6" y="127" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Vřetenový krok</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150.0" y="225" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">96</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="225" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">96</text>
 <text x="150.0" y="225" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">96</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="247.7" y="225" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">12</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="247.7" y="225" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">12</text>
 <text x="247.7" y="225" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">12</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="247.7" y="289" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">96</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="247.7" y="289" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">96</text>
 <text x="247.7" y="289" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">96</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="345.4" y="289" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">12</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="345.4" y="289" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">12</text>
 <text x="345.4" y="289" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">12</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="345.4" y="353" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">84</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="345.4" y="353" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">84</text>
 <text x="345.4" y="353" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">84</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="428.6" y="353" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">8</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="428.6" y="353" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">8</text>
 <text x="428.6" y="353" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">8</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="428.6" y="440" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">15</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="428.6" y="440" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">15</text>
 <text x="428.6" y="440" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">15</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="446.3" y="418" font-size="10" font-style="italic" fill="#f4eedd">krok: vřetenový</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="446.3" y="418" font-size="10" font-style="italic" fill="#f4eedd">krok: vřetenový</text>
 <text x="446.3" y="418" font-size="10" font-style="italic" fill="#9a3b2e">krok: vřetenový</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="234.3" y="75.8" font-size="11" fill="#f4eedd" text-anchor="end">minuty</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="234.3" y="75.8" font-size="11" fill="#f4eedd" text-anchor="end">minuty</text>
 <text x="234.3" y="75.8" font-size="11" fill="#9a3b2e" text-anchor="end">minuty</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="261.1" y="75.8" font-size="11" fill="#f4eedd" text-anchor="start">italské hodiny</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="261.1" y="75.8" font-size="11" fill="#f4eedd" text-anchor="start">italské hodiny</text>
 <text x="261.1" y="75.8" font-size="11" fill="#9a3b2e" text-anchor="start">italské hodiny</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="586.6" y="428" font-size="10" fill="#f4eedd">vřeteno</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="586.6" y="428" font-size="10" fill="#f4eedd">vřeteno</text>
 <text x="586.6" y="428" font-size="10" fill="#6b6253">vřeteno</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="608.6" y="547" font-size="11" fill="#f4eedd">lihýř</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="608.6" y="547" font-size="11" fill="#f4eedd">lihýř</text>
 <text x="608.6" y="547" font-size="11" fill="#6b6253">lihýř</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="165.0" y="476" font-size="9.5" fill="#f4eedd">buben ⌀150 mm, 10 ot.</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.23" stroke-linejoin="round" x="165.0" y="476" font-size="9.5" fill="#f4eedd">buben ⌀150 mm, 10 ot.</text>
 <text x="165.0" y="476" font-size="9.5" fill="#705f31">buben ⌀150 mm, 10 ot.</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="141.0" y="585" font-size="10.5" fill="#f4eedd" text-anchor="middle">závaží</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="141.0" y="585" font-size="10.5" fill="#f4eedd" text-anchor="middle">závaží</text>
 <text x="141.0" y="585" font-size="10.5" fill="#705f31" text-anchor="middle">závaží</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="184.0" y="192" font-size="9" fill="#f4eedd">natahování</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="184.0" y="192" font-size="9" fill="#f4eedd">natahování</text>
 <text x="184.0" y="192" font-size="9" fill="#705f31">natahování</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="164" y="653" font-size="11" fill="#f4eedd">klíny = kolo spojené se svou dráhou</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="653" font-size="11" fill="#f4eedd">klíny = kolo spojené se svou dráhou</text>
 <text x="164" y="653" font-size="11" fill="#6b6253">klíny = kolo spojené se svou dráhou</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="414" y="653" font-size="11" fill="#f4eedd">osa (nejdelší) + kratší trubky → ukazatele</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="414" y="653" font-size="11" fill="#f4eedd">osa (nejdelší) + kratší trubky → ukazatele</text>
 <text x="414" y="653" font-size="11" fill="#6b6253">osa (nejdelší) + kratší trubky → ukazatele</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="671" font-size="10" fill="#f4eedd" font-style="italic">barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="150" y="671" font-size="10" fill="#f4eedd" font-style="italic">barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)</text>
 <text x="150" y="671" font-size="10" fill="#6b6253" font-style="italic">barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="798.6" y="669" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · vrstva C</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="798.6" y="669" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · vrstva C</text>
 <text x="798.6" y="669" font-size="10" fill="#6b6253" text-anchor="end" font-style="italic">horonotace · vrstva C</text>
 </svg>

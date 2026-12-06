@@ -139,7 +139,11 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 - **krokové kolo** = úsečka s **pilovými konci** (nebo **tečkami** u kolíčkového
   kroku), nad ním **kotva**, vpravo štítek *krok: <typ>*.
 - **regulace bití** (páky) se kreslí **přímo u svého kola** (layout „in-situ");
-  **čárkovaná** hrana = spouštění, **tečkovaná se značkou zámku** = blokování.
+  **čárkovaná hrana se šipkou** = spouštění (šipka míří k tomu, co se spouští),
+  **tečkovaná se značkou zámku** = blokování.
+- **kladivo a zvon** (cimbál): zvon stojí přímo u hlavy kladiva; spouštění vede od kolíku
+  k čepu kladiva a od hlavy kladiva ke zvonu.
+- **desky** stroje (bez rámu) jsou dvě vodorovné čáry s popiskem *deska*.
 - **natahování** na natahovacím čepu: **čtyřhran + klika + rohatka se západkou**.
 - dole visí **závaží** na laně z **bubnu**; **kyvadlo** je naznačeno pod krokem.
 
@@ -160,7 +164,8 @@ schématický čelní pohled. Má tři šablony: **soustředné stupnice** (prst
 minut, kalendáře), **stereografický astroláb** (astronomické hodiny) a od verze 0.2
 (návrh) **prstence podle modelu** — ciferník popsaný polem `prstence` se kreslí v měřítku
 od okraje ke středu. Šablonu volí pole `sablona` ciferníku; bez něj se odhadne z názvů
-indikací.
+indikací. V šabloně prstenců mají popisky podklad v barvě prstence, takže dělicí čáry
+končí u písmen; obvody prstenců, značky a ručky zůstávají nad nimi.
 
 **Příklad — imaginární italský věžní stroj, koncentrický číselník:**
 
@@ -201,11 +206,30 @@ Dva režimy:
   z boku, rohatky, kolíky a hvězdice jinak než kola v záběru. Renderer vypíše největší
   odchylku dotyku kružnic od osové vzdálenosti.
 
+**Spouštění bití.** Kladivo se natočí podle vazeb `spousteni`: hlava míří ke zvonu,
+patka sahá ke kolíku, který ji zvedá, a popisek říká *kladivo (zvedá ho kolík)*. Jediný
+kolík stojí na obvodu kola na straně kladiva. Kde se části nedotýkají, vede mezi nimi
+čárkovaná šipka spouštění.
+
+**Popisky** se kladou na volné místo mimo ostatní popisky i mimo rameno lihýře, ramena
+kladiva a šipky spouštění; podklad v barvě papíru (asi půl em) přeruší obrysy kol
+a spojnice, které popiskem procházejí.
+
 **Příklad — věžní stroj (jicí soukolí nahoře, bicí dole):**
 
 ![Čelní pohled na soukolí věžního stroje](../render/vezni-jici-bici-front.svg)
 
 Prototyp: `tools/render_front.py`.
+
+### 7c. Styly vykreslení
+
+Vrstvy C, D, E a list symbolů se kreslí ve čtyřech stylech podle účelu: `web` (galerie,
+krémový papír), `tisk` (černobílý tisk: tenké bezpatkové písmo, šedé tóny, ústrojí ve
+vrstvě E rozlišená i typem čáry), `tisk-barva` (barevný tisk: technický styl s barvami
+ústrojí) a `prezentace` (projektor: větší písmo a značky, silné čáry, vysoký kontrast,
+bez podružných popisků). Notace ani model se stylem nemění; mění se jen vzhled. Přehled
+a příkazy jsou v [README](../README.md#styly-vykreslení), ukázky v
+[render/styly/](../render/styly/).
 
 ---
 

@@ -66,10 +66,15 @@ python3 tools/symboly.py --styl=prezentace --sheet out.svg
 Styl `prezentace` kvůli čitelnosti vynechává podružné popisky: legendu značek (C, E), razítko
 (všechny vrstvy), podtitul s vysvětlivkami (D, E, list symbolů), poznámku o obrysu desky (E),
 drobné číslice stupňů na prstenci zvěrokruhu a popisek prstence „ore francesi“ (D) a poznámku
-„zuby nedoloženy“ (C). Vrstva E ponechává barevný klíč ústrojí. Bez přepínače (`--styl=web`)
-jsou rendery bajtově shodné jako dřív. Ukázky stylů jsou v [render/styly/](render/styly/)
+„zuby nedoloženy“ (C). Vrstva E ponechává barevný klíč ústrojí. Bez přepínače se kreslí
+styl `web`. Ukázky stylů jsou v [render/styly/](render/styly/)
 (Jakub Čech 1525, jednoduchý závažový stroj, list symbolů), ostatní příklady vykreslí
 živý editor (volba stylu vedle jazyka).
+
+Ve všech stylech mají popisky podklad (halo) široký asi půl em v barvě plochy pod nimi:
+papíru ve vrstvách C a E, prstence ve vrstvě D. Čáry a obrysy, které popiskem procházejí,
+tak končí u písmen. Obvody prstenců, značky a ručky zůstávají nad podkladem. Ve vrstvě E se
+popisky navíc nekladou přes rameno lihýře, ramena kladiva ani šipky spouštění.
 
 ## Rozsah v1
 

@@ -54,7 +54,7 @@ def tw(txt, size):
 class Sheet:
     """Plátno: kresba + texty navrch s podkladem v barvě papíru; hlídá překryvy popisků."""
     def __init__(self):
-        self.g, self.t, self.boxes, self.segs, self.W = [], [], [], [], None
+        self.g, self.t, self.boxes, self.segs, self.discs, self.W = [], [], [], [], [], None
 
     def draw(self, x): self.g.append(x)
 
@@ -63,9 +63,30 @@ class Sheet:
         running through the letters)."""
         self.segs.append((x1, y1, x2, y2))
 
+    def area(self, cx, cy, r, clr=None, op=0.0):
+        """A filled disc (pinion, barrel, fusee) that labels should not cover.  Where a label
+        still sits on one (the tooth count of a pinion at its arbor), its halo takes the tint
+        of the disc instead of cutting a pale band out of it."""
+        self.discs.append((cx, cy, r, clr, op))
+
+    @staticmethod
+    def inside(b, cx, cy, r):
+        """Box b lies wholly in the disc."""
+        return all(math.hypot(x - cx, y - cy) < r for x in (b[0], b[2]) for y in (b[1], b[3]))
+
+    def ondisc(self, b, pad=1.5):
+        """Box b touches a filled disc at all (even wholly inside it)."""
+        return any(math.hypot(cx - min(max(cx, b[0] - pad), b[2] + pad),
+                              cy - min(max(cy, b[1] - pad), b[3] + pad)) < r
+                   for cx, cy, r, _, _ in self.discs)
+
     def crossed(self, b, pad=1.5):
-        """Number of registered lines passing through box b."""
-        n = 0
+        """Number of registered lines that box b touches and filled discs whose edge it straddles
+        (a label wholly inside a disc is fine: its halo takes the tint of the disc)."""
+        n = sum(1 for cx, cy, r, _, _ in self.discs
+                if math.hypot(cx - min(max(cx, b[0] - pad), b[2] + pad),
+                              cy - min(max(cy, b[1] - pad), b[3] + pad)) < r
+                and not self.inside(b, cx, cy, r))
         for x1, y1, x2, y2 in self.segs:
             steps = max(2, int(math.hypot(x2 - x1, y2 - y1) / 2))
             if any(b[0] - pad <= x1 + (x2 - x1) * i / steps <= b[2] + pad and
@@ -85,10 +106,16 @@ class Sheet:
     def text(self, x, y, txt, size, fill, anchor="start", style="", raw=None):
         a = f'<text x="{round(x,1)}" y="{round(y,1)}" font-size="{size}" text-anchor="{anchor}" {style}'
         body = raw if raw is not None else esc(txt)
-        # paper-coloured halo about half an em wide: wheel outlines and arbor lines
-        # running through a label stop at its letters
+        # halo about half an em wide in the colour of the ground: wheel outlines and arbor
+        # lines running through a label stop at its letters
+        hw = round(size * 0.55, 2)
         self.t.append(f'{a} aria-hidden="true" fill="{PAPER}" stroke="{PAPER}" '
-                      f'stroke-width="{round(size * 0.55, 2)}" stroke-linejoin="round">{body}</text>')
+                      f'stroke-width="{hw}" stroke-linejoin="round">{body}</text>')
+        b = self.box(x, y, txt, size, anchor)
+        for cx, cy, r, clr, op in self.discs:     # label on a tinted disc: tint the halo too
+            if clr and op and self.inside(b, cx, cy, r):
+                self.t.append(f'<g aria-hidden="true" opacity="{op:g}">{a} aria-hidden="true" fill="{clr}" '
+                              f'stroke="{clr}" stroke-width="{hw}" stroke-linejoin="round">{body}</text></g>')
         self.t.append(f'{a} fill="{fill}">{body}</text>')
         self.boxes.append(self.box(x, y, txt, size, anchor))
 
@@ -100,7 +127,10 @@ class Sheet:
                        for o in self.boxes)
         ok = [i for i, b in enumerate(bs) if self.W is None or (b[0] >= 4 and b[2] <= self.W - 4)] \
             or list(range(len(bs)))               # popisek nesmí přetéct plátno
-        i = next((i for i in ok if self.free(bs[i]) and not self.crossed(bs[i])), None)
+        i = next((i for i in ok if self.free(bs[i]) and not self.crossed(bs[i])
+                  and not self.ondisc(bs[i])), None)
+        if i is None:
+            i = next((i for i in ok if self.free(bs[i]) and not self.crossed(bs[i])), None)
         if i is None:
             i = next((i for i in ok if self.free(bs[i])), None)
         if i is None:
@@ -287,12 +317,16 @@ def plan(B):
     def lab_around(c, rpx, txt, size, fill, style="", xy=(0, 0)):
         cands = []
         base = math.degrees(math.atan2(xy[1], xy[0])) if math.hypot(*xy) > 3 else 55   # nejdřív ven od středu stroje
-        for off in (0, 32, -32, 64, -64, 100, -100, 140, -140, 180):
-            ang = base + off
-            a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
-            anc = "start" if ca > 0.3 else ("end" if ca < -0.3 else "middle")
-            cands.append((c[0] + (rpx + 5) * ca, c[1] - (rpx + 5) * sa + (size * 0.35 if abs(sa) < 0.5 else
-                                                                         (0 if sa > 0 else size * 0.75)), anc))
+        # also outside a larger filled disc on the same arbor (ratchet on a barrel), so that
+        # the label need not straddle its edge
+        outer = [r for x, y, r, _, _ in sh.discs if math.hypot(x - c[0], y - c[1]) < 1 and r > rpx]
+        for rr_ in [rpx] + ([max(outer)] if outer else []):
+            for off in (0, 32, -32, 64, -64, 100, -100, 140, -140, 180):
+                ang = base + off
+                a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+                anc = "start" if ca > 0.3 else ("end" if ca < -0.3 else "middle")
+                cands.append((c[0] + (rr_ + 5) * ca, c[1] - (rr_ + 5) * sa + (size * 0.35 if abs(sa) < 0.5 else
+                                                                             (0 if sa > 0 else size * 0.75)), anc))
         sh.put(cands, txt, size, fill, style)
 
     labels = []                                  # popisky až po kresbě (kvůli pořadí a kolizím)
@@ -356,6 +390,7 @@ def plan(B):
             if p.get("typ") == "pastorek":
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="{clr}" fill-opacity="0.18" '
                   f'stroke="{clr}" stroke-width="1.3"/>')
+                sh.area(c[0], c[1], rr, clr, 0.18)
             else:
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" stroke-width="1.5"/>')
                 if p.get("ozubeni") == "pricne":  # příčné kolo: zuby na čele → dvojitá kružnice
@@ -402,6 +437,7 @@ def plan(B):
                 labels.append((lv, pos(e), rr, (T("kolíky", "pins") + f" {m}") if m > 1 else T("kolík", "pin"), clr, 9.5))
         elif kd == "barrel":
             A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="{clr}" fill-opacity="0.05" stroke="{clr}" stroke-width="1.6"/>')
+            sh.area(c[0], c[1], rr, clr, 0.05)
             sp = []
             for i in range(0, 109):               # pero: tři závity (schematicky)
                 a0 = i * math.pi / 18; r_ = 4 + (rr - 8) * i / 108
@@ -413,6 +449,7 @@ def plan(B):
             ds = nums(p.get("prumer"))
             for d_ in (ds or [rr * 2 / k]):
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(d_/2*k,1)}" fill="{clr}" fill-opacity="0.08" stroke="{clr}" stroke-width="1.4"/>')
+                sh.area(c[0], c[1], d_ / 2 * k, clr, 0.08)
             labels.append((lv, pos(e), rr, T("šnek", "fusee") + (f" ⌀{p['prumer']}" if p.get("prumer") else ""), clr, 10))
         elif kd == "square":
             A(f'<rect x="{round(c[0]-4,1)}" y="{round(c[1]-4,1)}" width="8" height="8" fill="{PAPER}" stroke="{clr}" '
@@ -772,6 +809,7 @@ def front(B):
             elif typ == "pastorek":
                 A(f'<circle cx="{cx}" cy="{cy}" r="{round(r,1)}" fill="{clr}" fill-opacity="0.18" '
                   f'stroke="{clr}" stroke-width="1.3"/>')
+                sh.area(cx, cy, r, clr, 0.18)
             else:
                 A(f'<circle cx="{cx}" cy="{cy}" r="{round(r,1)}" fill="none" stroke="{clr}" stroke-width="1.4"/>')
         # popisek největšího kola (počet zubů) na horním okraji
@@ -782,10 +820,11 @@ def front(B):
                     (cx - rb - 4, cy + 4, "end")], P[big]["zuby"], 11, color(big))
         # menší soustředná kola: čísla u středu (stohovaná, ať se nepřekrývají)
         i = 0
+        rp = max([rad(e) for e in col_gears[c] if e is not big and P[e].get("typ") == "pastorek"] + [0.0])
         for e in col_gears[c]:
             if e is big or not P[e].get("zuby"):
-                continue
-            sh.text(cx + 6, cy + 3 + i * dF(11, 9), P[e]["zuby"], 9, color(e))
+                continue                         # vně vyplněného pastorku, ať do něj podklad nevyřízne pruh
+            sh.text(cx + max(6, rp + 4), cy + 3 + i * dF(11, 9), P[e]["zuby"], 9, color(e))
             i += 1
         A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
 

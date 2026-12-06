@@ -68,9 +68,15 @@ For legibility the `prezentace` style leaves out secondary labels: the legend of
 the stamp (all layers), the explanatory subtitle (D, E, symbol sheet), the note on the plate
 outline (E), the small degree numerals on the zodiac ring and the "ore francesi" ring caption
 (D) and the "no tooth counts" note (C). Layer E keeps the colour key of the trains. Without the
-switch (`--styl=web`) the renders are byte for byte the same as before. Style samples are in
+switch the `web` style is drawn. Style samples are in
 [render/styly/](render/styly/) (Jakub Čech 1525, the simple weight-driven movement, the symbol
 sheet); the live editor draws the other examples (style picker next to the language).
+
+In every style a label has a halo about half an em wide in the colour of the ground under
+it: the paper in layers C and E, the ring in layer D. Lines and outlines running through a
+label therefore stop at its letters. Ring outlines, marks and hands stay above the halo. In
+layer E labels are, in addition, kept off the foliot arm, the hammer arms and the trigger
+arrows.
 
 ## Scope (v1)
 

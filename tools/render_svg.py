@@ -445,9 +445,7 @@ def render(B):
     def L(*a):
         t = "".join(str(x) for x in a)
         if t.startswith("<text"):
-            h = re.sub(r'fill="[^"]*"', f'fill="{PAPER}"', t, count=1)
-            tx.append(h.replace("<text ", f'<text aria-hidden="true" stroke="{PAPER}" stroke-width="3.2" '
-                                          f'stroke-linejoin="round" ', 1))
+            tx.append(styly.halo(t, PAPER))
             tx.append(t)
         else:
             s.append(t)

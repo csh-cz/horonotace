@@ -229,6 +229,21 @@ def map_color(h, role="line"):
     return h
 
 
+HALO_EM = 0.55                                 # width of the halo under a label, in em
+
+
+def halo(text_el, colour=PAPER):
+    """Halo copy of a <text> element: the same text stroked and filled in the colour of the
+    ground, about half an em wide, to be drawn just under the label (aria-hidden, so screen
+    readers read the label once).  Lines and outlines running through the label then stop
+    at its letters."""
+    m = re.search(r'\sfont-size="([\d.]+)"', text_el)
+    w = round(float(m.group(1)) * HALO_EM, 2) if m else 5.5
+    h = re.sub(r'(\s)fill="[^"]*"', rf'\1fill="{colour}"', text_el)
+    return h.replace("<text ", f'<text aria-hidden="true" stroke="{colour}" stroke-width="{_fmt(w)}" '
+                               f'stroke-linejoin="round" ', 1)
+
+
 # --- finishing the SVG --------------------------------------------------------------------
 _SHAPES = {"line", "path", "circle", "rect", "ellipse", "polyline", "polygon"}
 _TAG = re.compile(r"<([a-zA-Z]+)((?:\s[^<>]*?)?)(/?)>")
@@ -328,7 +343,8 @@ def finish(svg):
                                  _NUM.sub(lambda q: _fmt(float(q.group(0)) * k), da))
             except ValueError:
                 pass
-        if NAME == "prezentace":
+        hal = 'aria-hidden="true"' in attrs     # halo under a label: coloured like the ground under it
+        if NAME == "prezentace" and not hal:
             for op in ("opacity", "stroke-opacity"):
                 o = _attr(attrs, op)
                 if o:
@@ -340,7 +356,8 @@ def finish(svg):
                         pass
         def col(q):
             key, val = q.group(1), q.group(2)
-            role = ("line" if key == "stroke" else
+            role = ("area" if hal else
+                    "line" if key == "stroke" else
                     "text" if name in ("text", "tspan") else "area")
             return f'{key}="{map_color(val, role)}"'
         attrs = re.sub(r'([\w-]+)="(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})"', col, attrs)

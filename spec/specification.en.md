@@ -153,7 +153,12 @@ Oechslin's elevation:
 - the **escape wheel** = a segment with **saw-tooth ends** (or **dots** for a pin-wheel
   escapement), with the **anchor** above it, and a label *krok: <type>* to the right.
 - **striking control** (levers) is drawn **right by its wheel** ("in-situ" layout); a
-  **dashed** edge = release, a **dotted one with a lock symbol** = locking.
+  **dashed edge with an arrowhead** = release (the arrow points at what is released), a
+  **dotted one with a lock symbol** = locking.
+- **hammer and bell**: the bell stands right at the hammer head; the release runs from the
+  pin to the hammer pivot and from the hammer head to the bell.
+- the **plates** of the movement (without a frame) are two horizontal lines labelled
+  *deska* (*plate* in English).
 - **winding** on the winding arbor: **winding square + winding crank + ratchet wheel with
   pawl**.
 - below hangs the **weight** on a cable from the **drum**; the **pendulum** is indicated
@@ -179,7 +184,8 @@ Layer D draws a schematic front view. It has three templates: **concentric scale
 clocks) and, since version 0.2 (draft), **rings from the model** — a dial described by
 the `prstence` field is drawn to scale from the rim to the centre. The dial's `sablona`
 field chooses the template; without it the template is guessed from the indication
-names.
+names. In the ring template the labels have a halo in the colour of their ring, so
+dividing lines stop at the letters; ring outlines, marks and hands stay above them.
 
 **Example — an imaginary Italian tower movement, concentric dial:**
 
@@ -227,11 +233,30 @@ Two modes:
   pins and star wheels unlike meshing wheels. The renderer reports the largest deviation
   of touching circles from the centre distance.
 
+**Release of the striking.** The hammer is turned by the `spousteni` links: its head
+points at the bell, its tail reaches the pin that lifts it, and its label reads *hammer
+(lifted by the pin)*. A single pin sits on the rim of its wheel on the hammer's side.
+Where the parts do not touch, a dashed release arrow runs between them.
+
+**Labels** go to a free place clear of other labels and of the foliot arm, the hammer
+arms and the release arrows; a paper-coloured halo (about half an em) breaks the wheel
+outlines and connectors that run through a label.
+
 **Example — a tower movement (going train above, striking train below):**
 
 ![Front view of the gear train of a tower movement](../render/vezni-jici-bici-front-en.svg)
 
 Prototype: `tools/render_front.py`.
+
+### 7c. Render styles
+
+Layers C, D, E and the symbol sheet are drawn in four styles by purpose: `web` (gallery,
+cream paper), `tisk` (black-and-white print: thin sans-serif type, grey tones, the trains
+in layer E told apart by line type as well), `tisk-barva` (colour print: the technical
+style with the train colours) and `prezentace` (projector: larger type and symbols, heavy
+lines, high contrast, no secondary labels). Neither the notation nor the model changes
+with the style; only the look does. An overview and the commands are in the
+[README](../README.en.md#render-styles), samples in [render/styly/](../render/styly/).
 
 ---
 

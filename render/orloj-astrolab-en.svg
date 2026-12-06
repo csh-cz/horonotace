@@ -43,34 +43,34 @@
 <line x1="403" y1="452" x2="403" y2="462" stroke="#6b6253" stroke-width="1"/>
 <line x1="394" y1="455" x2="394" y2="462" stroke="#6b6253" stroke-width="1"/>
 <line x1="406" y1="455" x2="406" y2="462" stroke="#6b6253" stroke-width="1"/>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Astronomical indication — astrolabe (example)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="11.55" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Astronomical indication — astrolabe (example)</text>
 <text x="150" y="38" font-size="21" fill="#1f1c14">Astronomical indication — astrolabe (example)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd"></text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd"></text>
 <text x="150" y="59" font-size="12" fill="#6b6253"></text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="642.4" y="163" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="642.4" y="163" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
 <text x="642.4" y="163" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="642.4" y="315" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="642.4" y="315" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
 <text x="642.4" y="315" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="300.0" y="133" font-size="12.5" fill="#f4eedd" text-anchor="middle">Astrolabe indication</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="300.0" y="133" font-size="12.5" fill="#f4eedd" text-anchor="middle">Astrolabe indication</text>
 <text x="300.0" y="133" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Astrolabe indication</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="514.8" y="133" font-size="12.5" fill="#f4eedd" text-anchor="middle">Moon phase</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="514.8" y="133" font-size="12.5" fill="#f4eedd" text-anchor="middle">Moon phase</text>
 <text x="514.8" y="133" font-size="12.5" fill="#b5702a" text-anchor="middle">Moon phase</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">366</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">366</text>
 <text x="150.0" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">366</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="300.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">365</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="300.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">365</text>
 <text x="300.0" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">365</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="450.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">379</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="450.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">379</text>
 <text x="450.0" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">379</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="550.4" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">59</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="550.4" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">59</text>
 <text x="550.4" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">59</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="550.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ Moon phase</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="550.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ Moon phase</text>
 <text x="550.4" y="93" font-size="11.5" text-anchor="middle" fill="#b5702a">▲ Moon phase</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="164" y="460" font-size="11" fill="#f4eedd">squares = wheel fixed to its path</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="460" font-size="11" fill="#f4eedd">squares = wheel fixed to its path</text>
 <text x="164" y="460" font-size="11" fill="#6b6253">squares = wheel fixed to its path</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="414" y="460" font-size="11" fill="#f4eedd">axis (longest) + shorter tubes → indicators</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="414" y="460" font-size="11" fill="#f4eedd">axis (longest) + shorter tubes → indicators</text>
 <text x="414" y="460" font-size="11" fill="#6b6253">axis (longest) + shorter tubes → indicators</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="478" font-size="10" fill="#f4eedd" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="150" y="478" font-size="10" fill="#f4eedd" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
 <text x="150" y="478" font-size="10" fill="#6b6253" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="770.4" y="476" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · layer C</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="770.4" y="476" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · layer C</text>
 <text x="770.4" y="476" font-size="10" fill="#6b6253" text-anchor="end" font-style="italic">horonotace · layer C</text>
 </svg>
