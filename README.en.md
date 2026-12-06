@@ -41,7 +41,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) for validation |
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570) |
-| [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (symbol sheet); `terse.py` — layer B canonicaliser and parser |
+| [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (symbol sheet); `terse.py` — layer B canonicaliser and parser; `check.py` (example validation and render regression against `render/`), `overlaps.py` (overlapping labels in SVG) |
 | [render/](render/) | Generated SVG schematics and the symbol sheet |
 | [docs/](docs/) | Symbols, escapements, striking regulation, Oechslin/Roegel, prior-art survey |
 

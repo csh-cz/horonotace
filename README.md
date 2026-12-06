@@ -40,7 +40,7 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Řízený slovník `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) pro validaci |
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570) |
-| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B |
+| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B; `check.py` (validace příkladů a porovnání renderů s `render/`), `overlaps.py` (překryvy popisků v SVG) |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 
