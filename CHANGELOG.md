@@ -69,6 +69,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `zapadka-pocetniku`**: en „rack hook" potvrzen (Benson, *Time and
   Time-Tellers*, 1875), de „Sperrklinke" (patent DE92235C) místo nedoloženého
   „Rechenfanghebel".
+- **Překlad `vypousteci-paka`**: en „lifting piece" a de „Auslösehebel" ověřeny
+  (Encyclopaedia Britannica 1815 a 1911, patent DE75344C), beze změny; ve slovníku typů
+  doplněny citace a Sladkovského termín „raménko výpustné".
 
 ## [0.1] — 2026-07-03
 
