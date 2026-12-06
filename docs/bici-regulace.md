@@ -133,3 +133,6 @@ Staffel“). Německé *Zählrad* se v pramenech pro bicí stroj nenašlo.
 Český název součásti je *závěrkové kolo* (Sladkovský 1947, Michal 1987, Skála 2013:
 „velké závěrkové kolo, které určuje počet právě odbíjených úderů“). Samotné „závěrka“
 se v pramenech pro tuto součást nenašlo; Sušický 1900 tak nazývá vzpěradlo.
+Větrník: en *fly* (Encyclopaedia Britannica 1911: „a common striking fly“; Britannica 1815
+ještě „a fly or fan“), de *Windfang* (Špatný 1882: „Windfang m. větrník, větrober“; patenty
+DE19165C, DE109730C, DE548796C).

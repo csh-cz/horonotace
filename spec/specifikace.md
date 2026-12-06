@@ -407,7 +407,7 @@ Dokumentace [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel |
 | `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke |
 | `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer |
-| `vetrnik` | větrník | fly / fan | Windfang |
+| `vetrnik` | větrník | fly | Windfang |
 | `kladivko` | kladivo | hammer | Hammer |
 | `cimbal` / `zvon` | cimbál / zvon (`pocet`) | bell / gong | Glocke |
 

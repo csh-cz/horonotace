@@ -167,7 +167,7 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel | nos padá do výřezu závěrkového kola = zámek; u Sladkovského (1947) „raménko zapadací“ (en dle Spon, *Workshop Receipts* IV: „locking-plate detent … falls into one of the notches of the locking plate“; de dle patentu DE19165C) |
 | `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke | drží početník proti zpětnému pohybu, po posledním úderu zapadne do hlubokého zubu; u Sladkovského (1947) „západka“ (en dle Benson, *Time and Time-Tellers* 1875: „the Rack-hook is placed above the rack to catch the rack“, v Britannice 1911 „click“; de dle patentu DE92235C: „Sperrklinke“ v ozubení Stundenrechen) |
 | `sberaci-palec` | sběrací palec | gathering pallet | Schöpfer | synonymum `posuvka` — doslovný překlad z angličtiny, v českých pramenech nedoložen; v nových modelech použijte `posuvka` |
-| `vetrnik` | větrník | fly / fan | Windfang | vzdušná brzda rychlosti |
+| `vetrnik` | větrník | fly | Windfang | vzdušná brzda rychlosti bití: pastorek se dvěma lehkými křídly (Sladkovský 1947: „z větrníku, který řídí rychlost úderů kladívka“; en dle Encyclopaedia Britannica 1911 „a common striking fly“, starší Britannica 1815 „a fly or fan“; de dle Špatného 1882 „Windfang m. větrník, větrober“ a patentu DE19165C „unter der regulirenden Einwirkung des Windfanges“) |
 
 Hrany regulace bití: `spousteni` (uvolnění/aktuace, např. vypouštěcí páka → závěrná
 páka), `blokuje` (zámek — závěrná páka / početník blokuje bicí soukolí).

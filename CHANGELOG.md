@@ -92,6 +92,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   nazývá vzpěradlo). En „locking plate" (Encyclopaedia Britannica 1911, Spon) a de
   „Schloßscheibe" (Bassermann-Jordan 1914) ověřeny, beze změny. Upraveny katalog symbolů,
   specifikace, slovník typů, vrstva B, dokumentace a poznámky v `vezni-jici-bici.yaml`.
+- **Překlad `vetrnik`**: en „fly" (Encyclopaedia Britannica 1911) místo „fly / fan";
+  „fan" je jen starší souběžný výraz (Britannica 1815 „a fly or fan"). Katalog symbolů
+  se tak shoduje s rendery. De „Windfang" ověřen (Špatný 1882, patent DE19165C).
 
 ## [0.1] — 2026-07-03
 

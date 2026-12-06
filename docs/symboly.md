@@ -58,7 +58,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel | Bicí |
 | `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke | Bicí |
 | `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer | Bicí |
-| `vetrnik` | větrník | fly / fan | Windfang | Bicí |
+| `vetrnik` | větrník | fly | Windfang | Bicí |
 | `kladivko` | kladivo | hammer | Hammer | Bicí |
 | `cimbal` | cimbál / zvon | bell | Glocke | Bicí |
 | `cifernik` | ciferník | dial | Zifferblatt | Ukazovací |

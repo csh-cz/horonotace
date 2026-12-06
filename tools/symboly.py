@@ -372,7 +372,7 @@ SYM = [
     ("zaverna-paka", "závěrná páka", "locking-plate detent", "Einfallhebel", "Bicí", g_zaverna_paka),
     ("zapadka-pocetniku", "západka početníku", "rack hook", "Sperrklinke", "Bicí", g_zapadka_pocetniku),
     ("sberaci-palec", "sběrací palec (= posůvka)", "gathering pallet", "Schöpfer", "Bicí", g_sberaci_palec),
-    ("vetrnik", "větrník", "fly / fan", "Windfang", "Bicí", g_vetrnik),
+    ("vetrnik", "větrník", "fly", "Windfang", "Bicí", g_vetrnik),
     ("kladivko", "kladivo", "hammer", "Hammer", "Bicí", g_kladivko),
     ("cimbal", "cimbál / zvon", "bell", "Glocke", "Bicí", g_cimbal),
     ("cifernik", "ciferník", "dial", "Zifferblatt", "Ukazovací", g_cifernik),
