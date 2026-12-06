@@ -63,6 +63,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `sberaci-palec` je táž součást (doslovný překlad z angličtiny, v českých pramenech
   nedoložen): v katalogu a slovníku typů je vedena jako synonymum posůvky, příklad
   v `docs/bici-regulace.md` používá `posuvka`.
+- **Překlad `zaverna-paka`**: en „locking-plate detent" (Spon, *Workshop Receipts* IV),
+  de „Einfallhebel" (patent DE19165C) místo nedoložených „locking lever" a „Sperrhebel";
+  ve slovníku typů doplněn Sladkovského termín „raménko zapadací".
 
 ## [0.1] — 2026-07-03
 

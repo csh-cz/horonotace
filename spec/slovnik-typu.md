@@ -164,7 +164,7 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 | `posuvka` | posůvka | gathering pallet | Schöpfer | jedno otočení = jeden úder: posune početník o zub, po posledním zubu ji zastaví kolíček početníku (Sladkovský 1947; en dle Encyclopaedia Britannica 1911, de dle německých patentů na Rechenschlagwerk) |
 | `vypousteci-kolo` | vypouštěcí kolo / vypouštění | let-off / release | Auslösung | uvolní bicí v celou hodinu |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | zvedaná kolíkem jicího soukolí → uvolní zámek |
-| `zaverna-paka` | závěrná páka | locking lever | Sperrhebel | nos padá do výřezu závěrky = zámek |
+| `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel | nos padá do výřezu závěrky = zámek; u Sladkovského (1947) „raménko zapadací“ (en dle Spon, *Workshop Receipts* IV: „locking-plate detent … falls into one of the notches of the locking plate“; de dle patentu DE19165C) |
 | `zapadka-pocetniku` | západka početníku | rack hook | Rechenfanghebel | drží početník proti zpětnému pohybu |
 | `sberaci-palec` | sběrací palec | gathering pallet | Schöpfer | synonymum `posuvka` — doslovný překlad z angličtiny, v českých pramenech nedoložen; v nových modelech použijte `posuvka` |
 | `vetrnik` | větrník | fly / fan | Windfang | vzdušná brzda rychlosti |

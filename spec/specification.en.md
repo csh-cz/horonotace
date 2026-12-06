@@ -434,7 +434,7 @@ rack-and-snail. Documentation [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `posuvka` | posůvka | gathering pallet | Schöpfer |
 | `vypousteci-kolo` | vypouštěcí kolo | let-off | Auslösung |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel |
-| `zaverna-paka` | závěrná páka | locking lever | Sperrhebel |
+| `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel |
 | `zapadka-pocetniku` | západka početníku | rack hook | Rechenfanghebel |
 | `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer |
 | `vetrnik` | větrník | fly / fan | Windfang |

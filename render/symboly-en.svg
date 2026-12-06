@@ -300,7 +300,7 @@
 <circle cx="860" cy="1296" r="2" fill="#1f1c14"/>
 <path d="M860,1296 L838,1308 l0,7 l4,0" fill="none" stroke="#1f1c14" stroke-width="1.5"/>
 <text x="848" y="1340" font-size="11" fill="#1f1c14" text-anchor="middle" font-family="monospace">zaverna-paka</text>
-<text x="848" y="1356" font-size="11" fill="#6b6253" text-anchor="middle">locking lever</text>
+<text x="848" y="1356" font-size="11" fill="#6b6253" text-anchor="middle">locking-plate detent</text>
 <circle cx="114" cy="1399" r="2" fill="#1f1c14"/>
 <path d="M114,1399 L96,1414 l5,-1" fill="none" stroke="#1f1c14" stroke-width="1.5"/>
 <path d="M90,1418 l3,-4 l3,4" fill="none" stroke="#6b6253" stroke-width="0.9"/>

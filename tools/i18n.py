@@ -79,7 +79,7 @@ TR = {
     "horonotace · vrstva E": "horonotace · layer E",
     "horonotace · list symbolů": "horonotace · symbol sheet",
     # --- regulace bití (popisky pák v elevaci) ---
-    "vypouštěcí páka": "lifting piece", "závěrná páka": "locking lever",
+    "vypouštěcí páka": "lifting piece", "závěrná páka": "locking-plate detent",
     "kladivo": "hammer", "cimbál": "bell", "početník": "rack",
     # --- měsíce (kalendárium) ---
     "led": "Jan", "úno": "Feb", "bře": "Mar", "dub": "Apr", "kvě": "May", "čvn": "Jun",

@@ -107,6 +107,8 @@ západka, základka; Šumavský 1851: zdvihací kolo / Heberad). „Sběrací pa
 je doslovný překlad anglického *gathering pallet* a jde o tutéž součást jako posůvka
 (Sladkovský: „posunuje jedním otočením početník vždy o jeden zub"; Encyclopaedia
 Britannica 1911: „the gathering pallet gathers up the rack, a tooth for each blow");
-de *Schöpfer* dle německých patentů na Rechenschlagwerk. Pro závěrnou páku ověřit
-u autora / v Zotero — německé ekvivalenty (Sperrhebel, Rechenfanghebel) jsou
-doplněny jako orientační.
+de *Schöpfer* dle německých patentů na Rechenschlagwerk. Závěrná páka odpovídá
+Sladkovského „raménku zapadacímu“: en *locking-plate detent* (Spon, *Workshop
+Receipts* IV: „falls into one of the notches of the locking plate“), de *Einfallhebel*
+(patent DE19165C: „In einem dieser Ausschnitte der Scheibe liegt … der Einfallhebel“).
+Německý ekvivalent západky početníku (Rechenfanghebel) je zatím orientační.
