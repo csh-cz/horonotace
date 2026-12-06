@@ -72,10 +72,10 @@
 <text x="150" y="38" font-size="25.2" fill="#000000">Ukázkový jicí stroj</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="150" y="59" font-size="14.4" fill="#ffffff">ilustrativní</text>
 <text x="150" y="59" font-size="14.4" fill="#534c40">ilustrativní</text>
-<text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="432.0" y="164.0" font-size="14.4" fill="#ffffff" text-anchor="end" font-style="italic">Platine</text>
-<text x="432.0" y="164.0" font-size="14.4" fill="#534c40" text-anchor="end" font-style="italic">Platine</text>
-<text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="432.0" y="444.0" font-size="14.4" fill="#ffffff" text-anchor="end" font-style="italic">Platine</text>
-<text x="432.0" y="444.0" font-size="14.4" fill="#534c40" text-anchor="end" font-style="italic">Platine</text>
+<text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="432.0" y="164.0" font-size="14.4" fill="#ffffff" text-anchor="end" font-style="italic">deska</text>
+<text x="432.0" y="164.0" font-size="14.4" fill="#534c40" text-anchor="end" font-style="italic">deska</text>
+<text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="432.0" y="444.0" font-size="14.4" fill="#ffffff" text-anchor="end" font-style="italic">deska</text>
+<text x="432.0" y="444.0" font-size="14.4" fill="#534c40" text-anchor="end" font-style="italic">deska</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="197.7" y="127.0" font-size="15" fill="#ffffff" text-anchor="middle">Jicí soukolí</text>
 <text x="197.7" y="127.0" font-size="15" fill="#893529" text-anchor="middle">Jicí soukolí</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="3.84" stroke-linejoin="round" x="340.0" y="127.0" font-size="15" fill="#ffffff" text-anchor="middle">Krok</text>

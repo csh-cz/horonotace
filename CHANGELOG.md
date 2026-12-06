@@ -44,6 +44,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Popisky desek ve vrstvě C** — česky „deska" místo německého „Platine" (anglicky dál „plate").
+- **Popisky ve vrstvě E mimo čáry** — popisky se nekladou přes rameno lihýře, ramena kladiva
+  ani šipky spouštění; podklad v barvě papíru čárkovanou čáru mezi písmeny nezakryl
+  (např. „korunové kolo 21" u Čecha). Podklad (halo) popisků je širší, asi půl em,
+  takže obrysy kol a spojnice hřídelí končí u písmen.
 - **Kladivo, zvon a spouštění** — ve vrstvě E se kladivo natáčí podle vazeb spouštění: patka
   sahá ke kolíku, který ji zvedá, hlava míří ke zvonu; spouštěcí kolík stojí na straně kladiva
   (u jediného kolíku bez průměru se poloměr už nepočítá z „1 zubu"). Ve vrstvě C stojí zvon

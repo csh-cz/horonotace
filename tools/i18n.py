@@ -108,7 +108,7 @@ TR = {
     "Ukázkový jicí stroj": "Example going movement", "ilustrativní": "illustrative",
     "Věžní hodiny — ukázkový stroj": "Tower clock — example movement",
     "Jdoucí soukolí": "Going train", "italské hodiny": "Italian hours", "minuty": "minutes",
-    "Platine": "plate",
+    "deska": "plate",
     # --- druhy kroku a členy regulace bití, které příklady zatím nekreslí (termíny jako v listu symbolů) ---
     "krok: Grahamův": "escapement: Graham deadbeat", "krok: Amantův": "escapement: Amant pin-wheel",
     "krok: Robertův": "escapement: Robert", "krok: Brocotův": "escapement: Brocot",

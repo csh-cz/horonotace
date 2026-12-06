@@ -517,7 +517,7 @@ def render(B):
     else:
         for yy in (TOP_PLATE, botPlate):
             L(f'<line x1="{rx0}" y1="{yy}" x2="{rx1}" y2="{yy}" stroke="{INK}" stroke-width="2.2"/>')
-            L(f'<text x="{rx1}" y="{yy-5}" font-size="12" fill="{THIN}" text-anchor="end" font-style="italic">Platine</text>')
+            L(f'<text x="{rx1}" y="{yy-5}" font-size="12" fill="{THIN}" text-anchor="end" font-style="italic">deska</text>')
     if outframe:                                  # oblast mimo rám (strana ciferníku)
         ox0 = rx1 + 18
         L(f'<line x1="{ox0}" y1="{TOP_PLATE-6}" x2="{ox0}" y2="{botPlate+6}" '

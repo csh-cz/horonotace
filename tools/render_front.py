@@ -54,9 +54,24 @@ def tw(txt, size):
 class Sheet:
     """Plátno: kresba + texty navrch s podkladem v barvě papíru; hlídá překryvy popisků."""
     def __init__(self):
-        self.g, self.t, self.boxes, self.W = [], [], [], None
+        self.g, self.t, self.boxes, self.segs, self.W = [], [], [], [], None
 
     def draw(self, x): self.g.append(x)
+
+    def avoid(self, x1, y1, x2, y2):
+        """A drawn line that labels must not sit on (a paper halo does not hide a dashed line
+        running through the letters)."""
+        self.segs.append((x1, y1, x2, y2))
+
+    def crossed(self, b, pad=1.5):
+        """Number of registered lines passing through box b."""
+        n = 0
+        for x1, y1, x2, y2 in self.segs:
+            steps = max(2, int(math.hypot(x2 - x1, y2 - y1) / 2))
+            if any(b[0] - pad <= x1 + (x2 - x1) * i / steps <= b[2] + pad and
+                   b[1] - pad <= y1 + (y2 - y1) * i / steps <= b[3] + pad for i in range(steps + 1)):
+                n += 1
+        return n
 
     def box(self, x, y, txt, size, anchor="start"):
         w = tw(txt, size)
@@ -70,8 +85,10 @@ class Sheet:
     def text(self, x, y, txt, size, fill, anchor="start", style="", raw=None):
         a = f'<text x="{round(x,1)}" y="{round(y,1)}" font-size="{size}" text-anchor="{anchor}" {style}'
         body = raw if raw is not None else esc(txt)
-        self.t.append(f'{a} aria-hidden="true" fill="{PAPER}" stroke="{PAPER}" stroke-width="3" '
-                      f'stroke-linejoin="round">{body}</text>')
+        # paper-coloured halo about half an em wide: wheel outlines and arbor lines
+        # running through a label stop at its letters
+        self.t.append(f'{a} aria-hidden="true" fill="{PAPER}" stroke="{PAPER}" '
+                      f'stroke-width="{round(size * 0.55, 2)}" stroke-linejoin="round">{body}</text>')
         self.t.append(f'{a} fill="{fill}">{body}</text>')
         self.boxes.append(self.box(x, y, txt, size, anchor))
 
@@ -83,9 +100,11 @@ class Sheet:
                        for o in self.boxes)
         ok = [i for i, b in enumerate(bs) if self.W is None or (b[0] >= 4 and b[2] <= self.W - 4)] \
             or list(range(len(bs)))               # popisek nesmí přetéct plátno
-        i = next((i for i in ok if self.free(bs[i])), None)
+        i = next((i for i in ok if self.free(bs[i]) and not self.crossed(bs[i])), None)
         if i is None:
-            i = min(ok, key=lambda k: ovl(bs[k]))
+            i = next((i for i in ok if self.free(bs[i])), None)
+        if i is None:
+            i = min(ok, key=lambda k: (ovl(bs[k]), self.crossed(bs[k])))
         self.text(cands[i][0], cands[i][1], txt, size, fill, cands[i][2], style)
 
     def svg(self, W, H, title=""):
@@ -408,6 +427,7 @@ def plan(B):
             x2, y2 = c[0] + ln * math.cos(a0), c[1] - ln * math.sin(a0)
             A(f'<line x1="{round(x1,1)}" y1="{round(y1,1)}" x2="{round(x2,1)}" y2="{round(y2,1)}" stroke="{clr}" '
               f'stroke-width="1.2" stroke-dasharray="7 3"/>')
+            sh.avoid(x1, y1, x2, y2)
             for xx, yy in ((x1, y1), (x2, y2)):
                 A(f'<rect x="{round(xx-3.5,1)}" y="{round(yy-3.5,1)}" width="7" height="7" fill="{clr}"/>')
             sh.put([(x2 + 8, y2 + 3, "start"), (x2, y2 - 8, "middle"), (x1 - 8, y1 + 3, "end")],
@@ -424,6 +444,7 @@ def plan(B):
                 head = (c[0] + ln * hx, c[1] + ln * hy)
                 A(f'<line x1="{cxs}" y1="{cys}" x2="{round(head[0],1)}" y2="{round(head[1],1)}" stroke="{INK}" stroke-width="1.5"/>')
                 A(f'<rect x="{round(head[0]-4,1)}" y="{round(head[1]-4,1)}" width="8" height="8" fill="{INK}"/>')
+                sh.avoid(c[0], c[1], head[0], head[1])
                 tail = c
                 if src:                          # patka sahá až ke kolíku, který ji zvedá (jinak krátké rameno)
                     spot = pin_spot(src) if kind(src) == "pins" else None
@@ -431,6 +452,7 @@ def plan(B):
                     tl = min(max(td - 5, 11), 160) if spot else 11
                     tail = (c[0] + tl * tx, c[1] + tl * ty)
                     A(f'<line x1="{cxs}" y1="{cys}" x2="{round(tail[0],1)}" y2="{round(tail[1],1)}" stroke="{INK}" stroke-width="1.5"/>')
+                    sh.avoid(c[0], c[1], tail[0], tail[1])
                 A(f'<circle cx="{cxs}" cy="{cys}" r="2.2" fill="{INK}"/>')
                 anchor[e] = (head, tail)
             else:
@@ -463,6 +485,7 @@ def plan(B):
         p0 = (p0[0] + 4 * ux, p0[1] + 4 * uy); p1 = (p0[0] + (d_ - 6) * ux, p0[1] + (d_ - 6) * uy)
         A(f'<line x1="{round(p0[0],1)}" y1="{round(p0[1],1)}" x2="{round(p1[0],1)}" y2="{round(p1[1],1)}" '
           f'stroke="{ACC}" stroke-width="1.1" stroke-dasharray="3 2"/>')
+        sh.avoid(p0[0], p0[1], p1[0], p1[1])
         nx, ny = -uy, ux
         tip = (p1[0] + 5 * ux, p1[1] + 5 * uy)
         A(f'<path d="M{round(tip[0],1)},{round(tip[1],1)} L{round(p1[0]+3*nx,1)},{round(p1[1]+3*ny,1)} '

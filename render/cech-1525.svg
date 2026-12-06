@@ -210,10 +210,10 @@
 <text x="150" y="38" font-size="21" fill="#1f1c14">Stolní hodiny Jakuba Čecha (1525)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">Jakub Čech (Jacob Zech) · 1525</text>
 <text x="150" y="59" font-size="12" fill="#6b6253">Jakub Čech (Jacob Zech) · 1525</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="177" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">Platine</text>
-<text x="899.5" y="177" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">Platine</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="649" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">Platine</text>
-<text x="899.5" y="649" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">Platine</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="177" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">deska</text>
+<text x="899.5" y="177" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">deska</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="649" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">deska</text>
+<text x="899.5" y="649" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">deska</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="925.5" y="170" font-size="11.5" fill="#f4eedd" font-style="italic">na straně ciferníku (mimo rám)</text>
 <text x="925.5" y="170" font-size="11.5" fill="#6b6253" font-style="italic">na straně ciferníku (mimo rám)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="517.7" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Jicí soukolí</text>
