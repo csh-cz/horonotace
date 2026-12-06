@@ -136,6 +136,12 @@ Z glosáře:
 Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsrad),
 `korunove-kolo` (crown / Kronrad — vřetenový krok s lihýřem), `kolickove-kolo`
 (pin / Stiftenrad — Amant), `cylindrove-kolo` (cylinder / Zylinderrad).
+Krokové kolo: cs dle Sušického 1900 („zub krokového kola“) a Michala 1987 („krokové kolo
+se zuby na obvodě“), starší „kolo chodové“ a „stupní kolo“ (Špatný 1882); en *escape wheel*
+(Saunier 1887, Britten 1922; Encyclopaedia Britannica 1911 ještě *scape-wheel*); de
+*Hemmungsrad* (Špatný 1882: „Hemmungsrad n. kolo chodové“), u věžních a starších hodin
+*Steigrad* (Bassermann-Jordan 1914: „das am schnellsten gehende Rad des Werkes, das
+Steigrad“; patent DE13237C).
 [0.2] Hřídel korunového kola, která leží rovnoběžně s deskami, se zapisuje
 `hridel.smer: rovnobezna` (+ `azimut`, `vyska`).
 **Typy kotev / zachycujících členů**: `kotva` (vratná / recoil), `kotva-grahamova`

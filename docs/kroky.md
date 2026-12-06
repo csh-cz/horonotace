@@ -97,3 +97,8 @@ Nový typ krokového kola nebo kotvy = přidat glyf a položku do `SYM` v
 [tools/symboly.py](../tools/symboly.py) (kategorie *Krokové kolo* / *Kotva / krok*) a
 řádek do mapovací tabulky výše + do `spec/slovnik-typu.md`. Pro spornost ověřit
 v Zotero (Gros 1913, Saunier 1887, Dietzschold 1905).
+
+Krokové kolo (`krokove-kolo`) je ověřené v pramenech: cs „krokové kolo“ (Sušický 1900,
+Michal 1987), dříve „kolo chodové“ a „stupní kolo“ (Špatný 1882); en *escape wheel*
+(Saunier 1887, Britten 1922; Encyclopaedia Britannica 1911 *scape-wheel*); de *Hemmungsrad*
+(Špatný 1882), u věžních hodin *Steigrad* (Bassermann-Jordan 1914, patent DE13237C).

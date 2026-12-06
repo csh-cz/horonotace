@@ -107,6 +107,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   (`kolickove-kolo`); en „pin wheel" ověřen (Encyclopaedia Britannica 1815: „the pin-wheel,
   or striking wheel"). Česky všude „kolíčkové kolo" (Špatný „kolo kolíčkové") místo
   „kolíkové kolo" ve specifikaci, dokumentaci a příkladu `vezni-jici-bici`.
+- **Překlad `krokove-kolo`**: cs „krokové kolo" (Sušický 1900, Michal 1987), en „escape
+  wheel" (Saunier 1887, Britten 1922) a de „Hemmungsrad" (Špatný 1882) ověřeny, beze
+  změny. Ve slovníku typů a v `docs/kroky.md` doplněny citace a starší varianty
+  („kolo chodové", „stupní kolo", *scape-wheel*, *Steigrad*).
 
 ## [0.1] — 2026-07-03
 
