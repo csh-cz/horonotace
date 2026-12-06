@@ -379,7 +379,7 @@ viz [docs/kroky.md](../docs/kroky.md)):
 | `brocotuv` | Brocotův krok | Brocot | Brocot-Hemmung |
 | `valeckovy` | válečkový / cylindrový | cylinder | Zylinderhemmung |
 | `chronometrovy` | chronometrový krok | chronometer / detent | Chronometerhemmung |
-| `volny-kotvovy` | volný kotvový (pákový) | lever | Ankerhemmung (frei) |
+| `volny-kotvovy` | volný kotvový (pákový) krok | lever | freie Ankerhemmung |
 | `hippuv` | Hippův přerušovač | Hipp toggle | Hipp-Hemmung |
 
 **Oscilátor**

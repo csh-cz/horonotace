@@ -130,7 +130,7 @@ Z glosáře:
 | `brocotuv` | Brocotův krok | Brocot | Brocot-Hemmung |
 | `valeckovy` | válečkový / cylindrový | cylinder | Zylinderhemmung |
 | `chronometrovy` | chronometrový krok | chronometer / detent | Chronometerhemmung |
-| `volny-kotvovy` | volný kotvový (pákový) krok | detached lever | freie Ankerhemmung |
+| `volny-kotvovy` | volný kotvový (pákový) krok | lever | freie Ankerhemmung |
 | `hippuv` | Hippův přerušovač | Hipp toggle | Hipp-Hemmung |
 
 Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsrad),

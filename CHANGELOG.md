@@ -120,6 +120,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   en „recoil anchor" (Encyclopaedia Britannica 1911 „Anchor or Recoil Escapement") místo
   „anchor / recoil", jak už psaly rendery. Cs „kotvový (vratný) krok" ověřen (Sušický 1900,
   Michal 1987; Sladkovský 1947 „anglický zvratný krok").
+- **Překlad druhu kroku `volny-kotvovy`**: všude de „freie Ankerhemmung" (Dietzschold
+  1905) místo „Ankerhemmung (frei)" ve specifikaci a en „lever" (*lever escapement*
+  u Sauniera 1887) místo „detached lever" ve slovníku typů a v `docs/kroky.md`; cs
+  „volný kotvový (pákový) krok" sjednocen (Michal 1987). Doplněny citace.
 
 ## [0.1] — 2026-07-03
 

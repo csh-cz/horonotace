@@ -70,7 +70,7 @@ Implementace `tools/render_svg.py` (`gear(..., escape="saw"|"pin")`).
 | `brocotuv` | Brocotův krok | Brocot | Brocot-Hemmung | Brocot ~1850 | viditelný krok; club zuby (30) + **půlkruhové achátové palety** |
 | `valeckovy` | válečkový / cylindrový | cylinder | Zylinderhemmung | Graham ~1720 | dutý **cylindr** na hřídeli setrvačky; zuby na nožkách |
 | `chronometrovy` | chronometrový krok | detent | Chronometerhemmung | Earnshaw ~1780 | **detent** (pružná zarážka), impuls jen v jednom směru kyvu |
-| `volny-kotvovy` | volný kotvový (pákový) | detached lever | freie Ankerhemmung | Mudge 1759 | **vidlička** oddělená od setrvačky vyjma impulsu; club zuby |
+| `volny-kotvovy` | volný kotvový (pákový) krok | lever | freie Ankerhemmung | Mudge 1759 | **vidlička** oddělená od setrvačky vyjma impulsu; club zuby |
 | `hippuv` | Hippův přerušovač | Hipp toggle | Hipp-Hemmung | Hipp 1843 | elektromechanický; kyvadlo + **přerušovač** + cívka |
 
 ## Poznámky ke konstrukci (z glosáře)
@@ -113,3 +113,9 @@ en *recoil anchor* (Encyclopaedia Britannica 1911: „Anchor or Recoil Escapemen
 (Neureiter 2019: „Hakengang mit langem Pendel (‚englischer Perpendikel‘ nach William Clement,
 ca. 1676)“), v učebnici *Hakenhemmung* (Martínek – Řehoř 1968). Obecné *Ankerhemmung* zahrnuje
 i klidový krok, proto se pro `kotvovy` nepoužívá.
+
+Volný kotvový krok (`druh: volny-kotvovy`): cs „volný kotvový krok“ (Sušický 1900, Hajn 1953,
+Michal 1987: „Volný kotvový krok prošel složitým vývojem“), Sladkovský 1947 „neodvislý kotvový
+krok“ (Mudge 1750–60); en *lever* (*lever escapement* u Sauniera 1887 a Denisona 1903,
+řidčeji *detached lever*); de *freie Ankerhemmung* (Dietzschold 1905: „die freie Ankerhemmung …
+die Königin der Hemmungen“), v moderní učebnici *Palettenankerhemmung* (Martínek – Řehoř 1968).
