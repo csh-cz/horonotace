@@ -370,7 +370,7 @@ SYM = [
     ("vypousteci-kolo", "vypouštěcí kolo", "let-off / release", "Auslösung", "Bicí", g_vypousteci),
     ("vypousteci-paka", "vypouštěcí páka", "lifting piece", "Auslösehebel", "Bicí", g_vypousteci_paka),
     ("zaverna-paka", "závěrná páka", "locking-plate detent", "Einfallhebel", "Bicí", g_zaverna_paka),
-    ("zapadka-pocetniku", "západka početníku", "rack hook", "Rechenfanghebel", "Bicí", g_zapadka_pocetniku),
+    ("zapadka-pocetniku", "západka početníku", "rack hook", "Sperrklinke", "Bicí", g_zapadka_pocetniku),
     ("sberaci-palec", "sběrací palec (= posůvka)", "gathering pallet", "Schöpfer", "Bicí", g_sberaci_palec),
     ("vetrnik", "větrník", "fly / fan", "Windfang", "Bicí", g_vetrnik),
     ("kladivko", "kladivo", "hammer", "Hammer", "Bicí", g_kladivko),

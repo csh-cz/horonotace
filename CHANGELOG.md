@@ -66,6 +66,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `zaverna-paka`**: en „locking-plate detent" (Spon, *Workshop Receipts* IV),
   de „Einfallhebel" (patent DE19165C) místo nedoložených „locking lever" a „Sperrhebel";
   ve slovníku typů doplněn Sladkovského termín „raménko zapadací".
+- **Překlad `zapadka-pocetniku`**: en „rack hook" potvrzen (Benson, *Time and
+  Time-Tellers*, 1875), de „Sperrklinke" (patent DE92235C) místo nedoloženého
+  „Rechenfanghebel".
 
 ## [0.1] — 2026-07-03
 

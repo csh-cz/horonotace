@@ -56,7 +56,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 | `vypousteci-kolo` | vypouštěcí kolo | let-off / release | Auslösung | Bicí |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | Bicí |
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel | Bicí |
-| `zapadka-pocetniku` | západka početníku | rack hook | Rechenfanghebel | Bicí |
+| `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke | Bicí |
 | `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer | Bicí |
 | `vetrnik` | větrník | fly / fan | Windfang | Bicí |
 | `kladivko` | kladivo | hammer | Hammer | Bicí |

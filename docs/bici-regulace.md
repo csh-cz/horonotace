@@ -111,4 +111,5 @@ de *Schöpfer* dle německých patentů na Rechenschlagwerk. Závěrná páka od
 Sladkovského „raménku zapadacímu“: en *locking-plate detent* (Spon, *Workshop
 Receipts* IV: „falls into one of the notches of the locking plate“), de *Einfallhebel*
 (patent DE19165C: „In einem dieser Ausschnitte der Scheibe liegt … der Einfallhebel“).
-Německý ekvivalent západky početníku (Rechenfanghebel) je zatím orientační.
+Západka početníku: en *rack hook* (Benson, *Time and Time-Tellers*, 1875), de *Sperrklinke*
+(patent DE92235C, v ozubení Stundenrechen).

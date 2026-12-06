@@ -165,7 +165,7 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 | `vypousteci-kolo` | vypouštěcí kolo / vypouštění | let-off / release | Auslösung | uvolní bicí v celou hodinu |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | zvedaná kolíkem jicího soukolí → uvolní zámek |
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel | nos padá do výřezu závěrky = zámek; u Sladkovského (1947) „raménko zapadací“ (en dle Spon, *Workshop Receipts* IV: „locking-plate detent … falls into one of the notches of the locking plate“; de dle patentu DE19165C) |
-| `zapadka-pocetniku` | západka početníku | rack hook | Rechenfanghebel | drží početník proti zpětnému pohybu |
+| `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke | drží početník proti zpětnému pohybu, po posledním úderu zapadne do hlubokého zubu; u Sladkovského (1947) „západka“ (en dle Benson, *Time and Time-Tellers* 1875: „the Rack-hook is placed above the rack to catch the rack“, v Britannice 1911 „click“; de dle patentu DE92235C: „Sperrklinke“ v ozubení Stundenrechen) |
 | `sberaci-palec` | sběrací palec | gathering pallet | Schöpfer | synonymum `posuvka` — doslovný překlad z angličtiny, v českých pramenech nedoložen; v nových modelech použijte `posuvka` |
 | `vetrnik` | větrník | fly / fan | Windfang | vzdušná brzda rychlosti |
 
