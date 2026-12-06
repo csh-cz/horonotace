@@ -58,7 +58,7 @@ stroj:
     - { id: pocitadlo, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "závěrkové kolo — zářezy 1+2+…+12 = 78, 1 ot./12 h" }
     - { id: vypousteci, typ: vypousteci-paka, ustroji: bici, pozn: "zvedaná kolíkem jicího soukolí v celou hodinu" }
     - { id: zaverna, typ: zaverna-paka, ustroji: bici, pozn: "nos padá do výřezu závěrkového kola = zámek" }
-    - { id: kladivko, typ: kladivko, ustroji: bici, pozn: "kladivo zvonu, zvedané kolíky kolíkového kola" }
+    - { id: kladivko, typ: kladivko, ustroji: bici, pozn: "kladivo zvonu, zvedané kolíčky kolíčkového kola" }
     - { id: cimbal, typ: cimbal, pocet: 1, ustroji: bici, pozn: "cimbál (zvon) hodinového bití" }
 
     # === UKAZOVACÍ ÚSTROJÍ ===

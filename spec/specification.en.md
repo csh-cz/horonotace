@@ -381,7 +381,7 @@ glossary.
 | `minutove` | kolo minutové | center wheel | Minutenrad |
 | `mezitimni` | kolo mezitimní | third wheel | Zwischenrad |
 | `sekundove` | kolo sekundové | fourth wheel | Sekundenrad |
-| `kolickove` | kolíčkové kolo | pin wheel | Stiftenrad |
+| `kolickove` | kolíčkové kolo | pin wheel | Hebnägelrad |
 | `stridne` | kolo střídné | minute wheel | Wechselrad |
 | `hodinove` | kolo hodinové | hour wheel | Stundenrad |
 

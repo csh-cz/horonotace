@@ -41,7 +41,7 @@ stroje se propojí s výkladem daného kroku.
 | `hippuv` | `krokove-kolo` | (přerušovač) | `kyvadlo` |
 
 Symboly: krokové kolo — `krokove-kolo` (pilové), `korunove-kolo` (crown), `kolickove-kolo`
-(kolíkové), `cylindrove-kolo`; kotva — `kotva` (vratná), `kotva-grahamova` (klidová),
+(kolíčkové), `cylindrove-kolo`; kotva — `kotva` (vratná), `kotva-grahamova` (klidová),
 `vreteno`, `kotva-pakova` (páková), `paleta-kolikova`, `cylindr`, `detent`, `paleta`.
 
 ## Krokové kolo v kinematické elevaci (vrstva C)

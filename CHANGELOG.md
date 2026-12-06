@@ -102,6 +102,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `cimbal` / `zvon`**: en „bell" a de „Glocke" (Špatný 1882, Encyclopaedia
   Britannica 1911) místo „bell / gong". Gong je jiné znějící těleso (de „Tonfeder"),
   ne překlad cimbálu. Ve slovníku typů doplněny citace.
+- **Překlad role `kolickove`**: de „Hebnägelrad" (Špatný 1882, patenty DE13237C, DE48801C,
+  AT17552B) místo „Stiftenrad", který v horonotaci označuje kolíčkové krokové kolo
+  (`kolickove-kolo`); en „pin wheel" ověřen (Encyclopaedia Britannica 1815: „the pin-wheel,
+  or striking wheel"). Česky všude „kolíčkové kolo" (Špatný „kolo kolíčkové") místo
+  „kolíkové kolo" ve specifikaci, dokumentaci a příkladu `vezni-jici-bici`.
 
 ## [0.1] — 2026-07-03
 

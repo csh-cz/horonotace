@@ -1,6 +1,6 @@
 # Regulace bití — početník, závěrkové kolo, páky
 
-Bicí soukolí (`soukoli-bici`) jen pohání kladivo přes kolíkové kolo a větrník;
+Bicí soukolí (`soukoli-bici`) jen pohání kladivo přes kolíčkové kolo a větrník;
 **kolik úhozů** zazní a **kdy se zastaví** řídí samostatná sestava — *regulace bití*.
 Notace rozlišuje dva systémy (terminologie dle glosáře `horologicka-terminologie`,
 Sladkovský 1947).
@@ -16,7 +16,7 @@ Symboly všech členů: [render/symboly.svg](../render/symboly.svg) (kategorie B
 | závěrkové kolo | `zaverka` | disk s nestejnými výřezy (1+2+…+12 = 78) |
 | závěrná páka | `zaverna-paka` | nos jede po obvodu; padne do **hlubokého** výřezu → zámek |
 | vypouštěcí páka | `vypousteci-paka` | zvedaná kolíkem jicího soukolí → uvolní závěrnou páku |
-| kolíkové kolo | `kolo` (`role: kolickove`) | zvedá kladivo |
+| kolíčkové kolo | `kolo` (`role: kolickove`) | kolíčky zdvižné zvedají kladivo |
 | větrník, kladivo, cimbál | `vetrnik`, `kladivko`, `cimbal` | |
 
 ```yaml
@@ -91,12 +91,12 @@ u svého kola, bez samostatného panelu — mechanicky nejvěrnější):
 Ukázka: [examples/vezni-jici-bici.yaml](../examples/vezni-jici-bici.yaml) →
 [render/vezni-jici-bici.svg](../render/vezni-jici-bici.svg). Vypouštěcí páka sedí
 u minutového kola, závěrná u hnacího kola bicího (dlouhá spojka = reálná táhlová
-vazba), kladivo + cimbál u kolíkového kola.
+vazba), kladivo + cimbál u kolíčkového kola.
 
 Layout byl vybrán ze čtyř variant (A boční panel s diagonálami, B spodní pás,
 C in-situ, D boční panel s ortogonální sběrnicí); zvolena **C**.
 
-Známá omezení: u kolíkového kola se členy (kladivo, cimbál, větrník) shlukují
+Známá omezení: u kolíčkového kola se členy (kladivo, cimbál, větrník) shlukují
 (daň za in-situ hustotu); volný prvek na hřídeli bez záběru (počitadlo) nedostane
 sloupec → jeho hrana `blokuje` se zatím nevykreslí.
 
@@ -144,3 +144,8 @@ Cimbál / zvon: en *bell*, de *Glocke* (Špatný 1882: „der Hammer schlägt an
 kladívko bije na cimbál, na zvonec“; Encyclopaedia Britannica 1911: „strikes the hours on a
 bell or gong (… Ger. *Glocke*, a bell)“). *Gong* není překlad cimbálu, ale jiné znějící
 těleso (de *Tonfeder*, patent DE92235C).
+Kolíčkové kolo bicího soukolí (`role: kolickove`): Špatný 1882 „Hebnägelrad n. kolo kolíčkové“,
+Sladkovský 1947 „kolíčky zdvižné“ na „kole zdvižném“. En *pin wheel* (Encyclopaedia Britannica
+1815: „the pin-wheel, or striking wheel“), de *Hebnägelrad* (patenty DE13237C, DE48801C,
+AT17552B). *Stiftenrad* je u Špatného obecné kolíčkové kolo, v horonotaci krokové
+`kolickove-kolo`.

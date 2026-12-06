@@ -206,7 +206,7 @@ a hvězdici odlišně od kol v záběru.
   bitím; obě úrovně granularity.
 - [examples/vezni-jici-bici.yaml](../examples/vezni-jici-bici.yaml) — **typický věžní
   stroj**: flatbed rám, plné **jicí soukolí** (96→96→90→krok. kolo 30, vteřinové
-  kyvadlo) i **bicí soukolí** (96→84→kolíkové 48→větrník, počitadlo 78), spouštění
+  kyvadlo) i **bicí soukolí** (96→84→kolíčkové 48→větrník, počitadlo 78), spouštění
   bití z jicího stroje, dvě závaží.
 - [examples/orloj-astrolab.yaml](../examples/orloj-astrolab.yaml) — zjednodušená
   astronomická indikace s převody 365/366/379 a fází Měsíce.

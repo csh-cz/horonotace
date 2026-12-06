@@ -149,7 +149,7 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 
 Vlevo červené **jicí soukolí** (hnací kolo 96 → minutové 96 → mezitimní 90 → krokové
 kolo 30, vteřinové kyvadlo, kotvový krok), vpravo zelené **bicí soukolí** (96 → 84 →
-kolíkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na obou
+kolíčkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na obou
 hnacích hřídelích natahování klikou. Počty zubů jsou zde **ilustrativní** pro běžný
 stroj 19. století, ale převod jicího soukolí dává reálné vteřinové kyvadlo.
 
@@ -351,7 +351,7 @@ Slug je ASCII bez diakritiky; český termín je preferovaný tvar z glosáře.
 | `minutove` | kolo minutové | center wheel | Minutenrad |
 | `mezitimni` | kolo mezitimní | third wheel | Zwischenrad |
 | `sekundove` | kolo sekundové | fourth wheel | Sekundenrad |
-| `kolickove` | kolíčkové kolo | pin wheel | Stiftenrad |
+| `kolickove` | kolíčkové kolo | pin wheel | Hebnägelrad |
 | `stridne` | kolo střídné | minute wheel | Wechselrad |
 | `hodinove` | kolo hodinové | hour wheel | Stundenrad |
 
@@ -365,7 +365,7 @@ Slug je ASCII bez diakritiky; český termín je preferovaný tvar z glosáře.
 viz [docs/kroky.md](../docs/kroky.md)):
 
 - krokové kolo: `krokove-kolo` (pilové), `korunove-kolo` (crown — vřetenový krok),
-  `kolickove-kolo` (kolíkové — Amant), `cylindrove-kolo`;
+  `kolickove-kolo` (kolíčkové — Amant), `cylindrove-kolo`;
 - kotva / člen: `kotva` (vratná), `kotva-grahamova` (klidová), `vreteno`, `kotva-pakova`
   (páková), `paleta-kolikova`, `cylindr`, `detent`, `paleta`.
 
