@@ -51,7 +51,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 | `zaverka` | závěrka / počitadlo | locking plate / count wheel | Schloßscheibe | Bicí |
 | `pocetnik` | početník | rack | Schlagrechen | Bicí |
 | `stupnice` | stupnice | snail | Staffel | Bicí |
-| `srdcovka` | srdcovka | warning / hoop wheel | Herzscheibe | Bicí |
+| `srdcovka` | srdcovka | hoop wheel | Herzrad | Bicí |
 | `posuvka` | posůvka | lifting cam | Hebenocke | Bicí |
 | `vypousteci-kolo` | vypouštěcí kolo | let-off / release | Auslösung | Bicí |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | Bicí |

@@ -400,7 +400,7 @@ Dokumentace [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `pocitadlo` | počitadlo | count wheel | Zählrad |
 | `pocetnik` | početník (rack) | rack | Schlagrechen |
 | `stupnice` | stupnice (snail) | snail | Staffel |
-| `srdcovka` | srdcovka | warning / hoop wheel | Herzscheibe |
+| `srdcovka` | srdcovka | hoop wheel | Herzrad |
 | `posuvka` | posůvka | lifting cam | Hebenocke |
 | `vypousteci-kolo` | vypouštěcí kolo | let-off | Auslösung |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel |

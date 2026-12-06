@@ -55,6 +55,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   anglickou patičku, titulek stránky a chybové hlášky. Zvolený jazyk si galerie i editor
   pamatují a předávají si ho (`?lang=en`). Česky zůstávají jen vlastní jména a obsah
   modelu YAML v editoru.
+- **Překlad `srdcovka`**: en „hoop wheel" (Encyclopaedia Britannica 1815), de „Herzrad"
+  (Špatný 1882) místo „warning / hoop wheel" a „Herzscheibe" — v katalogu symbolů,
+  ve specifikaci (cs, en), ve slovníku typů a v anglických rendrech.
 
 ## [0.1] — 2026-07-03
 

@@ -249,7 +249,7 @@ def g_stupnice(x, y):  # snail cam
             f'<line x1="{pts[-1].split(",")[0]}" y1="{pts[-1].split(",")[1]}" x2="{pts[0].split(",")[0]}" y2="{pts[0].split(",")[1]}" stroke="{INK}" stroke-width="1.1"/>',
             f'<circle cx="{x}" cy="{y}" r="2" fill="{INK}"/>']
 
-def g_srdcovka(x, y):  # warning / hoop wheel — kolo s jedním zářezem
+def g_srdcovka(x, y):  # hoop wheel (detent wheel) — kolo s jedním zářezem
     return [f'<circle cx="{x}" cy="{y}" r="13" fill="none" stroke="{INK}" stroke-width="1.4"/>',
             f'<path d="M{x},{y-13} l-3,5 l6,0 z" fill="{PAPER}" stroke="{INK}" stroke-width="1.2"/>',
             f'<circle cx="{x}" cy="{y}" r="2" fill="{INK}"/>']
@@ -365,7 +365,7 @@ SYM = [
     ("zaverka", "závěrka / počitadlo", "locking plate / count wheel", "Schloßscheibe", "Bicí", g_zaverka),
     ("pocetnik", "početník", "rack", "Schlagrechen", "Bicí", g_pocetnik),
     ("stupnice", "stupnice", "snail", "Staffel", "Bicí", g_stupnice),
-    ("srdcovka", "srdcovka", "warning / hoop wheel", "Herzscheibe", "Bicí", g_srdcovka),
+    ("srdcovka", "srdcovka", "hoop wheel", "Herzrad", "Bicí", g_srdcovka),
     ("posuvka", "posůvka", "lifting cam", "Hebenocke", "Bicí", g_posuvka),
     ("vypousteci-kolo", "vypouštěcí kolo", "let-off / release", "Auslösung", "Bicí", g_vypousteci),
     ("vypousteci-paka", "vypouštěcí páka", "lifting piece", "Auslösehebel", "Bicí", g_vypousteci_paka),

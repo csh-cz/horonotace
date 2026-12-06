@@ -280,7 +280,7 @@
 <path d="M848,1187 l-3,5 l6,0 z" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.2"/>
 <circle cx="848" cy="1200" r="2" fill="#1f1c14"/>
 <text x="848" y="1236" font-size="11" fill="#1f1c14" text-anchor="middle" font-family="monospace">srdcovka</text>
-<text x="848" y="1252" font-size="11" fill="#6b6253" text-anchor="middle">warning / hoop wheel</text>
+<text x="848" y="1252" font-size="11" fill="#6b6253" text-anchor="middle">hoop wheel</text>
 <ellipse cx="106" cy="1304" rx="13" ry="9" fill="none" stroke="#1f1c14" stroke-width="1.5"/>
 <circle cx="104" cy="1304" r="2" fill="#1f1c14"/>
 <line x1="104" y1="1304" x2="119" y2="1304" stroke="#1f1c14" stroke-width="0.7" stroke-dasharray="2 2"/>

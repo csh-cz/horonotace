@@ -160,7 +160,7 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 | `pocitadlo` | počitadlo / početník | count wheel | Zählrad | ~synonymum závěrky |
 | `pocetnik` | početník (rack) | rack | Schlagrechen | rack-and-snail bití |
 | `stupnice` | stupnice | snail | Staffel | 12 schůdků, určuje počet úhozů |
-| `srdcovka` | srdcovka | warning / hoop wheel | Herzscheibe | zastaví bicí stroj |
+| `srdcovka` | srdcovka | hoop wheel (detent wheel) | Herzrad | kotouček zapadací: jedna otáčka na úder, raménko zapadací do něj vpadne a zastaví bicí stroj (Sladkovský 1947; en dle Encyclopaedia Britannica 1815, de dle Špatného 1882 „Herzrad – kolo zástavné") |
 | `posuvka` | posůvka | lifting cam | Hebenocke | posune početník o zub |
 | `vypousteci-kolo` | vypouštěcí kolo / vypouštění | let-off / release | Auslösung | uvolní bicí v celou hodinu |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | zvedaná kolíkem jicího soukolí → uvolní zámek |

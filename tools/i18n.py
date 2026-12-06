@@ -115,7 +115,7 @@ TR = {
     "krok: cylindrový": "escapement: cylinder", "krok: chronometrový": "escapement: chronometer",
     "krok: volný kotvový": "escapement: lever", "krok: Hippův": "escapement: Hipp toggle",
     "posůvka": "lifting cam", "vypouštěcí kolo": "let-off wheel", "západka početníku": "rack hook",
-    "sběrací palec": "gathering pallet", "stupnice": "snail", "srdcovka": "heart cam",
+    "sběrací palec": "gathering pallet", "stupnice": "snail", "srdcovka": "hoop wheel",
     "šnek (fáze)": "worm (phase)",
     # --- vrstva D bez šablony číselníku ---
     "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
