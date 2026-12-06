@@ -115,6 +115,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   u Neureitera 2019) místo chybného „Ankerrad-Anker"; en „recoil anchor" (Encyclopaedia
   Britannica 1911) a cs „kotva vratná" ověřeny. Ve slovníku typů a v `docs/kroky.md`
   doplněny citace.
+- **Překlad druhu kroku `kotvovy`**: de „Hakengang" (Neureiter 2019; „Hakenhemmung"
+  u Martínka – Řehoře 1968) místo obecného „Ankerhemmung", které zahrnuje i klidový krok;
+  en „recoil anchor" (Encyclopaedia Britannica 1911 „Anchor or Recoil Escapement") místo
+  „anchor / recoil", jak už psaly rendery. Cs „kotvový (vratný) krok" ověřen (Sušický 1900,
+  Michal 1987; Sladkovský 1947 „anglický zvratný krok").
 
 ## [0.1] — 2026-07-03
 

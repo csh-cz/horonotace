@@ -372,7 +372,7 @@ viz [docs/kroky.md](../docs/kroky.md)):
 | `druh` | cs | en | de |
 |---|---|---|---|
 | `vretenovy` | vřetenový krok | verge | Spindelhemmung |
-| `kotvovy` | kotvový (vratný) krok | anchor / recoil | Ankerhemmung |
+| `kotvovy` | kotvový (vratný) krok | recoil anchor | Hakengang |
 | `grahamuv` | Grahamův krok | deadbeat | ruhende Hemmung |
 | `amantuv` | Amantův krok | pin-pallet (Amant) | Stiftenhemmung |
 | `robertuv` | Robertův krok | Robert | älterer Stiftengang |

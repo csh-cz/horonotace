@@ -63,7 +63,7 @@ Implementace `tools/render_svg.py` (`gear(..., escape="saw"|"pin")`).
 | `druh` | Krok (cs) | en | de | Datace | Konstrukce (klíčový rys) |
 |---|---|---|---|---|---|
 | `vretenovy` | vřetenový krok | verge | Spindelhemmung | ~13. stol. | korunové kolo + vřeteno se dvěma paletami (~90°) |
-| `kotvovy` | kotvový (vratný) krok | recoil anchor | Ankerhemmung | Clement ~1670 | kotva se šikmými paletami, mírný **zpětný pohyb** (recoil) |
+| `kotvovy` | kotvový (vratný) krok | recoil anchor | Hakengang | Clement ~1670 | kotva se šikmými paletami, mírný **zpětný pohyb** (recoil) |
 | `grahamuv` | Grahamův (klidový) krok | deadbeat | Graham-Hemmung | Graham 1715 | klidové (souosé) plošky palet — **bez zpětného pohybu** |
 | `amantuv` | Amantův kolíčkový krok | pin-pallet | Stiftenhemmung | Amant ~1741 | **kolíčkové kolo** (kolíky místo zubů) + úzké palety |
 | `robertuv` | Robertův krok | Robert | Älterer Stiftengang | Robert 1852 | kolíčkové kolo + **středová kotva** v jednom kuse s kyvadlem |
@@ -106,3 +106,10 @@ Michal 1987), dříve „kolo chodové“ a „stupní kolo“ (Špatný 1882); 
 Kotva vratná (`kotva`): de *Hakenanker* (Martínek – Řehoř 1968), krok *Hakengang* /
 *Hakenhemmung* (Neureiter 2019, Schröder – Urbanek 2015); en *recoil anchor* (Encyclopaedia
 Britannica 1911: „Anchor or Recoil Escapement“). Dřívější „Ankerrad-Anker“ byl chybný.
+
+Kotvový krok (`druh: kotvovy`): cs „kotvový krok“ (Sušický 1900, Hajn 1953, Michal 1987),
+Sladkovský 1947 „anglický zvratný krok“ (Hooke 1676, Clement 1680), Michal 1987 „vratné kroky“;
+en *recoil anchor* (Encyclopaedia Britannica 1911: „Anchor or Recoil Escapement“); de *Hakengang*
+(Neureiter 2019: „Hakengang mit langem Pendel (‚englischer Perpendikel‘ nach William Clement,
+ca. 1676)“), v učebnici *Hakenhemmung* (Martínek – Řehoř 1968). Obecné *Ankerhemmung* zahrnuje
+i klidový krok, proto se pro `kotvovy` nepoužívá.

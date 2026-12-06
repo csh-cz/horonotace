@@ -123,7 +123,7 @@ Z glosáře:
 | `druh` | cs (glosář) | en | de |
 |---|---|---|---|
 | `vretenovy` | vřetenový krok | verge | Spindelhemmung |
-| `kotvovy` | kotvový (vratný) krok | anchor / recoil | Ankerhemmung |
+| `kotvovy` | kotvový (vratný) krok | recoil anchor | Hakengang |
 | `grahamuv` | Grahamův krok | deadbeat | ruhende Hemmung |
 | `amantuv` | Amantův krok | pin-pallet (Amant) | Stiftenhemmung Amant |
 | `robertuv` | Robertův krok | Robert | Älterer Stiftengang |
