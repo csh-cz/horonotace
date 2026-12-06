@@ -6,6 +6,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Styly vykreslení** — přepínač `--styl=web|tisk|prezentace` u vrstev C, D, E a listu
+  symbolů; vzhled (písmo, velikosti, tloušťky čar, měřítko značek, barvy, vynechané popisky)
+  určuje sdílený modul `tools/styly.py`. `web` je dosavadní vzhled (rendery bajtově shodné),
+  `tisk` technický černobílý styl s tenkým bezpatkovým písmem (ústrojí ve vrstvě E
+  rozlišená i typem čáry), `prezentace` větší písmo
+  a značky, silné čáry a vysoký kontrast pro projektor. Ukázky v `render/styly/`, volba stylu
+  v živém editoru i v galerii, `check.py` porovnává i ukázky stylů a list symbolů.
 - **Vrstva B — lineární „terse" zápis** (návrh B/0.1): gramatika, značky prvků
   a pravidla kanonického tvaru v [spec/vrstva-b.md](spec/vrstva-b.md). Zápis vychází
   z tradičního zápisu převodů (`96/12-96/12-90/12-Kk30-Ko`) a přidává větvení,

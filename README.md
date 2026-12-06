@@ -40,9 +40,34 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Řízený slovník `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) pro validaci |
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570) |
-| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B; `check.py` (validace příkladů a porovnání renderů s `render/`), `overlaps.py` (překryvy popisků v SVG) |
-| [render/](render/) | Vygenerovaná SVG schémata a list symbolů |
+| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG) |
+| [render/](render/) | Vygenerovaná SVG schémata a list symbolů; [render/styly/](render/styly/) ukázky stylů tisk a prezentace |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
+
+## Styly vykreslení
+
+Renderery vrstev C, D, E i list symbolů berou vzhled ze sdíleného modulu
+[tools/styly.py](tools/styly.py). Styl se volí přepínačem `--styl=`:
+
+| Styl | Pro co | Vzhled |
+|---|---|---|
+| `web` (výchozí) | web, galerie | patkové písmo na krémovém papíře, tlumená barevná paleta |
+| `tisk` | tištěná publikace | technický styl: tenké bezpatkové písmo (řez 300), tenčí čáry, vlasové pomocné čáry, jen šedé tóny pro černobílý tisk; ústrojí ve vrstvě E se kromě odstínu liší i typem čáry (plná, čárkovaná, tečkovaná …) |
+| `prezentace` | PowerPoint, projektor | větší písmo i značky, silné čáry, vysoký kontrast na bílém podkladu; na snímku širokém 1920 px má nejmenší popisek aspoň 20 px a nejtenčí čára aspoň 2,5 px |
+
+```
+python3 tools/render_svg.py examples/cech-1525.yaml render/cech-1525.svg --styl=tisk
+python3 tools/render_front.py examples/cech-1525.yaml out.svg --lang=en --styl=prezentace
+python3 tools/symboly.py --styl=prezentace --sheet out.svg
+```
+
+Styl `prezentace` kvůli čitelnosti vynechává podružné popisky: legendu značek (C, E), razítko
+(všechny vrstvy), podtitul s vysvětlivkami (D, E, list symbolů), poznámku o obrysu desky (E),
+drobné číslice stupňů na prstenci zvěrokruhu a popisek prstence „ore francesi“ (D) a poznámku
+„zuby nedoloženy“ (C). Vrstva E ponechává barevný klíč ústrojí. Bez přepínače (`--styl=web`)
+jsou rendery bajtově shodné jako dřív. Ukázky stylů jsou v [render/styly/](render/styly/)
+(Jakub Čech 1525, jednoduchý závažový stroj, list symbolů), ostatní příklady vykreslí
+živý editor (volba stylu vedle jazyka).
 
 ## Rozsah v1
 

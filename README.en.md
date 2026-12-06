@@ -41,9 +41,34 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) for validation |
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570) |
-| [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (symbol sheet); `terse.py` — layer B canonicaliser and parser; `check.py` (example validation and render regression against `render/`), `overlaps.py` (overlapping labels in SVG) |
-| [render/](render/) | Generated SVG schematics and the symbol sheet |
+| [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (symbol sheet); `terse.py` — layer B canonicaliser and parser; `styly.py` (render styles web / print / slides); `check.py` (example validation and render regression against `render/` and the style samples), `overlaps.py` (overlapping labels in SVG) |
+| [render/](render/) | Generated SVG schematics and the symbol sheet; [render/styly/](render/styly/) samples of the print and slides styles |
 | [docs/](docs/) | Symbols, escapements, striking regulation, Oechslin/Roegel, prior-art survey |
+
+## Render styles
+
+The renderers of layers C, D, E and the symbol sheet take their appearance from the shared
+module [tools/styly.py](tools/styly.py). The style is chosen with `--styl=`:
+
+| Style | For | Look |
+|---|---|---|
+| `web` (default) | web, gallery | serif type on cream paper, muted colour palette |
+| `tisk` (print) | printed publication | technical style: thin sans-serif type (weight 300), thinner lines, hairline auxiliary lines, grey tones only for black-and-white print; in layer E the trains differ by line type (solid, dashed, dotted …) as well as by tone |
+| `prezentace` (slides) | PowerPoint, projector | larger type and symbols, heavy lines, high contrast on white; on a slide 1920 px wide the smallest label is at least 20 px and the thinnest line at least 2.5 px |
+
+```
+python3 tools/render_svg.py examples/cech-1525.yaml render/cech-1525.svg --styl=tisk
+python3 tools/render_front.py examples/cech-1525.yaml out.svg --lang=en --styl=prezentace
+python3 tools/symboly.py --styl=prezentace --sheet out.svg
+```
+
+For legibility the `prezentace` style leaves out secondary labels: the legend of symbols (C, E),
+the stamp (all layers), the explanatory subtitle (D, E, symbol sheet), the note on the plate
+outline (E), the small degree numerals on the zodiac ring and the "ore francesi" ring caption
+(D) and the "no tooth counts" note (C). Layer E keeps the colour key of the trains. Without the
+switch (`--styl=web`) the renders are byte for byte the same as before. Style samples are in
+[render/styly/](render/styly/) (Jakub Čech 1525, the simple weight-driven movement, the symbol
+sheet); the live editor draws the other examples (style picker next to the language).
 
 ## Scope (v1)
 

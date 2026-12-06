@@ -2,15 +2,18 @@
 """Horonotace — regression check of examples and renders.
 
 1. Validates every examples/*.yaml against schema/horonotace.schema.json.
-2. Re-renders every committed render (layers C, D, E × cs, en) into a temporary
-   directory and compares it byte for byte with the file in render/ (or in the
-   directory given by --baseline).  A difference means the render in render/ is
-   stale, or a renderer change altered an older example.
+2. Re-renders every committed render (layers C, D, E and the symbol sheet × cs, en)
+   into a temporary directory and compares it byte for byte with the file in render/
+   (or in the directory given by --baseline).  A difference means the render in
+   render/ is stale, or a renderer change altered an older example.
+3. Does the same for the style samples in render/styly/<style>/ (tisk, prezentace):
+   each file there is rendered again with --styl=<style> and compared.
 
     python3 tools/check.py                    # compare with render/
     python3 tools/check.py --baseline=DIR     # compare with DIR (a copy of render/)
     python3 tools/check.py --keep=DIR         # keep the fresh renders in DIR
     python3 tools/check.py --skip=cech-1525   # leave out examples (comma separated)
+    python3 tools/check.py --styles=no        # leave out the style samples (render/styly/)
 
 Exit code 0 = no schema errors and no differing renders.
 """
@@ -28,6 +31,7 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = (("render_svg", ""), ("render_dial", "-cifernik"), ("render_front", "-front"))
 LANGS = (("cs", ""), ("en", "-en"))
+STYLES_DIR = os.path.join("render", "styly")
 
 
 def opt(name, default=None):
@@ -56,26 +60,41 @@ def main():
     print(f"schema errors total: {bad} ({len(examples)} examples)")
 
     differ, failed, compared = [], [], 0
-    for f in examples:
-        name = os.path.basename(f)[:-5]
-        if name in skip:
-            continue
-        for tool, suf in VIEWS:
-            for lang, ls in LANGS:
-                fname = f"{name}{suf}{ls}.svg"
-                ref = os.path.join(base, fname)
-                if not os.path.exists(ref):        # this view is not published for the example
-                    continue
-                fresh = os.path.join(out, fname)
-                r = subprocess.run([sys.executable, f"tools/{tool}.py", f, fresh, f"--lang={lang}"],
-                                   capture_output=True, text=True)
-                if r.returncode:
-                    print("FAIL", tool, name, lang, r.stderr[-300:])
-                    failed.append(fname)
-                    continue
-                compared += 1
-                if not filecmp.cmp(fresh, ref, shallow=False):
-                    differ.append(fname)
+
+    def compare(cmd, ref, fname, styl):
+        nonlocal compared
+        fresh = os.path.join(out, styl, fname) if styl else os.path.join(out, fname)
+        os.makedirs(os.path.dirname(fresh), exist_ok=True)
+        args = [a.replace("{out}", fresh) for a in cmd] + ([f"--styl={styl}"] if styl else [])
+        r = subprocess.run([sys.executable] + args, capture_output=True, text=True)
+        label = f"{styl}/{fname}" if styl else fname
+        if r.returncode:
+            print("FAIL", label, r.stderr[-300:])
+            failed.append(label)
+            return
+        compared += 1
+        if not filecmp.cmp(fresh, ref, shallow=False):
+            differ.append(label)
+
+    targets = [(None, base)]                       # (style, directory with the committed renders)
+    if opt("styles", "yes") != "no" and os.path.isdir(STYLES_DIR):
+        targets += [(st, os.path.join(STYLES_DIR, st)) for st in sorted(os.listdir(STYLES_DIR))
+                    if os.path.isdir(os.path.join(STYLES_DIR, st))]
+    for styl, d in targets:
+        for f in examples:
+            name = os.path.basename(f)[:-5]
+            if name in skip:
+                continue
+            for tool, suf in VIEWS:
+                for lang, ls in LANGS:
+                    fname = f"{name}{suf}{ls}.svg"
+                    ref = os.path.join(d, fname)
+                    if os.path.exists(ref):        # this view is published for the example
+                        compare([f"tools/{tool}.py", f, "{out}", f"--lang={lang}"], ref, fname, styl)
+        for lang, ls in LANGS:                     # symbol sheet
+            ref = os.path.join(d, f"symboly{ls}.svg")
+            if os.path.exists(ref):
+                compare(["tools/symboly.py", f"--lang={lang}", "--sheet", "{out}"], ref, f"symboly{ls}.svg", styl)
     print(f"renders compared: {compared}; differing from {os.path.relpath(base)}: {differ or 'none'}")
     if failed:
         print("renders failed:", failed)

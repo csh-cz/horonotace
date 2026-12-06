@@ -59,6 +59,8 @@
   <div class="tab" data-t="D" id="tD">D · číselník</div>
   <div class="tab" data-t="E" id="tE">E · čelní</div>
   <span class="seg" id="lang"><span data-l="cs" class="on">CS</span><span data-l="en">EN</span></span>
+  <label class="lbl" for="styl" id="lstyl">Styl:</label>
+  <select id="styl"><option value="web">web</option><option value="tisk">tisk</option><option value="prezentace">prezentace</option></select>
   <span class="chip wait" id="chip">…</span>
 </div>
 <main>
@@ -80,11 +82,13 @@ const I = {
   cs:{sub:"živý editor — edituj YAML, schéma se překreslí", ex:"Příklad:", gal:"← galerie",
       phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
       ok:"✓ vykresleno", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
-      title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"}},
+      title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
+      styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", prezentace:"prezentace"}},
   en:{sub:"live editor — edit the YAML and the diagram redraws", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       ok:"✓ rendered", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
-      title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"}}
+      title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
+      styl:"Style:", ST:{web:"web", tisk:"print (technical)", prezentace:"slides"}}
 };
 const EX = [
   {id:"vezni-jici-bici", cs:"Věžní stroj (jicí + bicí)", en:"Tower clock (going + striking)"},
@@ -97,39 +101,44 @@ const EX = [
   {id:"cech-1525", cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)"}
 ];
 const $=s=>document.querySelector(s);
+function pickStyl(){                      // ?styl=web|tisk|prezentace, jinak naposledy zvolený styl
+  let s=new URLSearchParams(location.search).get("styl"); try{ s=s||localStorage.getItem("horonotace-styl"); }catch(_){}
+  return ["web","tisk","prezentace"].includes(s)?s:"web";
+}
 function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolený jazyk
   const q=new URLSearchParams(location.search).get("lang");
   let l=q; try{ l=l||localStorage.getItem("horonotace-lang"); }catch(_){}
   return l==="en"?"en":"cs";
 }
-let py, doRender, doTerse, ready=false, lang=pickLang(), layer="C", exi=0, timer=null;
+let py, doRender, doTerse, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
 
 async function boot(){
   try{
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     await py.loadPackage("pyyaml");
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","render_svg","render_dial","render_front","symboly","terse"]){
+    for(const f of ["i18n","styly","render_svg","render_dial","render_front","symboly","terse"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
     py.runPython(`
 import sys
 sys.path.insert(0, '/tools')
-import yaml, i18n, render_svg, render_front, render_dial, symboly, terse
+import yaml, i18n, styly, render_svg, render_front, render_dial, symboly, terse
 def do_terse(text):
     return terse.to_terse(yaml.safe_load(text), lines=True)
-def do_render(text, layer, lang):
+def do_render(text, layer, lang, styl='web'):
     render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
+    styly.use(styl, layer)                   # tentýž přepínač jako --styl=… v příkazové řádce
     if layer == 'S':
-        return symboly.sheet()
+        return styly.finish(symboly.sheet())
     doc = yaml.safe_load(text)
     if layer == 'C':
-        return i18n.localize(render_svg.render(render_svg.build(doc)), lang)
+        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc)), lang))
     if layer == 'E':
-        return i18n.localize(render_front.front(render_svg.build(doc)), lang)
+        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc)), lang))
     if layer == 'D':
-        return i18n.localize(render_dial.render(doc), lang)
+        return styly.finish(i18n.localize(render_dial.render(doc), lang))
     return ''
 `);
     doRender = py.globals.get("do_render");
@@ -154,7 +163,7 @@ function update(){
   const text = $("#ed").value;
   setTimeout(()=>{                       // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
-      const svg = doRender(text, layer, lang);
+      const svg = doRender(text, layer, lang, styl);
       $("#stage").innerHTML = svg;
       chip("ok", I[lang].ok);
     }catch(e){
@@ -174,6 +183,7 @@ function applyI18n(){
   $("#sub").textContent=t.sub; $("#lex").textContent=t.ex; $("#nGal").textContent=t.gal;
   $("#phL").textContent=t.phL; $("#phR").textContent=t.phR; $("#blab").textContent=t.bl;
   $("#blab").href=t.blHref; $("#nGal").href="index.html?lang="+lang; $("#bmsg").textContent=$("#bmsg").dataset.err?t.bootErr+$("#bmsg").dataset.err:t.boot;
+  $("#lstyl").textContent=t.styl; [...$("#styl").options].forEach(o=>o.textContent=t.ST[o.value]);
   $("#tC").textContent=t.L.C; $("#tD").textContent=t.L.D; $("#tE").textContent=t.L.E;
   [...$("#ex").options].forEach((o,i)=>o.textContent=lang==="en"?EX[i].en:EX[i].cs);
   $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
@@ -194,6 +204,8 @@ function init(){
     $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
     applyI18n(); update();
   });
+  $("#styl").value=styl;
+  $("#styl").onchange=()=>{ styl=$("#styl").value; try{ localStorage.setItem("horonotace-styl", styl); }catch(_){} update(); };
   $("#ed").addEventListener("input", debounce);
   applyI18n();
   boot();

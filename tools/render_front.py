@@ -21,10 +21,12 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from render_svg import build, esc  # noqa: E402
 import i18n  # noqa: E402
+import styly  # noqa: E402
 
 LANG = "cs"
 
-PAPER, INK, THIN, ACC = "#f4eedd", "#1f1c14", "#8a8170", "#9a3b2e"
+PAPER, INK = styly.PAPER, styly.INK      # základní paleta (styl web)
+THIN, ACC = "#8a8170", "#9a3b2e"
 PAL = ["#2f6b6b", "#9a3b2e", "#5b4b8a", "#b5702a", "#33506b",   # shodná paleta s vrstvou C (render_svg)
        "#3f7d56", "#6f7a2a", "#8a4b6b", "#4a6a8a"]
 R_MAX = 118.0          # poloměr největšího kola (px)
@@ -46,7 +48,7 @@ def tw(txt, size):
     t = str(txt)
     if LANG == "en":
         t = i18n.TR.get(t, t)
-    return len(t) * size * 0.52
+    return len(t) * styly.F(size) * 0.52
 
 
 class Sheet:
@@ -59,7 +61,7 @@ class Sheet:
     def box(self, x, y, txt, size, anchor="start"):
         w = tw(txt, size)
         x0 = x - w if anchor == "end" else (x - w / 2 if anchor == "middle" else x)
-        return (x0, y - size * 0.8, x0 + w, y + size * 0.25)
+        return (x0, y - styly.F(size) * 0.8, x0 + w, y + styly.F(size) * 0.25)
 
     def free(self, b, pad=1.5):
         return not any(b[0] < o[2] + pad and o[0] - pad < b[2] and b[1] < o[3] + pad and o[1] - pad < b[3]
@@ -88,10 +90,29 @@ class Sheet:
 
     def svg(self, W, H, title=""):
         head = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
-                f'font-family="Georgia,\'Times New Roman\',serif" role="img">',
+                f'font-family="{styly.FONT}" role="img">',
                 f'<title>{esc(title)}</title>',
                 f'<rect width="{W}" height="{H}" fill="{PAPER}"/>']
         return "\n".join(head + self.g + self.t + ['</svg>'])
+
+
+def dF(v, size):
+    """Odstup, který roste s písmem aktuálního stylu (web: beze změny)."""
+    return v if styly.is_web() else round(v * styly.F(size) / size, 1)
+
+
+def key_w():
+    """Width of the train sample in the legend, up to its label."""
+    return 30 if styly.train_lines() else 15
+
+
+def key_sample(A, x, ly, clr):
+    """Sample of a train (ústrojí) in the legend: a ring, or a short line where the style
+    tells the trains apart by line type as well (tisk) — a ring is too small to show it."""
+    if styly.train_lines():
+        A(f'<line x1="{x}" y1="{ly-4}" x2="{x+24}" y2="{ly-4}" fill="none" stroke="{clr}" stroke-width="1.4"/>')
+    else:
+        A(f'<circle cx="{x+5}" cy="{ly-4}" r="5" fill="none" stroke="{clr}" stroke-width="1.4"/>')
 
 
 def legend_rows(items, x0, width):
@@ -196,6 +217,7 @@ def plan(B):
         i = levels.index(lv)
         return (MARGIN + S + i * (2 * S + GAP) + xy[0] * k, TOP + S - xy[1] * k)
 
+    styly.canvas(W)                              # nejmenší písmo stylu se odvíjí od šířky plátna
     sh = Sheet()
     sh.W = W
     A = sh.draw
@@ -450,7 +472,7 @@ def plan(B):
     bx, by = MARGIN + 4, TOP + 2 * S + 14
     A(f'<path d="M{bx},{by-4} v8 M{bx},{by} h{round(bar*k,1)} M{round(bx+bar*k,1)},{by-4} v8" fill="none" stroke="{INK}" stroke-width="1.1"/>')
     sh.text(bx + bar * k + 8, by + 4, f"{bar} mm", 10.5, THIN)
-    if plate:
+    if plate and styly.keep("note"):
         sh.text(bx + bar * k + 62, by + 4, T(f"tečkovaně: obrys desky ⌀{num(plate)} mm",
                                              f"dotted: plate outline ⌀{num(plate)} mm"), 10.5, THIN, style='font-style="italic"')
 
@@ -462,17 +484,18 @@ def plan(B):
     view = {"zezadu": T("pohled od víka (zezadu); ze strany ciferníku je obraz zrcadlový",
                         "seen from the back (lid side); mirrored when seen from the dial"),
             "zepredu": T("pohled od ciferníku (zepředu)", "seen from the dial (front)")}.get(konstr.get("pohled"), "")
-    sh.text(MARGIN, 58, T("kola = roztečné kružnice ve skutečných průměrech · záběr = dotyk kružnic · "
-                          "režim: věrný (polohy hřídelí a průměry z modelu, mm)",
-                          "wheels = pitch circles at true diameters · mesh = circles touching · "
-                          "mode: faithful (arbor positions and diameters from the model, mm)"), 11, THIN)
-    if view:
+    if styly.keep("subtitle"):
+        sh.text(MARGIN, 58, T("kola = roztečné kružnice ve skutečných průměrech · záběr = dotyk kružnic · "
+                              "režim: věrný (polohy hřídelí a průměry z modelu, mm)",
+                              "wheels = pitch circles at true diameters · mesh = circles touching · "
+                              "mode: faithful (arbor positions and diameters from the model, mm)"), 11, THIN)
+    if view and styly.keep("subtitle"):
         sh.text(MARGIN, 74, view + (T(" · obě patra ve stejném pohledu", " · both levels in the same view")
                                     if n > 1 else ""), 11, THIN, style='font-style="italic"')
 
     # --- legenda: ústrojí + značky; zalamuje se do šířky plátna ---
     present = [b for b in blocks if any(P[e].get("ustroji") == b for e in items)]
-    its = [(15 + tw(B["ust_name"].get(u, u), 10), "ust", u) for u in present]
+    its = [(key_w() + tw(B["ust_name"].get(u, u), 10), "ust", u) for u in present]
     kinds = {kind(e) for e in items}
     syms = [("mesh", T("bod záběru", "point of mesh"))]
     if "ratchet" in kinds: syms.append(("ratchet", T("pilové zuby: rohatka, není záběr", "saw teeth: ratchet, not a mesh")))
@@ -481,14 +504,15 @@ def plan(B):
     if any(par(h) for h in hr): syms.append(("side", T("hřídel rovnoběžná s deskami (kola z boku)",
                                                         "arbor parallel to the plates (wheels edge-on)")))
     if through: syms.append(("thru", T("hřídel prochází do druhého patra", "arbor passes to the other level")))
-    its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
+    if styly.keep("legend"):                     # prezentace: jen barvy ústrojí, bez vysvětlivek značek
+        its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
     rows = legend_rows(its, MARGIN, W - 2 * MARGIN)
     ly = TOP + 2 * S + 44
     for row in rows:
         for x, (w_, what, dat) in row:
             if what == "ust":
-                A(f'<circle cx="{x+5}" cy="{ly-4}" r="5" fill="none" stroke="{uclr[dat]}" stroke-width="1.4"/>')
-                sh.text(x + 15, ly, B["ust_name"].get(dat, dat), 10, THIN)
+                key_sample(A, x, ly, uclr[dat])
+                sh.text(x + key_w(), ly, B["ust_name"].get(dat, dat), 10, THIN)
                 continue
             sk, t = dat
             if sk == "mesh":
@@ -506,9 +530,10 @@ def plan(B):
                 A(f'<circle cx="{x+8}" cy="{ly-4}" r="5.5" fill="none" stroke="{INK}" stroke-width="0.9"/>'
                   f'<circle cx="{x+8}" cy="{ly-4}" r="2.1" fill="{INK}"/>')
             sh.text(x + 24, ly, t, 10, THIN)
-        ly += 17
+        ly += dF(17, 10)
     H = round(ly + 16)
-    sh.text(W - MARGIN, H - 12, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
+    if styly.keep("stamp"):
+        sh.text(W - MARGIN, H - 12, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
     worst = max(devs)[0] * 100 if devs else 0.0
     plan.report = (len(devs), worst)
     return sh.svg(W, H, name)
@@ -597,17 +622,20 @@ def front(B):
     sub = ("kola = roztečné kružnice (⌀ ∝ zubům) · záběr = dotyk kružnic · režim: schématický (z počtu zubů)")
     # legenda ústrojí se zalamuje; šířka plátna pojme i titulek a podtitul
     W = round(max((max(xs) - minx) + 2 * MARGIN if xs else 400, 600,
-                  tw(name, 17) + tw("— čelní pohled", 12) + 2 * MARGIN + 12, tw(sub, 11) + 2 * MARGIN), 1)
-    its = [(15 + tw(ust_name.get(u, u), 10), u) for u in usts]
-    rows = legend_rows(its, MARGIN, W - 2 * MARGIN - 150)        # vpravo dole zůstává místo na razítko
-    H = round((max(ys) - miny) + TITLE_H + 2 * MARGIN + 30 + 17 * (len(rows) - 1), 1) if ys else 300
+                  tw(name, 17) + tw("— čelní pohled", 12) + 2 * MARGIN + 12,
+                  tw(sub, 11) + 2 * MARGIN if styly.keep("subtitle") else 0), 1)
+    its = [(key_w() + tw(ust_name.get(u, u), 10), u) for u in usts]
+    rows = legend_rows(its, MARGIN, W - 2 * MARGIN - (150 if styly.keep("stamp") else 0))   # vpravo dole zůstává místo na razítko
+    H = round((max(ys) - miny) + TITLE_H + 2 * MARGIN + 30 + dF(17, 10) * (len(rows) - 1), 1) if ys else 300
 
+    styly.canvas(W)                              # nejmenší písmo stylu se odvíjí od šířky plátna
     sh = Sheet()
     sh.W = W
     A = sh.draw
     sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
             raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
-    sh.text(MARGIN, 58, sub, 11, THIN)
+    if styly.keep("subtitle"):
+        sh.text(MARGIN, 58, sub, 11, THIN)
 
     # spojnice středů (osa záběru)
     drawn = set()
@@ -660,18 +688,19 @@ def front(B):
         for e in col_gears[c]:
             if e is big or not P[e].get("zuby"):
                 continue
-            sh.text(cx + 6, cy + 3 + i * 11, P[e]["zuby"], 9, color(e))
+            sh.text(cx + 6, cy + 3 + i * dF(11, 9), P[e]["zuby"], 9, color(e))
             i += 1
         A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
 
     # legenda ústrojí (zalomená do šířky) + razítko vpravo dole
-    ly = H - 16 - 17 * (len(rows) - 1)
+    ly = H - 16 - dF(17, 10) * (len(rows) - 1)
     for row in rows:
         for x, (w_, u) in row:
-            A(f'<circle cx="{x+5}" cy="{ly-4}" r="5" fill="none" stroke="{uclr[u]}" stroke-width="1.4"/>')
-            sh.text(x + 15, ly, ust_name.get(u, u), 10, THIN)
-        ly += 17
-    sh.text(W - MARGIN, H - 16, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
+            key_sample(A, x, ly, uclr[u])
+            sh.text(x + key_w(), ly, ust_name.get(u, u), 10, THIN)
+        ly += dF(17, 10)
+    if styly.keep("stamp"):
+        sh.text(W - MARGIN, H - 16, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
     return sh.svg(W, H, name)
 
 
@@ -680,6 +709,7 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith("--lang="):
             LANG = a.split("=", 1)[1]
+    styly.from_argv(sys.argv[1:], "E")          # --styl=web|tisk|prezentace
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     src = args[0] if args else "examples/ukazka-jednoduchy.yaml"
     dst = args[1] if len(args) > 1 else src.rsplit("/", 1)[-1].replace(".yaml", "-front.svg")
@@ -688,7 +718,7 @@ def main():
     with open(src, encoding="utf-8") as f:
         doc = yaml.safe_load(f)
     B = build(doc)
-    svg = i18n.localize(front(B), LANG)
+    svg = styly.finish(i18n.localize(front(B), LANG))
     d = os.path.dirname(dst)
     if d:
         os.makedirs(d, exist_ok=True)

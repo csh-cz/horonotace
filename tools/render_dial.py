@@ -12,10 +12,11 @@ import sys, os, math, html
 import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n
+import styly
 
 LANG = "cs"
 
-PAPER = "#f4eedd"; INK = "#1f1c14"; THIN = "#6b6253"
+PAPER, INK, THIN = styly.PAPER, styly.INK, styly.THIN   # základní paleta (styl web)
 GOLD = "#b0863a"; GOLD2 = "#7d5e26"
 DAY = "#bcd3e2"; NIGHT = "#27384f"; DUSK = "#d2853a"
 SUN = "#d8a32e"; MOON = "#d7d9d4"
@@ -229,7 +230,8 @@ def concentric(cx, cy, R, names):
     s.append(f'<circle cx="{cx}" cy="{cy}" r="6" fill="{GOLD2}"/>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="2.4" fill="{PAPER}"/>')
     # popisky stupnic
-    s.append(f'<text x="{cx}" y="{cy+R2-2:.0f}" font-size="9" fill="{GOLD2}" text-anchor="middle" font-style="italic">ore francesi (12 h)</text>')
+    if styly.keep("note"):                       # popisek prstence (prezentace vynechá, kryl by se s kruhem)
+        s.append(f'<text x="{cx}" y="{cy+R2-2:.0f}" font-size="9" fill="{GOLD2}" text-anchor="middle" font-style="italic">ore francesi (12 h)</text>')
     s.append(f'<text x="{cx}" y="{cy+R+20}" font-size="11" fill="{THIN}" text-anchor="middle" font-style="italic">koncentrický číselník (imaginární italský stroj)</text>')
     return s
 
@@ -418,16 +420,19 @@ def rings(doc, cif, cx, cy, R, lx):
                 for q in range(nn):
                     a = zang(si, (q + 1) * dd)
                     tick(a, ri, ro if q == nn - 1 else ri + wid * 0.45, 0.9 if q == nn - 1 else 0.5)
-                    label(zang(si, (q + 0.5) * dd), ri + wid * 0.68, f"{(q + 1) * dd:g}", round(min(6.5, wid * 0.32), 1), THIN)
+                    if styly.keep("fine"):       # drobné číslice stupňů (prezentace je vynechá)
+                        label(zang(si, (q + 0.5) * dd), ri + wid * 0.68, f"{(q + 1) * dd:g}", round(min(6.5, wid * 0.32), 1), THIN)
             main = T(f"dělení zvěrokruhu po {dd:g}°", f"zodiac divided every {dd:g}°")
         elif d == "zverokruh":
             ring(ro, ri)
             for si in range(12):
                 tick(zang(si, 0), ri, ro, 0.9)
                 a = zang(si, 15)
-                label(a, mid + wid * 0.13, ZOD[si] + "\ufe0e", round(min(17.0, wid * 0.42), 1), GOLD2,
+                web = styly.is_web()             # větší písmo: značka a jméno od sebe dál, značka menší
+                label(a, mid + wid * (0.13 if web else 0.2), ZOD[si] + "\ufe0e",
+                      round(min(17.0, wid * (0.42 if web else 0.3)), 1), GOLD2,
                       font="'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2','DejaVu Sans',sans-serif")
-                label(a, mid - wid * 0.34, T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK)
+                label(a, mid - wid * (0.34 if web else 0.3), T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK)
             main = T("zvěrokruh — 12 znamení", "zodiac — 12 signs")
         elif d == "napis":
             ring(ro, ri)
@@ -520,8 +525,9 @@ def render(doc):
     if sab:
         astro, ital, cal = sab == "astrolab", sab == "koncentricky", sab == "kalendar"
     W, H = 940, 560
+    styly.canvas(W)                              # nejmenší písmo stylu se odvíjí od šířky plátna
     s = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
-         f'font-family="Georgia,\'Times New Roman\',serif" role="img">',
+         f'font-family="{styly.FONT}" role="img">',
          f'<defs></defs>', f'<rect width="{W}" height="{H}" fill="{PAPER}"/>']
     hl = doc.get("hlavicka", {})
     s.append(f'<text x="40" y="38" font-size="21" fill="{INK}">{esc(hl.get("nazev",""))}</text>')
@@ -537,7 +543,8 @@ def render(doc):
         sub = "Pohled na číselník (vrstva D). Soustředné stupnice (italské + francouzské hodiny, minuty); polohy ilustrativní."
     else:
         sub = "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní."
-    s.append(f'<text x="40" y="58" font-size="12" fill="{THIN}">{sub}</text>')
+    if styly.keep("subtitle"):
+        s.append(f'<text x="40" y="58" font-size="12" fill="{THIN}">{sub}</text>')
     # defs (clipy) musí být uvnitř svg; vložíme je z astrolabe() na začátek
     body = []
     if astro:
@@ -552,14 +559,15 @@ def render(doc):
         body.append(f'<text x="{W/2}" y="{H/2}" font-size="14" fill="{THIN}" text-anchor="middle">Pro tento stroj zatím není šablona číselníku.</text>')
     # clipPath musí být před použitím — astrolabe je vrací jako první prvky, OK
     s += body
-    s.append(f'<text x="{W-30}" y="{H-16}" font-size="10" fill="{THIN}" text-anchor="end" font-style="italic">horonotace · vrstva D (číselník)</text>')
+    if styly.keep("stamp"):
+        s.append(f'<text x="{W-30}" y="{H-16}" font-size="10" fill="{THIN}" text-anchor="end" font-style="italic">horonotace · vrstva D (číselník)</text>')
     s.append('</svg>')
     return "\n".join(s)
 
 
 def run(src, out):
     doc = yaml.safe_load(open(src))
-    svg = i18n.localize(render(doc), LANG)
+    svg = styly.finish(i18n.localize(render(doc), LANG))
     d = os.path.dirname(out)
     if d:
         os.makedirs(d, exist_ok=True)
@@ -571,6 +579,7 @@ if __name__ == "__main__":
     for a in sys.argv[1:]:
         if a.startswith("--lang="):
             LANG = a.split("=", 1)[1]
+    styly.from_argv(sys.argv[1:], "D")          # --styl=web|tisk|prezentace
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) >= 2:
         run(args[0], args[1])
