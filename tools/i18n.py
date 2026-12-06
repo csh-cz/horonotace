@@ -114,7 +114,7 @@ TR = {
     "krok: Robertův": "escapement: Robert", "krok: Brocotův": "escapement: Brocot",
     "krok: cylindrový": "escapement: cylinder", "krok: chronometrový": "escapement: chronometer",
     "krok: volný kotvový": "escapement: lever", "krok: Hippův": "escapement: Hipp toggle",
-    "posůvka": "lifting cam", "vypouštěcí kolo": "let-off wheel", "západka početníku": "rack hook",
+    "posůvka": "gathering pallet", "vypouštěcí kolo": "let-off wheel", "západka početníku": "rack hook",
     "sběrací palec": "gathering pallet", "stupnice": "snail", "srdcovka": "hoop wheel",
     "šnek (fáze)": "worm (phase)",
     # --- vrstva D bez šablony číselníku ---

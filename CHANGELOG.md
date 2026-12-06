@@ -58,6 +58,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `srdcovka`**: en „hoop wheel" (Encyclopaedia Britannica 1815), de „Herzrad"
   (Špatný 1882) místo „warning / hoop wheel" a „Herzscheibe" — v katalogu symbolů,
   ve specifikaci (cs, en), ve slovníku typů a v anglických rendrech.
+- **Překlad `posuvka`**: en „gathering pallet" (Encyclopaedia Britannica 1911), de
+  „Schöpfer" (německé patenty na Rechenschlagwerk) místo „lifting cam" a „Hebenocke".
+  `sberaci-palec` je táž součást (doslovný překlad z angličtiny, v českých pramenech
+  nedoložen): v katalogu a slovníku typů je vedena jako synonymum posůvky, příklad
+  v `docs/bici-regulace.md` používá `posuvka`.
 
 ## [0.1] — 2026-07-03
 

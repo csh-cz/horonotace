@@ -161,12 +161,12 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 | `pocetnik` | početník (rack) | rack | Schlagrechen | rack-and-snail bití |
 | `stupnice` | stupnice | snail | Staffel | 12 schůdků, určuje počet úhozů |
 | `srdcovka` | srdcovka | hoop wheel (detent wheel) | Herzrad | kotouček zapadací: jedna otáčka na úder, raménko zapadací do něj vpadne a zastaví bicí stroj (Sladkovský 1947; en dle Encyclopaedia Britannica 1815, de dle Špatného 1882 „Herzrad – kolo zástavné") |
-| `posuvka` | posůvka | lifting cam | Hebenocke | posune početník o zub |
+| `posuvka` | posůvka | gathering pallet | Schöpfer | jedno otočení = jeden úder: posune početník o zub, po posledním zubu ji zastaví kolíček početníku (Sladkovský 1947; en dle Encyclopaedia Britannica 1911, de dle německých patentů na Rechenschlagwerk) |
 | `vypousteci-kolo` | vypouštěcí kolo / vypouštění | let-off / release | Auslösung | uvolní bicí v celou hodinu |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | zvedaná kolíkem jicího soukolí → uvolní zámek |
 | `zaverna-paka` | závěrná páka | locking lever | Sperrhebel | nos padá do výřezu závěrky = zámek |
 | `zapadka-pocetniku` | západka početníku | rack hook | Rechenfanghebel | drží početník proti zpětnému pohybu |
-| `sberaci-palec` | sběrací palec | gathering pallet | Hebedaumen | sbírá početník po jednom zubu / úhozu |
+| `sberaci-palec` | sběrací palec | gathering pallet | Schöpfer | synonymum `posuvka` — doslovný překlad z angličtiny, v českých pramenech nedoložen; v nových modelech použijte `posuvka` |
 | `vetrnik` | větrník | fly / fan | Windfang | vzdušná brzda rychlosti |
 
 Hrany regulace bití: `spousteni` (uvolnění/aktuace, např. vypouštěcí páka → závěrná

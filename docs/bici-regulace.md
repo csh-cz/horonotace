@@ -43,7 +43,7 @@ se s časem (nutná ruční korekce).
 | stupnice (snail) | `stupnice` | 12 schůdků na hodinové ose; výška schůdku = počet úhozů |
 | početník (rack) | `pocetnik` | ozubené rameno, padne na schůdek stupnice |
 | západka početníku | `zapadka-pocetniku` | drží početník proti zpětnému pohybu |
-| sběrací palec | `sberaci-palec` | sbírá početník po jednom zubu / úhozu |
+| posůvka | `posuvka` | sbírá početník po jednom zubu / úhozu (`sberaci-palec` = synonymum) |
 | vypouštěcí páka | `vypousteci-paka` | uvolní v celou hodinu |
 
 ```yaml
@@ -51,7 +51,7 @@ prvky:
   - { id: stupnice, typ: stupnice, ustroji: bici, pozn: "12 schůdků na hodinové ose" }
   - { id: pocetnik, typ: pocetnik, ustroji: bici }
   - { id: zapadka, typ: zapadka-pocetniku, ustroji: bici }
-  - { id: palec, typ: sberaci-palec, ustroji: bici }
+  - { id: palec, typ: posuvka, ustroji: bici }
   - { id: vypousteci, typ: vypousteci-paka, ustroji: bici }
 vazby:
   - { typ: spousteni, z: jdouci, do: vypousteci }
@@ -67,7 +67,7 @@ Vlastnost: rack je **samočinně korekční** — počet úhozů vždy odpovíd�
 ## Vazby regulace
 
 - **`spousteni`** — aktuace / uvolnění (kolík → vypouštěcí páka → závěrná páka /
-  početník; sběrací palec → početník). V elevaci čárkovaně (akcentně).
+  početník; posůvka → početník). V elevaci čárkovaně (akcentně).
 - **`blokuje`** — zámek (závěrná páka / početník / závěrka blokuje bicí soukolí).
   Nová hrana ve schématu ([schema](../schema/horonotace.schema.json)).
 
@@ -78,7 +78,7 @@ i ukazovacím soukolím, ne zvlášť. Zvolený layout = **in-situ** (každá p�
 u svého kola, bez samostatného panelu — mechanicky nejvěrnější):
 
 - Bicí **soukolí** je v elevaci jako schodovité kolo→pastorek (jako jicí).
-- **Páky a vačky** (vypouštěcí / závěrná páka, početník, sběrací palec, kladivo,
+- **Páky a vačky** (vypouštěcí / závěrná páka, početník, posůvka, kladivo,
   cimbál) jsou **volné prvky** — nejsou v žádné `nese`. Renderer každou umístí
   **k jejímu kolu**: kotvu odvodí ze sousedství přes hrany `spousteni`/`blokuje`
   (přednost má soused **na hřídeli** před volným), umístí glyf mírně nad kolo
@@ -103,6 +103,10 @@ sloupec → jeho hrana `blokuje` se zatím nevykreslí.
 ## Údržba
 
 Termíny ověřeny v glosáři (Sladkovský 1947: srdcovka, posůvka, stupnice, početník,
-západka, základka; Šumavský 1851: zdvihací kolo / Heberad). Pro sporné páky
-(sběrací palec, závěrná páka) ověřit u autora / v Zotero — německé ekvivalenty
-(Hebedaumen, Sperrhebel, Rechenfanghebel) jsou doplněny jako orientační.
+západka, základka; Šumavský 1851: zdvihací kolo / Heberad). „Sběrací palec"
+je doslovný překlad anglického *gathering pallet* a jde o tutéž součást jako posůvka
+(Sladkovský: „posunuje jedním otočením početník vždy o jeden zub"; Encyclopaedia
+Britannica 1911: „the gathering pallet gathers up the rack, a tooth for each blow");
+de *Schöpfer* dle německých patentů na Rechenschlagwerk. Pro závěrnou páku ověřit
+u autora / v Zotero — německé ekvivalenty (Sperrhebel, Rechenfanghebel) jsou
+doplněny jako orientační.

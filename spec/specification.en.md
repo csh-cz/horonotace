@@ -431,12 +431,12 @@ rack-and-snail. Documentation [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `pocetnik` | početník (rack) | rack | Schlagrechen |
 | `stupnice` | stupnice (snail) | snail | Staffel |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad |
-| `posuvka` | posůvka | lifting cam | Hebenocke |
+| `posuvka` | posůvka | gathering pallet | Schöpfer |
 | `vypousteci-kolo` | vypouštěcí kolo | let-off | Auslösung |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel |
 | `zaverna-paka` | závěrná páka | locking lever | Sperrhebel |
 | `zapadka-pocetniku` | západka početníku | rack hook | Rechenfanghebel |
-| `sberaci-palec` | sběrací palec | gathering pallet | Hebedaumen |
+| `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer |
 | `vetrnik` | větrník | fly / fan | Windfang |
 | `kladivko` | kladivo | hammer | Hammer |
 | `cimbal` / `zvon` | cimbál / zvon (`pocet`) | bell / gong | Glocke |

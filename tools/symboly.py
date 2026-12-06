@@ -254,7 +254,7 @@ def g_srdcovka(x, y):  # hoop wheel (detent wheel) — kolo s jedním zářezem
             f'<path d="M{x},{y-13} l-3,5 l6,0 z" fill="{PAPER}" stroke="{INK}" stroke-width="1.2"/>',
             f'<circle cx="{x}" cy="{y}" r="2" fill="{INK}"/>']
 
-def g_posuvka(x, y):  # lifting cam — vačka
+def g_posuvka(x, y):  # gathering pallet — vačka
     return [f'<ellipse cx="{x+2}" cy="{y}" rx="13" ry="9" fill="none" stroke="{INK}" stroke-width="1.5"/>',
             f'<circle cx="{x}" cy="{y}" r="2" fill="{INK}"/>',
             f'<line x1="{x}" y1="{y}" x2="{x+15}" y2="{y}" stroke="{INK}" stroke-width="0.7" stroke-dasharray="2 2"/>']
@@ -366,12 +366,12 @@ SYM = [
     ("pocetnik", "početník", "rack", "Schlagrechen", "Bicí", g_pocetnik),
     ("stupnice", "stupnice", "snail", "Staffel", "Bicí", g_stupnice),
     ("srdcovka", "srdcovka", "hoop wheel", "Herzrad", "Bicí", g_srdcovka),
-    ("posuvka", "posůvka", "lifting cam", "Hebenocke", "Bicí", g_posuvka),
+    ("posuvka", "posůvka", "gathering pallet", "Schöpfer", "Bicí", g_posuvka),
     ("vypousteci-kolo", "vypouštěcí kolo", "let-off / release", "Auslösung", "Bicí", g_vypousteci),
     ("vypousteci-paka", "vypouštěcí páka", "lifting piece", "Auslösehebel", "Bicí", g_vypousteci_paka),
     ("zaverna-paka", "závěrná páka", "locking lever", "Sperrhebel", "Bicí", g_zaverna_paka),
     ("zapadka-pocetniku", "západka početníku", "rack hook", "Rechenfanghebel", "Bicí", g_zapadka_pocetniku),
-    ("sberaci-palec", "sběrací palec", "gathering pallet", "Hebedaumen", "Bicí", g_sberaci_palec),
+    ("sberaci-palec", "sběrací palec (= posůvka)", "gathering pallet", "Schöpfer", "Bicí", g_sberaci_palec),
     ("vetrnik", "větrník", "fly / fan", "Windfang", "Bicí", g_vetrnik),
     ("kladivko", "kladivo", "hammer", "Hammer", "Bicí", g_kladivko),
     ("cimbal", "cimbál / zvon", "bell", "Glocke", "Bicí", g_cimbal),
