@@ -99,6 +99,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   (Špatný 1882) ověřeny, beze změny. Česky zůstává „kladivo", jak píšou prameny
   k věžním hodinám (Táborský 1570, Procházka 1958); učebnice u domácích hodin píšou
   „kladívko" (Sladkovský 1947, Michal 1987). Ve slovníku typů doplněny citace.
+- **Překlad `cimbal` / `zvon`**: en „bell" a de „Glocke" (Špatný 1882, Encyclopaedia
+  Britannica 1911) místo „bell / gong". Gong je jiné znějící těleso (de „Tonfeder"),
+  ne překlad cimbálu. Ve slovníku typů doplněny citace.
 
 ## [0.1] — 2026-07-03
 

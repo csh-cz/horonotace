@@ -140,3 +140,7 @@ Kladivo: en *hammer* (Encyclopaedia Britannica 1911: „before a pin begins to l
 hammer“), de *Hammer* (Špatný 1882: „Hammer m. kladivo; kleiner H. kladívko“). Česky u věžních
 hodin „kladivo“ (Táborský 1570, Procházka 1958), u domácích hodin „kladívko“ (Sladkovský 1947,
 Michal 1987).
+Cimbál / zvon: en *bell*, de *Glocke* (Špatný 1882: „der Hammer schlägt an die Glocke
+kladívko bije na cimbál, na zvonec“; Encyclopaedia Britannica 1911: „strikes the hours on a
+bell or gong (… Ger. *Glocke*, a bell)“). *Gong* není překlad cimbálu, ale jiné znějící
+těleso (de *Tonfeder*, patent DE92235C).

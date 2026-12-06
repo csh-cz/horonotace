@@ -439,7 +439,7 @@ rack-and-snail. Documentation [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer |
 | `vetrnik` | větrník | fly | Windfang |
 | `kladivko` | kladivo | hammer | Hammer |
-| `cimbal` / `zvon` | cimbál / zvon (`pocet`) | bell / gong | Glocke |
+| `cimbal` / `zvon` | cimbál / zvon (`pocet`) | bell | Glocke |
 
 **Motion work and indication**
 
