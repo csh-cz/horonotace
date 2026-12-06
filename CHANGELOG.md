@@ -83,6 +83,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   v pramenech nedoloženého „Schlagrechen"; en „rack" ověřen (Encyclopaedia Britannica
   1911). Ve slovníku typů už `pocitadlo` neuvádí „početník" jako synonymum: počitadlo
   je závěrkové kolo, početník ozubené rameno bicího stroje se stupnicí.
+- **Překlad `pocitadlo`**: de „Schloßscheibe" (Bassermann-Jordan 1914) místo „Zählrad",
+  které se v pramenech pro bicí stroj nevyskytuje; en „count wheel" ověřen (Encyclopaedia
+  Britannica 1815). Počitadlo je táž součást jako `zaverka`; ve specifikaci (cs, en)
+  odstraněno nedoložené „počítací kolo".
 
 ## [0.1] — 2026-07-03
 

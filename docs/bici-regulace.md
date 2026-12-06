@@ -124,3 +124,9 @@ Početník: en *rack* (Encyclopaedia Britannica 1911: „the rack always drops j
 teeth as the number of the hour to be struck“), de *Rechen* (Špatný 1882: „Rechen m. početník;
 der Rechen fällt aus početník vypadá“; patenty DE92235C, DE548796C). Počitadlo
 (`pocitadlo`) je jiná součást: závěrkové kolo, ne početník.
+Závěrkové kolo / počitadlo: Sladkovský 1947 „kolo závěrkové“, Procházka 1958 a Horský –
+Procházka 1964 „počítadlo“ (orloj), Špatný 1882 „Schlagscheibe f. početnice“. En *count wheel*
+(Encyclopaedia Britannica 1815: „the count-wheel commonly goes round once in 12 or 24 hours“)
+a *locking plate* (Encyclopaedia Britannica 1911: „the locking-plate system“), de *Schloßscheibe*
+(Bassermann-Jordan 1914: „Schlagwerke mit Schloßscheibe“ proti „Schlagwerke mit Rechen und
+Staffel“). Německé *Zählrad* se v pramenech pro bicí stroj nenašlo.

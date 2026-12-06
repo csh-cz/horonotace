@@ -426,8 +426,8 @@ rack-and-snail. Documentation [docs/bici-regulace.md](../docs/bici-regulace.md).
 
 | `typ` | cs | en | de |
 |---|---|---|---|
-| `zaverka` | závěrka (počítací kolo) | locking plate | Schloßscheibe |
-| `pocitadlo` | počitadlo | count wheel | Zählrad |
+| `zaverka` | závěrka | locking plate | Schloßscheibe |
+| `pocitadlo` | počitadlo | count wheel | Schloßscheibe |
 | `pocetnik` | početník | rack | Rechen |
 | `stupnice` | stupnice | snail | Staffel |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad |
