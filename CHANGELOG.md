@@ -76,6 +76,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   „Auslösung" (název děje, ne součásti), rendery „let-off wheel". Sjednoceno na en
   „let-off wheel" (popisné, ustálený název v pramenech nenalezen) a de
   „Auslösescheibe" (patent AT17552B).
+- **Překlad `stupnice`**: en „snail" (Encyclopaedia Britannica 1911) a de „Staffel"
+  (patenty DE13237C, DE109730C) ověřeny, beze změny; ve slovníku typů doplněny citace,
+  ve specifikaci (cs, en) odstraněn anglický přívěsek z českého sloupce.
 
 ## [0.1] — 2026-07-03
 

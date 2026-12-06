@@ -116,3 +116,7 @@ používá se popisné *let-off wheel*. Vypouštěcí páka (Sladkovského „ra
 Britannica 1815 a 1911), de *Auslösehebel* (patent DE75344C).
 Západka početníku: en *rack hook* (Benson, *Time and Time-Tellers*, 1875), de *Sperrklinke*
 (patent DE92235C, v ozubení Stundenrechen).
+Stupnice: en *snail* (Encyclopaedia Britannica 1911: „the snail Y, which belongs to the
+striking work exclusively“), de *Staffel* (patent DE13237C: „die Staffel r … bildet eine
+schneckenförmige Platte, die mit zwölf … Stufen … versehen ist“; DE109730C „Schlagwerk mit
+Rechen und Staffel“), řidčeji *Staffelscheibe* (DE92235C).
