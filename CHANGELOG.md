@@ -44,6 +44,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Word verze specifikace** (`spec/specifikace.docx`, `spec/specification.en.docx`) jsou
+  přegenerované z aktuálních Markdownů a renderů; postup zachycuje nový `tools/spec_docx.py`
+  (pandoc, obrázky jako PNG 1700 px, odkazy do repozitáře jako text, obsah do úrovně 2).
 - **Popisky ve vrstvě E mimo vyplněné kotouče** — popisky nezasahují do vyplněných kotoučů
   pastorků, perovníku ani šneku (jejich podklad by do kotouče vyřízl světlý pruh, např.
   „korunové kolo 21" přes pastorek 10 u Čecha). Přednost má místo mimo kotouče; popisek celý
