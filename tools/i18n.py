@@ -6,6 +6,7 @@
 Slovník `TR` mapuje ZOBRAZOVANÝ český řetězec → anglický. Slugy (ASCII kebab-case)
 zde NEJSOU, takže zůstávají beze změny.
 """
+import html
 import re
 
 CAT = {
@@ -92,6 +93,34 @@ TR = {
     "vetrnik": "fly", "pocitadlo": "count wheel", "going": "going wheel",
     "Mikuláš z Kadaně; výpočet Jan Šindel (1410). Rekonstr. Romuald Božek (1865–66) · 1410 (s…":
         "Mikuláš of Kadaň; calc. Jan Šindel (1410). Reconstr. Romuald Božek (1865–66) · 1410 (s…",
+    # --- ostatní příklady: názvy z modelů (nadpisy, ústrojí, ukazatele) ---
+    "Astronomická indikace — astroláb (ukázka)": "Astronomical indication — astrolabe (example)",
+    "Astrolábová indikace": "Astrolabe indication", "Fáze Měsíce": "Moon phase",
+    "faze-mesice": "Moon phase",
+    "Staroměstský orloj — čtyři strany dle Táborského (1570)":
+        "Prague Old-Town clock — four “sides” after Táborský (1570)",
+    "jádro Mikuláš z Kadaně 1410; popis Jan Táborský z Klokotské Hory 1570 · 1410 / stav popsaný…":
+        "core Mikuláš of Kadaň 1410; described by Jan Táborský of Klokotská Hora 1570 · 1410 / state…",
+    "1 · minutní": "1 · minute", "2 · spouštěcí": "2 · let-off",
+    "3 · bicí (věž)": "3 · striking (tower)", "4 · astronomická": "4 · astronomical",
+    "krok": "escapement", "zvonec": "small bell",
+    "svátky (na „předním kole\")": "feast days (on the “front wheel”)",
+    "Ukázkový jicí stroj": "Example going movement", "ilustrativní": "illustrative",
+    "Věžní hodiny — ukázkový stroj": "Tower clock — example movement",
+    "Jdoucí soukolí": "Going train", "italské hodiny": "Italian hours", "minuty": "minutes",
+    "Platine": "plate",
+    # --- druhy kroku a členy regulace bití, které příklady zatím nekreslí (termíny jako v listu symbolů) ---
+    "krok: Grahamův": "escapement: Graham deadbeat", "krok: Amantův": "escapement: Amant pin-wheel",
+    "krok: Robertův": "escapement: Robert", "krok: Brocotův": "escapement: Brocot",
+    "krok: cylindrový": "escapement: cylinder", "krok: chronometrový": "escapement: chronometer",
+    "krok: volný kotvový": "escapement: lever", "krok: Hippův": "escapement: Hipp toggle",
+    "posůvka": "lifting cam", "vypouštěcí kolo": "let-off wheel", "západka početníku": "rack hook",
+    "sběrací palec": "gathering pallet", "stupnice": "snail", "srdcovka": "heart cam",
+    "šnek (fáze)": "worm (phase)",
+    # --- vrstva D bez šablony číselníku ---
+    "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
+        "Dial view (layer D) — schematic. Indicator positions are illustrative.",
+    "Pro tento stroj zatím není šablona číselníku.": "There is no dial template for this movement yet.",
 }
 
 
@@ -100,19 +129,31 @@ def localize(svg, lang):
     if lang != "en":
         return svg
 
+    def tr(core):
+        if core in TR:
+            return TR[core]
+        if core.startswith("▲ ") and core[2:] in TR:     # ukazatel na straně ciferníku
+            return "▲ " + TR[core[2:]]
+        if core.startswith("buben ⌀"):                    # dynamický popisek bubnu
+            return core.replace("buben ⌀", "drum ⌀").replace(" ot.", " turns")
+        if core.startswith("perovník ⌀"):                 # dynamický popisek perovníku
+            return core.replace("perovník ⌀", "barrel ⌀")
+        if core.startswith("krok: "):                     # nezachycený druh kroku
+            return "escapement: " + core[6:]
+        return None
+
     def repl(m):
         s = m.group(1)
-        core = s.strip()                                  # tolerance k okrajovým mezerám
+        core = html.unescape(s.strip())                   # tolerance k okrajovým mezerám a entitám
         lead = s[:len(s) - len(s.lstrip())]
         trail = s[len(s.rstrip()):]
-        if core in TR:
-            return ">" + lead + TR[core] + trail + "<"
-        if core.startswith("buben ⌀"):                    # dynamický popisek bubnu
-            return ">" + lead + core.replace("buben ⌀", "drum ⌀").replace(" ot.", " turns") + trail + "<"
-        if core.startswith("perovník ⌀"):                 # dynamický popisek perovníku
-            return ">" + lead + core.replace("perovník ⌀", "barrel ⌀") + trail + "<"
-        if core.startswith("krok: "):                     # nezachycený druh kroku
-            return ">" + lead + "escapement: " + core[6:] + trail + "<"
-        return m.group(0)
+        out = tr(core)
+        if out is None:
+            if "⌀" not in core:
+                return m.group(0)
+            out = core
+        if "⌀" in out:                                    # rozměry: desetinná tečka
+            out = re.sub(r"(\d),(\d)", r"\1.\2", out)
+        return ">" + lead + html.escape(out, quote=False) + trail + "<"
 
     return re.sub(r'>([^<>]+)<', repl, svg)

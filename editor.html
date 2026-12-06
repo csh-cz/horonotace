@@ -79,10 +79,12 @@
 const I = {
   cs:{sub:"živý editor — edituj YAML, schéma se překreslí", ex:"Příklad:", gal:"← galerie",
       phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
-      ok:"✓ vykresleno", waiting:"překresluji…", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"}},
+      ok:"✓ vykresleno", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
+      title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"}},
   en:{sub:"live editor — edit the YAML and the diagram redraws", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
-      ok:"✓ rendered", waiting:"rendering…", L:{C:"C · elevation",D:"D · dial",E:"E · front"}}
+      ok:"✓ rendered", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
+      title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"}}
 };
 const EX = [
   {id:"vezni-jici-bici", cs:"Věžní stroj (jicí + bicí)", en:"Tower clock (going + striking)"},
@@ -95,7 +97,12 @@ const EX = [
   {id:"cech-1525", cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)"}
 ];
 const $=s=>document.querySelector(s);
-let py, doRender, doTerse, ready=false, lang="cs", layer="C", exi=0, timer=null;
+function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolený jazyk
+  const q=new URLSearchParams(location.search).get("lang");
+  let l=q; try{ l=l||localStorage.getItem("horonotace-lang"); }catch(_){}
+  return l==="en"?"en":"cs";
+}
+let py, doRender, doTerse, ready=false, lang=pickLang(), layer="C", exi=0, timer=null;
 
 async function boot(){
   try{
@@ -131,7 +138,7 @@ def do_render(text, layer, lang):
     $("#boot").style.display="none";
     await loadExample(0);
   }catch(e){
-    $("#bmsg").innerHTML = "Chyba načítání: "+String(e).slice(0,300);
+    $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }
 }
 
@@ -154,7 +161,7 @@ function update(){
       const m = String(e.message||e);
       const line = m.split("\n").filter(x=>x.trim()).slice(-2).join("\n");
       $("#stage").innerHTML = '<div class="err">'+esc(line)+'</div>';
-      chip("err", "⚠ chyba");
+      chip("err", I[lang].err);
     }
     try{ $("#bstr").textContent = doTerse(text); }catch(e){ $("#bstr").textContent = "—"; }
   }, 0);
@@ -166,9 +173,12 @@ function applyI18n(){
   const t=I[lang];
   $("#sub").textContent=t.sub; $("#lex").textContent=t.ex; $("#nGal").textContent=t.gal;
   $("#phL").textContent=t.phL; $("#phR").textContent=t.phR; $("#blab").textContent=t.bl;
+  $("#blab").href=t.blHref; $("#nGal").href="index.html?lang="+lang; $("#bmsg").textContent=$("#bmsg").dataset.err?t.bootErr+$("#bmsg").dataset.err:t.boot;
   $("#tC").textContent=t.L.C; $("#tD").textContent=t.L.D; $("#tE").textContent=t.L.E;
   [...$("#ex").options].forEach((o,i)=>o.textContent=lang==="en"?EX[i].en:EX[i].cs);
-  document.documentElement.lang=lang;
+  $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
+  document.documentElement.lang=lang; document.title=t.title;
+  try{ localStorage.setItem("horonotace-lang", lang); }catch(_){}
 }
 function init(){
   const sel=$("#ex");

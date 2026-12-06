@@ -50,6 +50,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí
   hned vedle hřídele, kterou pohání. Je-li v modelu `klicek`, natahuje se klíčkem, ne klikou.
   Stroje se závažím se kreslí beze změny.
+- **Anglický režim bez češtiny**: anglické rendery C, D, E překládají i názvy z modelů
+  (titulky, ústrojí, ukazatele), rozměry mají desetinnou tečku; galerie a editor mají
+  anglickou patičku, titulek stránky a chybové hlášky. Zvolený jazyk si galerie i editor
+  pamatují a předávají si ho (`?lang=en`). Česky zůstávají jen vlastní jména a obsah
+  modelu YAML v editoru.
 
 ## [0.1] — 2026-07-03
 

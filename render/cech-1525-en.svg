@@ -208,10 +208,10 @@
 <text x="150" y="38" font-size="21" fill="#1f1c14">Table clock by Jakub Čech (1525)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">Jakub Čech (Jacob Zech) · 1525</text>
 <text x="150" y="59" font-size="12" fill="#6b6253">Jakub Čech (Jacob Zech) · 1525</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="177" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">Platine</text>
-<text x="899.5" y="177" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">Platine</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="649" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">Platine</text>
-<text x="899.5" y="649" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">Platine</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="177" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
+<text x="899.5" y="177" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="899.5" y="649" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
+<text x="899.5" y="649" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="925.5" y="170" font-size="11.5" fill="#f4eedd" font-style="italic">on the dial side (outside the frame)</text>
 <text x="925.5" y="170" font-size="11.5" fill="#6b6253" font-style="italic">on the dial side (outside the frame)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="494.1" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Going train</text>
@@ -278,8 +278,8 @@
 <text x="815.5" y="441" font-size="10" fill="#6b6253">verge</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="837.5" y="688" font-size="11" fill="#f4eedd">foliot</text>
 <text x="837.5" y="688" font-size="11" fill="#6b6253">foliot</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="170.0" y="607" font-size="9.5" fill="#f4eedd">barrel ⌀92,4 mm</text>
-<text x="170.0" y="607" font-size="9.5" fill="#705f31">barrel ⌀92,4 mm</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="170.0" y="607" font-size="9.5" fill="#f4eedd">barrel ⌀92.4 mm</text>
+<text x="170.0" y="607" font-size="9.5" fill="#705f31">barrel ⌀92.4 mm</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="317.0" y="617" font-size="9.5" fill="#f4eedd">fusee</text>
 <text x="317.0" y="617" font-size="9.5" fill="#705f31">fusee</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="227.5" y="627" font-size="9" fill="#f4eedd" text-anchor="middle" font-style="italic">gut line</text>

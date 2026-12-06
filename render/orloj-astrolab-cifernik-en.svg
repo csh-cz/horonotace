@@ -1,7 +1,7 @@
 <svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
 <defs></defs>
 <rect width="940" height="560" fill="#f4eedd"/>
-<text x="40" y="38" font-size="21" fill="#1f1c14">Astronomická indikace — astroláb (ukázka)</text>
+<text x="40" y="38" font-size="21" fill="#1f1c14">Astronomical indication — astrolabe (example)</text>
 <text x="40" y="58" font-size="12" fill="#6b6253">Dial view (layer D). Astrolabe = stereographic projection FROM THE NORTH pole (Cancer outer, Capricorn inner); indicator positions are illustrative.</text>
 <clipPath id="disk"><circle cx="280" cy="300" r="184.0"/></clipPath>
 <g clip-path="url(#disk)">
