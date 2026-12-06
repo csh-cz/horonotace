@@ -43,6 +43,8 @@ TR = {
     "Regulace bití": "Striking regulation",
     "závaží": "weight", "kyvadlo 2 s": "pendulum 2 s", "kyvadlo": "pendulum",
     "natahování": "winding", "natahování klikou": "winding by crank",
+    "natahování klíčkem": "winding by key", "perovník": "mainspring barrel", "pero": "mainspring",
+    "šnek (závitek)": "fusee", "řetízek": "fusee chain", "střívko": "gut line",
     "krok: kotvový": "escapement: recoil anchor",
     "krok: vřetenový (foliotový)": "escapement: verge (foliot)",
     "▲ minuty": "▲ minutes", "▲ fáze Měsíce": "▲ Moon phase",
@@ -94,6 +96,8 @@ def localize(svg, lang):
             return ">" + lead + TR[core] + trail + "<"
         if core.startswith("buben ⌀"):                    # dynamický popisek bubnu
             return ">" + lead + core.replace("buben ⌀", "drum ⌀").replace(" ot.", " turns") + trail + "<"
+        if core.startswith("perovník ⌀"):                 # dynamický popisek perovníku
+            return ">" + lead + core.replace("perovník ⌀", "barrel ⌀") + trail + "<"
         if core.startswith("krok: "):                     # nezachycený druh kroku
             return ">" + lead + "escapement: " + core[6:] + trail + "<"
         return m.group(0)

@@ -98,7 +98,7 @@ from a single source description.
 | Layer | What it is | For what | Status |
 |---|---|---|---|
 | **A — model** | a structured record of the movement (a text file) | source of truth; computed from | done in v0.1 |
-| **B — linear notation** | a short string for text/citation | writing by hand, into an article | planned |
+| **B — linear notation** | a short string for text/citation, e.g. `96/12-96/12-90/12-Kk30-Ko` | writing by hand, into an article | draft ([vrstva-b.md](vrstva-b.md), Czech) |
 | **C — gear elevation** | a schematic **side** view of the movement | "how the movement is assembled" (axially) | prototype |
 | **D — dial view** | a schematic **front** view of the dial | "what is indicated and how" | prototype |
 | **E — front view of the gear train** | wheels as **pitch circles** | planar arrangement of the arbors (depthing) | prototype |

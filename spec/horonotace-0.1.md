@@ -6,13 +6,13 @@ Status: **návrh**. Tento dokument popisuje strukturní datový model (vrstva A)
 
 Horonotace záměrně odděluje reprezentace téhož stroje (poučení z SMILES vs. MOL,
 ABC vs. MEI). Jádrem v0.1 je vrstva A (strukturní model); **B** (lineární zápis) je
-plánovaná, **C/D/E** (vykreslení) existují jako prototypy (`render_svg.py`,
+ve stadiu návrhu ([vrstva-b.md](vrstva-b.md)), **C/D/E** (vykreslení) existují jako prototypy (`render_svg.py`,
 `render_dial.py`, `render_front.py`).
 
 | Vrstva | Forma | Role | Stav |
 |---|---|---|---|
 | **A — strukturní model** | YAML / JSON + JSON Schema | Zdroj pravdy. Graf prvků, hřídelí a vazeb. Validovatelný, počitatelný. | **v0.1 (zde)** |
-| **B — lineární zápis** | kompaktní řetězec | Psaní rukou, vložení do textu, citace. Generuje se z A jedním kanonizátorem. | plán |
+| **B — lineární zápis** | kompaktní řetězec, např. `96/12-96/12-90/12-Kk30-Ko` | Psaní rukou, vložení do textu, citace. Generuje se z A jedním kanonizátorem. Gramatika: [vrstva-b.md](vrstva-b.md), nástroj `tools/terse.py`. | **návrh B/0.1** |
 | **C — elevace soukolí** | SVG (web), symboly dle ISO 3952 + horologické glyfy | Schéma stroje. Generuje se z A. Podoba: **Oechslinova „elevace mezi deskami"** (vodorovné = desky `Platine`, svislice = hřídel, závorka = kolo se zuby, vodorovně = záběr) — viz [docs/oechslin-roegel.md](../docs/oechslin-roegel.md). Prototyp: `tools/render_svg.py`. Sada symbolů komponent: [docs/symboly.md](../docs/symboly.md) + `tools/symboly.py` (list `render/symboly.svg`). | prototyp |
 | **D — pohled na číselník** | SVG (web) | Schematický **čelní pohled na ciferník** — jak ukazatele opravdu vypadají (zejm. astronomické hodiny: astroláb s polem den/noc, ekliptika, sluneční/měsíční ručka s fází; kalendárium). Generuje se z indikačních prvků A. Prototyp: `tools/render_dial.py`. | prototyp |
 | **E — čelní pohled na soukolí** | SVG (web) | **Čelní pohled na soukolí** — kola jako roztečné kružnice (⌀ ∝ zubům), záběr = dotyk, soustředná kola sdílejí střed. Planární uspořádání hřídelí (obdoba depthing plánu); ortografický doplněk elevace C. Schématický režim z počtů zubů, věrný režim z pole `poloha`. Prototyp: `tools/render_front.py`. | prototyp |
@@ -179,7 +179,8 @@ hřídelí dopočtou schématicky z počtů zubů.
 
 ## 5. Otevřené otázky pro v0.2
 
-1. Lineární zápis (vrstva B) — návrh gramatiky a kanonizátoru.
+1. Lineární zápis (vrstva B) — návrh gramatiky a kanonizátoru je v [vrstva-b.md](vrstva-b.md);
+   otevřené otázky k němu tamtéž (§12).
 2. Sada symbolů (vrstva C) — které ISO 3952 glyfy převzít, které horologické dodělat.
 3. Epicyklická/planetová soukolí — Willisova rovnice, zápis unášeče; převzít
    Oechslin/Roegel model `V_abs = V_rel + V_carrier` + vztažnou soustavu (prime).

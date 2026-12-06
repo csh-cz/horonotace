@@ -1,0 +1,339 @@
+# Horonotace – vrstva B: lineární zápis
+
+Status: **návrh B/0.1 k připomínkám.** Referenční implementace (kanonizátor i parser):
+[tools/terse.py](../tools/terse.py). Vrstvy A, C, D a E popisuje
+[horonotace-0.1.md](horonotace-0.1.md).
+
+## 1. K čemu je
+
+Vrstva B je **jednořádkový zápis celého stroje** – pro psaní rukou, citaci v textu
+a rychlé zadání do nástroje. Vychází z tradičního zápisu převodů (`96/12 – 96/12 –
+90/12 – 30`) a doplňuje, co v něm chybí: pohon, krok, oscilátor, bicí soukolí,
+indikace, větvení a vazby mezi ústrojími.
+
+```
+J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}
+```
+
+Čte se: *jicí soukolí – závaží pohání buben, na téže hřídeli kolo 96 zubů v záběru
+s pastorkem 12; s ním na hřídeli kolo 90, které pohání minutovou ručku a zabírá do
+pastorku 12; s ním krokové kolo 30 zubů a kotva. Krok kotvový, kyvadlo s periodou 2 s.*
+
+Vrstva B je **ztrátová projekce** vrstvy A. Nese topologii, počty zubů a hlavní
+upřesnění; nenese identifikátory, poznámky, názvy ani rozměry (viz §9). Zdrojem
+pravdy zůstává model (vrstva A).
+
+## 2. Stavba zápisu
+
+```
+[flatbed-ram] J: složka, složka; B: složka; astrolab: složka
+```
+
+| Část | Zápis | Význam |
+|---|---|---|
+| konstrukce | `[flatbed-ram]` | `stroj.konstrukce.typ`; nepovinná, jen na začátku |
+| sekce | `J: …` | jedno soukolí nebo komplikace; sekce odděluje `;` |
+| složka | `Zv>>Bu-96/12` | souvislý řetěz prvků; složky odděluje `,` |
+
+Mezery nemají význam (kromě textu v `"…"` a `{…}`).
+
+### Sekce
+
+| Návěští | Ústrojí (`ustroji.typ`) |
+|---|---|
+| `J` | jicí soukolí (`soukoli-jdouci`) |
+| `B` | bicí soukolí (`soukoli-bici`) |
+| `Z` | zvonící soukolí (`soukoli-zvonici`) |
+| `J2`, `B2`, … | druhé a další soukolí téhož typu |
+| malými písmeny, např. `astrolab` | komplikace s tímto `id` |
+
+První sekce smí být bez návěští; rozumí se `J`. Prázdná sekce (`B:`) říká jen to,
+že stroj takové ústrojí má – stačí pro popis na úrovni blokového schématu.
+
+## 3. Prvek
+
+Prvek je **značka**, za ní nepovinně **počet zubů** a **upřesnění**:
+
+```
+Kk30          krokové kolo, 30 zubů
+96.minutove   kolo 96 zubů, role „minutové"
+Kr:kotvovy    krok, druh kotvový
+Ru=minuty     ručka, ukazuje minuty
+Ky{2 s}       kyvadlo, perioda 2 s
+```
+
+| Upřesnění | Pole modelu | Poznámka |
+|---|---|---|
+| číslo | `zuby` | hned za značkou |
+| `.slovo` | `role` | |
+| `:slovo` | `druh` | |
+| `=slovo` | `ukazuje` | |
+| `{text}` | `perioda` | u oscilátoru perioda prvku, jinak perioda **hřídele** |
+| `@1` | `osa` hřídele | souosé trubky nesou stejné číslo |
+| `^1` | – | návěští pro křížový odkaz (§5) |
+
+Hodnota bez uvozovek smí obsahovat písmena, číslice a spojovník, za nímž následuje
+malé písmeno (`faze-mesice`). Cokoli jiného patří do uvozovek: `Ru="italské hodiny"`.
+
+### Značky
+
+Značka má dvě písmena, velké a malé – jako značky prvků v chemii. Typ, který značku
+nemá, se píše celým slugem v lomených závorkách: `<venec>57`.
+
+| Skupina | Značky |
+|---|---|
+| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` perovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
+| Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek |
+| Krok | `Kr` krok · `Kk` krokové kolo · `Kn` korunové kolo · `Ki` kolíčkové kolo · `Cy` cylindrové kolo · `Ko` kotva · `Kg` kotva Grahamova · `Kp` kotva páková · `Vr` vřeteno · `Pk` paleta kolíková · `Cl` cylindr · `De` detent · `Pa` paleta |
+| Oscilátor | `Ky` kyvadlo · `Li` lihýř · `Fo` foliot · `Se` setrvačka · `Vl` vlásek |
+| Bicí | `Za` závěrka · `Po` počitadlo · `Pc` početník · `St` stupnice · `Sd` srdcovka · `Ps` posůvka · `Vk` vypouštěcí kolo · `Vp` vypouštěcí páka · `Zr` závěrná páka · `Zc` západka početníku · `Sb` sběrací palec · `Ve` větrník · `Kd` kladivo · `Ci` cimbál · `Zn` zvon |
+| Ukazovací | `Cf` ciferník · `Ru` ručka · `Sr` soukolí ručiček · `In` indikace |
+
+### Kolo, nebo pastorek?
+
+Kolo a pastorek se obvykle píší **jen počtem zubů**, jak je zvykem: `96/12`. Typ se
+pak určí pravidlem:
+
+> Samotné číslo je **pastorek**, pokud je v každém svém záběru menším z obou členů.
+> Jinak je to **kolo**.
+
+Kde pravidlo neplatí nebo počet zubů neznáme, píše se typ výslovně: `K59` (kolo
+59 zubů v záběru s větším kolem), `P` (pastorek, počet zubů neznámý), `K.hlavni`.
+
+## 4. Vazby
+
+Operátor stojí mezi dvěma prvky a čte se zleva doprava.
+
+| Operátor | Vazba (`vazby.typ`) | Příklad |
+|---|---|---|
+| `-` | táž hřídel (`hridele.nese`) | `12-96` pastorek a kolo na jedné hřídeli |
+| `/` | záběr (`zaber`), hnací/hnaný | `96/12` |
+| `>>` | pohon (`pohon`) | `Zv>>Bu` |
+| `>` | pohání (`pohani`) | `96>Ru=minuty` |
+| `~` | tok (`tok`) | `&J~&astrolab` |
+| `!` | spouštění (`spousteni`) | `Vp!Zr` |
+| `#` | blokuje (`blokuje`) | `Za:pocitadlo#^3` |
+
+Zápis záběru je zároveň **zlomek převodu**: `96/12` zrychluje osmkrát a celkový
+převod soukolí je součin zlomků po cestě.
+
+Platí-li mezi dvěma prvky víc vztahů, operátory se píší za sebou: `365->Ru` znamená
+*na téže hřídeli a pohání*, `&J~!&B` *tok i spouštění*.
+
+## 5. Větvení a křížové odkazy
+
+Soukolí je graf, ne řetěz. Zápis proto přebírá dva prostředky ze SMILES.
+
+**Větev** se píše do závorek za prvek, ze kterého vychází; začíná operátorem:
+
+```
+24(/365->Ru=hvezdy)(/366->Ru=Slunce)/379->Ru=Měsíc
+```
+
+Společný pastorek 24 zabírá do tří kol. Poslední větev se nezávorkuje.
+
+**Křížový odkaz** spojí prvky, které v řetězu nestojí vedle sebe – jiné sekce, druhý
+vstup do téhož prvku, smyčku. Cílový prvek dostane návěští `^1`, odkaz na něj se
+píše stejně:
+
+```
+J: …-96(!^1)/12-…;  B: …, Vp^1!Zr
+```
+
+Kolo 96 v jicím soukolí spouští vypouštěcí páku v bicím soukolí. Odkaz může nést
+i operátor `-`: `P(-^1)` je pastorek na téže hřídeli jako prvek `^1`.
+
+## 6. Ústrojí a blokové schéma
+
+Sekce odpovídá ústrojí úrovně 1. Prvky v sekci se do ústrojí řadí **podle typu**:
+
+| Sekce | Prvky pohonu | Krok | Oscilátor | Ručky, ciferník, indikace | Ostatní |
+|---|---|---|---|---|---|
+| `J` | `pohon-j` | `krok` | `oscilator` | `ukazovaci` | `jdouci` |
+| `B`, `Z` | `pohon-b`, `pohon-z` | bicí / zvonící soukolí | ← | ← | ← |
+| komplikace | komplikace | ← | ← | ← | ← |
+
+Běžný tok se nepíše a při čtení se doplní: pohon → soukolí, jicí soukolí → krok →
+oscilátor, jicí soukolí → ukazovací ústrojí.
+
+Na ústrojí odkazuje `&` a návěští sekce; dílčí ústrojí jicí sekce `&J.pohon`,
+`&J.krok`, `&J.oscilator`, `&J.ukazovaci`. Tak se zapíší vazby na úrovni bloků,
+i když kola neznáme:
+
+```
+J: 96/12-90/12-Kk30, &J!&B; B:
+```
+
+Jicí soukolí spouští bicí; o bicím soukolí víc nevíme.
+
+## 7. Kanonický tvar
+
+Tentýž stroj lze zapsat mnoha způsoby (jiné pořadí větví, jiný začátek řetězu).
+Kanonizátor vybírá jediný:
+
+1. **Sekce** v pořadí `J`, `B`, `Z`, pak komplikace podle abecedy.
+2. **Složka začíná u zdroje** – u prvku, do něhož v sekci nevede žádná vazba.
+   Pořadí složek: pohon, soukolí, krok, oscilátor, bicí prvky, ukazovací prvky;
+   při shodě abecedně podle zápisu prvku.
+3. **Větve** se řadí od nejkratší; nejdelší pokračuje bez závorek jako hlavní řetěz.
+   Při shodě délky rozhoduje abecední pořadí zápisu.
+4. **Vazba vede po směru** (hnací → hnaný). Kam se po směru dojít nedá, tam vede
+   křížový odkaz.
+5. **Čísla** návěští `^n` a os `@n` se přidělují podle pořadí prvního výskytu.
+6. Perioda hřídele a `@n` stojí u prvního zapsaného prvku hřídele.
+7. Kolo a pastorek se píší samotným číslem, kdykoli to pravidlo z §3 dovolí.
+8. Mezery jen za `:` sekce, za `,` a za `;`.
+
+Výstup nezávisí na pořadí položek v YAML. Pořadí v souboru rozhoduje jen mezi
+větvemi, jejichž zápis je do písmene stejný.
+
+**Zkrácený tvar** (`--short`) vynechává konstrukci, role a periody hřídelí; hodí se
+do běžného textu:
+
+```
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+```
+
+## 8. Gramatika
+
+```
+zápis     = [ "[" slug "]" ] sekce { ";" sekce }
+sekce     = [ návěští ":" ] [ složka { "," složka } ]
+návěští   = ("J" | "B" | "Z") [ číslo ] | slug-komplikace
+složka    = řetěz
+řetěz     = uzel { "(" vazba řetěz ")" } [ vazba řetěz ]
+vazba     = operátor { operátor }
+operátor  = "-" | "/" | ">>" | ">" | "~" | "!" | "#"
+uzel      = prvek | "^" číslo | "&" návěští [ "." dílčí ]
+dílčí     = "pohon" | "krok" | "oscilator" | "ukazovaci"
+prvek     = jádro { upřesnění }
+jádro     = číslo | ("K" | "P") [ číslo ] | značka [ číslo ] | "<" slug ">" [ číslo ]
+upřesnění = "." hodnota | ":" hodnota | "=" hodnota
+          | "{" text "}" | "@" číslo | "^" číslo
+hodnota   = holé-slovo | '"' text '"'
+```
+
+`slug` je identifikátor vrstvy A (`[a-z0-9][a-z0-9-]*`), návěští komplikace začíná
+písmenem. V `"…"` a `{…}` se znaky `"`, `}` a `\` uvozují zpětným lomítkem.
+
+## 9. Co zápis nenese
+
+Při převodu A → B se ztrácí:
+
+- hlavička (citace), `id` prvků, hřídelí a ústrojí (kromě `id` komplikací),
+- `pozn`, `nazev`, `material`, `prumer`, `lano`, `otacky`, `pocet`, `poloha`,
+  `umisteni`,
+- pořadí prvků na hřídeli (`nese`).
+
+Při převodu B → A se model **normalizuje**:
+
+- prvky dostanou `id` podle typu (`kolo-1`, `pastorek-2`, …), hřídele `h-1`, …,
+- prvky se do ústrojí zařadí podle typu (§6), i když je původní model řadil jinak,
+- doplní se běžný tok mezi ústrojími,
+- osamocený rotující prvek (kolo, pastorek, buben, závěrka, větrník, vřeteno…)
+  dostane vlastní hřídel; páky, kyvadlo, ručka či ciferník bez `-` hřídel nemají.
+
+Zaručeno je: `B(A(B(M))) = B(M)` – zápis vygenerovaný z modelu se po přečtení
+a novém zápisu nezmění. Typy, počty zubů, role, druhy, vazby mezi prvky i společné
+hřídele se zachovají.
+
+## 10. Příklady
+
+Kanonický zápis všech modelů z `examples/` (`python3 tools/terse.py --all`).
+
+**Jednoduchý závažový stroj** – `ukazka-jednoduchy.yaml`
+
+```
+[desky] J: Zv>>Bu{6 h}-96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Sr>Ru=hodiny
+```
+
+**Věžní stroj, jicí a bicí soukolí** – `vezni-jici-bici.yaml`
+
+```
+[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+```
+
+Regulace bití: minutové kolo spouští vypouštěcí páku (`^1`), ta závěrnou páku (`^3`),
+která blokuje hlavní kolo bicího soukolí (`^2`); závěrku s počitadlem zapisuje
+`Za:pocitadlo#^3`.
+
+**Věžní stroj s počitadlem** – `vezni-pocitadlo.yaml`
+
+```
+[klecovy-ram] J: Zv{12 h}->>96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/10-80.mezitimni/8-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny, &J!&B;
+B: Zv-Za:pocitadlo, Ci, Kd, Ve
+```
+
+**Italský vřetenový stroj** – `italske-vezni.yaml`
+
+```
+[klecovy-ram] J: Zv>>Bu{10 h}-96.hlavni/12{1 h}-96.minutove(>Ru="italské hodiny")(>Ru=minuty)/12-84.mezitimni/8-Kn15, Kr:vretenovy, Vr, Li, Cf, In:francouzske-hodiny
+```
+
+**Astroláb (zjednodušený)** – `orloj-astrolab.yaml`
+
+```
+J: Pe, &J~&astrolab;
+astrolab: 365.hvezdny{23 h 56 min (hvězdný den)}(-Ru=hvezdy)/1^1, 366.slunecni{24 h (sluneční den)}(/^1)-Ru=slunce, 379.mesicni(/^1)(/^2)-Ru=mesic;
+faze: K59^2->In:faze-mesice
+```
+
+**Staroměstský orloj** – `praga-orloj.yaml`
+
+```
+[klecovy-ram] J: Zv>>K.jdouci, Kr:foliotovy, Li, &J(~!&B)!^1;
+B: Zv>>&B, Ci, Kd, Za:pocitadlo, In:automat;
+astrolab: 24(/365.ekliptika{hvězdný den (≈ 23 h 56 min)}@1->In:zverokruh=zvěrokruh)(/366.slunce{24 h (sluneční den)}@1->Ru=Slunce)/379.mesic{hvězdný měsíc}@1(/^2)->Ru=Měsíc;
+faze: K57.venec^2->In:faze-mesice="fáze Měsíce";
+kalendar: 365.kalendar^1(>^3)->In:kalendar=kalendář, Cf;
+staroceske: In:staroceske-hodiny="staročeský čas"^3
+```
+
+Zkráceně jádro astrolábu: `24(/365@1->In:zverokruh)(/366@1->Ru=Slunce)/379@1->Ru=Měsíc`.
+
+**Orloj podle Táborského (1570)** – `praga-orloj-taborsky.yaml`
+
+```
+[klecovy-ram] J: Zv^1->>K.hlavni/K{1 h}-Kk, Li, &J(!^2)!^3;
+B: Zv>>K!Kd!Ci;
+Z: Zv>>K^3(-!Vp!&B)>Ci;
+astro: 365.kalendar^2->In:kalendar="svátky (na „předním kole\")", P(-^1)(/K.ekliptika@1->In:zverokruh=zvěrokruh)(/K.mesic@1->Ru=Měsíc)/K.slunce@1->Ru=Slunce
+```
+
+Počty zubů Táborský neuvádí, proto `K` a `P` bez čísla.
+
+## 11. Nástroj
+
+```
+python3 tools/terse.py examples/vezni-jici-bici.yaml      # A → B
+python3 tools/terse.py --short examples/praga-orloj.yaml  # zkrácený tvar
+python3 tools/terse.py --lines examples/praga-orloj.yaml  # každá sekce na řádek
+python3 tools/terse.py --parse 'J: 96/12-96/12-90/12-Kk30-Ko'   # B → A (YAML)
+python3 tools/terse.py --canon '96/12 - 90/12-Kk30'       # B → kanonický B
+python3 tools/terse.py --all                              # všechny příklady
+python3 tools/terse.py --check                            # kontrola tam a zpět
+```
+
+`--check` u každého příkladu ověří, že zápis je pevným bodem (`B(A(B(M))) = B(M)`),
+že zpětně vytvořený model vyhoví JSON Schema a že se zachovaly prvky, vazby
+a společné hřídele.
+
+## 12. Otevřené otázky
+
+1. **Značky z češtiny, nebo jazykově neutrální?** Návrh odvozuje značky z českých
+   slugů (`Zv`, `Kk`, `Ky`). Anglický čtenář v nich mnemotechniku nenajde.
+2. **Samotné číslo pro kolo i pastorek.** Pravidlo z §3 drží tradiční podobu
+   `96/12`, ale typ se z něj odvozuje. Alternativa: psát pastorek vždy výslovně
+   (`96/P12`).
+3. **Co má zápis nést navíc.** Počet cimbálů (`pocet`), otáčky bubnu (`otacky`)
+   a hlavička se dnes ztrácejí. Stálo by za to obecné `[klíč=hodnota]`?
+4. **Příslušnost k ústrojí.** Prvky se do ústrojí řadí podle typu. Model, který je
+   řadí jinak (závaží přímo v bicím soukolí), se po cestě B → A přeskupí.
+5. **Označení verze v zápisu.** InChI nese verzi v prefixu; citovaný zápis by ji
+   nést měl také (např. `B1:`).
+6. **Kanonický tvar a identita stroje.** Pořadí v YAML rozhoduje jen mezi větvemi
+   se shodným zápisem. Hash topologie (otázka 5 ve
+   [specifikaci 0.1](horonotace-0.1.md)) by měl stavět na tvaru bez upřesnění.
+7. **Epicyklická soukolí** zápis zatím neřeší, stejně jako vrstva A.

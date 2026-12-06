@@ -89,7 +89,7 @@ generuje vše ostatní.
 | Vrstva | Co to je | K čemu | Stav |
 |---|---|---|---|
 | **A — model** | strukturovaný zápis stroje (textový soubor) | zdroj pravdy; počítá se z něj | hotová v0.1 |
-| **B — lineární zápis** | krátký řetězec do textu/citace | psaní rukou, do článku | plán |
+| **B — lineární zápis** | krátký řetězec do textu/citace, např. `96/12-96/12-90/12-Kk30-Ko` | psaní rukou, do článku | návrh ([vrstva-b.md](vrstva-b.md)) |
 | **C — elevace soukolí** | schématický **boční** obrázek stroje | „jak je stroj poskládaný" (axiálně) | prototyp |
 | **D — pohled na ciferník** | schématický **čelní** obrázek číselníku | „co a jak se ukazuje" | prototyp |
 | **E — čelní pohled na soukolí** | kola jako **roztečné kružnice** | planární uspořádání hřídelí (depthing) | prototyp |

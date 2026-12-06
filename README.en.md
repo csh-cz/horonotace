@@ -16,8 +16,9 @@ horologický, ČSH).
 
 Version **0.1** — draft. The core is a structured data model (layer A, YAML + JSON
 Schema). The rendering layers exist as **prototypes**: **C** gear elevation, **D** dial
-face, **E** gear front view (wheels as circles). A linear "terse" notation (layer B) is
-planned. Overview of the layers: [spec/horonotace-0.1.md](spec/horonotace-0.1.md); the
+face, **E** gear front view (wheels as circles). A linear "terse" notation (layer **B**,
+e.g. `96/12-96/12-90/12-Kk30-Ko`) is a **draft** with a reference canonicaliser — see
+[spec/vrstva-b.md](spec/vrstva-b.md) (Czech only for now). Overview of the layers: [spec/horonotace-0.1.md](spec/horonotace-0.1.md); the
 reviewer-facing specification (Czech): [spec/specifikace.md](spec/specifikace.md), English:
 [spec/specification.en.md](spec/specification.en.md).
 
@@ -40,7 +41,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) for validation |
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570) |
-| [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (symbol sheet) |
+| [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (symbol sheet); `terse.py` — layer B canonicaliser and parser |
 | [render/](render/) | Generated SVG schematics and the symbol sheet |
 | [docs/](docs/) | Symbols, escapements, striking regulation, Oechslin/Roegel, prior-art survey |
 

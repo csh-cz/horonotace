@@ -20,6 +20,7 @@ from collections import deque, defaultdict
 import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n
+from symboly import spiral   # spirála péra — stejný glyf jako v listu symbolů
 
 LANG = "cs"
 
@@ -163,6 +164,21 @@ def render(B):
     hl = B["doc"].get("hlavicka", {})
     konstr = B["doc"]["stroj"].get("konstrukce", {})
     je_ram = konstr.get("typ", "").endswith("ram")
+
+    # --- pohon perem: perovník (+ šnek/závitek) se kreslí místo závaží ---
+    SPRING_T = ("pero", "perovnik", "snek", "zavitek")
+    FUSEE_T = ("snek", "zavitek")
+    def ptyp(e): return P.get(e, {}).get("typ")
+    spring_vs = [v for v in vazby if v.get("typ") == "pohon"
+                 and (ptyp(v.get("z")) in SPRING_T or ptyp(v.get("do")) in SPRING_T)]
+    fusee_ids = {e for v in spring_vs for e in (v.get("z"), v.get("do")) if ptyp(e) in FUSEE_T}
+    corder = list(corder)
+    for v in spring_vs:                          # hřídel perovníku bez kol → těsně před sloupec, který pohání
+        cb, ct = B["col_of"](v.get("z")), B["col_of"](v.get("do"))
+        if (ptyp(v.get("z")) == "perovnik" and cb in corder and ct in corder
+                and cb != ct and not col_gears[cb]):
+            corder.remove(cb)
+            corder.insert(corder.index(ct), cb)
 
     LEFT = 150
     maxrow = max(list(row.values()) + [0])
@@ -395,7 +411,7 @@ def render(B):
                     L(f'<line x1="{x-9}" y1="{y-6}" x2="{x-6}" y2="{y-1}" stroke="{INK}" stroke-width="2.3"/>')
                     L(f'<line x1="{x+9}" y1="{y-6}" x2="{x+6}" y2="{y-1}" stroke="{INK}" stroke-width="2.3"/>')
                     L(f'<circle cx="{x}" cy="{y-17}" r="1.8" fill="{INK}"/>')
-                elif p.get("typ") == "snek":
+                elif p.get("typ") == "snek" and e not in fusee_ids:   # šnekový převod (závitek kreslí pohon)
                     y = gy(e)
                     L(f'<rect x="{x-4}" y="{y-7}" width="8" height="14" fill="none" stroke="{INK}" stroke-width="1.2"/>')
                     for t in range(-5, 6, 3):
@@ -468,9 +484,87 @@ def render(B):
             L(f'<text x="{x+30}" y="{by+34}" font-size="11" fill="{THIN}">lihýř</text>')
 
     # --- pohon (závaží / pero) ---
+    def winding(x, col, drum=None):
+        """Natahování na hnací hřídeli: čtyřhran + klika (nebo klíček) + rohatka se západkou."""
+        on_col = [P[e] for a in col_arbors[col] for e in B["arbor_elems"][a] if e in P]
+        wind = next((p for p in on_col
+                     if p.get("typ") in ("klika", "natahovaci-ctyrhran", "natahovani")), None)
+        if not (drum or wind):
+            return
+        sqy = TOP_PLATE + 20
+        L(f'<rect x="{x-4}" y="{sqy-4}" width="8" height="8" fill="none" stroke="{DRV}" '
+          f'stroke-width="1.2" transform="rotate(45 {x} {sqy})"/>')                       # čtyřhran
+        by_key = (any(p.get("typ") == "klicek" for p in P.values())
+                  and not any(p.get("typ") == "klika" for p in on_col))
+        if by_key:                                                                         # klíček (dřík + očko)
+            L(f'<line x1="{x}" y1="{sqy}" x2="{x+17}" y2="{sqy}" stroke="{DRV}" stroke-width="1.6"/>')
+            L(f'<ellipse cx="{x+23}" cy="{sqy}" rx="6" ry="8" fill="none" stroke="{DRV}" stroke-width="1.5"/>')
+        else:                                                                              # klika (rameno + držadlo)
+            L(f'<path d="M{x},{sqy} h26 v-20" fill="none" stroke="{DRV}" stroke-width="1.6"/>')
+            L(f'<circle cx="{x+26}" cy="{sqy-20}" r="2.8" fill="{DRV}"/>')                 # rukojeť
+        ry = sqy + 19                                                                      # rohatka + západka
+        L(f'<circle cx="{x}" cy="{ry}" r="6.5" fill="none" stroke="{DRV}" stroke-width="1.1"/>')
+        L(f'<path d="M{x-6},{ry-3} l2,-4 l2,4 l2,-4 l2,4 l2,-4" fill="none" stroke="{DRV}" stroke-width="0.9"/>')
+        L(f'<circle cx="{x+12}" cy="{ry-9}" r="1.5" fill="{DRV}"/>')
+        L(f'<path d="M{x+12},{ry-9} l-7,7" fill="none" stroke="{DRV}" stroke-width="1.2"/>')  # západka
+        wlab = esc(wind["pozn"]) if (wind and wind.get("pozn")) else ("natahování klíčkem" if by_key else "natahování")
+        wy = sqy + 3 if by_key else sqy - 16                                               # klíček: popisek v ose klíčku
+        L(f'<text x="{x+34}" y="{wy}" font-size="9" fill="{DRV}">{wlab}</text>')
+
+    # pohon perem: perovník / pero / šnek (závitek) na hnací hřídeli, žádné závaží
+    barrel_cols, pero_cols, fusee_cols = {}, {}, {}
+    for v in spring_vs:
+        z, d = v.get("z"), v.get("do")
+        for e in (z, d):
+            c = B["col_of"](e)
+            if c not in cx: continue
+            if ptyp(e) in FUSEE_T: fusee_cols[c] = P[e]
+            elif ptyp(e) == "perovnik": barrel_cols[c] = P[e]
+            elif ptyp(e) == "pero": pero_cols[c] = P[e]
+        cd_ = B["col_of"](d)                    # pero/perovník mimo hřídel pohání prvek na hřídeli
+        if (ptyp(z) in ("pero", "perovnik") and B["col_of"](z) not in cx
+                and cd_ in cx and ptyp(d) not in SPRING_T):
+            (barrel_cols if ptyp(z) == "perovnik" else pero_cols).setdefault(cd_, P[z])
+    spring_drawn = bool(barrel_cols or pero_cols or fusee_cols)
+    spring_ids = {id(v) for v in spring_vs} if spring_drawn else set()
+    dy = botPlate - 40
+    for c, p in barrel_cols.items():            # perovník: kružnice se spirálou péra
+        x = cx[c]
+        L(f'<circle cx="{x}" cy="{dy}" r="15" fill="{PAPER}" stroke="{DRV}" stroke-width="1.6"/>')
+        L(spiral(x, dy, 2, 12, 2.2, clr=DRV, w=1.0))
+        lab = "perovník" + (f" ⌀{p['prumer']}" if p.get("prumer") else "")
+        L(f'<text x="{x+20}" y="{dy-7}" font-size="9.5" fill="{DRV}">{esc(lab)}</text>')
+    for c, p in pero_cols.items():              # pero bez perovníku: jen spirála
+        if c in barrel_cols: continue
+        x = cx[c]
+        L(spiral(x, dy, 1, 15, 2.6, clr=DRV, w=1.2))
+        L(f'<text x="{x+20}" y="{dy-7}" font-size="9.5" fill="{DRV}">pero</text>')
+    for c, p in fusee_cols.items():             # šnek (závitek): kužel se šroubovicí
+        x = cx[c]
+        L(f'<path d="M{x-12},{dy+14} L{x-7},{dy-14} L{x+7},{dy-14} L{x+12},{dy+14} z" '
+          f'fill="{PAPER}" stroke="{DRV}" stroke-width="1.6"/>')
+        for i in range(5):
+            yy = dy - 11 + i * 6
+            L(f'<line x1="{round(x-9+i*0.7,1)}" y1="{yy}" x2="{round(x+9-i*0.7,1)}" y2="{yy+3}" '
+              f'stroke="{DRV}" stroke-width="0.7"/>')
+        L(f'<text x="{x+17}" y="{dy+3}" font-size="9.5" fill="{DRV}">šnek (závitek)</text>')
+    for v in spring_vs:                         # struna / řetízek z perovníku na šnek
+        cz, cd_ = B["col_of"](v.get("z")), B["col_of"](v.get("do"))
+        if (ptyp(v.get("z")) == "perovnik" and ptyp(v.get("do")) in FUSEE_T
+                and cz in cx and cd_ in cx and cz != cd_):
+            sg = 1 if cx[cd_] > cx[cz] else -1
+            x1, x2 = cx[cz] + sg * 15, cx[cd_] - sg * 10
+            L(f'<line x1="{x1}" y1="{dy}" x2="{x2}" y2="{dy}" stroke="{DRV}" stroke-width="1.1"/>')
+            ch = next((p for p in P.values() if p.get("typ") == "retizek-snekovy"), None)
+            clab = (ch.get("material") if ch else None) or "řetízek"
+            L(f'<text x="{round((x1+x2)/2,1)}" y="{dy+13}" font-size="9" fill="{DRV}" '
+              f'text-anchor="middle" font-style="italic">{esc(clab)}</text>')
+    for c in list(fusee_cols) + [c for c in list(barrel_cols) + list(pero_cols) if c not in fusee_cols]:
+        winding(cx[c], c)
+
     box_done = False
     for v in vazby:
-        if v.get("typ") != "pohon": continue
+        if v.get("typ") != "pohon" or id(v) in spring_ids: continue
         anchor = next((e for e in (v.get("do"), v.get("z"))
                        if e and B["col_of"](e) in cx), None)
         if anchor:
@@ -502,21 +596,7 @@ def render(B):
                 L(f'<line x1="{wx-7}" y1="{botPlate+hy}" x2="{wx+7}" y2="{botPlate+hy}" stroke="{DRV}" stroke-width="0.7"/>')
             L(f'<text x="{wx}" y="{botPlate+72}" font-size="10.5" fill="{DRV}" text-anchor="middle">závaží</text>')
             # natahování: čtyřhran + klika na natahovacím čepu (vrch hnací hřídele) + rohatka/západka (drží nátah)
-            wind = next((P[e] for a in col_arbors[col] for e in B["arbor_elems"][a]
-                         if P.get(e, {}).get("typ") in ("klika", "natahovaci-ctyrhran", "natahovani")), None)
-            if drum or wind:
-                sqy = TOP_PLATE + 20
-                L(f'<rect x="{x-4}" y="{sqy-4}" width="8" height="8" fill="none" stroke="{DRV}" '
-                  f'stroke-width="1.2" transform="rotate(45 {x} {sqy})"/>')                       # čtyřhran
-                L(f'<path d="M{x},{sqy} h26 v-20" fill="none" stroke="{DRV}" stroke-width="1.6"/>')  # klika (rameno + držadlo)
-                L(f'<circle cx="{x+26}" cy="{sqy-20}" r="2.8" fill="{DRV}"/>')                     # rukojeť
-                ry = sqy + 19                                                                      # rohatka + západka
-                L(f'<circle cx="{x}" cy="{ry}" r="6.5" fill="none" stroke="{DRV}" stroke-width="1.1"/>')
-                L(f'<path d="M{x-6},{ry-3} l2,-4 l2,4 l2,-4 l2,4 l2,-4" fill="none" stroke="{DRV}" stroke-width="0.9"/>')
-                L(f'<circle cx="{x+12}" cy="{ry-9}" r="1.5" fill="{DRV}"/>')
-                L(f'<path d="M{x+12},{ry-9} l-7,7" fill="none" stroke="{DRV}" stroke-width="1.2"/>')  # západka
-                wlab = esc(wind["pozn"]) if (wind and wind.get("pozn")) else "natahování"
-                L(f'<text x="{x+34}" y="{sqy-16}" font-size="9" fill="{DRV}">{wlab}</text>')
+            winding(x, col, drum)
         elif not box_done:
             box_done = True
             x = LEFT - 110

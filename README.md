@@ -16,7 +16,8 @@ Projekt vzniká v kontextu Českého spolku horologického (ČSH).
 Verze **0.1** — návrh. Jádrem je strukturní datový model (vrstva A, YAML + JSON Schema).
 Vykreslovací vrstvy existují jako **prototypy**: **C** elevace soukolí, **D** čelní pohled
 na číselník, **E** čelní pohled na soukolí (kola jako kružnice). Lineární „terse" zápis
-(vrstva B) je plánovaný. Přehled vrstev viz [spec/horonotace-0.1.md](spec/horonotace-0.1.md),
+(vrstva **B**, např. `96/12-96/12-90/12-Kk30-Ko`) je ve stadiu **návrhu** s referenčním
+kanonizátorem — viz [spec/vrstva-b.md](spec/vrstva-b.md). Přehled vrstev viz [spec/horonotace-0.1.md](spec/horonotace-0.1.md),
 oponentní specifikace k připomínkám viz [spec/specifikace.md](spec/specifikace.md).
 
 ## Proč to vzniká
@@ -35,10 +36,11 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 |---|---|
 | [spec/specifikace.md](spec/specifikace.md) | Oponentní specifikace v0.1 (k připomínkám) + `spec/specifikace.docx` |
 | [spec/horonotace-0.1.md](spec/horonotace-0.1.md) | Technický model — vrstvy, datový model, výpočty |
+| [spec/vrstva-b.md](spec/vrstva-b.md) | Lineární zápis (vrstva B) — návrh gramatiky, značky, kanonický tvar |
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Řízený slovník `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) pro validaci |
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570) |
-| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů) |
+| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 

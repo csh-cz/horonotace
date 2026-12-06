@@ -3,6 +3,24 @@
 Formát dle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/);
 verzování [SemVer](https://semver.org/lang/cs/).
 
+## [Nevydáno]
+
+### Přidáno
+- **Vrstva B — lineární „terse" zápis** (návrh B/0.1): gramatika, značky prvků
+  a pravidla kanonického tvaru v [spec/vrstva-b.md](spec/vrstva-b.md). Zápis vychází
+  z tradičního zápisu převodů (`96/12-96/12-90/12-Kk30-Ko`) a přidává větvení,
+  křížové odkazy a sekce pro jednotlivá soukolí.
+- **`tools/terse.py`** — referenční kanonizátor (A → B) a parser (B → A, výstup YAML),
+  zkrácený tvar `--short` a kontrola tam a zpět `--check` nad všemi příklady.
+- Živý editor ukazuje pod modelem jeho zápis ve vrstvě B.
+
+### Opraveno
+- **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
+  nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
+  jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí
+  hned vedle hřídele, kterou pohání. Je-li v modelu `klicek`, natahuje se klíčkem, ne klikou.
+  Stroje se závažím se kreslí beze změny.
+
 ## [0.1] — 2026-07-03
 
 První veřejné vydání.
