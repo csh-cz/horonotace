@@ -171,7 +171,7 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 
 Hrany regulace bití: `spousteni` (uvolnění/aktuace, např. vypouštěcí páka → závěrná
 páka), `blokuje` (zámek — závěrná páka / početník blokuje bicí soukolí).
-| `kladivko` | kladivo | hammer | Hammer | |
+| `kladivko` | kladivo | hammer | Hammer | zvedají ho kolíky kolíkového kola a po sklouznutí udeří na zvon. U věžních hodin prameny píšou „kladivo“ (Táborský 1570 podle Horského a Procházky 1964: „vyzdvihne kladivo neb palici“; Procházka 1958), učebnice u domácích hodin „kladívko“ (Sladkovský 1947: „kolíčků, které zvedají raménka kladívka“; Michal 1987); slug `kladivko` zůstává. En dle Encyclopaedia Britannica 1911 „before a pin begins to lift the hammer“; de dle Špatného 1882 „Hammer m. kladivo; kleiner H. kladívko“ |
 | `cimbal` / `zvon` | cimbál / zvon | bell / gong | Glocke | `pocet` = počet |
 
 > **Aliasy → kanonický slug:** `rechen` → **`pocetnik`**, `staffel` → **`stupnice`**

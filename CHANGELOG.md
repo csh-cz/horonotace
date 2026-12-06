@@ -95,6 +95,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `vetrnik`**: en „fly" (Encyclopaedia Britannica 1911) místo „fly / fan";
   „fan" je jen starší souběžný výraz (Britannica 1815 „a fly or fan"). Katalog symbolů
   se tak shoduje s rendery. De „Windfang" ověřen (Špatný 1882, patent DE19165C).
+- **Překlad `kladivko`**: en „hammer" (Encyclopaedia Britannica 1911) a de „Hammer"
+  (Špatný 1882) ověřeny, beze změny. Česky zůstává „kladivo", jak píšou prameny
+  k věžním hodinám (Táborský 1570, Procházka 1958); učebnice u domácích hodin píšou
+  „kladívko" (Sladkovský 1947, Michal 1987). Ve slovníku typů doplněny citace.
 
 ## [0.1] — 2026-07-03
 

@@ -136,3 +136,7 @@ se v pramenech pro tuto součást nenašlo; Sušický 1900 tak nazývá vzpěrad
 Větrník: en *fly* (Encyclopaedia Britannica 1911: „a common striking fly“; Britannica 1815
 ještě „a fly or fan“), de *Windfang* (Špatný 1882: „Windfang m. větrník, větrober“; patenty
 DE19165C, DE109730C, DE548796C).
+Kladivo: en *hammer* (Encyclopaedia Britannica 1911: „before a pin begins to lift the
+hammer“), de *Hammer* (Špatný 1882: „Hammer m. kladivo; kleiner H. kladívko“). Česky u věžních
+hodin „kladivo“ (Táborský 1570, Procházka 1958), u domácích hodin „kladívko“ (Sladkovský 1947,
+Michal 1987).
