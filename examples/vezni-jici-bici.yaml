@@ -55,9 +55,9 @@ stroj:
     - { id: kolikove-kolo, typ: kolo, role: kolickove, ustroji: bici, zuby: 48, pozn: "8 kolíků zvedá ocas kladiva (8 úderů/ot.)" }
     - { id: p-vetrnik, typ: pastorek, ustroji: bici, zuby: 8 }
     - { id: vetrnik, typ: vetrnik, ustroji: bici, pozn: "větrník (vzdušná brzda) — reguluje rychlost bití" }
-    - { id: pocitadlo, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "závěrkové (počítací) kolo — zářezy 1+2+…+12 = 78, 1 ot./12 h" }
+    - { id: pocitadlo, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "závěrkové kolo — zářezy 1+2+…+12 = 78, 1 ot./12 h" }
     - { id: vypousteci, typ: vypousteci-paka, ustroji: bici, pozn: "zvedaná kolíkem jicího soukolí v celou hodinu" }
-    - { id: zaverna, typ: zaverna-paka, ustroji: bici, pozn: "nos padá do výřezu závěrky = zámek" }
+    - { id: zaverna, typ: zaverna-paka, ustroji: bici, pozn: "nos padá do výřezu závěrkového kola = zámek" }
     - { id: kladivko, typ: kladivko, ustroji: bici, pozn: "kladivo zvonu, zvedané kolíky kolíkového kola" }
     - { id: cimbal, typ: cimbal, pocet: 1, ustroji: bici, pozn: "cimbál (zvon) hodinového bití" }
 
@@ -99,10 +99,10 @@ stroj:
     - { typ: zaber, z: kolo-bici2, do: p-kolikove }       # 84/12 = 7
     - { typ: zaber, z: kolikove-kolo, do: p-vetrnik }     # 48/8  = 6
     # spouštění bití z jicího stroje (v celou hodinu) + počitadlo řídí počet úderů
-    # regulace bití: kolík jicího soukolí → vypouštěcí páka → závěrná páka; závěrka řídí zámek
+    # regulace bití: kolík jicího soukolí → vypouštěcí páka → závěrná páka; závěrkové kolo řídí zámek
     - { typ: spousteni, z: stredni-kolo, do: vypousteci, pozn: "kolík minutového kola v celou hodinu zvedne páku" }
     - { typ: spousteni, z: vypousteci, do: zaverna, pozn: "uvolní závěrnou páku → stroj bije" }
-    - { typ: blokuje, z: pocitadlo, do: zaverna, pozn: "výřezy závěrky řídí, kdy nos padne (počet úderů)" }
+    - { typ: blokuje, z: pocitadlo, do: zaverna, pozn: "výřezy závěrkového kola řídí, kdy nos padne (počet úderů)" }
     - { typ: blokuje, z: zaverna, do: hlavni-kolo-b, pozn: "nos v hlubokém výřezu = zámek bicího soukolí" }
     - { typ: spousteni, z: kolikove-kolo, do: kladivko, pozn: "kolíky zvedají kladivo" }
     - { typ: spousteni, z: kladivko, do: cimbal, pozn: "úder na cimbál" }

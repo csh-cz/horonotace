@@ -87,6 +87,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   které se v pramenech pro bicí stroj nevyskytuje; en „count wheel" ověřen (Encyclopaedia
   Britannica 1815). Počitadlo je táž součást jako `zaverka`; ve specifikaci (cs, en)
   odstraněno nedoložené „počítací kolo".
+- **Název `zaverka`**: česky „závěrkové kolo" (Sladkovský 1947, Michal 1987, Skála 2013)
+  místo samotného „závěrka", které prameny pro tuto součást neznají (Sušický 1900 tak
+  nazývá vzpěradlo). En „locking plate" (Encyclopaedia Britannica 1911, Spon) a de
+  „Schloßscheibe" (Bassermann-Jordan 1914) ověřeny, beze změny. Upraveny katalog symbolů,
+  specifikace, slovník typů, vrstva B, dokumentace a poznámky v `vezni-jici-bici.yaml`.
 
 ## [0.1] — 2026-07-03
 

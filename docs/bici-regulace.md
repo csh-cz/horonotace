@@ -31,7 +31,7 @@ vazby:
   - { typ: blokuje, z: zaverna, do: bici, pozn: "nos v hlubokém výřezu = zámek" }
 ```
 
-Vlastnost: závěrka **nemá zpětnou vazbu na ručky** — když se přeskočí úhoz, rozejde
+Vlastnost: závěrkové kolo **nemá zpětnou vazbu na ručky** — když se přeskočí úhoz, rozejde
 se s časem (nutná ruční korekce).
 
 ## B — Rack-and-snail · Rechenschlagwerk
@@ -68,7 +68,7 @@ Vlastnost: rack je **samočinně korekční** — počet úhozů vždy odpovíd�
 
 - **`spousteni`** — aktuace / uvolnění (kolík → vypouštěcí páka → závěrná páka /
   početník; posůvka → početník). V elevaci čárkovaně (akcentně).
-- **`blokuje`** — zámek (závěrná páka / početník / závěrka blokuje bicí soukolí).
+- **`blokuje`** — zámek (závěrná páka / početník / závěrkové kolo blokuje bicí soukolí).
   Nová hrana ve schématu ([schema](../schema/horonotace.schema.json)).
 
 ## Jak se to kreslí v elevaci (implementováno — layout „in-situ")
@@ -130,3 +130,6 @@ Procházka 1964 „počítadlo“ (orloj), Špatný 1882 „Schlagscheibe f. po�
 a *locking plate* (Encyclopaedia Britannica 1911: „the locking-plate system“), de *Schloßscheibe*
 (Bassermann-Jordan 1914: „Schlagwerke mit Schloßscheibe“ proti „Schlagwerke mit Rechen und
 Staffel“). Německé *Zählrad* se v pramenech pro bicí stroj nenašlo.
+Český název součásti je *závěrkové kolo* (Sladkovský 1947, Michal 1987, Skála 2013:
+„velké závěrkové kolo, které určuje počet právě odbíjených úderů“). Samotné „závěrka“
+se v pramenech pro tuto součást nenašlo; Sušický 1900 tak nazývá vzpěradlo.

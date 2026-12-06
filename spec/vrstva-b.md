@@ -86,7 +86,7 @@ nemá, se píše celým slugem v lomených závorkách: `<venec>57`.
 | Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek |
 | Krok | `Kr` krok · `Kk` krokové kolo · `Kn` korunové kolo · `Ki` kolíčkové kolo · `Cy` cylindrové kolo · `Ko` kotva · `Kg` kotva Grahamova · `Kp` kotva páková · `Vr` vřeteno · `Pk` paleta kolíková · `Cl` cylindr · `De` detent · `Pa` paleta |
 | Oscilátor | `Ky` kyvadlo · `Li` lihýř · `Fo` foliot · `Se` setrvačka · `Vl` vlásek |
-| Bicí | `Za` závěrka · `Po` počitadlo · `Pc` početník · `St` stupnice · `Sd` srdcovka · `Ps` posůvka · `Vk` vypouštěcí kolo · `Vp` vypouštěcí páka · `Zr` závěrná páka · `Zc` západka početníku · `Sb` sběrací palec · `Ve` větrník · `Kd` kladivo · `Ci` cimbál · `Zn` zvon |
+| Bicí | `Za` závěrkové kolo · `Po` počitadlo · `Pc` početník · `St` stupnice · `Sd` srdcovka · `Ps` posůvka · `Vk` vypouštěcí kolo · `Vp` vypouštěcí páka · `Zr` závěrná páka · `Zc` západka početníku · `Sb` sběrací palec · `Ve` větrník · `Kd` kladivo · `Ci` cimbál · `Zn` zvon |
 | Ukazovací | `Cf` ciferník · `Ru` ručka · `Sr` soukolí ručiček · `In` indikace |
 
 ### Kolo, nebo pastorek?
@@ -239,7 +239,7 @@ Při převodu B → A se model **normalizuje**:
 - prvky dostanou `id` podle typu (`kolo-1`, `pastorek-2`, …), hřídele `h-1`, …,
 - prvky se do ústrojí zařadí podle typu (§6), i když je původní model řadil jinak,
 - doplní se běžný tok mezi ústrojími,
-- osamocený rotující prvek (kolo, pastorek, buben, závěrka, větrník, vřeteno…)
+- osamocený rotující prvek (kolo, pastorek, buben, závěrkové kolo, větrník, vřeteno…)
   dostane vlastní hřídel; páky, kyvadlo, ručka či ciferník bez `-` hřídel nemají.
 
 Zaručeno je: `B(A(B(M))) = B(M)` – zápis vygenerovaný z modelu se po přečtení
@@ -264,7 +264,7 @@ B: Zv>>Bu-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocit
 ```
 
 Regulace bití: minutové kolo spouští vypouštěcí páku (`^1`), ta závěrnou páku (`^3`),
-která blokuje hlavní kolo bicího soukolí (`^2`); závěrku s počitadlem zapisuje
+která blokuje hlavní kolo bicího soukolí (`^2`); závěrkové kolo s počitadlem zapisuje
 `Za:pocitadlo#^3`.
 
 **Věžní stroj s počitadlem** – `vezni-pocitadlo.yaml`

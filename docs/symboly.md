@@ -48,7 +48,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 | `lihyr` | lihýř / foliot | foliot | Waag | Oscilátor |
 | `setrvacka` | setrvačka | balance | Unruhe | Oscilátor |
 | `vlasek` | vlásek | hairspring | Spirale | Oscilátor |
-| `zaverka` | závěrka / počitadlo | locking plate / count wheel | Schloßscheibe | Bicí |
+| `zaverka` | závěrkové kolo / počitadlo | locking plate / count wheel | Schloßscheibe | Bicí |
 | `pocetnik` | početník | rack | Rechen | Bicí |
 | `stupnice` | stupnice | snail | Staffel | Bicí |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad | Bicí |
@@ -110,7 +110,7 @@ prvky:
 ## Co se kreslí v elevaci vs. jen v listu
 
 Vrstva C (elevace soukolí, `tools/render_svg.py`) zatím kreslí glyfy pro prvky
-**na hřídeli** (kola, pastorky, krokové kolo, kotva, větrník, závěrka/počitadlo,
+**na hřídeli** (kola, pastorky, krokové kolo, kotva, větrník, závěrkové kolo / počitadlo,
 buben, …). Prvky, které **nesedí na hřídeli** nebo jsou to akční členy (kladivo,
 cimbál, početník, stupnice, srdcovka, posůvka, vypouštěcí páka, remontoár), jsou
 zatím definované jen jako **symboly v listu** a v modelu — jejich začlenění do

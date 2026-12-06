@@ -362,7 +362,7 @@ SYM = [
     ("lihyr", "lihýř / foliot", "foliot", "Waag", "Oscilátor", g_lihyr),
     ("setrvacka", "setrvačka", "balance", "Unruhe", "Oscilátor", g_setrvacka),
     ("vlasek", "vlásek", "hairspring", "Spirale", "Oscilátor", g_vlasek),
-    ("zaverka", "závěrka / počitadlo", "locking plate / count wheel", "Schloßscheibe", "Bicí", g_zaverka),
+    ("zaverka", "závěrkové kolo / počitadlo", "locking plate / count wheel", "Schloßscheibe", "Bicí", g_zaverka),
     ("pocetnik", "početník", "rack", "Rechen", "Bicí", g_pocetnik),
     ("stupnice", "stupnice", "snail", "Staffel", "Bicí", g_stupnice),
     ("srdcovka", "srdcovka", "hoop wheel", "Herzrad", "Bicí", g_srdcovka),

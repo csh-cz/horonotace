@@ -97,7 +97,7 @@ Stručně:
 **Soukolí:** `kolo` (`zuby`, `role`: `hlavni|spodni|minutove|mezitimni|sekundove|kolickove|stridne|hodinove`), `pastorek` (`zuby`), `cevkovy-pastorek`
 **Krok:** `krok` (`druh`: `vretenovy|kotvovy|grahamuv|amantuv|robertuv|brocotuv|valeckovy|chronometrovy|volny-kotvovy|hippuv|…` — katalog se symboly [docs/kroky.md](../docs/kroky.md)), `krokove-kolo`, `kotva`, `paleta`
 **Oscilátor:** `kyvadlo` (`perioda`, `kompenzace`: `rostove|rtutove|invarove`), `lihyr`/`foliot`, `setrvacka`, `vlasek`
-**Bicí:** `zaverka` (závěrka), `pocitadlo`, `pocetnik` (rack), `stupnice` (snail), `srdcovka`, `posuvka`, `vypousteci-kolo`, `vetrnik`, `kladivko`, `cimbal`/`zvon` (`pocet`)
+**Bicí:** `zaverka` (závěrkové kolo), `pocitadlo`, `pocetnik` (rack), `stupnice` (snail), `srdcovka`, `posuvka`, `vypousteci-kolo`, `vetrnik`, `kladivko`, `cimbal`/`zvon` (`pocet`)
 **Ukazovací / indikace:** `cifernik`, `rucka` (`ukazuje`: `hodiny|minuty|vteriny|datum|mesic|…`), `soukoli-rucek` (kvadratura), `indikace` (`druh`: `kalendar|lunace|faze-mesice|equation|astrolab|tellurium|planetarium|…`)
 
 > Změna proti dřívějšku: německé slugy **`rechen` → `pocetnik`**, **`staffel` → `stupnice`**
