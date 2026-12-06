@@ -53,7 +53,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 | `stupnice` | stupnice | snail | Staffel | Bicí |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad | Bicí |
 | `posuvka` | posůvka | gathering pallet | Schöpfer | Bicí |
-| `vypousteci-kolo` | vypouštěcí kolo | let-off / release | Auslösung | Bicí |
+| `vypousteci-kolo` | vypouštěcí kolo | let-off wheel | Auslösescheibe | Bicí |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel | Bicí |
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel | Bicí |
 | `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke | Bicí |

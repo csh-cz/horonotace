@@ -291,7 +291,7 @@
 <path d="M366,1292 L358,1306" fill="none" stroke="#9a3b2e" stroke-width="1.5"/>
 <circle cx="366" cy="1292" r="2" fill="#9a3b2e"/>
 <text x="352" y="1340" font-size="11" fill="#1f1c14" text-anchor="middle" font-family="monospace">vypousteci-kolo</text>
-<text x="352" y="1356" font-size="11" fill="#6b6253" text-anchor="middle">let-off / release</text>
+<text x="352" y="1356" font-size="11" fill="#6b6253" text-anchor="middle">let-off wheel</text>
 <circle cx="587" cy="1298" r="2" fill="#1f1c14"/>
 <path d="M587,1298 L610,1308 M587,1298 L591,1314" fill="none" stroke="#1f1c14" stroke-width="1.5"/>
 <circle cx="591" cy="1315" r="1.6" fill="#1f1c14"/>

@@ -111,7 +111,8 @@ de *Schöpfer* dle německých patentů na Rechenschlagwerk. Závěrná páka od
 Sladkovského „raménku zapadacímu“: en *locking-plate detent* (Spon, *Workshop
 Receipts* IV: „falls into one of the notches of the locking plate“), de *Einfallhebel*
 (patent DE19165C: „In einem dieser Ausschnitte der Scheibe liegt … der Einfallhebel“).
-Vypouštěcí páka (Sladkovského „raménko výpustné“): en *lifting piece* (Encyclopaedia
+Vypouštěcí kolo: de *Auslösescheibe* (patent AT17552B); en ustálený název nenalezen,
+používá se popisné *let-off wheel*. Vypouštěcí páka (Sladkovského „raménko výpustné“): en *lifting piece* (Encyclopaedia
 Britannica 1815 a 1911), de *Auslösehebel* (patent DE75344C).
 Západka početníku: en *rack hook* (Benson, *Time and Time-Tellers*, 1875), de *Sperrklinke*
 (patent DE92235C, v ozubení Stundenrechen).

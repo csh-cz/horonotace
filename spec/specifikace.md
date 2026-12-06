@@ -402,7 +402,7 @@ Dokumentace [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `stupnice` | stupnice (snail) | snail | Staffel |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad |
 | `posuvka` | posůvka | gathering pallet | Schöpfer |
-| `vypousteci-kolo` | vypouštěcí kolo | let-off | Auslösung |
+| `vypousteci-kolo` | vypouštěcí kolo | let-off wheel | Auslösescheibe |
 | `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel |
 | `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel |
 | `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke |

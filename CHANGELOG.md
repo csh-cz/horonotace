@@ -72,6 +72,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `vypousteci-paka`**: en „lifting piece" a de „Auslösehebel" ověřeny
   (Encyclopaedia Britannica 1815 a 1911, patent DE75344C), beze změny; ve slovníku typů
   doplněny citace a Sladkovského termín „raménko výpustné".
+- **Překlad `vypousteci-kolo`**: katalog a specifikace měly „let-off / release" a
+  „Auslösung" (název děje, ne součásti), rendery „let-off wheel". Sjednoceno na en
+  „let-off wheel" (popisné, ustálený název v pramenech nenalezen) a de
+  „Auslösescheibe" (patent AT17552B).
 
 ## [0.1] — 2026-07-03
 
