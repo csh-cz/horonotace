@@ -278,6 +278,25 @@ def plan(B):
 
     labels = []                                  # popisky až po kresbě (kvůli pořadí a kolizím)
     drawn_r = defaultdict(list)                  # souosé kružnice téhož poloměru → jeden společný popisek
+    # spouštění (kolík → kladivo → zvon): kladivo se natočí patkou ke kolíku a hlavou ke zvonu,
+    # kolík se kreslí na straně kladiva; spojnice se kreslí až po prvcích
+    trig = [(v["z"], v["do"]) for v in vazby if v.get("typ") == "spousteni"
+            and v.get("z") in P and v.get("do") in P and pos(v["z"]) and pos(v["do"])]
+    def trig_from(e): return next((a for a, b in trig if b == e), None)
+    def trig_to(e): return next((b for a, b in trig if a == e), None)
+    anchor = {}                                  # prvek → (bod, z něhož spouští, bod, kde se ho spouštění dotkne) v px
+    def unit(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]; L_ = math.hypot(dx, dy) or 1.0
+        return dx / L_, dy / L_, L_
+    def pin_r(e):                                # poloměr kružnice kolíků v px
+        if P[e].get("roztecny_prumer") or outer(e): return rdraw(e) * k
+        co = [rdraw(x) for x in items if x != e and h_of.get(x) is h_of.get(e) and level(x) == level(e)]
+        return (max(co) * 0.72 if co else 6.0) * k   # neznámý → u obvodu největšího souosého prvku
+    def pin_spot(e):                             # jediný spouštěcí kolík stojí na straně spouštěného prvku (mm)
+        tg = trig_to(e)
+        if not tg or P[e].get("zuby", 1) != 1: return None
+        a_ = math.atan2(pos(tg)[1] - pos(e)[1], pos(tg)[0] - pos(e)[0]); r_ = pin_r(e) / k
+        return (pos(e)[0] + r_ * math.cos(a_), pos(e)[1] + r_ * math.sin(a_)), a_
     order = sorted(items, key=lambda e: -rdraw(e))
     for e in order:
         p, kd, lv, clr = P[e], kind(e), level(e), color(e)
@@ -347,16 +366,21 @@ def plan(B):
             labels.append((lv, pos(e), rr, T("hvězdice", "star wheel") + f" {z}", clr, 9.5))
         elif kd == "pins":
             m = int(z) if isinstance(z, int) else 1
-            if not (pitch(e) or outer(e)):       # poloměr neznámý → u obvodu největšího souosého prvku
-                co = [rdraw(x) for x in items if x != e and h_of.get(x) is h and level(x) == lv]
-                rr = (max(co) * 0.72 if co else 6.0) * k
+            rr = pin_r(e)
             if m > 1:
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" '
                   f'stroke-width="0.6" stroke-dasharray="1 3"/>')
+            spot = pin_spot(e)
+            a_t = spot[1] if spot else math.pi / 2
             for i in range(m):
-                a0 = 2 * math.pi * i / m + math.pi / 2
-                A(f'<circle cx="{round(c[0]+rr*math.cos(a0),1)}" cy="{round(c[1]-rr*math.sin(a0),1)}" r="2.6" fill="{clr}"/>')
-            labels.append((lv, pos(e), rr, (T("kolíky", "pins") + f" {m}") if m > 1 else T("kolík", "pin"), clr, 9.5))
+                a0 = 2 * math.pi * i / m + a_t
+                q = (c[0] + rr * math.cos(a0), c[1] - rr * math.sin(a0))
+                A(f'<circle cx="{round(q[0],1)}" cy="{round(q[1],1)}" r="2.6" fill="{clr}"/>')
+            if spot:                             # spouštěcí kolík: popisek u kolíku
+                anchor[e] = (P2(lv, spot[0]),) * 2
+                labels.append((lv, spot[0], 4, T("kolík", "pin"), clr, 9.5))
+            else:
+                labels.append((lv, pos(e), rr, (T("kolíky", "pins") + f" {m}") if m > 1 else T("kolík", "pin"), clr, 9.5))
         elif kd == "barrel":
             A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="{clr}" fill-opacity="0.05" stroke="{clr}" stroke-width="1.6"/>')
             sp = []
@@ -390,14 +414,59 @@ def plan(B):
                    T("lihýř", "foliot") + ("" if p.get("delka") else T(" (délka schematicky)", " (length schematic)")),
                    9.5, clr)
         elif kd == "hammer":
-            A(f'<circle cx="{cxs}" cy="{cys}" r="2.2" fill="{INK}"/>')
-            A(f'<line x1="{cxs}" y1="{cys}" x2="{round(c[0]+16,1)}" y2="{round(c[1]-12,1)}" stroke="{INK}" stroke-width="1.5"/>')
-            A(f'<rect x="{round(c[0]+14,1)}" y="{round(c[1]-17,1)}" width="8" height="7" fill="{INK}"/>')
-            labels.append((lv, pos(e), 20, T("kladivo", "hammer"), INK, 9.5))
+            src, tgt = trig_from(e), trig_to(e)
+            if src or tgt:                       # natočené podle spouštění: hlava ke zvonu, patka ke kolíku
+                if tgt:
+                    hx, hy, hd = unit(c, P2(lv, pos(tgt)))
+                    ln = min(max(hd - 17, 12), 40)
+                else:
+                    hx, hy, ln = 0.8, -0.6, 20
+                head = (c[0] + ln * hx, c[1] + ln * hy)
+                A(f'<line x1="{cxs}" y1="{cys}" x2="{round(head[0],1)}" y2="{round(head[1],1)}" stroke="{INK}" stroke-width="1.5"/>')
+                A(f'<rect x="{round(head[0]-4,1)}" y="{round(head[1]-4,1)}" width="8" height="8" fill="{INK}"/>')
+                tail = c
+                if src:                          # patka sahá až ke kolíku, který ji zvedá (jinak krátké rameno)
+                    spot = pin_spot(src) if kind(src) == "pins" else None
+                    tx, ty, td = unit(c, P2(lv, spot[0] if spot else pos(src)))
+                    tl = min(max(td - 5, 11), 160) if spot else 11
+                    tail = (c[0] + tl * tx, c[1] + tl * ty)
+                    A(f'<line x1="{cxs}" y1="{cys}" x2="{round(tail[0],1)}" y2="{round(tail[1],1)}" stroke="{INK}" stroke-width="1.5"/>')
+                A(f'<circle cx="{cxs}" cy="{cys}" r="2.2" fill="{INK}"/>')
+                anchor[e] = (head, tail)
+            else:
+                A(f'<circle cx="{cxs}" cy="{cys}" r="2.2" fill="{INK}"/>')
+                A(f'<line x1="{cxs}" y1="{cys}" x2="{round(c[0]+16,1)}" y2="{round(c[1]-12,1)}" stroke="{INK}" stroke-width="1.5"/>')
+                A(f'<rect x="{round(c[0]+14,1)}" y="{round(c[1]-17,1)}" width="8" height="7" fill="{INK}"/>')
+            if src or tgt:                       # natočené kladivo: popisek na straně čepu bez ramen
+                lift = src and kind(src) == "pins"
+                sh.put([(c[0] + 10, c[1] - 8, "start"), (c[0] + 10, c[1] + 14, "start"),
+                        (c[0] - 10, c[1] + 14, "end"), (c[0], c[1] - 14, "middle")],
+                       T("kladivo (zvedá ho kolík)", "hammer (lifted by the pin)") if lift
+                       else T("kladivo", "hammer"), 9.5, INK)
+            else:
+                labels.append((lv, pos(e), 20, T("kladivo", "hammer"), INK, 9.5))
         elif kd == "bell":
             A(f'<path d="M{round(c[0]-11,1)},{round(c[1]+8,1)} q0,-19 11,-19 q11,0 11,19 z" fill="none" stroke="{INK}" stroke-width="1.5"/>')
             A(f'<line x1="{round(c[0]-14,1)}" y1="{round(c[1]+8,1)}" x2="{round(c[0]+14,1)}" y2="{round(c[1]+8,1)}" stroke="{INK}" stroke-width="1.2"/>')
             labels.append((lv, pos(e), 16, T("zvon", "bell") if p.get("typ") == "zvon" else T("cimbál", "bell"), INK, 9.5))
+            anchor[e] = (c, c)
+
+    # --- spouštění: čárkovaná šipka od toho, co spouští, k tomu, co se spouští ---
+    trig_drawn = []
+    for a, b in trig:
+        if a not in anchor or b not in anchor: continue
+        p0, p1 = anchor[a][0], anchor[b][1]
+        ux, uy, d_ = unit(p0, p1)
+        if kind(b) == "bell": d_ -= 12           # šipka končí u okraje zvonu
+        if d_ < 9: continue                      # dotyk (patka u kolíku, hlava u zvonu) stačí
+        trig_drawn.append((a, b))
+        p0 = (p0[0] + 4 * ux, p0[1] + 4 * uy); p1 = (p0[0] + (d_ - 6) * ux, p0[1] + (d_ - 6) * uy)
+        A(f'<line x1="{round(p0[0],1)}" y1="{round(p0[1],1)}" x2="{round(p1[0],1)}" y2="{round(p1[1],1)}" '
+          f'stroke="{ACC}" stroke-width="1.1" stroke-dasharray="3 2"/>')
+        nx, ny = -uy, ux
+        tip = (p1[0] + 5 * ux, p1[1] + 5 * uy)
+        A(f'<path d="M{round(tip[0],1)},{round(tip[1],1)} L{round(p1[0]+3*nx,1)},{round(p1[1]+3*ny,1)} '
+          f'L{round(p1[0]-3*nx,1)},{round(p1[1]-3*ny,1)} z" fill="{ACC}"/>')
 
     # --- hřídel rovnoběžná s deskami: osa ---
     for h in hr:
@@ -504,6 +573,8 @@ def plan(B):
     if any(par(h) for h in hr): syms.append(("side", T("hřídel rovnoběžná s deskami (kola z boku)",
                                                         "arbor parallel to the plates (wheels edge-on)")))
     if through: syms.append(("thru", T("hřídel prochází do druhého patra", "arbor passes to the other level")))
+    if trig_drawn:
+        syms.append(("trig", T("spouštění", "trigger")))
     if styly.keep("legend"):                     # prezentace: jen barvy ústrojí, bez vysvětlivek značek
         its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
     rows = legend_rows(its, MARGIN, W - 2 * MARGIN)
@@ -526,6 +597,9 @@ def plan(B):
             elif sk == "side":
                 A(f'<line x1="{x}" y1="{ly-4}" x2="{x+18}" y2="{ly-4}" stroke="{INK}" stroke-width="1.1" stroke-dasharray="8 2 1 2"/>')
                 A(f'<rect x="{x+6}" y="{ly-10}" width="5" height="12" fill="none" stroke="{INK}" stroke-width="1"/>')
+            elif sk == "trig":
+                A(f'<line x1="{x}" y1="{ly-4}" x2="{x+13}" y2="{ly-4}" stroke="{ACC}" stroke-width="1.1" stroke-dasharray="3 2"/>'
+                  f'<path d="M{x+18},{ly-4} L{x+13},{ly-1} L{x+13},{ly-7} z" fill="{ACC}"/>')
             elif sk == "thru":
                 A(f'<circle cx="{x+8}" cy="{ly-4}" r="5.5" fill="none" stroke="{INK}" stroke-width="0.9"/>'
                   f'<circle cx="{x+8}" cy="{ly-4}" r="2.1" fill="{INK}"/>')

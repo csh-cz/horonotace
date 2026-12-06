@@ -6,7 +6,7 @@
    into a temporary directory and compares it byte for byte with the file in render/
    (or in the directory given by --baseline).  A difference means the render in
    render/ is stale, or a renderer change altered an older example.
-3. Does the same for the style samples in render/styly/<style>/ (tisk, prezentace):
+3. Does the same for the style samples in render/styly/<style>/ (tisk, tisk-barva, prezentace):
    each file there is rendered again with --styl=<style> and compared.
 
     python3 tools/check.py                    # compare with render/

@@ -126,14 +126,18 @@
 <circle cx="633.0" cy="225" r="1.6" fill="#1f1c14"/>
 <line x1="633.0" y1="225" x2="649.0" y2="213" stroke="#1f1c14" stroke-width="1.4"/>
 <rect x="647.0" y="209" width="7" height="6" fill="#1f1c14"/>
-<path d="M646.0,285 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<line x1="644.0" y1="285" x2="664.0" y2="285" stroke="#1f1c14" stroke-width="1.2"/>
-<path d="M150.0,253 L780.0,253" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M150.0,253 L480.0,253" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M480.0,253 L480.0,253" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M480.0,253 L630.0,253" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M630.0,253 L642.0,219" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M642.0,219 L654.0,279" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M662.0,221 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="660.0" y1="221" x2="680.0" y2="221" stroke="#1f1c14" stroke-width="1.2"/>
+<path d="M150.0,253 L775.0,253.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M780.0,253 L775.0,256.0 L775.0,250.0 z" fill="#9a3b2e"/>
+<path d="M150.0,253 L475.0,253.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M480.0,253 L475.0,256.0 L475.0,250.0 z" fill="#9a3b2e"/>
+<path d="M480.0,253 L625.0,253.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M630.0,253 L625.0,256.0 L625.0,250.0 z" fill="#9a3b2e"/>
+<path d="M630.0,253 L632.5,230.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M633.0,225 L635.5,230.3 L629.5,229.7 z" fill="#9a3b2e"/>
+<path d="M650.5,212 L657.1,213.1" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M662.0,214 L656.6,216.1 L657.6,210.2 z" fill="#9a3b2e"/>
 <rect x="150" y="664" width="9" height="9" fill="#1f1c14"/>
 <line x1="400" y1="662" x2="400" y2="675" stroke="#6b6253" stroke-width="1.1"/>
 <line x1="397" y1="665" x2="397" y2="675" stroke="#6b6253" stroke-width="1"/>
@@ -198,10 +202,10 @@
 <text x="630.0" y="605" font-size="10.5" fill="#705f31" text-anchor="middle">závaží</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="865.0" y="216" font-size="9" text-anchor="start" fill="#f4eedd">cimbál</text>
 <text x="865.0" y="216" font-size="9" text-anchor="start" fill="#1f1c14">cimbál</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="657.0" y="216" font-size="9" text-anchor="start" fill="#f4eedd">kladivo</text>
-<text x="657.0" y="216" font-size="9" text-anchor="start" fill="#1f1c14">kladivo</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="669.0" y="276" font-size="9" text-anchor="start" fill="#f4eedd">cimbál</text>
-<text x="669.0" y="276" font-size="9" text-anchor="start" fill="#1f1c14">cimbál</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="628.0" y="216" font-size="9" text-anchor="end" fill="#f4eedd">kladivo</text>
+<text x="628.0" y="216" font-size="9" text-anchor="end" fill="#1f1c14">kladivo</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="685.0" y="212" font-size="9" text-anchor="start" fill="#f4eedd">cimbál</text>
+<text x="685.0" y="212" font-size="9" text-anchor="start" fill="#1f1c14">cimbál</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="164" y="673" font-size="11" fill="#f4eedd">klíny = kolo spojené se svou dráhou</text>
 <text x="164" y="673" font-size="11" fill="#6b6253">klíny = kolo spojené se svou dráhou</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="414" y="673" font-size="11" fill="#f4eedd">osa (nejdelší) + kratší trubky → ukazatele</text>

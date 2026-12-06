@@ -6,7 +6,8 @@ palette below).  Every other style is a set of tokens applied to that drawing:
 
   * type       — font stack, weight, size factor and smallest size,
   * lines      — stroke factor, the thinnest line and the hairline for thin auxiliary lines,
-  * colours    — paper and a mapping of the palette (tonal for print, darker for a projector),
+  * colours    — paper and a mapping of the palette (tonal for black-and-white print, unchanged
+                 for colour print, darker for a projector),
   * symbols    — scale of the glyphs (hammer, bell, fusee, spring …) about their anchor,
   * omissions  — secondary labels left out (legend, subtitle, stamp).
 
@@ -17,6 +18,8 @@ Lines and colours are applied to the finished SVG by ``finish()``.
     --styl=web          today's look (default; output byte for byte as before)
     --styl=tisk         technical style for a printed publication: thin sans-serif type,
                         thinner lines, hairline auxiliaries, grey tones only (black-and-white print)
+    --styl=tisk-barva   the same technical style for colour print: type and lines as tisk,
+                        the colours of the trains and dials kept, on white paper
     --styl=prezentace   slides / projector: larger type and symbols, heavy lines, high contrast,
                         secondary labels left out
 
@@ -53,6 +56,16 @@ STYLES = {
         "sym": 1.0, "omit": set(),
         # layers where the trains (ústrojí) also get a line type, not only a grey tone
         "train_dash": {"E"},
+    },
+    # colour print: type and lines as tisk; colours kept (the trains are told apart by colour,
+    # so no line types), white paper
+    "tisk-barva": {
+        "font": SANS_LIGHT, "weight": "300",
+        "font_k": 1.0,
+        "stroke_k": 0.72, "hair_at": 0.8, "hair": 0.4, "stroke_min": 0.35,
+        "paper": "#ffffff", "colors": "print",
+        "sym": 1.0, "omit": set(),
+        "train_dash": set(),
     },
     "prezentace": {
         "font": SANS, "weight": "500",
@@ -204,6 +217,8 @@ def map_color(h, role="line"):
         if role == "area":
             return _hex(*(255 * (y if y < 0.8 else 0.5 + 0.5 * y),) * 3)
         return _hex(*(255 * min(0.6, y ** 1.25),) * 3)   # lines and type a little darker for print
+    if S["colors"] == "print":                 # colour print: only the paper turns white
+        return h
     if S["colors"] == "contrast":              # darker, more saturated lines and type
         if lo == INK:
             return "#000000"
@@ -226,11 +241,11 @@ def _fmt(v):
 
 
 def _stroke(sw, W):
-    if NAME == "tisk":
+    if "hair_at" in S:                         # print styles (tisk, tisk-barva)
         if sw <= S["hair_at"]:
             return S["hair"]
         return max(sw * S["stroke_k"], S["stroke_min"])
-    if NAME == "prezentace":
+    if "stroke_min_px" in S:                   # prezentace
         return max(sw * S["stroke_k"], S["stroke_min_px"] * W / 1920.0)
     return sw
 

@@ -966,10 +966,13 @@ def render(B):
             z, d = v.get("z"), v.get("do")
             if z in neigh and d != z: neigh[z].append(d)
             if d in neigh and z != d: neigh[d].append(z)
-    def free_spot(ap):
-        """Místo pro značku volného členu u jeho kotvy: mimo popisky i kresbu, nejlépe i s místem pro popisek."""
+    def free_spot(ap, near=False):
+        """Místo pro značku volného členu u jeho kotvy: mimo popisky i kresbu, nejlépe i s místem pro popisek.
+        near: zvon / cimbál u kladiva — přímo u hlavy kladiva (vpravo nahoře od jeho značky)."""
         offs = [(12, -34), (-34, -34), (46, -34), (12, 34), (-34, 34), (46, 34), (12, -60), (-34, -60),
                 (46, -60), (72, -34), (-60, -34), (72, 34), (-60, 34), (12, 60), (72, 0), (-60, 0)]
+        if near:
+            offs = [(28, -4), (28, -14), (28, 8), (-30, -4)] + offs
         for wide in (58, 0):
             for dx, dy_ in offs:
                 x_, y_ = ap[0] + gd(dx), ap[1] + gd(dy_)
@@ -981,10 +984,13 @@ def render(B):
     for _ in range(len(free) + 1):
         for e in list(remaining):
             ap = next((onarbor_pos(n) for n in neigh[e] if onarbor_pos(n)), None)  # kotva na hřídeli má přednost
+            near = False
             if not ap:
                 ap = next((fpos.get(n) for n in neigh[e] if fpos.get(n)), None)   # jinak k již umístěné páce
+                near = P[e].get("typ") in ("zvon", "cimbal") and any(
+                    fpos.get(n) and P[n].get("typ") == "kladivko" for n in neigh[e])
             if not ap: continue
-            fpos[e] = free_spot(ap); remaining.remove(e)
+            fpos[e] = free_spot(ap, near); remaining.remove(e)
             boxes.append((fpos[e][0] - gd(11), fpos[e][1] - gd(13), fpos[e][0] + gd(12), fpos[e][1] + gd(9)))
     fx = (max(cx.values()) if cx else LEFT) + 70    # zbylé bez kotvy → stoh vpravo
     for i, e in enumerate(remaining):
@@ -1006,14 +1012,32 @@ def render(B):
     def pos2(e):                                 # poloha prvku: na hřídeli, volný (in-situ), nebo blok
         if e in fpos: return fpos[e]
         return onarbor_pos(e)
+    def port(e, out):                            # bod, z něhož člen spouští (out) / kde se ho spouštění dotkne
+        q = pos2(e)
+        if not q: return None
+        t = P.get(e, {}).get("typ")              # spouštět může i celé ústrojí (blok)
+        if e in fpos and t == "kladivko":        # kladivo: spouští hlavou, zvedá se za čep (patku)
+            return (q[0] + gd(8.5), q[1] - gd(7)) if out else (q[0] - gd(9), q[1] + gd(6))
+        if e in fpos and t in ("zvon", "cimbal") and not out:
+            return (q[0] - gd(8), q[1] - gd(1))
+        if e not in fpos and t == "koliky" and out:   # kolík na kole (kreslený vedle středu hřídele)
+            return (q[0] + 9, q[1] + 7)
+        return q
     for v in vazby:                              # hrany spouštění (aktuace) a blokování (zámek)
         t = v.get("typ")
         if t not in ("spousteni", "blokuje"): continue
         a, b = pos2(v.get("z")), pos2(v.get("do"))
         if not (a and b): continue
-        if t == "spousteni":
-            L(f'<path d="M{a[0]},{a[1]} L{b[0]},{b[1]}" fill="none" stroke="{ACC}" '
+        if t == "spousteni":                     # čárkovaně se šipkou u toho, co se spouští
+            a, b = port(v.get("z"), True), port(v.get("do"), False)
+            dx, dy = b[0] - a[0], b[1] - a[1]; dl = math.hypot(dx, dy)
+            if dl < 8: continue                  # hlava kladiva u zvonu: dotyk stačí
+            ux, uy = dx / dl, dy / dl
+            e_ = (b[0] - 5 * ux, b[1] - 5 * uy)
+            L(f'<path d="M{round(a[0],1)},{round(a[1],1)} L{round(e_[0],1)},{round(e_[1],1)}" fill="none" stroke="{ACC}" '
               f'stroke-width="1.2" stroke-dasharray="5 3"/>')
+            L(f'<path d="M{round(b[0],1)},{round(b[1],1)} L{round(e_[0]-3*uy,1)},{round(e_[1]+3*ux,1)} '
+              f'L{round(e_[0]+3*uy,1)},{round(e_[1]-3*ux,1)} z" fill="{ACC}"/>')
         else:                                    # blokuje — čára + značka zámku
             mx, my = (a[0]+b[0])/2, (a[1]+b[1])/2
             L(f'<path d="M{a[0]},{a[1]} L{b[0]},{b[1]}" fill="none" stroke="{ACC}" '

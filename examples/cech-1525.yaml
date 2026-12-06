@@ -84,7 +84,7 @@ stroj:
     - { id: kolo-kolikove, typ: kolo, role: kolickove, ozubeni: rohatkove, ulozeni: treci, ustroji: signal, zuby: 33, vnejsi_prumer: 56, material: "mosaz", pozn: "kolo s 33 pilovými zuby; na hřídeli drží třením (hvězdicová pružina). Okamžik úderu se staví pootočením prstem otvorem ve skříni; totéž kolo slouží při natahování jako ruční pomocný pohon." }
     - { id: kolik-signalu, typ: koliky, ustroji: signal, zuby: 1, pozn: "kolík na spodní straně kola s 33 zuby; zvedá patku kladiva" }
     - { id: kladivko, typ: kladivko, ustroji: signal, poloha: [9.0, 88.0], pozn: "čep kladiva; poloha podle Vulliamyho půdorysu (tečkovaný střed)" }
-    - { id: zvon,     typ: zvon, pocet: 1, ustroji: signal, poloha: [-39.5, 70.2], pozn: "poloha odhadem" }
+    - { id: zvon,     typ: zvon, pocet: 1, ustroji: signal, poloha: [-8.0, 97.0], pozn: "poloha odhadem: u hlavy kladiva, proti patce" }
 
     # --- ukazovací ústrojí pod ciferníkem (Vulliamy: A, B) ---
     - { id: pastorek-a, typ: pastorek, ustroji: ukazovaci, zuby: 15, roztecny_prumer: 20.6, pozn: "A: na čtyřhranu hřídele hlavního kola, za deskou u ciferníku; 1 ot. / 6 h" }

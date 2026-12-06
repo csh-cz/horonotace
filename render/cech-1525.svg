@@ -189,12 +189,14 @@
 <circle cx="453.4" cy="410" r="1.6" fill="#1f1c14"/>
 <line x1="453.4" y1="410" x2="469.4" y2="398" stroke="#1f1c14" stroke-width="1.4"/>
 <rect x="467.4" y="394" width="7" height="6" fill="#1f1c14"/>
-<path d="M500.4,444 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<line x1="498.4" y1="444" x2="518.4" y2="444" stroke="#1f1c14" stroke-width="1.2"/>
+<path d="M482.4,406 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="480.4" y1="406" x2="500.4" y2="406" stroke="#1f1c14" stroke-width="1.2"/>
 <path d="M312.0,580 L300.0,614" fill="none" stroke="#9a3b2e" stroke-width="1" stroke-dasharray="2 3"/>
 <line x1="301.0" y1="593.0" x2="311.0" y2="601.0" stroke="#9a3b2e" stroke-width="2"/>
-<path d="M450.4,438 L462.4,404" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M462.4,404 L508.4,438" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M459.4,445 L454.2,414.9" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M453.4,410 L457.2,414.4 L451.3,415.4 z" fill="#9a3b2e"/>
+<path d="M470.9,397 L477.5,398.1" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M482.4,399 L477.0,401.1 L478.0,395.2 z" fill="#9a3b2e"/>
 <path d="M300.0,654 V712 H957.5 V654" fill="none" stroke="#9a3b2e" stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="6 3"/>
 <circle cx="730" cy="790" r="3.6" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.3"/>
 <line x1="914" y1="790" x2="938" y2="790" stroke="#1f1c14" stroke-width="1.4" stroke-dasharray="5 3"/>
@@ -288,10 +290,10 @@
 <text x="334.0" y="205" font-size="9" fill="#705f31">natahování klíčkem, 8 otáček</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="327.0" y="577" font-size="9" text-anchor="start" fill="#f4eedd">zarážka nátahu</text>
 <text x="327.0" y="577" font-size="9" text-anchor="start" fill="#1f1c14">zarážka nátahu</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="477.4" y="401" font-size="9" text-anchor="start" fill="#f4eedd">kladivo</text>
-<text x="477.4" y="401" font-size="9" text-anchor="start" fill="#1f1c14">kladivo</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="523.4" y="435" font-size="9" text-anchor="start" fill="#f4eedd">zvon</text>
-<text x="523.4" y="435" font-size="9" text-anchor="start" fill="#1f1c14">zvon</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="448.4" y="401" font-size="9" text-anchor="end" fill="#f4eedd">kladivo</text>
+<text x="448.4" y="401" font-size="9" text-anchor="end" fill="#1f1c14">kladivo</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="505.4" y="397" font-size="9" text-anchor="start" fill="#f4eedd">zvon</text>
+<text x="505.4" y="397" font-size="9" text-anchor="start" fill="#1f1c14">zvon</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="628.8" y="726" font-size="10" fill="#f4eedd" text-anchor="middle" font-style="italic">táž hřídel — prochází deskou k ciferníku</text>
 <text x="628.8" y="726" font-size="10" fill="#6b6253" text-anchor="middle" font-style="italic">táž hřídel — prochází deskou k ciferníku</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="3.2" stroke-linejoin="round" x="740" y="794" font-size="11" fill="#f4eedd">kroužek = kolo drží třením</text>

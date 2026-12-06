@@ -13,6 +13,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   rozlišená i typem čáry), `prezentace` větší písmo
   a značky, silné čáry a vysoký kontrast pro projektor. Ukázky v `render/styly/`, volba stylu
   v živém editoru i v galerii, `check.py` porovnává i ukázky stylů a list symbolů.
+- **Styl `tisk-barva`** — technický styl pro barevný tisk: písmo a čáry jako `tisk`, bílý papír,
+  barvy ústrojí, trubek a ciferníku jako ve stylu `web`. Ukázky v `render/styly/tisk-barva/`,
+  volba v editoru i v galerii.
 - **Vrstva B — lineární „terse" zápis** (návrh B/0.1): gramatika, značky prvků
   a pravidla kanonického tvaru v [spec/vrstva-b.md](spec/vrstva-b.md). Zápis vychází
   z tradičního zápisu převodů (`96/12-96/12-90/12-Kk30-Ko`) a přidává větvení,
@@ -41,6 +44,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Kladivo, zvon a spouštění** — ve vrstvě E se kladivo natáčí podle vazeb spouštění: patka
+  sahá ke kolíku, který ji zvedá, hlava míří ke zvonu; spouštěcí kolík stojí na straně kladiva
+  (u jediného kolíku bez průměru se poloměr už nepočítá z „1 zubu"). Ve vrstvě C stojí zvon
+  či cimbál přímo u hlavy kladiva a spojnice spouštění vedou od kolíku k čepu kladiva a od hlavy
+  ke zvonu, se šipkou u toho, co se spouští. Jakub Čech 1525: zvon (poloha odhadem) přesunut
+  k hlavě kladiva.
 - **Čitelnost renderů C, D, E (všechny příklady)**: texty se kreslí navrch s podkladem
   v barvě papíru; popisky ústrojí nad elevací mají vlastní řádky a vyhýbají se popiskům
   ukazatelů i svislicím trubek; značky a popisky pák, kladiv a zvonů se umisťují mimo kola,

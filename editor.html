@@ -60,7 +60,7 @@
   <div class="tab" data-t="E" id="tE">E · čelní</div>
   <span class="seg" id="lang"><span data-l="cs" class="on">CS</span><span data-l="en">EN</span></span>
   <label class="lbl" for="styl" id="lstyl">Styl:</label>
-  <select id="styl"><option value="web">web</option><option value="tisk">tisk</option><option value="prezentace">prezentace</option></select>
+  <select id="styl"><option value="web">web</option><option value="tisk">tisk</option><option value="tisk-barva">tisk-barva</option><option value="prezentace">prezentace</option></select>
   <span class="chip wait" id="chip">…</span>
 </div>
 <main>
@@ -83,12 +83,12 @@ const I = {
       phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
       ok:"✓ vykresleno", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
       title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
-      styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", prezentace:"prezentace"}},
+      styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
   en:{sub:"live editor — edit the YAML and the diagram redraws", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       ok:"✓ rendered", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
       title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
-      styl:"Style:", ST:{web:"web", tisk:"print (technical)", prezentace:"slides"}}
+      styl:"Style:", ST:{web:"web", tisk:"print (technical)", "tisk-barva":"print in colour", prezentace:"slides"}}
 };
 const EX = [
   {id:"vezni-jici-bici", cs:"Věžní stroj (jicí + bicí)", en:"Tower clock (going + striking)"},
@@ -101,9 +101,9 @@ const EX = [
   {id:"cech-1525", cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)"}
 ];
 const $=s=>document.querySelector(s);
-function pickStyl(){                      // ?styl=web|tisk|prezentace, jinak naposledy zvolený styl
+function pickStyl(){                      // ?styl=web|tisk|tisk-barva|prezentace, jinak naposledy zvolený styl
   let s=new URLSearchParams(location.search).get("styl"); try{ s=s||localStorage.getItem("horonotace-styl"); }catch(_){}
-  return ["web","tisk","prezentace"].includes(s)?s:"web";
+  return ["web","tisk","tisk-barva","prezentace"].includes(s)?s:"web";
 }
 function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolený jazyk
   const q=new URLSearchParams(location.search).get("lang");
