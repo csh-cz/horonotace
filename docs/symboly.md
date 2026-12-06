@@ -49,7 +49,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 | `setrvacka` | setrvačka | balance | Unruhe | Oscilátor |
 | `vlasek` | vlásek | hairspring | Spirale | Oscilátor |
 | `zaverka` | závěrka / počitadlo | locking plate / count wheel | Schloßscheibe | Bicí |
-| `pocetnik` | početník | rack | Schlagrechen | Bicí |
+| `pocetnik` | početník | rack | Rechen | Bicí |
 | `stupnice` | stupnice | snail | Staffel | Bicí |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad | Bicí |
 | `posuvka` | posůvka | gathering pallet | Schöpfer | Bicí |

@@ -157,8 +157,8 @@ Součásti kroku — **typy krokových kol**: `krokove-kolo` (pilové, Hemmungsr
 | `typ` | cs (glosář) | en | de | poznámka |
 |---|---|---|---|---|
 | `zaverka` | závěrka | locking plate | Schloßscheibe | počitadlové bití |
-| `pocitadlo` | počitadlo / početník | count wheel | Zählrad | ~synonymum závěrky |
-| `pocetnik` | početník (rack) | rack | Schlagrechen | rack-and-snail bití |
+| `pocitadlo` | počitadlo | count wheel | Zählrad | ~synonymum závěrky; není to početník (ten je `pocetnik`) |
+| `pocetnik` | početník | rack | Rechen | ozubené rameno bicího stroje se stupnicí: vypadne na schůdek stupnice a posůvka ho sbírá po zubu na úhoz (Sladkovský 1947: „bicí stroj s početníkem a stupnicí“; en dle Encyclopaedia Britannica 1911 „the rack always drops just as many teeth as the number of the hour to be struck“; de dle Špatného 1882 „Rechen m. početník“ a patentů DE92235C „Stundenrechen“, DE548796C „Der Rechen … über den Schöpfer“) |
 | `stupnice` | stupnice | snail | Staffel | 12 schůdků na hodinové ose, určuje počet úhozů: rameno početníku padne na schůdek (Sladkovský 1947: „stupnice se 12 schůdky“; en dle Encyclopaedia Britannica 1911 „the snail Y, which belongs to the striking work exclusively“; de dle patentu DE13237C „die Staffel r … bildet eine schneckenförmige Platte“, varianta *Staffelscheibe* v DE92235C) |
 | `srdcovka` | srdcovka | hoop wheel (detent wheel) | Herzrad | kotouček zapadací: jedna otáčka na úder, raménko zapadací do něj vpadne a zastaví bicí stroj (Sladkovský 1947; en dle Encyclopaedia Britannica 1815, de dle Špatného 1882 „Herzrad – kolo zástavné") |
 | `posuvka` | posůvka | gathering pallet | Schöpfer | jedno otočení = jeden úder: posune početník o zub, po posledním zubu ji zastaví kolíček početníku (Sladkovský 1947; en dle Encyclopaedia Britannica 1911, de dle německých patentů na Rechenschlagwerk) |

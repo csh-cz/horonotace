@@ -398,7 +398,7 @@ Dokumentace [docs/bici-regulace.md](../docs/bici-regulace.md).
 |---|---|---|---|
 | `zaverka` | závěrka (počítací kolo) | locking plate | Schloßscheibe |
 | `pocitadlo` | počitadlo | count wheel | Zählrad |
-| `pocetnik` | početník (rack) | rack | Schlagrechen |
+| `pocetnik` | početník | rack | Rechen |
 | `stupnice` | stupnice | snail | Staffel |
 | `srdcovka` | srdcovka | hoop wheel | Herzrad |
 | `posuvka` | posůvka | gathering pallet | Schöpfer |

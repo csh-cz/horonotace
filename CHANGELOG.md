@@ -79,6 +79,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Překlad `stupnice`**: en „snail" (Encyclopaedia Britannica 1911) a de „Staffel"
   (patenty DE13237C, DE109730C) ověřeny, beze změny; ve slovníku typů doplněny citace,
   ve specifikaci (cs, en) odstraněn anglický přívěsek z českého sloupce.
+- **Překlad `pocetnik`**: de „Rechen" (Špatný 1882, patenty DE92235C, DE548796C) místo
+  v pramenech nedoloženého „Schlagrechen"; en „rack" ověřen (Encyclopaedia Britannica
+  1911). Ve slovníku typů už `pocitadlo` neuvádí „početník" jako synonymum: počitadlo
+  je závěrkové kolo, početník ozubené rameno bicího stroje se stupnicí.
 
 ## [0.1] — 2026-07-03
 

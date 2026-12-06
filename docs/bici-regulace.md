@@ -120,3 +120,7 @@ Stupnice: en *snail* (Encyclopaedia Britannica 1911: „the snail Y, which belon
 striking work exclusively“), de *Staffel* (patent DE13237C: „die Staffel r … bildet eine
 schneckenförmige Platte, die mit zwölf … Stufen … versehen ist“; DE109730C „Schlagwerk mit
 Rechen und Staffel“), řidčeji *Staffelscheibe* (DE92235C).
+Početník: en *rack* (Encyclopaedia Britannica 1911: „the rack always drops just as many
+teeth as the number of the hour to be struck“), de *Rechen* (Špatný 1882: „Rechen m. početník;
+der Rechen fällt aus početník vypadá“; patenty DE92235C, DE548796C). Počitadlo
+(`pocitadlo`) je jiná součást: závěrkové kolo, ne početník.
