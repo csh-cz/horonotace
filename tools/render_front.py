@@ -809,8 +809,9 @@ def plan(B):
     if through: syms.append(("thru", T("hřídel prochází do druhého patra", "arbor passes to the other level")))
     if trig_drawn:
         syms.append(("trig", T("spouštění", "trigger")))
-    if styly.keep("legend"):                     # prezentace: jen barvy ústrojí, bez vysvětlivek značek
-        its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
+    if not styly.keep("legend"):                 # prezentace: barvy ústrojí a jen šipka spouštění
+        syms = [s for s in syms if s[0] == "trig"]
+    its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
     rows = legend_rows(its, MARGIN, W - 2 * MARGIN)
     ly = TOP + 2 * S + 44
     for row in rows:

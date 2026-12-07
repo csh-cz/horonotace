@@ -99,6 +99,7 @@
 <circle cx="424.0" cy="630.0" r="5" fill="none" stroke="#33506b" stroke-width="2.52"/>
 <circle cx="528.5" cy="630.0" r="5" fill="none" stroke="#2f5e40" stroke-width="2.52"/>
 <circle cx="633.0" cy="630.0" r="5" fill="none" stroke="#4d551d" stroke-width="2.52"/>
+<line x1="739.0" y1="630.0" x2="752.0" y2="630.0" stroke="#893529" stroke-width="1.98" stroke-dasharray="4.27 2.85"/><path d="M757.0,630.0 L752.0,633.0 L752.0,627.0 z" fill="#9a3b2e"/>
 <text x="42.0" y="104" font-size="16.9" text-anchor="start"  aria-hidden="true" fill="#ffffff" stroke="#ffffff" stroke-width="9.3" stroke-linejoin="round">Between the plates</text>
 <text x="42.0" y="104" font-size="16.9" text-anchor="start"  fill="#000000">Between the plates</text>
 <text x="560.0" y="104" font-size="16.9" text-anchor="start"  aria-hidden="true" fill="#ffffff" stroke="#ffffff" stroke-width="9.3" stroke-linejoin="round">Under the dial</text>
@@ -180,4 +181,6 @@
 <text x="538.5" y="634.0" font-size="12.5" text-anchor="start"  fill="#514c42">Motion work</text>
 <text x="643.0" y="634.0" font-size="12.5" text-anchor="start"  aria-hidden="true" fill="#ffffff" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round">Sun and Moon</text>
 <text x="643.0" y="634.0" font-size="12.5" text-anchor="start"  fill="#514c42">Sun and Moon</text>
+<text x="763.0" y="634.0" font-size="12.5" text-anchor="start"  aria-hidden="true" fill="#ffffff" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round">trigger</text>
+<text x="763.0" y="634.0" font-size="12.5" text-anchor="start"  fill="#514c42">trigger</text>
 </svg>
