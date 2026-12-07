@@ -55,6 +55,8 @@ class Sheet:
     """Plátno: kresba + texty navrch s podkladem v barvě papíru; hlídá překryvy popisků."""
     def __init__(self):
         self.g, self.t, self.boxes, self.segs, self.discs, self.W = [], [], [], [], [], None
+        self.parts = []                          # (cx, cy, r, filled, poly): drawn parts a label may belong to
+        self.leaders = []
 
     def draw(self, x): self.g.append(x)
 
@@ -63,30 +65,116 @@ class Sheet:
         running through the letters)."""
         self.segs.append((x1, y1, x2, y2))
 
-    def area(self, cx, cy, r, clr=None, op=0.0):
-        """A filled disc (pinion, barrel, fusee) that labels should not cover.  Where a label
-        still sits on one (the tooth count of a pinion at its arbor), its halo takes the tint
-        of the disc instead of cutting a pale band out of it."""
-        self.discs.append((cx, cy, r, clr, op))
+    def part(self, cx, cy, r, filled=False, poly=None):
+        """A drawn part: a circle of radius r, or the outline poly [(x, y)…] that r bounds.
+        A label must not end up nearer to another part than to its own, or the reader pairs
+        it with the wrong one."""
+        self.parts.append((cx, cy, r, filled, poly))
+        return self.parts[-1]
+
+    def area(self, cx, cy, r, clr=None, op=0.0, poly=None):
+        """A filled shape (pinion, barrel, fusee disc; star wheel polygon) that labels should
+        not cover.  Where a label still sits on one (the tooth count of a pinion at its arbor),
+        its halo takes the tint of the shape instead of cutting a pale band out of it.
+        `poly` is the outline [(x, y)…] of a shape that is not a disc; r then bounds it."""
+        self.discs.append((cx, cy, r, clr, op, poly))
+        self.part(cx, cy, r, True, poly)
 
     @staticmethod
-    def inside(b, cx, cy, r):
-        """Box b lies wholly in the disc."""
-        return all(math.hypot(x - cx, y - cy) < r for x in (b[0], b[2]) for y in (b[1], b[3]))
+    def _in_poly(x, y, poly):
+        c = False
+        for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                c = not c
+        return c
+
+    @classmethod
+    def inside(cls, b, d):
+        """Box b lies wholly in the filled shape d."""
+        cx, cy, r, _, _, poly = d
+        corners = [(x, y) for x in (b[0], b[2]) for y in (b[1], b[3])]
+        if poly:
+            return all(cls._in_poly(x, y, poly) for x, y in corners) and \
+                not any(b[0] < x < b[2] and b[1] < y < b[3] for x, y in poly)
+        return all(math.hypot(x - cx, y - cy) < r for x, y in corners)
+
+    @classmethod
+    def touches(cls, b, d, pad=1.5):
+        """Box b (grown by pad) touches the filled shape d at all (even wholly inside it)."""
+        cx, cy, r, _, _, poly = d
+        if math.hypot(cx - min(max(cx, b[0] - pad), b[2] + pad),
+                      cy - min(max(cy, b[1] - pad), b[3] + pad)) >= r:
+            return False
+        if not poly:
+            return True
+        g = (b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)
+        if any(cls._in_poly(x, y, poly) for x in (g[0], g[2]) for y in (g[1], g[3])):
+            return True
+        for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+            steps = max(2, int(math.hypot(x2 - x1, y2 - y1)))
+            if any(g[0] <= x1 + (x2 - x1) * i / steps <= g[2] and g[1] <= y1 + (y2 - y1) * i / steps <= g[3]
+                   for i in range(steps + 1)):
+                return True
+        return False
+
+    @staticmethod
+    def _edge_pts(poly, step=1.5):
+        for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+            n = max(1, int(math.hypot(x2 - x1, y2 - y1) / step))
+            for i in range(n):
+                yield x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n
+
+    @classmethod
+    def ring_dist(cls, b, part):
+        """Distance from box b to the outline of a part (0 where the box crosses it, or lies
+        inside a filled one)."""
+        cx, cy, r, filled, poly = part
+        if poly:
+            if filled and all(cls._in_poly(x, y, poly) for x in (b[0], b[2]) for y in (b[1], b[3])):
+                return 0.0
+            return min(math.hypot(x - min(max(x, b[0]), b[2]), y - min(max(y, b[1]), b[3]))
+                       for x, y in cls._edge_pts(poly))
+        dmin = math.hypot(cx - min(max(cx, b[0]), b[2]), cy - min(max(cy, b[1]), b[3]))
+        dmax = max(math.hypot(x - cx, y - cy) for x in (b[0], b[2]) for y in (b[1], b[3]))
+        if dmin > r: return dmin - r
+        if dmax >= r or filled: return 0.0
+        return r - dmax
+
+    @classmethod
+    def outline_pt(cls, part, b):
+        """The point of the part's outline nearest to box b (where a leader line starts)."""
+        cx, cy, r, _, poly = part
+        if poly:
+            return min(cls._edge_pts(poly), key=lambda q: math.hypot(q[0] - min(max(q[0], b[0]), b[2]),
+                                                                   q[1] - min(max(q[1], b[1]), b[3])))
+        qx, qy = min(max(cx, b[0]), b[2]), min(max(cy, b[1]), b[3])
+        L = math.hypot(qx - cx, qy - cy) or 1.0
+        return cx + (qx - cx) * r / L, cy + (qy - cy) * r / L
+
+    def near(self, b, owner, size):
+        """Box b is close to its own part (owner, as from part()) and no other part — apart
+        from those on the same arbor — is nearer to it."""
+        if owner is None:
+            return True
+        d = self.ring_dist(b, owner)
+        if d > max(0.5 * owner[2], 6) + styly.F(size):
+            return False
+        return all(self.ring_dist(b, q) >= d for q in self.parts
+                   if math.hypot(q[0] - owner[0], q[1] - owner[1]) > 1 and not self.beneath(q, owner))
+
+    def beneath(self, q, owner):
+        """Part q is a larger filled part the owner lies on (the verge on a crown wheel seen
+        edge-on): every spot by the owner is by q too, so q does not compete for the label."""
+        return q[3] and q[2] > owner[2] and self.ring_dist((owner[0], owner[1], owner[0], owner[1]), q) == 0
 
     def ondisc(self, b, pad=1.5):
-        """Box b touches a filled disc at all (even wholly inside it)."""
-        return any(math.hypot(cx - min(max(cx, b[0] - pad), b[2] + pad),
-                              cy - min(max(cy, b[1] - pad), b[3] + pad)) < r
-                   for cx, cy, r, _, _ in self.discs)
+        """Box b touches a filled shape at all (even wholly inside it)."""
+        return any(self.touches(b, d, pad) for d in self.discs)
 
     def crossed(self, b, pad=1.5):
-        """Number of registered lines that box b touches and filled discs whose edge it straddles
-        (a label wholly inside a disc is fine: its halo takes the tint of the disc)."""
-        n = sum(1 for cx, cy, r, _, _ in self.discs
-                if math.hypot(cx - min(max(cx, b[0] - pad), b[2] + pad),
-                              cy - min(max(cy, b[1] - pad), b[3] + pad)) < r
-                and not self.inside(b, cx, cy, r))
+        """Number of registered lines that box b touches and filled shapes whose edge it straddles
+        (a label wholly inside one is fine: its halo takes the tint of the shape)."""
+        n = sum(1 for d in self.discs if self.touches(b, d, pad) and not self.inside(b, d))
         for x1, y1, x2, y2 in self.segs:
             steps = max(2, int(math.hypot(x2 - x1, y2 - y1) / 2))
             if any(b[0] - pad <= x1 + (x2 - x1) * i / steps <= b[2] + pad and
@@ -112,30 +200,95 @@ class Sheet:
         self.t.append(f'{a} aria-hidden="true" fill="{PAPER}" stroke="{PAPER}" '
                       f'stroke-width="{hw}" stroke-linejoin="round">{body}</text>')
         b = self.box(x, y, txt, size, anchor)
-        for cx, cy, r, clr, op in self.discs:     # label on a tinted disc: tint the halo too
-            if clr and op and self.inside(b, cx, cy, r):
+        for d in self.discs:                      # label on a tinted shape: tint the halo too
+            clr, op = d[3], d[4]
+            if clr and op and self.inside(b, d):
                 self.t.append(f'<g aria-hidden="true" opacity="{op:g}">{a} aria-hidden="true" fill="{clr}" '
                               f'stroke="{clr}" stroke-width="{hw}" stroke-linejoin="round">{body}</text></g>')
         self.t.append(f'{a} fill="{fill}">{body}</text>')
         self.boxes.append(self.box(x, y, txt, size, anchor))
 
-    def put(self, cands, txt, size, fill, style=""):
-        """Popisek na první volné místo z kandidátů [(x, y, anchor)…], jinak tam, kde se kryje nejméně."""
+    def put(self, cands, txt, size, fill, style="", owner=None, leads=()):
+        """Popisek na první volné místo z kandidátů [(x, y, anchor)…], jinak tam, kde se kryje nejméně.
+        With an owner part (as from part()) the label stays by it: a spot nearer to another
+        part is used only when nothing else is left.  `leads` are spots further out
+        [(x, y, anchor)…], tried before such a spot, with a short leader line from the owner's
+        outline to the label."""
+        cands = list(cands) + list(leads)
+        n0 = len(cands) - len(leads)
         bs = [self.box(c[0], c[1], txt, size, c[2]) for c in cands]
         def ovl(b):
             return sum(max(0, min(b[2], o[2]) - max(b[0], o[0])) * max(0, min(b[3], o[3]) - max(b[1], o[1]))
                        for o in self.boxes)
         ok = [i for i, b in enumerate(bs) if self.W is None or (b[0] >= 4 and b[2] <= self.W - 4)] \
             or list(range(len(bs)))               # popisek nesmí přetéct plátno
-        i = next((i for i in ok if self.free(bs[i]) and not self.crossed(bs[i])
-                  and not self.ondisc(bs[i])), None)
+        near = {i: self.near(bs[i], owner, size) for i in ok}
+        direct = [i for i in ok if i < n0]
+        org = {i: self.outline_pt(owner, bs[i]) for i in ok if i >= n0} if owner else {}
+        # the label touches no other filled part; fewest other outlines touched, then shortest leader
+        led = sorted((i for i in org if not self.touching(bs[i], owner, True)),
+                     key=lambda i: (len(self.touching(bs[i], owner)),
+                                    math.dist(org[i], self.lead_end(bs[i], org[i]))))
+        tiers = [
+            (direct, lambda b, i: self.free(b) and not self.crossed(b) and not self.ondisc(b) and near[i]),
+            (direct, lambda b, i: self.free(b) and not self.crossed(b) and near[i]),
+            (led, lambda b, i: self.free(b) and not self.crossed(b) and not self.ondisc(b)
+                 and self.clear(b, org[i], owner)),
+            (led, lambda b, i: self.free(b) and not self.crossed(b) and self.clear(b, org[i], owner)),
+            (direct, lambda b, i: self.free(b) and near[i]),
+            (direct, lambda b, i: self.free(b) and not self.crossed(b)),
+            (direct, lambda b, i: self.free(b)),
+        ]
+        i = None
+        for pool, good in tiers:
+            i = next((i for i in pool if good(bs[i], i)), None)
+            if i is not None: break
         if i is None:
-            i = next((i for i in ok if self.free(bs[i]) and not self.crossed(bs[i])), None)
-        if i is None:
-            i = next((i for i in ok if self.free(bs[i])), None)
-        if i is None:
-            i = min(ok, key=lambda k: (ovl(bs[k]), self.crossed(bs[k])))
+            i = min(direct or ok, key=lambda k: (ovl(bs[k]), self.crossed(bs[k])))
+        if i >= n0:
+            x0, y0 = self.lead_end(bs[i], org[i])
+            lx, ly = org[i]
+            self.g.append(f'<line x1="{round(lx,1)}" y1="{round(ly,1)}" x2="{round(x0,1)}" y2="{round(y0,1)}" '
+                          f'stroke="{fill}" stroke-width="0.7"/>')
+            self.avoid(lx, ly, x0, y0)
+            self.leaders.append((lx, ly, x0, y0))
         self.text(cands[i][0], cands[i][1], txt, size, fill, cands[i][2], style)
+
+    def touching(self, b, owner, filled_only=False, gap=2.5):
+        """Parts other than the owner (and those on its arbor) that box b touches."""
+        return [q for q in self.parts if math.hypot(q[0] - owner[0], q[1] - owner[1]) > 1
+                and (q[3] or not filled_only) and self.ring_dist(b, q) < gap]
+
+    @staticmethod
+    def _cross(a, b, c, d):
+        def o(p, q, r): return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+
+    @staticmethod
+    def lead_end(b, p, gap=2.0):
+        """End of a leader line from p, stopping gap px short of box b."""
+        qx, qy = min(max(p[0], b[0]), b[2]), min(max(p[1], b[1]), b[3])
+        L = math.hypot(qx - p[0], qy - p[1]) or 1.0
+        return qx - (qx - p[0]) * gap / L, qy - (qy - p[1]) * gap / L
+
+    def clear(self, b, p, owner):
+        """The leader from p to box b crosses no other label and no filled part (an outline it
+        crosses on the way is fine: the line plainly runs on to the label)."""
+        x0, y0 = self.lead_end(b, p)
+        steps = max(2, int(math.hypot(x0 - p[0], y0 - p[1]) / 2))
+        pts = [(p[0] + (x0 - p[0]) * i / steps, p[1] + (y0 - p[1]) * i / steps) for i in range(1, steps + 1)]
+        if any(o[0] - 1 <= x <= o[2] + 1 and o[1] - 1 <= y <= o[3] + 1 for o in self.boxes for x, y in pts):
+            return False
+        if any(self._cross(p, (x0, y0), l[:2], l[2:]) for l in self.leaders):
+            return False                         # nor another leader
+        # an outline crossed on the way would make the leader point at that part
+        for q in self.parts:
+            if q is owner or not q[3] or math.hypot(q[0] - owner[0], q[1] - owner[1]) < 1: continue
+            if self.beneath(q, owner):
+                continue                         # the owner lies on this part: the leader must cross it
+            if min(self.ring_dist((x, y, x, y), q) for x, y in pts) < 1.0:
+                return False
+        return True
 
     def svg(self, W, H, title=""):
         head = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
@@ -319,15 +472,23 @@ def plan(B):
         base = math.degrees(math.atan2(xy[1], xy[0])) if math.hypot(*xy) > 3 else 55   # nejdřív ven od středu stroje
         # also outside a larger filled disc on the same arbor (ratchet on a barrel), so that
         # the label need not straddle its edge
-        outer = [r for x, y, r, _, _ in sh.discs if math.hypot(x - c[0], y - c[1]) < 1 and r > rpx]
+        coax = [d for d in sh.discs if math.hypot(d[0] - c[0], d[1] - c[1]) < 1]
+        outer = [d[2] for d in coax if d[2] > rpx]
+        filled = any(abs(d[2] - rpx) < 0.5 for d in coax)
+        offs = (0, 32, -32, 64, -64, 100, -100, 140, -140, 180)
+        def spot(rad_, ang):
+            a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+            anc = "start" if ca > 0.3 else ("end" if ca < -0.3 else "middle")
+            return (c[0] + rad_ * ca, c[1] - rad_ * sa + (size * 0.35 if abs(sa) < 0.5 else
+                                                          (0 if sa > 0 else size * 0.75)), anc)
         for rr_ in [rpx] + ([max(outer)] if outer else []):
-            for off in (0, 32, -32, 64, -64, 100, -100, 140, -140, 180):
-                ang = base + off
-                a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
-                anc = "start" if ca > 0.3 else ("end" if ca < -0.3 else "middle")
-                cands.append((c[0] + (rr_ + 5) * ca, c[1] - (rr_ + 5) * sa + (size * 0.35 if abs(sa) < 0.5 else
-                                                                             (0 if sa > 0 else size * 0.75)), anc))
-        sh.put(cands, txt, size, fill, style)
+            for off in offs:
+                cands.append(spot(rr_ + 5, base + off))
+        leads = [spot(rpx + gap, base + off) for gap in (18, 32, 50, 75)          # with a leader line
+                 for off in range(0, 360, 20)]
+        own = next((q for q in sh.parts if math.hypot(q[0] - c[0], q[1] - c[1]) < 1 and abs(q[2] - rpx) < 0.5),
+                   (c[0], c[1], rpx, filled, None))
+        sh.put(cands, txt, size, fill, style, owner=own, leads=leads)
 
     labels = []                                  # popisky až po kresbě (kvůli pořadí a kolizím)
     drawn_r = defaultdict(list)                  # souosé kružnice téhož poloměru → jeden společný popisek
@@ -378,6 +539,7 @@ def plan(B):
                 labels.append((lv, ctr, half * k, T("korunové kolo", "crown wheel") + f" {z}", clr, 10))
             elif z:
                 labels.append((lv, ctr, half * k, str(z), clr, 10))
+            sh.area(*P2(lv, ctr), half * k, clr, 0.18 if p.get("typ") == "pastorek" else 0.05, pts)
             continue
         c = P2(lv, pos(e)); rr = rdraw(e) * k
         cxs, cys = round(c[0], 1), round(c[1], 1)
@@ -393,6 +555,7 @@ def plan(B):
                 sh.area(c[0], c[1], rr, clr, 0.18)
             else:
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" stroke-width="1.5"/>')
+                sh.part(c[0], c[1], rr)
                 if p.get("ozubeni") == "pricne":  # příčné kolo: zuby na čele → dvojitá kružnice
                     A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr-3,1)}" fill="none" stroke="{clr}" '
                       f'stroke-width="0.7" stroke-dasharray="2 2"/>')
@@ -405,18 +568,21 @@ def plan(B):
                 pts.append(f"L{round(c[0]+rr*math.cos(a0),1)},{round(c[1]-rr*math.sin(a0),1)} "
                            f"L{round(c[0]+(rr-3.2)*math.cos(a1),1)},{round(c[1]-(rr-3.2)*math.sin(a1),1)}")
             A('<path d="M' + " ".join(pts)[1:] + f' z" fill="none" stroke="{clr}" stroke-width="1.1"/>')
+            sh.part(c[0], c[1], rr)
             nm = T("rohatka", "ratchet") if p.get("typ") == "rohatka" else T("pilové zuby", "saw teeth")
             unc = f" ±{p['zuby_nejistota']}" if p.get("zuby_nejistota") else ""
             labels.append((lv, pos(e), rr, f"{nm} {z}{unc}" if z else nm, clr, 9.5))
         elif kd == "star":
             m = int(z) if isinstance(z, int) else 12
             ri = rr * 0.5
-            pts = []
+            poly = []
             for i in range(m):
                 a0 = 2 * math.pi * i / m; a1 = a0 + math.pi / m
-                pts.append(f"{round(c[0]+rr*math.cos(a0),1)},{round(c[1]-rr*math.sin(a0),1)}")
-                pts.append(f"{round(c[0]+ri*math.cos(a1),1)},{round(c[1]-ri*math.sin(a1),1)}")
-            A(f'<path d="M{" L".join(pts)} z" fill="{clr}" fill-opacity="0.06" stroke="{clr}" stroke-width="1.2"/>')
+                poly.append((round(c[0] + rr * math.cos(a0), 1), round(c[1] - rr * math.sin(a0), 1)))
+                poly.append((round(c[0] + ri * math.cos(a1), 1), round(c[1] - ri * math.sin(a1), 1)))
+            A(f'<path d="M{" L".join(f"{x},{y}" for x, y in poly)} z" fill="{clr}" fill-opacity="0.06" '
+              f'stroke="{clr}" stroke-width="1.2"/>')
+            sh.area(c[0], c[1], rr, clr, 0.06, poly)
             labels.append((lv, pos(e), rr, T("hvězdice", "star wheel") + f" {z}", clr, 9.5))
         elif kd == "pins":
             m = int(z) if isinstance(z, int) else 1
@@ -424,6 +590,7 @@ def plan(B):
             if m > 1:
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" '
                   f'stroke-width="0.6" stroke-dasharray="1 3"/>')
+            sh.part(c[0], c[1], rr)
             spot = pin_spot(e)
             a_t = spot[1] if spot else math.pi / 2
             for i in range(m):
@@ -456,6 +623,7 @@ def plan(B):
               f'stroke-width="1.2" transform="rotate(45 {cxs} {cys})"/>')
         elif kd == "verge":
             A(f'<circle cx="{cxs}" cy="{cys}" r="3.2" fill="{PAPER}" stroke="{clr}" stroke-width="1.6"/>')
+            sh.part(c[0], c[1], 3.2)
             labels.append((lv, pos(e), 4, T("vřeteno", "verge"), clr, 9.5))
         elif kd == "foliot":
             ln = ((nums(p.get("delka")) or [None])[0] or (plate * 0.42 if plate else 60.0)) / 2 * k
@@ -507,6 +675,7 @@ def plan(B):
         elif kd == "bell":
             A(f'<path d="M{round(c[0]-11,1)},{round(c[1]+8,1)} q0,-19 11,-19 q11,0 11,19 z" fill="none" stroke="{INK}" stroke-width="1.5"/>')
             A(f'<line x1="{round(c[0]-14,1)}" y1="{round(c[1]+8,1)}" x2="{round(c[0]+14,1)}" y2="{round(c[1]+8,1)}" stroke="{INK}" stroke-width="1.2"/>')
+            sh.part(c[0], c[1] - 1, 13, True)
             labels.append((lv, pos(e), 16, T("zvon", "bell") if p.get("typ") == "zvon" else T("cimbál", "bell"), INK, 9.5))
             anchor[e] = (c, c)
 
@@ -589,7 +758,12 @@ def plan(B):
                 A(f'<circle cx="{round(c[0],1)}" cy="{round(c[1],1)}" r="5.5" fill="none" stroke="{INK}" stroke-width="0.9"/>')
 
     # --- popisky (počty zubů, názvy zvláštních prvků) ---
-    for lv, xy, rpx, txt, clr, size in sorted(labels, key=lambda t: t[2]):
+    # smallest parts first, so that they get the spots next to them; parts seen edge-on (a crown
+    # wheel on an arbor parallel to the plates) go before them all, being boxed in by their
+    # neighbours on most sides
+    edge = {id(t) for t in labels if t[1] in side.values() or any(t[1] == pos(e) for e in items
+                                                                  if par(h_of.get(e, {})))}
+    for lv, xy, rpx, txt, clr, size in sorted(labels, key=lambda t: (id(t) not in edge, t[2])):
         if isinstance(txt, tuple):               # kolo: počet zubů (souosá kola téhož průměru společně)
             zz = [str(z) for z, _ in drawn_r[txt] if z is not None]
             if not zz: continue
