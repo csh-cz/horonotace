@@ -40,7 +40,7 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Řízený slovník `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) pro validaci |
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570) |
-| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace pandocem) |
+| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace a článku pandocem) |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů; [render/styly/](render/styly/) ukázky stylů tisk, tisk-barva a prezentace |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 

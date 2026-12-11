@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Build the Word copies of the specification from the Markdown sources.
+"""Build the Word copies of the specification and the article from the Markdown sources.
 
-    python3 tools/spec_docx.py            # spec/specifikace.docx + spec/specification.en.docx
+    python3 tools/spec_docx.py            # spec/specifikace.docx, spec/specification.en.docx,
+                                          # docs/clanek/horonotace-zpravodaj.docx
 
 Needs pandoc and rsvg-convert.  The figures (SVG renders) become PNG 1700 px wide, links to
 files in the repository become plain text (the Word copy travels on its own), the language
-switcher line is dropped and a table of contents (levels 1–2) is added.
+switcher line is dropped and the specification gets a table of contents (levels 1–2).
+The article keeps its own heading as the title and has no table of contents.
 """
 import os, re, shutil, subprocess, sys, tempfile
 
@@ -13,6 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = [
     ("spec/specifikace.md", "spec/specifikace.docx", "Horonotace — specifikace v0.1", "Obsah"),
     ("spec/specification.en.md", "spec/specification.en.docx", "Horonotace — Specification v0.1", "Contents"),
+    ("docs/clanek/horonotace-zpravodaj.md", "docs/clanek/horonotace-zpravodaj.docx", None, None),
 ]
 WIDTH = 1700
 
@@ -33,9 +36,12 @@ def build(src, out, title, toc_title):
         # links to repository files → their text (absolute http(s) links stay)
         md = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:|mailto:)[^)]+\)", r"\1", md)
         open(os.path.join(tmp, "spec.md"), "w", encoding="utf-8").write(md)
-        subprocess.run(["pandoc", "spec.md", "-s", "--toc", "--toc-depth=2",
-                        "-M", f"title={title}", "-M", f"toc-title={toc_title}",
-                        "-o", "spec.docx"], cwd=tmp, check=True)
+        args = ["pandoc", "spec.md", "-s"]
+        if title:
+            args += ["-M", f"title={title}"]
+        if toc_title:
+            args += ["--toc", "--toc-depth=2", "-M", f"toc-title={toc_title}"]
+        subprocess.run(args + ["-o", "spec.docx"], cwd=tmp, check=True)
         shutil.copyfile(os.path.join(tmp, "spec.docx"), os.path.join(ROOT, out))
     print("→", out)
 

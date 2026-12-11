@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Článek pro Zpravodaj** — [docs/clanek/horonotace-zpravodaj.md](docs/clanek/horonotace-zpravodaj.md)
+  a jeho Word verze: představení notace, vrstvy A–E, lineární zápis, zkouška na hodinách
+  Jakuba Čecha (1525) a otázky k připomínkám. Word vyrábí `tools/spec_docx.py`.
 - **Styly vykreslení** — přepínač `--styl=web|tisk|prezentace` u vrstev C, D, E a listu
   symbolů; vzhled (písmo, velikosti, tloušťky čar, měřítko značek, barvy, vynechané popisky)
   určuje sdílený modul `tools/styly.py`. `web` je dosavadní vzhled (rendery bajtově shodné),
