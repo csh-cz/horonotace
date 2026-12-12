@@ -6,6 +6,9 @@
 >
 > Značení: **[ověřeno]** = přečteno v originále (sken *Philosophical Transactions*,
 > archive.org); **[sekundárně]** = převzato z citované sekundární literatury nebo katalogu.
+>
+> Obrázky v [img/babbage-1826/](img/babbage-1826/) jsou výřezy ze skenu článku
+> (Internet Archive, `philtrans09445034`). Rytiny z roku 1826 jsou volné dílo.
 
 ## Pramen a souvislosti
 
@@ -25,6 +28,15 @@ Jako příklady zvolil **obyčejné osmidenní hodiny** („the common eight day
 jejich stavbu každý zná, a **hydraulický beran**, protože se na něj metoda zdála těžko
 použitelná. Hodinám patří tabule VII a VIII (výkresy) a IX (notace), beranu tabule X.
 **[ověřeno]**
+
+![Babbage 1826, tabule VII: osmidenní hodiny s bitím, pohled na stroj](img/babbage-1826/tab07-hodiny.jpg)
+
+*Tabule VII: osmidenní hodiny, pohled na stroj. Dole dva perovníky s vykreslenými pery,
+nad nimi šneky a kola; písmena odpovídají řádku „Signs“ v notaci.*
+
+![Babbage 1826, tabule VIII: osmidenní hodiny, pohled na desku s bicím ústrojím](img/babbage-1826/tab08-hodiny.jpg)
+
+*Tabule VIII: tytéž hodiny v perspektivě, pohled na přední desku s pákami bicího ústrojí.*
 
 ## Stavba zápisu
 
@@ -64,6 +76,10 @@ rozestupy jako indikační čáry a posouvat ho po stránce dolů. **[ověřeno]
 
 Šipku zvolil proto, že se ve strojních výkresech běžně kreslí pro směr pohybu. Druh
 spojení rozlišuje drobnou úpravou šipky. **[ověřeno, s. 254]**
+
+![Babbage 1826, s. 254: pět způsobů přenosu pohybu a jejich šipky](img/babbage-1826/s254-sipky.png)
+
+*Strana 254 originálu: pět způsobů přenosu pohybu a jejich šipky.*
 
 | Spojení podle Babbage | Znak | Protějšek v horonotaci |
 |---|---|---|
@@ -115,6 +131,18 @@ minutová, vteřinová), *Striking part* (bicí část) a *Repeating part* (opak
 Jicí část začíná sloupci *Gravity* (tíže), *Pendulum* (kyvadlo), *Crutch* (vidlice kyvadla)
 a *Pallet a*, *Pallet b* (palety). Pohon je pero v perovníku přes šnek (*Fusee*). **[ověřeno]**
 
+![Babbage 1826, tabule IX, levá horní čtvrtina: notace osmidenních hodin, jicí část a ručky](img/babbage-1826/tab09-notace-a.png)
+
+*Tabule IX, levá horní čtvrtina. Shora: názvy částí, písmena z výkresů (Signs), počty zubů,
+lineární, úhlová a srovnávací rychlost, původ pohybu (šipky), seřízení (čísla
+v kroužcích) a cyklus. Čas běží dolů od 3 h 59 min 48 s přes čtvrtou hodinu; vlnovky vlevo jsou
+kyvadlo a vidlice.*
+
+![Babbage 1826, tabule IX, pravá horní čtvrtina: bicí a opakovací část](img/babbage-1826/tab09-notace-b.png)
+
+*Tabule IX, pravá horní čtvrtina: bicí a opakovací část až po posůvku (Gathering pallet).
+Dolní polovina tabule pokračuje cyklem dál.*
+
 **Počty zubů a úhlové rychlosti jicí části**, jak je uvádí tabulka (jednotkou je jedna
 otáčka kola, které Babbage nazývá *escapement or 3rd wheel*, tedy jedna minuta):
 **[ověřeno, tabule IX]**
@@ -159,6 +187,11 @@ podél vodorovné čáry daného času. Zpětné dohledání pohonu ukazuje na m
 minutová ručka ← pevně → minutová trubka (*cannon pinion*) ← třením → centrální kolo
 ← pevně → jeho pastorek ← záběrem → hlavní kolo ← rohatkou → šnek ← perovník, „počátek
 všech pohybů“. **[ověřeno]**
+
+![Babbage 1826, tabule X: hydraulický beran a jeho notace](img/babbage-1826/tab10-beran.jpg)
+
+*Tabule X: druhý příklad, hydraulický beran. Notace je pod řezem; přívodní voda má dvě
+indikační čáry (A, A), protože během cyklu teče třemi cestami.*
 
 ## Pozdější vývoj a ohlas
 

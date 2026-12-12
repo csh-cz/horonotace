@@ -6,4 +6,9 @@ Licence:
   - Dokumentace, příklady, generovaná schémata
     (docs/, spec/, examples/, render/, README) ... CC-BY-4.0
 
+Cizí díla:
+  - docs/img/babbage-1826/ — výřezy z článku Ch. Babbage, Philosophical
+    Transactions 116 (1826), sken Internet Archive; volné dílo
+    (LicenseRef-Public-Domain).
+
 Plné texty v LICENSES/. Repozitář je REUSE 3.0 kompatibilní (viz REUSE.toml).

@@ -11,3 +11,9 @@ path = ["docs/**", "spec/**", "examples/**", "render/**", "README.md", "README.e
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 David Knespl / Český spolek horologický"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["docs/img/babbage-1826/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "1826 Charles Babbage, Philosophical Transactions of the Royal Society of London 116 (scan: Internet Archive, philtrans09445034)"
+SPDX-License-Identifier = "LicenseRef-Public-Domain"
