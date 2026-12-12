@@ -291,7 +291,7 @@ faze: K59^2->In:faze-mesice
 **Staroměstský orloj** – `praga-orloj.yaml`
 
 ```
-[klecovy-ram] J: Zv>>K.jdouci, Kr:foliotovy, Li, &J(~!&B)!^1;
+[klecovy-ram] J: Zv>>K.jdouci, Kr:vretenovy, Li, &J(~!&B)!^1;
 B: Zv>>&B, Ci, Kd, Za:pocitadlo, In:automat;
 astrolab: 24(/365.ekliptika{hvězdný den (≈ 23 h 56 min)}@1->In:zverokruh=zvěrokruh)(/366.slunce{24 h (sluneční den)}@1->Ru=Slunce)/379.mesic{hvězdný měsíc}@1(/^2)->Ru=Měsíc;
 faze: K57.venec^2->In:faze-mesice="fáze Měsíce";

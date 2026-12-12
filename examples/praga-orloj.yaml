@@ -40,8 +40,8 @@ stroj:
     # --- pohon a jdoucí soukolí ---
     - { id: zavazi, typ: zavazi, ustroji: pohon }
     - { id: going, typ: kolo, role: jdouci, ustroji: jdouci, pozn: "přesné počty zubů jdoucího soukolí literatura neuvádí (proto bez 'zuby')" }
-    # původně foliotový krok; 1865 nahrazen chronometrovým impulzem á 1 min
-    - { id: krok-orloj, typ: krok, druh: foliotovy, ustroji: krok, pozn: "původně lihýř/foliot; 1865 chronometrová regulace, uvolnění á 1 min" }
+    # původně vřetenový krok s lihýřem; 1865 nahrazen chronometrovým impulzem á 1 min
+    - { id: krok-orloj, typ: krok, druh: vretenovy, ustroji: krok, pozn: "původně lihýř/foliot; 1865 chronometrová regulace, uvolnění á 1 min" }
     - { id: lihyr, typ: lihyr, ustroji: oscilator, pozn: "původní regulátor; po 1865 chronometr" }
 
     # --- ASTROLÁB: společný pastorek 24 z → tři souosá kola na soustředných trubkách ---
