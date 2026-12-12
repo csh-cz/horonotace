@@ -1,0 +1,97 @@
+# Babbage 1826, osmidenní hodiny s bitím: jicí část (Time part), převod ručiček
+# (Motion) a ručky (Reading off part) přepsané z hlavičky tabule IX.
+# Pramen: Ch. Babbage, On a Method of Expressing by Signs the Action of Machinery,
+# Phil. Trans. 116 (1826), 250–265, tab. IX; text s. 255–256 a 263–264.
+# Počty zubů a úhlové rychlosti jsou Babbageovy; poloha, průměry a druh kotvy
+# v pramenu nejsou. Bicí část je jen naznačená hranicí (kolík a stupnice).
+# Rozbor: docs/babbage-1826.md, oddíl „Zkouška: jicí část v horonotaci“.
+# yaml-language-server: $schema=../schema/horonotace.schema.json
+
+horonotace: "0.1"
+
+hlavicka:
+  nazev: "Babbage 1826: osmidenní hodiny (jicí část)"
+  typ: stolni
+  datace: "1826 (pramen)"
+  pozn: "Přepis notace z tabule IX. Babbage vede stroj jako příklad notace; o kterou skutečnou stolní nebo podlahovou hodinu jde, neuvádí."
+
+stroj:
+  konstrukce: { typ: desky, pozn: "deskový rám podle rytiny na tabuli VII" }
+
+  ustroji:
+    - { id: pohon, typ: pohon, nazev: "Pohon (péro, šnek)" }
+    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jicí soukolí (Movement)" }
+    - { id: krok, typ: krok, nazev: "Krok" }
+    - { id: oscilator, typ: oscilator, nazev: "Kyvadlo" }
+    - { id: ukazovaci, typ: ukazovaci, nazev: "Převod ručiček a ručky (Motion, Reading off part)" }
+    - { id: bici, typ: soukoli-bici, nazev: "Bicí část (Striking part), zde jen hranice" }
+
+  prvky:
+    # Pohon: Barrel for main Spring, Fusee
+    - { id: pero, typ: pero, ustroji: pohon }
+    - { id: perovnik, typ: perovnik, ustroji: pohon, pozn: "Barrel for main Spring" }
+    - { id: retizek, typ: retizek-snekovy, ustroji: pohon, pozn: "v tabulce jako sloupec není; spojení perovníku se šnekem" }
+    - { id: snek, typ: snek, ustroji: pohon, pozn: "Fusee, 1/720 ot./min" }
+    # Jicí soukolí (Movement)
+    - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 96, pozn: "Great Wheel, 1/720 ot./min = 1 ot./12 h" }
+    - { id: p-stredni, typ: pastorek, ustroji: jdouci, zuby: 8, pozn: "Pinion on hour Wheel" }
+    - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 64, pozn: "G, Centre or hour Wheel, 1/60 ot./min" }
+    - { id: p-druhe, typ: pastorek, ustroji: jdouci, zuby: 8, pozn: "Pinion on d°" }
+    - { id: druhe-kolo, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 60, pozn: "H, 2nd Wheel, 2/15 ot./min" }
+    - { id: p-krokove, typ: pastorek, ustroji: jdouci, zuby: 8, pozn: "Pinion on ditto" }
+    # Krok
+    - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 60, pozn: "I, Escapement or 3rd Wheel, 1 ot./min; i rytina na tab. VII ukazuje asi 60 zubů" }
+    - { id: krok-typ, typ: krok, druh: kotvovy, ustroji: krok, pozn: "druh kotvy (vratná, klidová) Babbage neuvádí" }
+    - { id: paleta-a, typ: paleta, ustroji: krok, pozn: "Pallet a" }
+    - { id: paleta-b, typ: paleta, ustroji: krok, pozn: "Pallet b" }
+    # Oscilátor
+    - { id: kyvadlo, typ: kyvadlo, ustroji: oscilator, perioda: "2 s", pozn: "seřízení č. 2: délku kyvadla nastavit tak, aby kyv trval sekundu. Vidlici (Crutch) a tíži (Gravity) horonotace jako prvky nemá; vidlice je zde část hřídele kotvy." }
+    # Převod ručiček (Motion)
+    - { id: minutova-trubka, typ: kolo, ulozeni: treci, ustroji: ukazovaci, zuby: 40, pozn: "g, Cannon pinion: 40 zubů, na hřídeli středního kola drží třením" }
+    - { id: kolo-hlaseni, typ: kolo, ustroji: ukazovaci, zuby: 40, pozn: "Pinion of report (v moderní terminologii minutové kolo převodu)" }
+    - { id: p-hlaseni, typ: pastorek, ustroji: ukazovaci, zuby: 6, pozn: "Small pinion on d°" }
+    - { id: hodinove-kolo, typ: kolo, role: hodinove, ustroji: ukazovaci, zuby: 72, pozn: "i, 12 hour Wheel" }
+    # Ručky (Reading off part)
+    - { id: rucka-h, typ: rucka, ukazuje: "hodiny", ulozeni: treci, ustroji: ukazovaci, pozn: "Hour hand; seřízení č. 3 a 5" }
+    - { id: rucka-m, typ: rucka, ukazuje: "minuty", ustroji: ukazovaci, pozn: "Minute hand; seřízení č. 3 a 5" }
+    - { id: rucka-s, typ: rucka, ukazuje: "sekundy", ulozeni: treci, ustroji: ukazovaci, pozn: "Seconds hand na hřídeli krokového kola; seřízení č. 4" }
+    # Hranice k bicí části
+    - { id: stupnice, typ: stupnice, ustroji: bici, pozn: "Snail on 12 hour Wheel; seřízení č. 3 (bije tolik, kolik ukazuje hodinová ručka)" }
+
+  hridele:
+    # Šnek a hlavní kolo mají společnou osu; spojuje je rohatka se západkou.
+    - { id: h-perovnik, nese: [perovnik, pero] }
+    - { id: h-snek, osa: o-hlavni, nese: [snek], perioda: "12 h" }
+    - { id: h-hlavni, osa: o-hlavni, nese: [hlavni-kolo], perioda: "12 h" }
+    # Střed: hřídel středního kola a na ní minutová trubka; na trubce volně hodinové kolo.
+    - { id: h-stredni, osa: stred, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
+    - { id: h-trubka, osa: stred, nese: [minutova-trubka], perioda: "1 h" }
+    - { id: h-hodinove, osa: stred, nese: [hodinove-kolo, stupnice], perioda: "12 h" }
+    - { id: h-druhe, nese: [p-druhe, druhe-kolo], perioda: "7 min 30 s" }
+    - { id: h-krokove, nese: [p-krokove, krokove-kolo], perioda: "1 min" }
+    - { id: h-kotva, nese: [paleta-a, paleta-b], pozn: "hřídel kotvy s vidlicí (Crutch)" }
+    - { id: h-hlaseni, nese: [kolo-hlaseni, p-hlaseni], perioda: "1 h", pozn: "nese kolík (Pin on Pinion of report), který jednou za hodinu zvedne vypouštěcí páku bití" }
+
+  vazby:
+    # pohon (Babbage: šipky v řádku Origin of motion)
+    - { typ: pohon, z: pero, do: perovnik }
+    - { typ: pohon, z: perovnik, do: snek, pres: retizek }
+    - { typ: spojka, druh: rohatka, z: snek, do: hlavni-kolo, pozn: "Babbageova šipka s rohatkovým zubem" }
+    # jicí soukolí: Babbage = trvalé záběry (šipka s příčkou)
+    - { typ: zaber, z: hlavni-kolo, do: p-stredni }      # 96/8 = 12
+    - { typ: zaber, z: stredni-kolo, do: p-druhe }       # 64/8 = 8
+    - { typ: zaber, z: druhe-kolo, do: p-krokove }       # 60/8 = 7,5
+    - { typ: tok, z: pohon, do: jdouci }
+    - { typ: tok, z: jdouci, do: krok }
+    - { typ: tok, z: krok, do: oscilator }
+    # převod ručiček: minutová trubka drží na střední hřídeli třením
+    # (Babbageova přerušovaná šipka; v horonotaci `ulozeni: treci`)
+    - { typ: spojka, druh: treci, z: stredni-kolo, do: minutova-trubka }
+    - { typ: zaber, z: minutova-trubka, do: kolo-hlaseni }   # 40/40 = 1
+    - { typ: zaber, z: p-hlaseni, do: hodinove-kolo }        # 6/72 = 1/12
+    - { typ: pohani, z: minutova-trubka, do: rucka-m }
+    - { typ: pohani, z: hodinove-kolo, do: rucka-h }
+    - { typ: pohani, z: krokove-kolo, do: rucka-s }
+    # hranice k bicí části
+    - { typ: spousteni, z: kolo-hlaseni, do: bici, pozn: "kolík jednou za hodinu zvedne vypouštěcí páku (Arbor of warning piece)" }
+    - { typ: tok, z: jdouci, do: ukazovaci }

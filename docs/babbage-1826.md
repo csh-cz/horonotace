@@ -161,6 +161,19 @@ otáčka kola, které Babbage nazývá *escapement or 3rd wheel*, tedy jedna min
 1/720 (jednou za 12 hodin). Soukolí ručiček: 40/40 × 72/6 = 12. (Kontrolní výpočet je
 náš.)
 
+**Krokové kolo neodpovídá vteřinovému kyvadlu.** Kolo *escapement or 3rd wheel* je
+skutečně krokové kolo: Babbage bere jeho otáčku výslovně jako jednotku úhlové rychlosti
+(„one revolution of the scapement wheel, or one minute of time“), nese vteřinovou ručku
+a na tabuli VII (písmeno *I*) má pilové zuby a nad sebou kotvu. Rytina ukazuje zhruba
+60 zubů (náš odhad z periody zubů na skenu), tedy totéž co tabulka. **[ověřeno]**
+Jiné krokové kolo v hodinách není. Kotva propustí jeden zub krokového kola za dva kyvy,
+takže 60 zubů při jedné otáčce za minutu dává 120 kyvů za minutu, tedy půlvteřinové
+kyvadlo (kyv 0,5 s, délka asi 25 cm). Seřízení č. 2 přitom žádá kyvadlo, které „beat
+seconds“, a cyklus ukazuje jicí soukolí, které se pohne jednou za vteřinu. Vteřinové
+kyvadlo by potřebovalo krokové kolo s 30 zuby. Tabulka si tu sama odporuje; buď je počet
+zubů zaokrouhlený na počet vteřin za otáčku, nebo jde o ideální příklad, ne o změřené
+hodiny. (Výpočet a závěr jsou naše.)
+
 **Bicí část.** Aby šlo rychlosti bicí a jicí části srovnávat, Babbage předpokládá, že se
 šnek bicí části otočí jednou za minutu. Srovnávací rychlost vysvětluje na bití: hodiny
 odbijí za dvanáct hodin, tedy za jednu otáčku hodinové ručky, 78 úderů; kolíčkové kolo
@@ -195,19 +208,42 @@ indikační čáry (A, A), protože během cyklu teče třemi cestami.*
 
 ## Pozdější vývoj a ohlas
 
-- **Laws of Mechanical Notation (1851).** Na světové výstavě v Londýně 1851 Babbage
-  rozdával krátký tisk s 20 „zákony mechanické notace“ a žádal o připomínky. Vyšel znovu
-  v knize *Babbage's Calculating Engines* (ed. H. P. Babbage, 1889, s. 242–245).
-  **[sekundárně: Dutz – Schlimm 2021]**
+- **Laws of Mechanical Notation (1851).** Tisk *Laws of Mechanical Notation (for
+  consideration)*, datovaný červencem 1851, má čtyři strany. Obsahuje jen první kapitolu
+  *On lettering drawings* s pravidly 1–20 o označování výkresů písmeny. Šipky ani cyklus
+  v něm nejsou. **[ověřeno, originál]**
+  - Rám a nehybné části mají stojatá písmena, pohyblivé části skloněná, pracovní body
+    (místa, kde část působí na jinou nebo kde na ni jiná působí) malá písmena.
+  - Používají se tři abecedy (etruská, latinská, psací).
+  - Výkres se označuje od hřídelí a části na téže hřídeli dostávají písmena téže abecedy
+    v pořadí od nejnižší.
+  - Pravidlo 13 zavádí pro trvalé spojení nebo trvalý záběr krátkou příčnou čárku v místě
+    styku, stejnou příčku jako u šipek z roku 1826.
+  - Indexy u písmen označují totožnost dílů jednoho kusu, jejich pořadí po výšce a po
+    obvodu a novou abecedu.
+
+  Na konci tisku Babbage žádá o připomínky poštou na svou londýnskou adresu.
+  Digitalizovaný exemplář pochází z knihovny Accademia delle Scienze di Torino.
+  Přetisk v knize *Babbage's Calculating Engines* (ed. H. P. Babbage, 1889, s. 242–245)
+  jsme s tiskem nesrovnávali.
 - **Notace počítacích strojů.** Babbage notaci dál rozvíjel na analytickém stroji
   a diferenčním stroji č. 2. Babbage Papers ve Science Museum obsahují mimo jiné 39 listů
   pracovních notací diferenčního stroje č. 2 (z větší části asi 1848–1849, série BAB/J),
   devět velkých čistých listů 112 × 73 cm (série BAB/H, nedigitalizováno) a listy
   „Analysis of the trains with reference to cycles and verticals“ (1845).
   **[sekundárně: katalog Science Museum Group]**
-- **Passages from the Life of a Philosopher (1864)** se k notaci vrací; Babbage tam
-  navrhuje, aby se zákony notace zabývaly vědecké akademie a mezinárodní kongres.
-  **[sekundárně: Dutz – Schlimm 2021]**
+- **Passages from the Life of a Philosopher (1864)**, kapitola IX *Of the Mechanical
+  Notation*. Babbage tu notaci dělí na tři části **[ověřeno, originál]**:
+  1. tvar a polohu částí ukazují výkresy s písmeny podle pravidel;
+  2. čas a trvání každého pohybu ukazují *Notations of Periods*, tedy cyklus;
+  3. spojení každé pohyblivé části s ostatními ukazuje diagram *trains*, podle kterého
+     lze pohyb sledovat až k hnací síle nebo k výsledku, tedy původ pohybu.
+
+  Notace podle něj dovoluje dokázat, že daný stroj může či nemůže existovat a že splní
+  svůj účel. Píše také, že se dá použít na popis bitvy na moři i na souši a funkcí
+  živého organismu. Konec předchozí kapitoly navrhuje, aby se zákony notace zabývaly
+  vědecké akademie a mezinárodní kongres. V kapitole o analytickém stroji Babbage píše,
+  že bez notace by složité vztahy mezi částmi stroje nezvládl.
 - **Ohlas.** Notace se neujala. Ceccarelli a Krylov (2026) ji hodnotí jako příliš složitou
   a brzy zapomenutou. **[ověřeno, viz rešerše]**
 
@@ -217,10 +253,10 @@ indikační čáry (A, A), protože během cyklu teče třemi cestami.*
 |---|---|
 | seznam částí seskupený podle funkce (jicí, ručky, bicí, opakovací) | prvky s `ustroji`; vrstva C skládá ústrojí do bloků |
 | odkaz na písmena ve výkresech | `id` prvku; vazba na fotografie a výkresy jen přes `pozn` a zdroje |
-| počet zubů, kolíků, sektorů | `zuby`, `koliky`, případně `zuby_nejistota` |
-| úhlová rychlost | dopočitatelná z modelu (převody, periody); samostatný výpočetní nástroj zatím chybí |
+| počet zubů, kolíků, sektorů | `zuby` (u kolíčkového kola `ozubeni: koliky`), případně `zuby_nejistota` |
+| úhlová rychlost | `perioda` hřídele (převrácená hodnota); z převodů ji nástroje zatím nedopočítávají |
 | srovnávací úhlová rychlost (započítává klid) | nemá protějšek; u bicí části by šla odvodit z počtu úderů za cyklus |
-| pět druhů šipek pro původ pohybu | vazby `zaber`, `spojka` (`pevna`, `treci`, `rohatka`), `spousteni`; navíc `blokovani` |
+| pět druhů šipek pro původ pohybu | vazby `zaber`, `spojka` (`pevna`, `treci`, `rohatka`), `spousteni`; navíc `blokuje` |
 | seřízení, jejich druh a pořadí | nemá protějšek |
 | cyklus: pohyb a klid každé části v čase | nemá protějšek; horonotace zapisuje stavbu, ne časový průběh |
 
@@ -231,13 +267,51 @@ navíc dvě věci, které horonotace nezná: **časový průběh cyklu** a **se�
 kandidát na budoucí rozšíření, zejména pro bicí soukolí, kde pořadí úkonů (vypouštění,
 varování, úder, posůvka) rozhoduje o správné funkci.
 
-Náměty k ověření:
+## Zkouška: jicí část v horonotaci
 
-- Přepsat jicí část Babbageových osmidenních hodin do modelu YAML a lineárního zápisu
-  podle tabule IX a ověřit, že horonotace pojme vše kromě cyklu a seřízení.
-- Prověřit, zda 60 zubů kola *escapement or 3rd wheel* odpovídá vteřinovému kyvadlu
-  (seřízení č. 2), nebo zda jde o třetí kolo a krokové kolo má Babbage jinde.
-- Přečíst *Laws of Mechanical Notation* (1851/1889) v originále.
+Jicí část, převod ručiček a ručky z tabule IX jsou přepsané do modelu
+[babbage-1826-hodiny.yaml](babbage-1826-hodiny.yaml). Model prochází schématem bez chyby
+a nástroj `tools/terse.py` z něj dává lineární zápis, který se převede zpět na tentýž
+zápis:
+
+```
+J: Pe->>Pv>>Sn{12 h}@1+96.hlavni{12 h}@1/8{1 h}@2-64.minutove(/8{7 min 30 s}
+   -60.mezitimni/8{1 min}-Kk60>Ru=sekundy)+40{1 h}@2(>Ru=minuty)/40{1 h}(!&B)
+   -6/72.hodinove{12 h}@2^1>Ru=hodiny, Rs, Kr:kotvovy, Pa-Pa, Ky{2 s}; B: St-^1
+```
+
+(Zápis je zalomený kvůli šířce stránky; ve skutečnosti je to jeden řádek.)
+
+| Babbage, tabule IX | Model | Výsledek |
+|---|---|---|
+| názvy částí, skupiny *Movement*, *Motion*, *Reading off part* | prvky s `ustroji` (`jdouci`, `krok`, `oscilator`, `ukazovaci`) | vejde se |
+| počty zubů 96, 64/8, 60/8, 60/8, 40/40, 6/72 | `zuby` u kol a pastorků | vejde se |
+| úhlové rychlosti 1, 2/15, 1/60, 1/720 | `perioda` hřídelí: 1 min, 7 min 30 s, 1 h, 12 h | vejde se, je to převrácená hodnota |
+| pevné spojení na hřídeli (šipka s příčkou) | prvky na jedné hřídeli (`nese`) | vejde se |
+| záběr kol (šipka s příčkou) | vazba `zaber` | vejde se |
+| tření: minutová trubka, hodinová a vteřinová ručka (přerušovaná šipka) | `spojka` s `druh: treci`, u ruček `ulozeni: treci` | vejde se |
+| rohatka mezi šnekem a hlavním kolem | `spojka` s `druh: rohatka` | vejde se |
+| perovník, šnek | `pero`, `perovnik`, `retizek-snekovy`, `snek`, vazba `pohon` | vejde se; řetízek Babbage jako sloupec nemá |
+| soustředné části ve středu (minutová trubka, hodinové kolo) | společná `osa` | vejde se |
+| kolík na kole převodu, který spouští bití (*Pin on Pinion of report*) | vazba `spousteni` k ústrojí `bici` | vejde se; kolík nemá vlastní prvek |
+| stupnice na hodinovém kole (*Snail*) | prvek `stupnice` na hřídeli hodinového kola | vejde se |
+| palety *a* a *b* | dva prvky `paleta` na hřídeli kotvy | vejde se |
+| tíže (*Gravity*) a vidlice (*Crutch*) jako samostatné části | žádný typ prvku | **chybí**; vidlice zůstává v poznámce u hřídele kotvy |
+| srovnávací rychlost, lineární rychlost | nic | chybí; lineární rychlost je u hodin prázdná |
+| cyklus a seřízení 1–6 | nic | chybí, jak se čekalo |
+| písmena z výkresů (*I*, *H*, *G*, *g*, *i*) | jen v `pozn` | částečně |
+
+Horonotace tedy pojme celou stavbu jicí části. Kromě cyklu a seřízení chybějí jen dva
+typy prvků, tíže a vidlice. Tíži jako zdroj síly kyvadla horonotace nepotřebuje, vidlice
+by se hodila jako prvek kroku, protože se na ní dělá seřízení č. 1 (uvedení do taktu).
+Lineární zápis podle očekávání ztrácí druh spojky a uložení ruček; ty zůstávají jen
+v modelu.
+
+Zkouška také ukázala rozpor mezi počtem zubů krokového kola a vteřinovým kyvadlem (viz
+výše). V modelu jsou obě hodnoty vedle sebe (`zuby: 60` a `perioda: "2 s"`), takže by ho
+zachytila kontrola počtu kmitů za hodinu, kterou specifikace uvádí mezi dopočitatelnými
+hodnotami (§ 11): 60 otáček za hodinu × 60 zubů × 2 = 7 200 kyvů za hodinu proti 3 600
+u vteřinového kyvadla. Nástroj, který by to hlídal, zatím chybí.
 
 ## Zdroje
 
@@ -245,9 +319,14 @@ Náměty k ověření:
   *Philosophical Transactions of the Royal Society of London* 116, 1826, s. 250–265,
   tab. VII–X. doi:10.1098/rstl.1826.0022. Sken:
   <https://archive.org/details/philtrans09445034> **[ověřeno]**
+- Babbage, C.: *Laws of Mechanical Notation (for consideration).* [Londýn], červenec
+  1851, 4 s. Exemplář Accademia delle Scienze di Torino:
+  <https://archive.org/details/TO01157442_TO0324_62167_000000> **[ověřeno]**
 - Babbage, C.: Laws of Mechanical Notation. In: Babbage, H. P. (ed.): *Babbage's
-  Calculating Engines.* Cambridge University Press, 1889, s. 242–245. **[sekundárně]**
-- Babbage, C.: *Passages from the Life of a Philosopher.* London 1864. **[sekundárně]**
+  Calculating Engines.* London: E. & F. N. Spon, 1889, s. 242–245. **[sekundárně]**
+- Babbage, C.: *Passages from the Life of a Philosopher.* London: Longman, Green,
+  Longman, Roberts & Green, 1864, kap. IX. Text: Project Gutenberg č. 57532,
+  <https://www.gutenberg.org/ebooks/57532> **[ověřeno]**
 - Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
   Century. *Advances in Historical Studies* 15 (4), 2026, s. 286–304.
   doi:10.4236/ahs.2026.154011
