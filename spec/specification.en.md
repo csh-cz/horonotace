@@ -404,7 +404,7 @@ glossary.
 | `hlavni` | hlavní / hnací kolo | great wheel | Grundrad |
 | `spodni` | kolo spodní / hřídelové | barrel wheel | Federhausrad |
 | `minutove` | kolo minutové | center wheel | Minutenrad |
-| `mezitimni` | kolo mezitimní | third wheel | Zwischenrad |
+| `mezitimni` | kolo mezilehlé | third wheel | Zwischenrad |
 | `sekundove` | kolo sekundové | fourth wheel | Sekundenrad |
 | `kolickove` | kolíčkové kolo | pin wheel | Hebnägelrad |
 | `stridne` | kolo střídné | minute wheel | Wechselrad |
@@ -412,7 +412,7 @@ glossary.
 
 | `typ` | cs | en | de |
 |---|---|---|---|
-| `pastorek` | pastorek (`zuby` = počet listů) | pinion | Trieb |
+| `pastorek` | pastorek (`zuby` = počet zubů pastorku) | pinion | Trieb |
 | `cevkovy-pastorek` | cévkový pastorek | lantern pinion | Laternengetriebe |
 
 **Escapement** — `krok` with a `druh` field (the escapement type, table below). The

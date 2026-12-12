@@ -151,7 +151,7 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 
 ![Elevace věžního stroje](../render/vezni-jici-bici.svg)
 
-Vlevo červené **jicí soukolí** (hnací kolo 96 → minutové 96 → mezitimní 90 → krokové
+Vlevo červené **jicí soukolí** (hnací kolo 96 → minutové 96 → mezilehlé 90 → krokové
 kolo 30, vteřinové kyvadlo, kotvový krok), vpravo zelené **bicí soukolí** (96 → 84 →
 kolíčkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na obou
 hnacích hřídelích natahování klikou. Počty zubů jsou zde **ilustrativní** pro běžný
@@ -373,7 +373,7 @@ Slug je ASCII bez diakritiky; český termín je preferovaný tvar z glosáře.
 | `hlavni` | hlavní / hnací kolo | great wheel | Grundrad |
 | `spodni` | kolo spodní / hřídelové | barrel wheel | Federhausrad |
 | `minutove` | kolo minutové | center wheel | Minutenrad |
-| `mezitimni` | kolo mezitimní | third wheel | Zwischenrad |
+| `mezitimni` | kolo mezilehlé | third wheel | Zwischenrad |
 | `sekundove` | kolo sekundové | fourth wheel | Sekundenrad |
 | `kolickove` | kolíčkové kolo | pin wheel | Hebnägelrad |
 | `stridne` | kolo střídné | minute wheel | Wechselrad |
@@ -381,7 +381,7 @@ Slug je ASCII bez diakritiky; český termín je preferovaný tvar z glosáře.
 
 | `typ` | cs | en | de |
 |---|---|---|---|
-| `pastorek` | pastorek (`zuby` = počet listů) | pinion | Trieb |
+| `pastorek` | pastorek (`zuby` = počet zubů pastorku) | pinion | Trieb |
 | `cevkovy-pastorek` | cévkový pastorek | lantern pinion | Laternengetriebe |
 
 **Krok** — `krok` s polem `druh` (typ kroku, tabulka níže). Krok se skládá z

@@ -122,6 +122,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   hour wheel* je minutové kolo; vysvětlené jsou francouzské hodiny, stupnice bití a tři
   dvojice značek pro tutéž součást (lihýř a foliot, závěrkové kolo a počitadlo, posůvka
   a sběrací palec).
+- **Specifikace: terminologie** — české jméno role `mezitimni` je „kolo mezilehlé“ místo
+  nedoloženého „kolo mezitimní“ (identifikátor role se nemění) a pastorek má zuby, ne
+  „listy“; Word verze specifikace jsou přegenerované.
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
   nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
   jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí

@@ -55,7 +55,7 @@ a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `
 | `hlavni` | hlavní / hnací kolo | great wheel | Grundrad | u věžních na hřídeli bubnu |
 | `spodni` | kolo spodní / hřídelové | barrel wheel | Federhausrad | synonymum hlavního na perovníku |
 | `minutove` | kolo minutové | center wheel | Minutenrad | 1 ot./h, nese minutovou ručku |
-| `mezitimni` | kolo mezitimní | third wheel | Zwischenrad | var. *mezilehlé* |
+| `mezitimni` | kolo mezilehlé | third wheel | Zwischenrad | identifikátor role zůstává `mezitimni` |
 | `sekundove` | kolo sekundové / vteřinové | fourth wheel | Sekundenrad | nese vteřinovou ručku |
 | `kolickove` | kolíčkové kolo | pin wheel | Hebnägelrad | bicí: kolíčky zdvižné na věnci zvedají kladivo (Špatný 1882: „Hebnägelrad n. kolo kolíčkové“, „Hebnagel m. zdvihací kolíček“; Sladkovský 1947: „kolíčků zdvižných nese věnec kola zdvižného“). En dle Encyclopaedia Britannica 1815 „the pin-wheel, or striking wheel“; de dle Špatného a patentů DE13237C, DE48801C, AT17552B. Kolíčkové krokové kolo je typ `kolickove-kolo` (de *Stiftenrad*) |
 | `stridne` | kolo střídné | minute wheel (kvadratura) | Wechselrad | v převodu ručiček 12:1 |
@@ -63,7 +63,7 @@ a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `
 
 | `typ` | cs | en | de | poznámka |
 |---|---|---|---|---|
-| `pastorek` | pastorek | pinion | Trieb | `zuby` = počet ceví/listů |
+| `pastorek` | pastorek | pinion | Trieb | `zuby` = počet zubů (ceví) pastorku |
 | `cevkovy-pastorek` | cévkový pastorek | lantern pinion | Laternengetriebe | tradiční u věžních |
 
 **Další role a typy [0.2]:**

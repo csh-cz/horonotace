@@ -37,7 +37,7 @@ stroj:
     - { id: p-stredni, typ: pastorek, ustroji: jdouci, zuby: 12 }
     - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 96, pozn: "kolo minutové — 1 ot./h, nese minutovou ručku" }
     - { id: p-treti, typ: pastorek, ustroji: jdouci, zuby: 12 }
-    - { id: treti-kolo, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 90, pozn: "kolo mezitimní (třetí)" }
+    - { id: treti-kolo, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 90, pozn: "kolo mezilehlé (třetí)" }
     - { id: p-krokove, typ: pastorek, ustroji: jdouci, zuby: 12 }
     # krok + oscilátor
     - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30, pozn: "30 zubů × 2 kmity = 60 kmitů/ot.; 60 ot./h = 3600 kmitů/h" }
