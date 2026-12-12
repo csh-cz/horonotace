@@ -277,7 +277,7 @@ B: Zv-Za:pocitadlo, Ci, Kd, Ve
 **Italský vřetenový stroj** – `italske-vezni.yaml`
 
 ```
-[klecovy-ram] J: Zv>>Bu{10 h}-96.hlavni/12{1 h}-96.minutove(>Ru="italské hodiny")(>Ru=minuty)/12-84.mezitimni/8-Kn15, Kr:vretenovy, Vr, Li, Cf, In:francouzske-hodiny
+[klecovy-ram] J: Zv>>Bu{8 h}-96.hlavni/12{1 h}-96.minutove(>Ru=minuty)/12-84.mezitimni/8-Kn15, Kr:vretenovy, Vr, Li, Cf, In:francouzske-hodiny, Sr>Ru="italské hodiny"
 ```
 
 **Astroláb (zjednodušený)** – `orloj-astrolab.yaml`

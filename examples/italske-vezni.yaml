@@ -39,12 +39,13 @@ stroj:
     - { id: lihyr,    typ: lihyr,   ustroji: oscilator, pozn: "lihýř (foliot) s posuvnými závažíčky" }
     # --- ukazovací: italské + francouzské hodiny ---
     - { id: cifernik,   typ: cifernik, ustroji: ukazovaci }
+    - { id: soukoli-rucek, typ: soukoli-rucek, ustroji: ukazovaci, pozn: "převod 24:1 z minutového kola na ručku italských hodin" }
     - { id: rucka-it,   typ: rucka, ukazuje: "italské hodiny", ustroji: ukazovaci, pozn: "I…XXIV od západu Slunce" }
     - { id: rucka-min,  typ: rucka, ukazuje: "minuty", ustroji: ukazovaci }
     - { id: indik-fr,   typ: indikace, druh: francouzske-hodiny, ustroji: ukazovaci, pozn: "ore francesi (12 h)" }
 
   hridele:
-    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "10 h" }
+    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "8 h" }
     - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
     - { id: h-treti,   nese: [p-treti, treti-kolo] }
     - { id: h-koruna,  nese: [p-koruna, korunove-kolo] }
@@ -58,4 +59,4 @@ stroj:
     - { typ: tok,    z: jdouci, do: krok }
     - { typ: tok,    z: krok,   do: oscilator }
     - { typ: pohani, z: stredni-kolo, do: rucka-min }
-    - { typ: pohani, z: stredni-kolo, do: rucka-it }
+    - { typ: pohani, z: soukoli-rucek, do: rucka-it }
