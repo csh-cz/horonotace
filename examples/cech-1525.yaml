@@ -6,7 +6,7 @@
 #   - B. L. Vulliamy, in: W. H. Smyth, Archaeologia XXXIII (1849), s. 32–35 (popis stroje,
 #     písmena kol A–L převodu pod ciferníkem).
 #   - W. H. Smyth, Archaeologia XXXIII (1849), s. 20–31; Archaeologia XXXIV (1851).
-#   - H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal 1930–1931.
+#   - H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal, roč. 73 (1930–1931).
 # Počty zubů se u Vulliamyho a Otta shodují (DOLOŽENO). Rozměry a polohy hřídelí
 # jsou ODHAD z kreseb a fotografií (±5–10 %, ciferník ±3 %).
 #
@@ -196,4 +196,4 @@ stroj:
 reference:
   - "B. L. Vulliamy, in: W. H. Smyth, Archaeologia XXXIII (1849), s. 32–35."
   - "W. H. Smyth, Archaeologia XXXIII (1849), s. 20–31; Archaeologia XXXIV (1851)."
-  - "H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal 1930–1931."
+  - "H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal, roč. 73 (1930–1931)."

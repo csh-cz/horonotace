@@ -62,8 +62,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 
 ### Změněno
 - **Článek: dvě citace doplněny** — Ottovy články mají ročník (*The Horological Journal*,
-  roč. 73, 1930–1931). ČSN 01 3225 má název přeložený ze slovenského registru norem;
-  český název se nepodařilo ověřit a položka to uvádí.
+  roč. 73, 1930–1931), stejně tak zdroje v `examples/cech-1525.yaml`. ČSN 01 3225 má
+  název přeložený ze slovenského registru norem; český název se nepodařilo ověřit
+  a položka to uvádí.
 - **Článek: Oechslin a Roegel podrobněji** — v oddílu o dřívějších pokusech mají vlastní
   odstavce: Oechslinova kniha (1996) a jeho výkresová konvence, Roegelův průvodce a jeho
   zápis rychlostí, pražské stroje Kleina a Seigeho a co z toho plyne pro horonotaci.
