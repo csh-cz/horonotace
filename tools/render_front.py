@@ -800,15 +800,15 @@ def plan(B):
     present = [b for b in blocks if any(P[e].get("ustroji") == b for e in items)]
     its = [(key_w() + tw(B["ust_name"].get(u, u), 10), "ust", u) for u in present]
     kinds = {kind(e) for e in items}
-    syms = [("mesh", T("bod záběru", "point of mesh"))]
-    if "ratchet" in kinds: syms.append(("ratchet", T("pilové zuby: rohatka, není záběr", "saw teeth: ratchet, not a mesh")))
-    if "pins" in kinds: syms.append(("pins", T("kolíky", "pins")))
-    if steps: syms.append(("step", T("krokový převod", "stepped transmission")))
-    if any(par(h) for h in hr): syms.append(("side", T("hřídel rovnoběžná s deskami (kola z boku)",
-                                                        "arbor parallel to the plates (wheels edge-on)")))
-    if through: syms.append(("thru", T("hřídel prochází do druhého patra", "arbor passes to the other level")))
+    syms = [("mesh", T("Bod záběru", "Point of mesh"))]
+    if "ratchet" in kinds: syms.append(("ratchet", T("Pilové zuby: rohatka, není záběr", "Saw teeth: ratchet, not a mesh")))
+    if "pins" in kinds: syms.append(("pins", T("Kolíky", "Pins")))
+    if steps: syms.append(("step", T("Krokový převod", "Stepped transmission")))
+    if any(par(h) for h in hr): syms.append(("side", T("Hřídel rovnoběžná s deskami (kola z boku)",
+                                                        "Arbor parallel to the plates (wheels edge-on)")))
+    if through: syms.append(("thru", T("Hřídel prochází do druhého patra", "Arbor passes to the other level")))
     if trig_drawn:
-        syms.append(("trig", T("spouštění", "trigger")))
+        syms.append(("trig", T("Spouštění", "Trigger")))
     if not styly.keep("legend"):                 # prezentace: barvy ústrojí a jen šipka spouštění
         syms = [s for s in syms if s[0] == "trig"]
     its += [(26 + tw(t, 10), "sym", (sk, t)) for sk, t in syms]
