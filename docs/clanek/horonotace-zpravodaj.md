@@ -36,32 +36,90 @@ totéž pro hodinové stroje.
 ### Proč nestačí kinematické schéma
 
 Nabízí se otázka, proč hodinový stroj nezakreslit jako každý jiný mechanismus, tedy
-kinematickým schématem podle normy ISO 3952 (u nás ČSN EN ISO 3952, dříve ČSN 01 3226).
-Norma má čtyři části z let 1979–1984. Obsahuje značky pro kinematické dvojice, pákové
-mechanismy, ozubené a třecí převody, vačky, maltézský kříž, rohatku se západkou, spojky,
-brzdy, řemenové a řetězové převody, setrvačník a ložiska. Pro hodinový stroj má ale
-zásadní mezery.
+kinematickým schématem.
 
-**Chybějí hodinářské části.** Norma nemá značku pro krok, kyvadlo, lihýř ani setrvačku,
-pro kladivo a zvon, pro závěrkové kolo, početník a stupnici ani pro vypouštěcí a závěrnou
-páku. Právě těmito částmi se přitom jeden hodinový stroj liší od druhého. Soukolí
-z ozubených kol je u všech podobné.
+**Co je kinematické schéma a kdo ho určuje.** Kinematické schéma zjednodušeně ukazuje,
+jak stroj přenáší pohyb: které členy jsou spojené, jak se pohybují a jakým převodem.
+Značky pro něj stanoví mezinárodní norma ISO 3952 *Kinematic diagrams – Graphical
+symbols*. Má čtyři části z let 1979–1984 a připravila ji technická komise ISO/TC 10;
+Československo pro ni hlasovalo. Všechny části platí dodnes v prvním vydání, ISO je
+naposledy potvrdila roku 2024. Jediná pozdější změna, z roku 2002, přidala značku pro
+koncový efektor robotu. U nás platí jako ČSN EN ISO 3952-1 až 4 z let 1997 a 1999.
+Před nimi platila ČSN 01 3226 z roku 1982, převzatá z normy RVHP ST SEV 2519-80. Tutéž
+normu RVHP označuje i sovětská GOST 2.770-68. Česká, sovětská i mezinárodní kinematická
+schémata tedy vycházejí ze společného základu.
 
-**Je to norma pro kreslení, ne pro záznam.** Určuje, jak značku nakreslit, ale ne, které
-údaje se musí uvést. Počet zubů je ve schématu jen popiska u kola, kterou lze připsat,
-ale nemusí se. Ze dvou schémat téhož stroje od dvou autorů počítač nepozná, že jde
-o tentýž stroj, a nespočítá z nich převod.
+**Jak se kreslí.** Hřídel je silná čára. Kolo je v bočním pohledu tenká úsečka napříč
+hřídelí. Ozubené kolo má na obou koncích krátké příčky, takže připomíná písmeno I;
+třecí kolo má příčku jen na jedné straně. Křížek v místě, kde kolo protíná hřídel,
+znamená pevné spojení s hřídelí. Dvě kola v záběru se dotýkají konci svých úseček.
+V čelním pohledu se kreslí jako dvě dotýkající se čerchované roztečné kružnice. Ložisko
+jsou dvě krátké čárky podél hřídele, pevný kloub kroužek na šrafované základně, páka
+tenká úsečka. Norma má dál značky pro kuželová a šneková kola, vačky, pákové
+mechanismy, maltézský kříž, rohatku se západkou, spojky, brzdy, setrvačník a řemenové
+a řetězové převody; pružiny přebírá z normy ISO 2162. Stroj se obvykle kreslí
+**rozvinutý**: hřídele leží vedle sebe v jedné rovině bez ohledu na skutečnou polohu.
+Norma umí vyznačit i druh pohybu. Šipka se schodem znamená pohyb jedním směrem
+s přestávkami, šipka se dvěma hroty kývání.
+
+**Co se ke značkám píše.** Samotná ISO 3952 stanoví jen značky. Pravidla kreslení,
+tloušťky čar a údaje u značek obsahovala samostatná norma, u nás ČSN 01 3225 z roku 1981
+(v SSSR GOST 2.703-68). Ta u ozubeného kola požadovala počet zubů a modul a hřídele
+číslovala římskými číslicemi. Roku 2002 byla zrušena bez náhrady. Počet zubů se tedy
+k dnešnímu kinematickému schématu píše ze zvyku, ne proto, že by to norma vyžadovala.
+
+**Věžní stroj jako kinematické schéma.** Typický věžní stroj z tohoto článku je
+nakreslený podle ISO 3952 tak věrně, jak to norma dovolí (obr. 1). Jicí soukolí od
+hlavního kola 96 po krokové kolo 30 i bicí soukolí po pastorek větrníku zakreslí bez
+potíží a z počtů zubů lze spočítat převody. Potíže začínají všude jinde:
+
+1. Pro **buben s lanem a závažím** značka není.
+2. **Krok** lze nakreslit jen jako páku, která se dotýká kola, tedy stejně jako západku
+   rohatky. Zda jde o kotvový, nebo vřetenový krok a že kolo pouští po jednom zubu,
+   schéma neřekne.
+3. **Kyvadlo** je jen páka se šipkou kývání.
+4. **Větrník** nahradí nejbližší značka, setrvačník, ačkoli větrník brzdí odporem
+   vzduchu.
+5. **Závěrkové kolo se závěrnou pákou** lze nakreslit jako vačku s pákou. To, že páka
+   v hlubokém zářezu bicí soukolí zastaví, už ne.
+6. **Spouštění bití** z jicího soukolí nemá žádnou značku. Čárkovaná čára, která se
+   nabízí, podle zvyklosti znamená kinematické spojení dvou částí nakreslených odděleně,
+   tedy něco jiného.
+7. **Kladivo** je opět jen páka a **zvon** nemá značku žádnou.
+8. **Ručky a ciferník** leží mimo kinematiku úplně.
+
+![Obr. 1. Typický věžní stroj z obr. 2 nakreslený jako kinematické schéma podle ISO 3952
+v rozvinutém bočním pohledu. Hřídele I–IX, u kol počty zubů. Černě značky normy, šedě
+a čárkovaně části a vazby, pro které norma značku nemá: 1 buben s lanem a závažím,
+2 krok, 3 kyvadlo, 4 větrník (nakreslen jako setrvačník), 5 závěrkové kolo a závěrná
+páka (jako vačka s pákou), 6 spouštění bití, 7 kladivo a zvon, 8 ručky. U krokového kola
+je značka pohybu s přestávkami, u kyvadla značka kývání.](obr/kinematicke-schema-vezni.svg)
+
+S touto potíží se potkali i hodináři, kteří kinematické schéma používali. Sovětská
+učebnice S. V. Tarasova *Pribory vremeni* (1976) kreslí soukolí hodinového stroje se
+setrvačkou značkami normy GOST i s počty zubů. Pro setrvačku, vlásek a kotvu ale musí použít vlastní obrázky,
+protože norma pro ně značky nemá. „Kinematické schéma“ nástěnných hodin se závažím je
+v téže knize dokonce perspektivní kresba.
+
+Z obrázku i z normy plynou tyto mezery:
+
+**Je to norma pro kreslení, ne pro záznam.** Určuje, jak značku nakreslit, ale ne,
+které údaje se musí uvést; od zrušení ČSN 01 3225 ani to, že se má uvést počet zubů.
+Schéma navíc nemá jednoznačný tvar. Dva autoři rozvinou tentýž stroj jinak a jinak
+očíslují hřídele. Ze dvou takových obrázků počítač nepozná, že jde o tentýž stroj,
+a nespočítá z nich převod.
 
 **Kinematika zná spojitý převod, hodiny pracují po krocích.** Kinematické schéma
 vyjadřuje, že otočení jednoho členu vyvolá úměrné otočení druhého. Hodinový stroj se
 ale nepohybuje plynule. Krokové kolo se pootočí o zub a zastaví se. Bicí soukolí stojí
 skoro celou hodinu a pak se na několik vteřin rozběhne. Kalendářní kolo poskočí o zub
-o půlnoci. Rozhodující vazby tu nejsou převody, ale řízení: jicí soukolí bicí soukolí
-**spouští**, závěrná páka ho **blokuje** a počitadlo **odpočítá**, kolikrát kladivo
-udeří. Pro spouštění, blokování a počítání kinematické schéma žádný prostředek nemá.
-Totéž platí pro novější strojové formáty z robotiky a simulace. Modelica i formát SDF
-znají převod jen jako jedno číslo, poměr, a hotový prvek pro krok nemají. Formát URDF
-navíc nepřipouští uzavřené smyčky, které soukolí hodin běžně tvoří.
+o půlnoci. Značka pohybu s přestávkami to ke kolu připíše, ale neřekne, co přestávky
+způsobuje a jak dlouho trvají. Rozhodující vazby tu nejsou převody, ale řízení: jicí
+soukolí bicí soukolí **spouští**, závěrná páka ho **blokuje** a počitadlo **odpočítá**,
+kolikrát kladivo udeří. Pro spouštění, blokování a počítání kinematické schéma žádný
+prostředek nemá. Totéž platí pro novější strojové formáty z robotiky a simulace.
+Modelica i formát SDF znají převod jen jako jedno číslo, poměr, a hotový prvek pro krok
+nemají. Formát URDF navíc nepřipouští uzavřené smyčky, které soukolí hodin běžně tvoří.
 
 **Hodiny měří čas, schéma ho nezná.** Pro hodináře je u každé hřídele nejdůležitějším
 údajem její perioda: jedna otáčka za minutu, za hodinu, za dvanáct hodin, za hvězdný den
@@ -72,6 +130,9 @@ k astronomické periodě, kterou má ukazatel napodobit, a neřekne, jak přesn�
 italské, nebo staročeské hodiny, polohu Slunce ve zvěrokruhu, fázi Měsíce. To leží
 úplně mimo kinematiku.
 
+**Rozvinuté schéma ztrácí polohu.** Hřídele rozložené do jedné roviny neukazují, kde ve
+stroji leží a která kola se překrývají. Pro restaurátora je přitom právě tohle důležité.
+
 **Historický stroj se zná jen zčásti.** Kinematické schéma předpokládá úplný a známý
 mechanismus. U historických strojů ale díly chybějí, počty zubů nejsou doložené a stroj
 prošel přestavbami. Popis musí umět říct „tento údaj neznáme“ nebo „tento počet zubů je
@@ -79,6 +140,21 @@ nejistý“ a odlišit doložené od rekonstruovaného.
 
 **Evidenci zajímá i to, co kinematiku nezajímá:** typ rámu (klecový, nebo plochý),
 materiál, výrobce, dataci, místo a inventární číslo.
+
+Srovnání shrnuje tabulka:
+
+| Co popis hodinového stroje potřebuje | Kinematické schéma (ISO 3952) | Horonotace |
+|---|---|---|
+| soukolí a převody | značky kol a hřídelí; počet zubů jen jako nepovinná popiska | počet zubů je údaj prvku, převod se dá spočítat |
+| krok a oscilátor | značka chybí, jen páka nebo rohatka | krokové kolo, kotva, vřeteno, kyvadlo, lihýř, setrvačka |
+| pohon | buben, lano ani závaží nemají značku | buben, závaží, lano, natahování |
+| bicí ústrojí | značky chybí, nejblíž je vačka a setrvačník | kladivo, cimbál, závěrkové kolo, početník, větrník |
+| spouštění a blokování | žádný prostředek | vazby spouštění a blokování |
+| čas | poměr převodu, druh pohybu značkou | perioda hřídele, počet kyvů, doba chodu |
+| indikace | mimo rozsah normy | ciferník (vrstva D), co která ručka ukazuje |
+| poloha hřídelí | rozvinuté schéma ji obvykle nezachová | čelní pohled (vrstva E), i v měřítku |
+| nejistota a doloženost | nelze vyjádřit | nejistý počet zubů, zásada doloženosti |
+| evidence | mimo rozsah normy | hlavička: výrobce, datace, místo, sbírka |
 
 Horonotace proto z kinematického schématu přebírá jen to, co se osvědčilo: hřídel, záběr
 a zápis převodu zlomkem. Doplňuje, co hodinám chybí: hodinářské prvky jako plnoprávné
@@ -113,8 +189,8 @@ s ukázkami z původních tabulí je v příloze na konci článku.
 
 Franz Reuleaux (1875) zavedl symbolický zápis kinematických
 dvojic, v němž má své znaménko i západka, a krok chápal jako druh rohatkového ústrojí.
-Časový průběh a počítání jeho zápis nezachytí. Dnešní norma ISO 3952 z těchto pokusů
-převzala jen grafické značky.
+Časový průběh a počítání jeho zápis nezachytí, stejně jako dnešní kinematické
+schéma.
 
 Z novější doby jsou nejblíž čtyři směry:
 
@@ -246,7 +322,7 @@ víc nevíme.* Prázdný oddíl `B:` říká jen to, že stroj bicí soukolí m�
 
 ## Schémata
 
-**Elevace soukolí (vrstva C)** kreslí stroj z boku v duchu Oechslinových elevací (obr. 1).
+**Elevace soukolí (vrstva C)** kreslí stroj z boku v duchu Oechslinových elevací (obr. 2).
 Svislá čára je hřídel, vodorovná úsečka kolo nebo pastorek, délka úsečky odpovídá počtu
 zubů a číslo u ní tento počet uvádí. Dvě úsečky na sousedních hřídelích, které se
 dotýkají, znamenají záběr. Krokové kolo má pilové konce, nad ním je kotva nebo vřeteno.
@@ -255,13 +331,13 @@ kreslí přímo u svých kol; čárkovaná šipka znamená spouštění a míř�
 Dole visí závaží na laně z bubnu a kyvadlo. Natahování ukazuje čtyřhran, klika a rohatka
 se západkou.
 
-![Obr. 1. Typický věžní stroj s jicím a bicím soukolím v plochém (flatbed) rámu, elevace
+![Obr. 2. Typický věžní stroj s jicím a bicím soukolím v plochém (flatbed) rámu, elevace
 soukolí (vrstva C). Vlevo jicí soukolí s kotvovým krokem a vteřinovým kyvadlem, vpravo
 bicí soukolí s kolíčkovým kolem, kladivem, cimbálem, větrníkem a počitadlem. Čárkovaná
 šipka vede od vypouštěcí páky u minutového kola k závěrné páce bicího soukolí. Počty
 zubů jsou ilustrativní.](../../render/styly/tisk/vezni-jici-bici.svg)
 
-**Čelní pohled na soukolí (vrstva E)** kreslí kola jako roztečné kružnice (obr. 2).
+**Čelní pohled na soukolí (vrstva E)** kreslí kola jako roztečné kružnice (obr. 3).
 Odpovídá plánu, který si kreslí restaurátor při kontrole záběrů (anglicky *depthing*):
 ukazuje, kde hřídele leží a jak se kola překrývají. Dotyk dvou kružnic znamená záběr.
 Když model zná skutečné polohy hřídelí v milimetrech, kreslí se stroj věrně v měřítku
@@ -269,7 +345,7 @@ a program ohlásí, jak přesně kružnice na sebe navazují. Bez poloh, jako u 
 věžního stroje, se rozmístění dopočte z počtu zubů a jicí a bicí soukolí se kreslí pod
 sebou.
 
-![Obr. 2. Týž věžní stroj v čelním pohledu (vrstva E), schématicky z počtu zubů. Nahoře
+![Obr. 3. Týž věžní stroj v čelním pohledu (vrstva E), schématicky z počtu zubů. Nahoře
 jicí soukolí 96 – 96 – 90 s pilovým krokovým kolem 30, dole bicí soukolí 96 – 84 – 48
 s pastorkem větrníku 8. Ústrojí se rozlišují typem čáry.](../../render/styly/tisk/vezni-jici-bici-front.svg)
 
@@ -296,10 +372,10 @@ J: Zv>>Bu-96/12-96(>Ru="italské hodiny")(>Ru=minuty)/12-84/8-Kn15,
 Proti předchozímu stroji se mění hlavně konec řádku: místo krokového kola a kotvy je
 korunové kolo s 15 zuby (Kn15), vřeteno (Vr) a lihýř (Li). Korunové kolo se otočí
 96/12 × 84/8 = 84krát za hodinu, lihýř tedy vykoná 2 520 kyvů za hodinu a jeden kyv
-trvá asi 1,4 s. Ciferník (obr. 3) nese vně italské hodiny I až XXIV počítané od západu
+trvá asi 1,4 s. Ciferník (obr. 4) nese vně italské hodiny I až XXIV počítané od západu
 Slunce, uvnitř dvanáctihodinovou stupnici „francouzských“ hodin a minutovou stupnici.
 
-![Obr. 3. Ciferník imaginárního italského věžního stroje (vrstva D): soustředné stupnice
+![Obr. 4. Ciferník imaginárního italského věžního stroje (vrstva D): soustředné stupnice
 italských hodin I–XXIV, francouzských hodin I–XII a minut.](../../render/styly/tisk/italske-vezni-cifernik.svg)
 
 ## Staroměstský orloj: co je doloženo a co ne
@@ -323,7 +399,7 @@ Slunce s 366 zuby se otočí jednou za sluneční den. Zvěrokruh má o zub mén
 otáčí o něco rychleji, jednou za 23 h 56 min, tedy za hvězdný den. Kolo Měsíce má 379
 zubů a otočí se za 24 h 51 min, což odpovídá střednímu pohybu Měsíce. Koule fází Měsíce
 má vnitřní věnec s 57 zuby a kalendářní deska kolo s 365 zuby, které se posune o jeden
-zub o půlnoci. Fáze Měsíce i kalendárium jsou na straně ciferníku, mimo rám (obr. 4).
+zub o půlnoci. Fáze Měsíce i kalendárium jsou na straně ciferníku, mimo rám (obr. 5).
 
 **Jicí soukolí** naopak literatura v počtech zubů neuvádí. V zápisu proto zůstává jen
 `Zv>>K`: závaží pohání kolo, jehož počet zubů neznáme. Bicí soukolí je zapsané jen
@@ -335,7 +411,7 @@ z roku 1570. Táborský počty zubů většinou neuvádí, a tak je astroláb v 
 složený z kol bez čísel (`K`). Topologie, tedy co pohání co, ale zapsat jde. Notace tak
 unese i popis stroje podle archivního pramene.
 
-![Obr. 4. Staroměstský orloj, elevace soukolí astrolábu (vrstva C). Společný pastorek 24
+![Obr. 5. Staroměstský orloj, elevace soukolí astrolábu (vrstva C). Společný pastorek 24
 pohání kola 365, 366 a 379 na soustředných trubkách; vpravo za čárkovanou čarou na straně
 ciferníku fáze Měsíce (věnec 57) a kalendárium (365). Jicí soukolí je jen naznačené
 blokem, protože jeho počty zubů nejsou doložené.](../../render/styly/tisk/praga-orloj.svg)
@@ -365,9 +441,10 @@ B: 36(-^4)/36-33-+<koliky>1!Kd!Zn; astro: …
 56/8, 48/6 a korunové kolo s 21 zuby. Z toho vychází 2 352 kyvů lihýře za
 hodinu, tedy jeden kyv za 1,53 s, a při osmi závitech šneku 48 hodin chodu. Kolo Slunce
 oběhne zvěrokruh za 369 dní místo 365,24; stáří Měsíce vychází přesněji, lunace trvá
-29,52 dne, o čtvrt hodiny méně než skutečná.
+29,52 dne, o čtvrt hodiny méně než skutečná. Jak kola ve stroji skutečně leží, ukazuje
+čelní pohled ve věrném režimu (obr. 6).
 
-![Obr. 5. Hodiny Jakuba Čecha, 1525: čelní pohled na soukolí (vrstva E) ve věrném režimu
+![Obr. 6. Hodiny Jakuba Čecha, 1525: čelní pohled na soukolí (vrstva E) ve věrném režimu
 podle odměřených poloh hřídelí. Levý panel ukazuje patro mezi deskami, pravý patro pod
 ciferníkem.](../../render/styly/tisk/cech-1525-front.svg)
 
@@ -721,13 +798,13 @@ každý stav je drahá. Běžný jazyk mu připadal příliš rozvláčný, a ta
 znaků“ po vzoru matematické analýzy. Chtěl, aby šlo jedním pohledem vybrat kteroukoli
 část, zjistit její stav v libovolném okamžiku, její vztah k ostatním částem a zpětně
 dohledat cestu pohybu až k hnací síle. Hlavním příkladem jsou obyčejné osmidenní hodiny
-s bitím, protože jejich stavbu každý zná. Babbage ale notaci zamýšlel pro stroje
+s bitím (obr. 7), protože jejich stavbu každý zná. Babbage ale notaci zamýšlel pro stroje
 a zařízení všeho druhu: v témž článku ji ukázal i na jednom vodním zařízení a později ji
 používal hlavně pro své počítací stroje.
 
-![Obr. 6. Babbage 1826, tabule VII: osmidenní hodiny s bitím. Dole dva perovníky
+![Obr. 7. Babbage 1826, tabule VII: osmidenní hodiny s bitím. Dole dva perovníky
 s vykreslenými pery, nad nimi šneky a kola. Písmena u součástí se opakují v notaci
-(obr. 8).](../img/babbage-1826/tab07-hodiny.jpg)
+(obr. 9).](../img/babbage-1826/tab07-hodiny.jpg)
 
 **Stavba zápisu.** Notace je velká tabulka. Každá pohyblivá část stroje má vlastní
 svislou *indikační čáru*. Části se vyjmenují jednotlivě, protože strojních součástí je
@@ -747,7 +824,7 @@ opakovací (repetiční) část. Pod názvem následují v řádcích:
 8. průběh pracovního cyklu, který Babbage považuje za nejpodstatnější údaj.
 
 **Pět druhů šipek.** Šipku zvolil proto, že se ve strojních výkresech běžně kreslí pro
-směr pohybu. Druh spojení rozlišil drobnou úpravou šipky (obr. 7). V horonotaci má každý
+směr pohybu. Druh spojení rozlišil drobnou úpravou šipky (obr. 8). V horonotaci má každý
 druh svůj protějšek:
 
 | Spojení podle Babbage | Šipka | Horonotace |
@@ -758,7 +835,7 @@ druh svůj protějšek:
 | hnaná část se nepohne pokaždé, např. čep jednou za otáčku zvedne páku | z poloviny plná, z poloviny tečkovaná | spouštění `spousteni` (`!`) |
 | rohatkou, jako hlavní kolo se šnekem | tečkovaná se zubem rohatky | `spojka` rohatková |
 
-![Obr. 7. Babbage 1826, s. 254: pět způsobů přenosu pohybu a jejich
+![Obr. 8. Babbage 1826, s. 254: pět způsobů přenosu pohybu a jejich
 šipky.](../img/babbage-1826/s254-sipky.png)
 
 **Značky pro průběh cyklu.** Čas běží v tabulce shora dolů a v levém okraji je časová
@@ -777,7 +854,7 @@ a natažení pera. Čísla na indikačních čarách dávají pořadí; co se se
 stejné číslo. Pro vzdálenost dvou míst a pro úhel dvou prvků na téže ose zavádí zvláštní
 značky.
 
-**Osmidenní hodiny.** Notace hodin zabírá tabuli IX (obr. 8). Jicí část začíná sloupci
+**Osmidenní hodiny.** Notace hodin zabírá tabuli IX (obr. 9). Jicí část začíná sloupci
 tíže, kyvadlo, vidlice a dvě palety, pokračuje soukolím a končí šnekem a perovníkem.
 Počty zubů a úhlové rychlosti jicí části jsou tyto (jednotkou je otáčka kola, které
 Babbage nazývá „escapement or 3rd wheel“, tedy jedna minuta):
@@ -799,7 +876,7 @@ současně nastavit ručky a stupnici bití, nastavit vteřinovou ručku, nastav
 kapesních hodinek a nakonec pustit kyvadlo z krajní výchylky v okamžiku, kdy hodinky
 dojdou k nastavenému času.
 
-![Obr. 8. Babbage 1826, tabule IX, levá horní čtvrtina: notace osmidenních hodin. Shora
+![Obr. 9. Babbage 1826, tabule IX, levá horní čtvrtina: notace osmidenních hodin. Shora
 názvy částí, písmena z výkresů, počty zubů, rychlosti, původ pohybu (šipky), seřízení
 (čísla v kroužcích) a cyklus od 3 h 59 min 48 s přes čtvrtou hodinu. Vlnovky vlevo jsou
 kyvadlo a vidlice.](../img/babbage-1826/tab09-notace-a.png)
@@ -846,6 +923,10 @@ notace diferenčního stroje č. 2, většinou z let 1848–1849 (Science Museum
 - Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
   Century. *Advances in Historical Studies* 15 (4), 2026, s. 286–304.
   doi:10.4236/ahs.2026.154011
+- ČSN 01 3225 (1981, převzetí ST SEV 1187-78; pravidla kreslení kinematických schémat,
+  zrušena 2002 bez náhrady).
+- ČSN 01 3226: *Výkresy ve strojírenství. Značky pro kinematická schémata.* 1982
+  (převzetí ST SEV 2519-80; zrušena 1999).
 - Dutz, J. – Schlimm, D.: Babbage's Guidelines for the Design of Mathematical Notations.
   *Studies in History and Philosophy of Science* 88, 2021, s. 92–101.
   doi:10.1016/j.shpsa.2021.03.001
@@ -853,13 +934,17 @@ notace diferenčního stroje č. 2, většinou z let 1848–1849 (Science Museum
   Project. *Artificial Intelligence* 51, 1991, s. 417–471.
 - Freeth, T. a kol.: Decoding the Ancient Greek Astronomical Calculator Known as the
   Antikythera Mechanism. *Nature* 444, 2006, s. 587–591.
+- GOST 2.703-68: *JESKD. Pravila vypolnenija kinematičeskich schem.* 1968.
+- GOST 2.770-68 (ST SEV 2519-80): *JESKD. Oboznačenija uslovnyje grafičeskije v schemach.
+  Elementy kinematiki.* 1968.
 - Hajn, M.: *Základy jemné mechaniky a hodinářství.* 1953.
+- Horský, Z. – Procházka, E.: *Pražský orloj.* 1964.
 - Hwang, Z.-H. – Lin, T.-Y. – Yan, H.-S.: Reconstruction Designs of an Early Chinese
   Astronomical Clock with a Waterwheel Steelyard Clepsydra. *Mechanical Sciences* 12, 2021,
   s. 891–911.
-- Horský, Z. – Procházka, E.: *Pražský orloj.* 1964.
-- ISO 3952-1 až 4: *Kinematic diagrams – Graphical symbols.* 1979–1984 (ČSN EN ISO 3952,
-  třídicí znak 01 3226).
+- ISO 3952-1:1981, ISO 3952-2:1981, ISO 3952-3:1979, ISO 3952-4:1984: *Kinematic
+  diagrams – Graphical symbols* (potvrzeny 2024; ISO 3952-1/Amd 1:2002). Česky ČSN EN
+  ISO 3952-1 až 3 (1997) a ČSN EN ISO 3952-4 (1999), třídicí znak 01 3226.
 - Martínek, Z. – Řehoř, J.: *Základy hodinářství.* 1964.
 - Oechslin, L.: *Astronomische Uhren und Welt-Modelle der Priestermechaniker
   im 18. Jahrhundert.* 1996.
@@ -878,5 +963,6 @@ notace diferenčního stroje č. 2, většinou z let 1848–1849 (Science Museum
   s. 32–35).
 - Špatný, F.: *Německo-český slovník pro hodináře a pouzdráře hodinářské.* 1882.
 - Táborský z Klokotské Hory, J.: *Zpráva o orloji pražském.* 1570.
+- Tarasov, S. V.: *Pribory vremeni.* Moskva: Mašinostrojenije, 1976.
 - Weininger, D.: SMILES, a Chemical Language and Information System. *Journal of Chemical
   Information and Computer Sciences* 28 (1), 1988, s. 31–36.

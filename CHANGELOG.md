@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Článek: kinematické schéma podle ISO 3952 podrobněji** — co norma obsahuje a jak se
+  podle ní kreslí, její původ (ST SEV, GOST) a zrušená pravidla ČSN 01 3225, typický věžní
+  stroj nakreslený podle normy (nový obr. 1, `tools/obr_kinematicke_schema.py`), sovětská
+  učebnice Tarasova a srovnávací tabulka. Obrázky v článku se přečíslovaly.
 - **Článek pro Zpravodaj** — [docs/clanek/horonotace-zpravodaj.md](docs/clanek/horonotace-zpravodaj.md)
   a jeho Word verze: představení notace s důrazem na věžní hodiny, model v YAML a jeho
   zpracování počítačem, proč nestačí kinematické schéma (ISO 3952) a kdo se o zápis

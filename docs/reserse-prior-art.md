@@ -129,6 +129,31 @@ otevřen a přečten; **[sekundárně]** = jen katalog, citace nebo cizí shrnut
   spouštění a blokování.** Části 1–2 známe jen z obsahu (dvojice, pákové mechanismy,
   třecí a ozubené převody, vačky). Kreslicí norma: počet zubů není povinný údaj, chybí
   čas, události, počítání.
+- **ISO 3952 podrobněji (prosinec 2026)** **[ověřeno]**, ukázky ISO 3952-1 a -2 (iTeh),
+  ISO OBP/committee.iso.org, katalog ČAS (technicke-normy-csn.cz), plný text GOST 2.770-68
+  a GOST 2.703-68 (meganorm.ru):
+  - všechny čtyři části v 1. vydání, potvrzeny 2024; jediná změna ISO 3952-1/Amd 1:2002
+    (sférická rotační dvojice, koncový efektor robotu). Komise ISO/TC 10, ČSSR hlasovala pro.
+  - ČSN EN ISO 3952-1 až 3 (03/1997), -4 (03/1999), třídicí znak 01 3226. Nahradily
+    ČSN 01 3226:1982 (= ST SEV 2519-80, tentýž dokument jako GOST 2.770-68).
+  - Pravidla kreslení a údaje u značek (počet zubů, modul, římská čísla hřídelí, tloušťky
+    čar, rozvinuté schéma) byla v ČSN 01 3225:1981 (= ST SEV 1187-78, GOST 2.703-68);
+    zrušena 2002 bez náhrady. Počet zubů je tedy dnes jen zvyklost.
+  - Značky: hřídel silná čára; kolo v bočním pohledu tenká úsečka s příčkami na koncích
+    (třecí kolo příčka jen z jedné strany); × = pevně na hřídeli; čelní pohled čerchované
+    roztečné kružnice. ISO 3952-1 odd. 1 má značky pohybu: pohyb jedním směrem s přestávkou
+    (šipka se schodem), kývání (dvojitá šipka). Mechanismus, který přestávky způsobuje,
+    značku nemá.
+  - GOST 2.770-68 nemá krok, kyvadlo, setrvačku, závaží ani lano; z přerušovaných
+    mechanismů jen rohatku a maltézský kříž. V informativní příloze (axonometrie) je
+    „fiksator“ a mechanické počítadlo.
+  - Tarasov, S. V.: *Pribory vremeni*, Moskva: Mašinostrojenije 1976 **[ověřeno]**: obr. 138
+    kreslí soukolí hodin K-2609N značkami GOST s z1–z19, setrvačku, vlásek a kotvu ale
+    vlastními obrázky; obr. 78 („kinematické schéma“ nástěnných hodin se závažím) je
+    perspektivní kresba.
+  - DIN ISO 3952-1 a -2 (1995) platí; použití v německé hodinářské literatuře nenalezeno.
+  - Článek ukazuje typický věžní stroj nakreslený podle ISO 3952
+    (`tools/obr_kinematicke_schema.py` → `docs/clanek/obr/kinematicke-schema-vezni.svg`).
 - **Modelica Standard Library, Rotational** **[ověřeno]** — `IdealGear` má jediný parametr
   `ratio`; žádná komponenta pro krok ani rohatku.
 - **URDF** nepřipouští uzavřené kinematické smyčky (Chignoli a kol., *URDF+*,
