@@ -842,7 +842,7 @@ notace diferenčního stroje č. 2, většinou z let 1848–1849 (Science Museum
   Roberts & Green, 1864.
 - Babbage, C.: Laws of Mechanical Notation. In: Babbage, H. P. (ed.): *Babbage's
   Calculating Engines. Being a Collection of Papers Relating to Them; Their History, and
-  Construction.* Cambridge: Cambridge University Press, 1889, s. 242–245.
+  Construction.* London: E. & F. N. Spon, 1889, s. 242–245.
 - Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
   Century. *Advances in Historical Studies* 15 (4), 2026, s. 286–304.
   doi:10.4236/ahs.2026.154011
