@@ -97,6 +97,15 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Italský věžní příklad: ručka italských hodin** — ručku už nepohání přímo minutové kolo
+  (otočila by se jednou za hodinu), ale soukolí ručiček; perioda hlavního kola je 8 h podle
+  převodu 96/12, ne 10 h. Elevace příkladu a ukázka ve `spec/vrstva-b.md` jsou přegenerované.
+- **Článek pro Zpravodaj: věcné opravy po revizi** — směr pohonu mezi perovníkem a šnekem
+  u Babbage, periody místo úhlových rychlostí, rozpor Babbageových 60 zubů krokového kola
+  s vteřinovým kyvadlem, staročeské (italské) a německé hodiny, smyčka blokování bití,
+  původ zápisu převodu zlomkem a dvě nejasné věty.
+- **Poznámky o Babbageovi: záběr kol** — Babbage značí záběr prostou šipkou, příčka patří
+  pevnému spojení.
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
   nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
   jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí

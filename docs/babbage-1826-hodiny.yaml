@@ -77,7 +77,7 @@ stroj:
     - { typ: pohon, z: pero, do: perovnik }
     - { typ: pohon, z: perovnik, do: snek, pres: retizek }
     - { typ: spojka, druh: rohatka, z: snek, do: hlavni-kolo, pozn: "Babbageova šipka s rohatkovým zubem" }
-    # jicí soukolí: Babbage = trvalé záběry (šipka s příčkou)
+    # jicí soukolí: Babbage značí záběr prostou šipkou bez příčky
     - { typ: zaber, z: hlavni-kolo, do: p-stredni }      # 96/8 = 12
     - { typ: zaber, z: stredni-kolo, do: p-druhe }       # 64/8 = 8
     - { typ: zaber, z: druhe-kolo, do: p-krokove }       # 60/8 = 7,5

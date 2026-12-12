@@ -70,8 +70,8 @@ k dnešnímu kinematickému schématu píše ze zvyku, ne proto, že by to norma
 
 **Věžní stroj jako kinematické schéma.** Typický věžní stroj z tohoto článku je
 nakreslený podle ISO 3952 tak věrně, jak to norma dovolí (obr. 1). Jicí soukolí od
-hlavního kola 96 po krokové kolo 30 i bicí soukolí po pastorek větrníku zakreslí bez
-potíží a z počtů zubů lze spočítat převody. Potíže začínají všude jinde:
+hlavního kola 96 po krokové kolo 30 i bicí soukolí po pastorek větrníku norma zakreslí
+bez potíží a z počtů zubů lze spočítat převody. Potíže začínají všude jinde:
 
 1. Pro **buben s lanem a závažím** značka není.
 2. **Krok** lze nakreslit jen jako páku, která se dotýká kola, tedy stejně jako západku
@@ -127,7 +127,7 @@ nebo za rok. Kinematické schéma udává nanejvýš poměr. Nevztahuje ho k ča
 k astronomické periodě, kterou má ukazatel napodobit, a neřekne, jak přesně ji napodobuje.
 
 **Ukazatel není jen konec převodu.** U orloje rozhoduje, co ručka nebo kotouč ukazuje:
-italské, nebo staročeské hodiny, polohu Slunce ve zvěrokruhu, fázi Měsíce. To leží
+staročeské (italské), nebo německé hodiny, polohu Slunce ve zvěrokruhu, fázi Měsíce. To leží
 úplně mimo kinematiku.
 
 **Rozvinuté schéma ztrácí polohu.** Hřídele rozložené do jedné roviny neukazují, kde ve
@@ -156,8 +156,8 @@ Srovnání shrnuje tabulka:
 | nejistota a doloženost | nelze vyjádřit | nejistý počet zubů, zásada doloženosti |
 | evidence | mimo rozsah normy | hlavička: výrobce, datace, místo, sbírka |
 
-Horonotace proto z kinematického schématu přebírá jen to, co se osvědčilo: hřídel, záběr
-a zápis převodu zlomkem. Doplňuje, co hodinám chybí: hodinářské prvky jako plnoprávné
+Horonotace proto z kinematického schématu přebírá jen to, co se osvědčilo: hřídel
+a záběr. Z hodinářské tradice bere zápis převodu zlomkem. Doplňuje, co hodinám chybí: hodinářské prvky jako plnoprávné
 typy, počty zubů jako strukturovaný údaj, vazby spouštění a blokování, periody, indikace
 a míru doloženosti.
 
@@ -256,8 +256,8 @@ Model popisuje stroj pěti druhy údajů:
   vliv nemá, jen na kreslení. Komplikace, jako fáze Měsíce nebo kalendárium, bývají
   u věžních hodin na straně ciferníku mimo rám a model to umí odlišit.
 
-Model je síť, ne strom: jicí a bicí soukolí se navzájem spouštějí a blokují, takže vazby
-tvoří smyčky. Popis nemusí být úplný. Stroj lze zapsat na úrovni bloků („má jicí a bicí
+Model je síť, ne strom: jicí soukolí spouští bicí a bicí soukolí se přes počitadlo
+a závěrnou páku blokuje samo, takže vazby tvoří smyčky. Popis nemusí být úplný. Stroj lze zapsat na úrovni bloků („má jicí a bicí
 soukolí, jicí spouští bicí“), když počty zubů neznáme, nebo kolo po kole. Zásada zní:
 **zapisuje se jen to, co je doloženo; nedoložené se nedomýšlí.** Nejistý údaj se označí,
 například počet zubů s tolerancí.
@@ -285,7 +285,7 @@ pohání soukolí ručiček.*
 Řádek `B:` je bicí soukolí: *závaží, buben, hlavní kolo 96 (návěští `^2`) v záběru
 s pastorkem 12, kolo 84 s pastorkem 12 a kolíčkové kolo 48, které zvedá kladivo (Kd)
 a to bije na cimbál (Ci). Kolíčkové kolo zabírá do pastorku 8 větrníku (Ve).
-Vypouštěcí páka (Vp, to je ten `^1`, který spouští minutové kolo) uvolní závěrnou páku
+Vypouštěcí páka (Vp; má návěští `^1`, takže ji spouští minutové kolo) uvolní závěrnou páku
 (Zr); závěrná páka blokuje (`#`) hlavní kolo bicího soukolí a sama je blokována
 závěrkovým kolem, tedy počitadlem (Za).*
 
@@ -365,12 +365,14 @@ v 16. či 17. století: závažový pohon, vřetenový krok s korunovým kolem a
 kyvadla, ciferník s italskými hodinami.
 
 ```
-J: Zv>>Bu-96/12-96(>Ru="italské hodiny")(>Ru=minuty)/12-84/8-Kn15,
-   Kr:vretenovy, Vr, Li, Cf, In:francouzske-hodiny
+J: Zv>>Bu-96/12-96(>Ru=minuty)/12-84/8-Kn15,
+   Kr:vretenovy, Vr, Li, Cf, In:francouzske-hodiny, Sr>Ru="italské hodiny"
 ```
 
 Proti předchozímu stroji se mění hlavně konec řádku: místo krokového kola a kotvy je
-korunové kolo s 15 zuby (Kn15), vřeteno (Vr) a lihýř (Li). Korunové kolo se otočí
+korunové kolo s 15 zuby (Kn15), vřeteno (Vr) a lihýř (Li). Ručku italských hodin pohání
+soukolí ručiček (Sr), které otáčku minutového kola převádí na jednu otáčku za 24 hodin.
+Korunové kolo se otočí
 96/12 × 84/8 = 84krát za hodinu, lihýř tedy vykoná 2 520 kyvů za hodinu a jeden kyv
 trvá asi 1,4 s. Ciferník (obr. 4) nese vně italské hodiny I až XXIV počítané od západu
 Slunce, uvnitř dvanáctihodinovou stupnici „francouzských“ hodin a minutovou stupnici.
@@ -867,7 +869,7 @@ Babbage nazývá „escapement or 3rd wheel“, tedy jedna minuta):
 | hlavní kolo | 96 | 1/720 |
 | soukolí ručiček | 40 / 40, 6 / 72 | 1/60, 1/720 |
 
-Čísla do sebe zapadají: centrální kolo se otočí jednou za hodinu, hlavní kolo a hodinová
+Rychlosti do sebe zapadají: centrální kolo se otočí jednou za hodinu, hlavní kolo a hodinová
 ručka jednou za dvanáct hodin. Srovnávací rychlost Babbage vysvětluje na bití. Hodiny
 odbijí za dvanáct hodin 78 úderů, kolíčkové kolo tím projde 78 kolíků a jeho srovnávací
 rychlost vůči hodinové ručce je 9¾; z toho plyne, že má 8 kolíků. Seřízení hodin jsou
@@ -875,6 +877,13 @@ očíslována od 1 do 6: uvést hodiny do taktu, nastavit délku kyvadla na vte�
 současně nastavit ručky a stupnici bití, nastavit vteřinovou ručku, nastavit ručky podle
 kapesních hodinek a nakonec pustit kyvadlo z krajní výchylky v okamžiku, kdy hodinky
 dojdou k nastavenému času.
+
+Jedna věc v tabulce nesedí. Kotva propustí zub krokového kola za dva kyvy, takže 60 zubů
+při jedné otáčce za minutu dává 120 kyvů za minutu, tedy půlvteřinové kyvadlo. Babbage
+přitom žádá kyvadlo s vteřinovým kyvem a to by potřebovalo krokové kolo s 30 zuby. Buď
+počet zubů zaokrouhlil na počet vteřin za otáčku, nebo jde o ideální příklad, ne
+o změřené hodiny. V modelu horonotace stojí počet zubů a perioda kyvadla vedle sebe,
+takže takový rozpor odhalí jednoduchý výpočet.
 
 ![Obr. 9. Babbage 1826, tabule IX, levá horní čtvrtina: notace osmidenních hodin. Shora
 názvy částí, písmena z výkresů, počty zubů, rychlosti, původ pohybu (šipky), seřízení
@@ -890,12 +899,12 @@ se z větší části otáčí rovnoměrně, ale dvě jeho části na okamžik o
 přečteme podél její svislé čáry, vše, co se děje současně, podél vodorovné čáry daného
 času. Zpětně lze dohledat i pohon: minutová ručka je pevně na minutové trubce, ta je
 třením spojena s centrálním kolem, to je pevně na pastorku, do kterého zabírá hlavní
-kolo, hlavní kolo je rohatkou spojeno se šnekem a šnek táhne perovník, „počátek všech pohybů“.
+kolo, hlavní kolo je rohatkou spojeno se šnekem a šnekem otáčí perovník, „počátek všech pohybů“.
 
 **Co z toho plyne pro horonotaci.** Horonotace od Babbage přebírá hlavní myšlenku, že
 spojení mezi částmi se dělí podle toho, zda a kdy se poháněná část pohne. Pojmenování
-částí, počty zubů a seskupení podle ústrojí mají obě notace společné; úhlové rychlosti
-horonotace nezapisuje, ale z modelu je spočítá. Dál jde horonotace v tom, že model je
+částí, počty zubů a seskupení podle ústrojí mají obě notace společné; Babbageovým úhlovým
+rychlostem odpovídají v horonotaci periody hřídelí. Dál jde horonotace v tom, že model je
 strojově čitelný, dá se zkontrolovat schématem a z jednoho zdroje se kreslí několik
 pohledů. Babbage má naopak dvě věci, které horonotace zatím nezná: časový průběh cyklu
 a seřízení. Obojí je kandidát na rozšíření, hlavně u bicího soukolí, kde o správné

@@ -288,7 +288,7 @@ J: Pe->>Pv>>Sn{12 h}@1+96.hlavni{12 h}@1/8{1 h}@2-64.minutove(/8{7 min 30 s}
 | počty zubů 96, 64/8, 60/8, 60/8, 40/40, 6/72 | `zuby` u kol a pastorků | vejde se |
 | úhlové rychlosti 1, 2/15, 1/60, 1/720 | `perioda` hřídelí: 1 min, 7 min 30 s, 1 h, 12 h | vejde se, je to převrácená hodnota |
 | pevné spojení na hřídeli (šipka s příčkou) | prvky na jedné hřídeli (`nese`) | vejde se |
-| záběr kol (šipka s příčkou) | vazba `zaber` | vejde se |
+| záběr kol (prostá šipka bez příčky) | vazba `zaber` | vejde se |
 | tření: minutová trubka, hodinová a vteřinová ručka (přerušovaná šipka) | `spojka` s `druh: treci`, u ruček `ulozeni: treci` | vejde se |
 | rohatka mezi šnekem a hlavním kolem | `spojka` s `druh: rohatka` | vejde se |
 | perovník, šnek | `pero`, `perovnik`, `retizek-snekovy`, `snek`, vazba `pohon` | vejde se; řetízek Babbage jako sloupec nemá |
