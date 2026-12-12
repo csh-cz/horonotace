@@ -157,7 +157,7 @@ otáčka kola, které Babbage nazývá *escapement or 3rd wheel*, tedy jedna min
 | Small pinion on d° / 12 hour wheel | 6 / 72 | 1/60, 1/720 |
 
 Čísla jsou vzájemně konzistentní: 60/8 = 7,5, tedy 1 : 7,5 = 2/15; 64/8 = 8, tedy
-2/15 : 8 = 1/60 (centrální kolo se otočí jednou za hodinu); 96/8 = 12, tedy hlavní kolo
+2/15 : 8 = 1/60 (minutové kolo, Babbageovo *centre or hour wheel*, se otočí jednou za hodinu); 96/8 = 12, tedy hlavní kolo
 1/720 (jednou za 12 hodin). Soukolí ručiček: 40/40 × 72/6 = 12. (Kontrolní výpočet je
 náš.)
 
@@ -197,7 +197,7 @@ početníku („hawk's bill“) a posůvka („gathering pallet“). **[ověřen
 
 Celou historii jedné části přečteme podél její indikační čáry, vše, co se děje současně,
 podél vodorovné čáry daného času. Zpětné dohledání pohonu ukazuje na minutové ručce:
-minutová ručka ← pevně → minutová trubka (*cannon pinion*) ← třením → centrální kolo
+minutová ručka ← pevně → minutová trubka (*cannon pinion*) ← třením → minutové kolo
 ← pevně → jeho pastorek ← záběrem → hlavní kolo ← rohatkou → šnek ← perovník, „počátek
 všech pohybů“. **[ověřeno]**
 

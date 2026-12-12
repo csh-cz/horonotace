@@ -43,7 +43,7 @@ Mezery nemají význam (kromě textu v `"…"` a `{…}`).
 |---|---|
 | `J` | jicí soukolí (`soukoli-jdouci`) |
 | `B` | bicí soukolí (`soukoli-bici`) |
-| `Z` | zvonící soukolí (`soukoli-zvonici`) |
+| `Z` | zvonicí soukolí (`soukoli-zvonici`) |
 | `J2`, `B2`, … | druhé a další soukolí téhož typu |
 | malými písmeny, např. `astrolab` | komplikace s tímto `id` |
 
@@ -151,7 +151,7 @@ Sekce odpovídá ústrojí úrovně 1. Prvky v sekci se do ústrojí řadí **po
 | Sekce | Prvky pohonu | Krok | Oscilátor | Ručky, ciferník, indikace | Ostatní |
 |---|---|---|---|---|---|
 | `J` | `pohon-j` | `krok` | `oscilator` | `ukazovaci` | `jdouci` |
-| `B`, `Z` | `pohon-b`, `pohon-z` | bicí / zvonící soukolí | ← | ← | ← |
+| `B`, `Z` | `pohon-b`, `pohon-z` | bicí / zvonicí soukolí | ← | ← | ← |
 | komplikace | komplikace | ← | ← | ← | ← |
 
 Běžný tok se nepíše a při čtení se doplní: pohon → soukolí, jicí soukolí → krok →

@@ -117,6 +117,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   výkresů písmeny, přestavba kroku orloje je popsaná konkrétně; v literatuře je doplněný
   původní tisk z roku 1851, u Horského a Procházky sborník a strany, u knih místo vydání
   a nakladatel.
+- **Článek pro Zpravodaj: terminologie** — pastorek má zuby, ne „listy“; mezilehlé kolo
+  místo „mezitimního“; zvonicí soukolí (i ve `spec/vrstva-b.md`); Babbageovo *centre or
+  hour wheel* je minutové kolo; vysvětlené jsou francouzské hodiny, stupnice bití a tři
+  dvojice značek pro tutéž součást (lihýř a foliot, závěrkové kolo a počitadlo, posůvka
+  a sběrací palec).
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
   nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
   jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí

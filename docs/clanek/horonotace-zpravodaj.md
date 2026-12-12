@@ -277,9 +277,9 @@ B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 
 Řádek `J:` je jicí soukolí. Čte se: *závaží (Zv) pohání buben (Bu); na téže hřídeli je
 natahovací čtyřhran (Ct), klika (Kl) a hlavní kolo s 96 zuby, které zabírá do pastorku
-s 12 listy. S pastorkem je na hřídeli minutové kolo s 96 zuby; to spouští (`!`) prvek
+s 12 zuby. S pastorkem je na hřídeli minutové kolo s 96 zuby; to spouští (`!`) prvek
 s návěštím `^1` v bicím soukolí a nese minutovou ručku. Minutové kolo zabírá do pastorku
-12, s ním je na hřídeli mezitimní kolo 90 v záběru s pastorkem 12 a s ním krokové kolo
+12, s ním je na hřídeli mezilehlé kolo 90 v záběru s pastorkem 12 a s ním krokové kolo
 s 30 zuby (Kk30) a kotva (Ko). Krok je kotvový, kyvadlo má periodu 2 s, hodinovou ručku
 pohání soukolí ručiček.*
 
@@ -377,6 +377,8 @@ Korunové kolo se otočí
 96/12 × 84/8 = 84krát za hodinu, lihýř tedy vykoná 2 520 kyvů za hodinu a jeden kyv
 trvá asi 1,4 s. Ciferník (obr. 4) nese vně italské hodiny I až XXIV počítané od západu
 Slunce, uvnitř dvanáctihodinovou stupnici „francouzských“ hodin a minutovou stupnici.
+Francouzské hodiny (italsky *ore francesi*) se počítají dvakrát po dvanácti od půlnoci
+a od poledne; u nás se témuž počítání říkalo německé hodiny nebo půlorloj.
 
 ![Obr. 4. Ciferník imaginárního italského věžního stroje (vrstva D): soustředné stupnice
 italských hodin I–XXIV, francouzských hodin I–XII a minut.](../../render/styly/tisk/italske-vezni-cifernik.svg)
@@ -658,7 +660,7 @@ Lze je zapsat jako *Issue* na GitHubu, nebo poslat autorovi přes Český spolek
 |---|---|
 | `J:` | jicí soukolí (první oddíl smí být bez návěští) |
 | `B:` | bicí soukolí |
-| `Z:` | zvonící soukolí |
+| `Z:` | zvonicí soukolí |
 | `J2:`, `B2:` … | druhé a další soukolí téhož druhu |
 | malými písmeny, např. `astrolab:` | komplikace s tímto označením |
 | `[flatbed-ram]` na začátku | typ konstrukce (nepovinné) |
@@ -683,7 +685,7 @@ Lze je zapsat jako *Issue* na GitHubu, nebo poslat autorovi přes Český spolek
 
 | Zápis | Význam | Příklad |
 |---|---|---|
-| číslo | počet zubů (u pastorku listů) | `Kk30` |
+| číslo | počet zubů | `Kk30` |
 | `.slovo` | funkční role | `96.minutove` |
 | `:slovo` | druh | `Kr:kotvovy` |
 | `=slovo` | co ukazatel ukazuje | `Ru=minuty` |
@@ -698,6 +700,10 @@ závorkách, např. `<hvezdice>12`. Tabulky odpovídají katalogu symbolů v gal
 značce lineárního zápisu uvádějí symbol, kterým se prvek kreslí ve schématech, a typ,
 pod kterým se zapisuje do modelu. Foliot, počitadlo a zvon sdílejí symbol s lihýřem,
 závěrkovým kolem a cimbálem; krok jako celek a soukolí ručiček vlastní symbol nemají.
+Tři dvojice značek pojmenovávají tutéž součást dvěma jmény, která se střídají
+v literatuře: lihýř a foliot, závěrkové kolo a počitadlo, posůvka a sběrací palec.
+Sběrací palec je doslovný překlad z angličtiny a v českých pramenech doložený není,
+proto má přednost posůvka.
 
 **Pohon**
 
@@ -758,7 +764,7 @@ závěrkovým kolem a cimbálem; krok jako celek a soukolí ručiček vlastní s
 | ![](symboly/zaverka.svg) | `Za` | závěrkové kolo | `zaverka` |
 | ![](symboly/zaverka.svg) | `Po` | počitadlo | `pocitadlo` |
 | ![](symboly/pocetnik.svg) | `Pc` | početník | `pocetnik` |
-| ![](symboly/stupnice.svg) | `St` | stupnice | `stupnice` |
+| ![](symboly/stupnice.svg) | `St` | stupnice (stupňovitý kotouč bití) | `stupnice` |
 | ![](symboly/srdcovka.svg) | `Sd` | srdcovka | `srdcovka` |
 | ![](symboly/posuvka.svg) | `Ps` | posůvka | `posuvka` |
 | ![](symboly/vypousteci-kolo.svg) | `Vk` | vypouštěcí kolo | `vypousteci-kolo` |
@@ -835,7 +841,7 @@ druh svůj protějšek:
 |---|---|---|
 | pevně, např. kolo a pastorek na téže hřídeli | s příčnou čárkou | prvky na téže hřídeli (pomlčka), `spojka` pevná |
 | hnaná část se pohne vždy s hnací, např. kolo a pastorek | prostá | záběr `zaber` (lomítko) |
-| třením, jako minutová trubka na centrálním kole | z čárek a teček | `spojka` třecí, kolo uložené třením |
+| třením, jako minutová trubka na minutovém kole | z čárek a teček | `spojka` třecí, kolo uložené třením |
 | hnaná část se nepohne pokaždé, např. čep jednou za otáčku zvedne páku | z poloviny plná, z poloviny tečkovaná | spouštění `spousteni` (`!`) |
 | rohatkou, jako hlavní kolo se šnekem | tečkovaná se zubem rohatky | `spojka` rohatková |
 
@@ -867,16 +873,17 @@ Babbage nazývá „escapement or 3rd wheel“, tedy jedna minuta):
 |---|---|---|
 | kolo „escapement or 3rd wheel“ s pastorkem | 60 / 8 | 1 |
 | druhé kolo s pastorkem | 60 / 8 | 2/15 |
-| centrální (hodinové) kolo s pastorkem | 64 / 8 | 1/60 |
+| minutové kolo („centre or hour wheel“) s pastorkem | 64 / 8 | 1/60 |
 | hlavní kolo | 96 | 1/720 |
 | soukolí ručiček | 40 / 40, 6 / 72 | 1/60, 1/720 |
 
-Rychlosti do sebe zapadají: centrální kolo se otočí jednou za hodinu, hlavní kolo a hodinová
+Rychlosti do sebe zapadají: minutové kolo se otočí jednou za hodinu, hlavní kolo a hodinová
 ručka jednou za dvanáct hodin. Srovnávací rychlost Babbage vysvětluje na bití. Hodiny
-odbijí za dvanáct hodin 78 úderů, kolíčkové kolo tím projde 78 kolíků a jeho srovnávací
-rychlost vůči hodinové ručce je 9¾; z toho plyne, že má 8 kolíků. Seřízení hodin jsou
+odbijí za dvanáct hodin 78 úderů, kolíčkové kolo tím projde 78 kolíčků a jeho srovnávací
+rychlost vůči hodinové ručce je 9¾; z toho plyne, že má 8 kolíčků. Seřízení hodin jsou
 očíslována od 1 do 6: uvést hodiny do taktu, nastavit délku kyvadla na vteřinový kyv,
-současně nastavit ručky a stupnici bití, nastavit vteřinovou ručku, nastavit ručky podle
+současně nastavit ručky a stupnici bití (stupňovitý kotouč, který určuje počet úderů),
+nastavit vteřinovou ručku, nastavit ručky podle
 kapesních hodinek a nakonec pustit kyvadlo z krajní výchylky v okamžiku, kdy hodinky
 dojdou k nastavenému času.
 
@@ -900,7 +907,7 @@ se z větší části otáčí rovnoměrně, ale dvě jeho části na okamžik o
 úder. Ve stejném okamžiku působí západka početníku a posůvka. Historii jedné části
 přečteme podél její svislé čáry, vše, co se děje současně, podél vodorovné čáry daného
 času. Zpětně lze dohledat i pohon: minutová ručka je pevně na minutové trubce, ta je
-třením spojena s centrálním kolem, to je pevně na pastorku, do kterého zabírá hlavní
+třením spojena s minutovým kolem, to je pevně na pastorku, do kterého zabírá hlavní
 kolo, hlavní kolo je rohatkou spojeno se šnekem a šnekem otáčí perovník, „počátek všech pohybů“.
 
 **Co z toho plyne pro horonotaci.** Horonotace od Babbage přebírá hlavní myšlenku, že
