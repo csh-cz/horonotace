@@ -1,0 +1,7 @@
+<svg viewBox="0 0 52 52" width="52" height="52" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue','Segoe UI',Roboto,'Source Sans 3','Fira Sans','Noto Sans',Arial,sans-serif" font-weight="300" role="img">
+<circle cx="36" cy="17" r="2" fill="#1c1c1c"/>
+<path d="M36,17 L18,32 l5,-1" fill="none" stroke="#101010" stroke-width="1.08"/>
+<path d="M12,36 l3,-4 l3,4" fill="none" stroke="#4e4e4e" stroke-width="0.65"/>
+<path d="M17,36 l3,-4 l3,4" fill="none" stroke="#4e4e4e" stroke-width="0.65"/>
+<path d="M22,36 l3,-4 l3,4" fill="none" stroke="#4e4e4e" stroke-width="0.65"/>
+</svg>

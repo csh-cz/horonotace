@@ -7,6 +7,7 @@ sjednocené s elevací soukolí (tools/render_svg.py).
 
 Usage:  python3 tools/symboly.py --sheet render/symboly.svg
         python3 tools/symboly.py --table          # markdown tabulka na stdout
+        python3 tools/symboly.py --styl=tisk --glyphs docs/clanek/symboly   # glyf po jednom
 """
 import sys, os, math, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -433,6 +434,13 @@ def sheet():
     return "\n".join(out)
 
 
+def glyph(fn, R=26):
+    """One glyph on its own, centred in a 2R × 2R box with no background (for tables in text)."""
+    return (f'<svg viewBox="0 0 {2*R} {2*R}" width="{2*R}" height="{2*R}" '
+            f'xmlns="http://www.w3.org/2000/svg" font-family="{styly.FONT}" role="img">\n'
+            + "\n".join(fn(R, R)) + "\n</svg>")
+
+
 def table():
     lines = ["| Symbol (slug) | Komponenta (cs) | en | de | Kategorie |",
              "|---|---|---|---|---|"]
@@ -448,6 +456,13 @@ if __name__ == "__main__":
     styly.from_argv(sys.argv[1:], "S")          # --styl=web|tisk|prezentace
     if "--table" in sys.argv:
         print(table())
+    elif "--glyphs" in sys.argv:                 # one SVG per symbol: DIR/<slug>.svg
+        d = sys.argv[sys.argv.index("--glyphs") + 1]
+        os.makedirs(d, exist_ok=True)
+        styly.canvas(1052)                       # same type scale as the symbol sheet
+        for slug, *_, fn in SYM:
+            open(os.path.join(d, slug + ".svg"), "w").write(styly.finish(glyph(fn)))
+        print(f"→ {d}/  ({len(SYM)} symbolů)")
     else:
         out = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else "render/symboly.svg"
         d = os.path.dirname(out)

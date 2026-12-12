@@ -92,3 +92,103 @@ Konvergentní doporučení napříč chemií, hudbou, elektronikou a kinematikou
 - Pražský orloj (peer-reviewed simulace): <https://www.mdpi.com/2076-3417/11/9/3989>
 - SMILES / InChI / SELFIES; MusicXML / MEI / ABC; SPICE netlist; bond graphs;
   kinematic chain graphs; FEN/PGN; Graphviz DOT / Mermaid / GraphML — viz poučení výše.
+
+## Doplňková rešerše (prosinec 2026)
+
+Cílem bylo ověřit, zda se formálním zápisem celých hodinových strojů někdo zabýval,
+a doložit, proč obecné kinematické notace nestačí. Značení: **[ověřeno]** = pramen
+otevřen a přečten; **[sekundárně]** = jen katalog, citace nebo cizí shrnutí.
+
+### Historické pokusy o znakový zápis strojů
+
+- **Babbage, C.: On a Method of Expressing by Signs the Action of Machinery.**
+  *Phil. Trans. R. Soc. London* 116 (1826), 250–265, doi:10.1098/rstl.1826.0022
+  (<https://archive.org/details/philtrans09445034>) **[ověřeno]**. Hlavním příkladem je
+  „the common eight day clock“ i s bitím („78 strokes during twelve hours“). Zápis nese
+  počty zubů každého kola, pastorku a sektoru a stav pohybu či klidu každé části v cyklu
+  („dotted lines imply rest“); zmiňuje „hawk's bill“ (západka početníku) a „gathering
+  pallet“ (posůvka). **Nejbližší historický předchůdce horonotace.** Neujal se.
+  Podrobný rozbor notace (rozvržení listu, druhy šipek a jejich vztah k vazbám
+  horonotace, osmidenní hodiny z tabule IX): [babbage-1826.md](babbage-1826.md).
+- **Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
+  Century.** *Advances in Historical Studies* 15 (4), 2026, 286–304,
+  doi:10.4236/ahs.2026.154011 **[ověřeno]** — Babbage, Reuleaux, Masi; Babbageův slovník
+  znaků hodnotí jako příliš složitý a rychle zapomenutý.
+- **Reuleaux, F.: Theoretische Kinematik** (1875; angl. Kennedy 1876), kap. Kinematic
+  Notation — symbolický zápis kinematických dvojic včetně západky; krok řadí mezi
+  rohatková ústrojí (Gesperre); bicí hodiny rozkládá na soukolí slovně. **[ověřeno jen
+  jednou rešerší, citát neověřen druhou kontrolou]** Časování a počítání notace nenese.
+
+### Kinematické normy a formáty
+
+- **ISO 3952-1 až -4** (1981, 1981, 1979, 1984; ISO/TC 10), ČSN EN ISO 3952 (třídicí znak
+  01 3226, nahradila ČSN 01 3226:1982). Části 3–4 **[ověřeno, náhled iTeh]**: maltézský
+  kříž, rohatka se západkou, spojky, brzdy, řemen, řetěz, šroub, ohebný hřídel,
+  setrvačník, dělicí hlava, ložiska, pružiny jen odkazem na ISO 2162. **Žádná značka pro
+  krok, kyvadlo, setrvačku, kladivo, zvon, počitadlo, početník, stupnici ani pro
+  spouštění a blokování.** Části 1–2 známe jen z obsahu (dvojice, pákové mechanismy,
+  třecí a ozubené převody, vačky). Kreslicí norma: počet zubů není povinný údaj, chybí
+  čas, události, počítání.
+- **Modelica Standard Library, Rotational** **[ověřeno]** — `IdealGear` má jediný parametr
+  `ratio`; žádná komponenta pro krok ani rohatku.
+- **URDF** nepřipouští uzavřené kinematické smyčky (Chignoli a kol., *URDF+*,
+  arXiv:2411.19753) **[ověřeno]**; **SDFormat** má kloub `gearbox` s jedním číslem
+  `gearbox_ratio` **[ověřeno]**.
+- Grafy soukolí (Buchsbaum – Freudenstein 1970; Freudenstein 1971; Tsai 2001), VDI 2127,
+  VDI 2157, Franke (*Vom Aufbau der Getriebe*, 1943–1958), Wolfova symbolika planetových
+  převodů **[sekundárně]** — topologie a spojité převody, bez událostí a stavů.
+- Dynamika kroku: Andronov – Vitt – Chajkin, *Teorie kmitů* (1937), kap. III „Theory of the
+  Clock“ **[ověřeno, obsah]**; impulsní a hybridní modely vřetenového kroku (Roup,
+  Bernstein, Haddad a kol.) **[sekundárně]**. Model bicího ústrojí jako stavového automatu
+  či Petriho sítě nenalezen.
+- Normu NIHS ani jinou s grafickými značkami pro krok či bicí ústrojí jsme nenašli.
+
+### Hodinářská doména: novější práce
+
+- **Roegel, D.: Astronomical clocks 1735–1796. A companion to Ludwig Oechslin's
+  Astronomische Uhren und Welt-Modelle der Priestermechaniker** (rozpracováno, v. 0.18,
+  18. 10. 2025, <https://roegeld.github.io/oechslin/>), kap. 1.1.2 a 1.2.2 **[ověřeno]**.
+  Oechslinova notace je „almost a cypher for others“ a používá ji jen on sám; Roegel
+  navrhuje zápis V^a_b (rychlost hřídele a vůči rámci b v otáčkách za den, Chaslesova
+  relace). Postrádá čelní pohled a rozlišení soustředných trubek typem čáry (→ naše
+  vrstva E). Zmiňuje též Oestmannovu knihu o štrasburském orloji (1993) s rychlostmi
+  a Oechslinův popis Faciniho přístroje (1985). Algebra převodů, ne model stroje.
+- **Freeth, T. a kol.: Decoding the ancient Greek astronomical calculator known as the
+  Antikythera Mechanism.** *Nature* 444 (2006), 587–591, doi:10.1038/nature05357
+  **[ověřeno]** — systematické značení kol písmenem osy a pořadím (b1, e3 …), schematický
+  řez s počty zubů „in the style of Price and Wright“. Konvence značení, ne gramatika.
+- **Forbus, K. – Nielsen, P. – Faltings, B.: Qualitative spatial reasoning: The CLOCK
+  project.** *Artificial Intelligence* 51 (1991), 417–471, doi:10.1016/0004-3702(91)90116-2
+  **[ověřeno, citace a stránka QRG]** — kvalitativní simulace mechanických hodin
+  z CAD-like popisu dílů; navazuje Faltings – Sun, IJCAI 1993. Geometrie pro simulaci,
+  ne dokumentace.
+- **Hwang, Z.-H. – Lin, T.-Y. – Yan, H.-S.: Reconstruction designs of an early Chinese
+  astronomical clock with a waterwheel steelyard clepsydra.** *Mechanical Sciences* 12
+  (2021), 891–911, doi:10.5194/ms-12-891-2021 **[ověřeno]** — zobecněné kinematické
+  řetězce s klouby R, P, A, G, T; metoda H.-S. Yana (*Reconstruction Designs of Lost
+  Ancient Chinese Machinery*, Springer 2007). Topologie pro hledání variant, bez počtů
+  zubů, period a indikací.
+- **AHS Turret Clock Group: Turret Clock Database Recording form** (2025,
+  <https://tcg.ahsoc.org/>) **[ověřeno]** — typ a materiál rámu, krok, počet hřídelí
+  každého soukolí, řízení bití (rack / count wheel), doba chodu; **počty zubů ne**, jen
+  „a train count drawing“ jako příloha. McKay, C.: *The Turret Clock Keeper's Handbook*
+  (AHS TCG 1998) **[ověřeno]** — slovní typologie rámů. Beeson, *English Church Clocks
+  1280–1850* (1971) **[sekundárně]**.
+- **Technické muzeum v Brně: databáze Věžní hodinové stroje** (Nekuža 2024,
+  doi:10.6157/SDB.2024.02) **[ověřeno]** — 17 strojů, volný text a PDF, bez strukturovaného
+  popisu mechanismu. Turmuhren-Datenbank (turmuhren.eu) — obrazový katalog
+  **[ověřeno]**.
+- Hobby a projektové formáty: GearGoober (`.gear`: `shaft`, `gear … teeth`, `mesh`) —
+  čelní soukolí pro výrobu **[ověřeno]**; repliky orlojů s projektovým `clock.yaml`
+  **[ověřeno README]**. Bez bicího soukolí, kroku jako prvku a indikací.
+
+### Verdikt doplňkové rešerše
+
+Verdikt výše platí. Formální, strojově čitelný zápis **celého** hodinového stroje
+(jicí i bicí soukolí, krok, indikace a jejich vazby, s mírou doloženosti) jsme nenašli.
+Nejblíž je Babbageův pokus z roku 1826, který měl časovou osu a počty zubů, ale neujal se;
+z novější doby Roegelova algebra rychlostí (výpočet period) a formulář AHS (katalog bez
+počtů zubů). Negativní nálezy o národních soupisech (DE, NL, CH, NPÚ), CIDOC-CRM
+a Wikidatech jsou výsledkem omezeného webového hledání, ne vyčerpávající rešerše; tištěnou
+klasiku (Britten, Rawlings, Gazeley, Bassermann-Jordan, Abeler) jsme v tomto kole
+neotevřeli.

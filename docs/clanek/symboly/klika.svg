@@ -1,0 +1,5 @@
+<svg viewBox="0 0 52 52" width="52" height="52" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue','Segoe UI',Roboto,'Source Sans 3','Fira Sans','Noto Sans',Arial,sans-serif" font-weight="300" role="img">
+<rect x="13" y="22" width="8" height="8" fill="none" stroke="#101010" stroke-width="0.94" transform="rotate(45 17 26)"/>
+<path d="M17,26 L36,26 L36,13" fill="none" stroke="#101010" stroke-width="1.22"/>
+<circle cx="36" cy="11" r="3" fill="#1c1c1c"/>
+</svg>

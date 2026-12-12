@@ -34,6 +34,8 @@ OUT = "#33506b"      # indikace
 GEARS = {"kolo", "pastorek", "krokove-kolo", "venec"}
 OUTS  = {"rucka", "indikace"}
 BICI  = {"zaverka", "rechen", "staffel", "vetrnik", "kladivko", "cimbal", "zvon"}
+BICI_CS = {"zaverka": "závěrkové kolo", "pocitadlo": "počitadlo", "rechen": "početník",
+           "staffel": "stupnice", "vetrnik": "větrník", "kladivko": "kladivo", "cimbal": "cimbál"}
 DRIVE_T = {"zavazi", "pero", "perovnik"}
 COLW, ROWH = 168, 64
 TOP_PLATE, Y0 = 168, 232
@@ -683,6 +685,8 @@ def render(B):
                     L(f'<line x1="{x-5}" y1="{y}" x2="{x+5}" y2="{y}" stroke="{INK}" stroke-width="0.8"/>')
                     gC()
                     nm = p.get("druh") or p.get("typ")
+                    if LANG != "en":                 # the slug is the English key for i18n.localize
+                        nm = BICI_CS.get(nm, nm)
                     put([(x + gd(10), y + 3, "start"), (x + gd(10), y + dF(15, 10), "start"), (x - gd(10), y + 3, "end"),
                          (x + gd(10), y - dF(9, 10), "start"), (x - gd(10), y + dF(15, 10), "end")], nm, 10, f'fill="{THIN}"')
 

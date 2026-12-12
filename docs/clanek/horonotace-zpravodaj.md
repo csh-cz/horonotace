@@ -4,37 +4,148 @@
 
 **Hodinový stroj umíme popsat textem, nakreslit nebo vyfotografovat. Chybí ale stručný
 a jednotný zápis, ze kterého by se dal stroj spočítat, nakreslit i citovat. Horonotace je
-návrh takového zápisu. Článek ukazuje, jak je uspořádaná, jak se čte, a zkouší ji na
-stolních hodinách Jakuba Čecha z roku 1525. Na konci prosí čtenáře o připomínky.**
+návrh takového zápisu. Článek ukazuje, jak je uspořádaná a jak se čte, hlavně na
+věžních strojích: na typickém stroji s jicím a bicím soukolím, na starším stroji
+s vřetenovým krokem a na Staroměstském orloji. Na stolních hodinách Jakuba Čecha z roku
+1525 pak ukazuje, co notace unese u skutečného, podrobně doloženého stroje. Na konci
+prosí čtenáře o připomínky.**
 
 ## Proč nový zápis
 
 Kdo dnes popisuje hodinový stroj, má tři prostředky. **Volný text** zachytí cokoli, ale
 každý autor píše jinak a z textu nic nespočítáme. **Technický výkres** je přesný, jenže
 pracný a pro srovnání desítek strojů těžkopádný. **Fotografie** ukáže stav stroje, ne jeho
-funkci. Pro evidenci sbírek, restaurátorské zprávy a srovnávací studium chybí střední
-vrstva: krátký formální popis toho, co pohání co, kolik má které kolo zubů, jak stroj bije
-a co ukazuje.
+funkci. U věžních hodin je to znát nejvíc: stroje jsou rozeseté po věžích a půdách,
+dokumentuje je každý jinak a srovnat dva stroje z různých kostelů znamená číst dvě
+zprávy psané různým jazykem. Pro evidenci, restaurátorské zprávy a srovnávací studium
+chybí střední vrstva: krátký formální popis toho, co pohání co, kolik má které kolo zubů,
+jak stroj bije a co ukazuje.
 
 Hodináři si částečně pomáhají už dlouho. Zápis převodů typu `96/12 – 96/12 – 90/12 – 30`
 je přesný a dá se z něj počítat, ale končí u jicího soukolí: krok, bití a indikace
 nepopíše a každý autor ho píše trochu jinak. Martínek a Řehoř (1964) kreslí stroj jako
-blokové schéma: pohon, soukolí, krok, oscilátor a ukazovací větev. Norma ISO 3952 dává
-značky pro kinematická schémata mechanismů, ovšem bez hodinářských částí. Ludwig Oechslin
+blokové schéma: pohon, soukolí, krok, oscilátor a ukazovací větev. Ludwig Oechslin
 kreslí ve svých knihách soukolí důsledně jako „elevaci mezi deskami“: vodorovné čáry jsou
-desky, svislé hřídele a vodorovné úsečky s čísly kola. Rešerše v knihovně ČSH
-i v zahraniční literatuře nenašla nic, co by tyto dílčí konvence spojovalo. Formální a
-strojově čitelný zápis celého hodinového stroje podle všeho neexistuje.
+desky, svislé hřídele a vodorovné úsečky s čísly kola.
 
-Jiné obory takový zápis mají. Chemik zapíše molekulu na jeden řádek (SMILES), šachista
+Jiné obory formální zápis mají. Chemik zapíše molekulu na jeden řádek (SMILES), šachista
 partii (PGN), hudebník skladbu (ABC, MEI). Ve všech případech se odděluje *podstata* od
 *vykreslení*: z jednoho zápisu se kreslí obrázek, počítá a vyhledává. Horonotace zkouší
 totéž pro hodinové stroje.
 
+### Proč nestačí kinematické schéma
+
+Nabízí se otázka, proč hodinový stroj nezakreslit jako každý jiný mechanismus, tedy
+kinematickým schématem podle normy ISO 3952 (u nás ČSN EN ISO 3952, dříve ČSN 01 3226).
+Norma má čtyři části z let 1979–1984. Obsahuje značky pro kinematické dvojice, pákové
+mechanismy, ozubené a třecí převody, vačky, maltézský kříž, rohatku se západkou, spojky,
+brzdy, řemenové a řetězové převody, setrvačník a ložiska. Pro hodinový stroj má ale
+zásadní mezery.
+
+**Chybějí hodinářské části.** Norma nemá značku pro krok, kyvadlo, lihýř ani setrvačku,
+pro kladivo a zvon, pro závěrkové kolo, početník a stupnici ani pro vypouštěcí a závěrnou
+páku. Právě těmito částmi se přitom jeden hodinový stroj liší od druhého. Soukolí
+z ozubených kol je u všech podobné.
+
+**Je to norma pro kreslení, ne pro záznam.** Určuje, jak značku nakreslit, ale ne, které
+údaje se musí uvést. Počet zubů je ve schématu jen popiska u kola, kterou lze připsat,
+ale nemusí se. Ze dvou schémat téhož stroje od dvou autorů počítač nepozná, že jde
+o tentýž stroj, a nespočítá z nich převod.
+
+**Kinematika zná spojitý převod, hodiny pracují po krocích.** Kinematické schéma
+vyjadřuje, že otočení jednoho členu vyvolá úměrné otočení druhého. Hodinový stroj se
+ale nepohybuje plynule. Krokové kolo se pootočí o zub a zastaví se. Bicí soukolí stojí
+skoro celou hodinu a pak se na několik vteřin rozběhne. Kalendářní kolo poskočí o zub
+o půlnoci. Rozhodující vazby tu nejsou převody, ale řízení: jicí soukolí bicí soukolí
+**spouští**, závěrná páka ho **blokuje** a počitadlo **odpočítá**, kolikrát kladivo
+udeří. Pro spouštění, blokování a počítání kinematické schéma žádný prostředek nemá.
+Totéž platí pro novější strojové formáty z robotiky a simulace. Modelica i formát SDF
+znají převod jen jako jedno číslo, poměr, a hotový prvek pro krok nemají. Formát URDF
+navíc nepřipouští uzavřené smyčky, které soukolí hodin běžně tvoří.
+
+**Hodiny měří čas, schéma ho nezná.** Pro hodináře je u každé hřídele nejdůležitějším
+údajem její perioda: jedna otáčka za minutu, za hodinu, za dvanáct hodin, za hvězdný den
+nebo za rok. Kinematické schéma udává nanejvýš poměr. Nevztahuje ho k času ani
+k astronomické periodě, kterou má ukazatel napodobit, a neřekne, jak přesně ji napodobuje.
+
+**Ukazatel není jen konec převodu.** U orloje rozhoduje, co ručka nebo kotouč ukazuje:
+italské, nebo staročeské hodiny, polohu Slunce ve zvěrokruhu, fázi Měsíce. To leží
+úplně mimo kinematiku.
+
+**Historický stroj se zná jen zčásti.** Kinematické schéma předpokládá úplný a známý
+mechanismus. U historických strojů ale díly chybějí, počty zubů nejsou doložené a stroj
+prošel přestavbami. Popis musí umět říct „tento údaj neznáme“ nebo „tento počet zubů je
+nejistý“ a odlišit doložené od rekonstruovaného.
+
+**Evidenci zajímá i to, co kinematiku nezajímá:** typ rámu (klecový, nebo plochý),
+materiál, výrobce, dataci, místo a inventární číslo.
+
+Horonotace proto z kinematického schématu přebírá jen to, co se osvědčilo: hřídel, záběr
+a zápis převodu zlomkem. Doplňuje, co hodinám chybí: hodinářské prvky jako plnoprávné
+typy, počty zubů jako strukturovaný údaj, vazby spouštění a blokování, periody, indikace
+a míru doloženosti.
+
+### Kdo se o to pokusil
+
+Myšlenka zapsat hodinový stroj znaky není nová. Charles Babbage roku 1826 navrhl ve
+*Philosophical Transactions* způsob, jak znaky vyjádřit činnost strojů, a jako hlavní
+příklad zvolil právě obyčejné osmidenní hodiny s bitím (Babbage 1826). K notaci ho
+dohnala stavba diferenčního stroje: z výkresů nedokázal zjistit, která část se
+v daném okamžiku hýbe a která stojí, protože výkres zachytí stroj jen v jedné poloze.
+
+Babbageův zápis je velká tabulka. Každá pohyblivá část má svislou čáru a pod jejím
+názvem jsou v řádcích písmeno, kterým je označena na výkresech, počet zubů, rychlost
+otáčení a šipky, které ukazují, od které části dostává pohyb. Šipky jsou pěti druhů podle
+způsobu spojení: pevně na téže hřídeli, záběrem, třením, občasným zdvihem (čep jednou za
+otáčku zvedne páku) a rohatkou. Pod tím běží svisle dolů čas a plné a tečkované čáry
+u každé části ukazují, kdy se hýbe a kdy stojí. U hodin tak lze přečíst, co se děje
+v sedmé vteřině po čtvrté hodině: kyvadlo jde zprava doleva, jicí soukolí většinu vteřiny
+stojí a bicí soukolí právě udeří, přičemž současně působí západka početníku a posůvka.
+Babbage zapsal i seřízení hodin a jejich pořadí, od uvedení do taktu po spuštění kyvadla
+podle kapesních hodinek.
+
+Babbage notaci dál rozvíjel na svých počítacích strojích a roku 1851 rozdával na světové
+výstavě v Londýně dvacet „zákonů mechanické notace“ (Babbage 1889; Dutz – Schlimm 2021).
+Mimo jeho vlastní práci se ale neujala: byla příliš složitá a brzy upadla v zapomnění
+(Ceccarelli – Krylov 2026). Rozdělení spojení podle toho, zda a kdy se poháněná část
+pohne, přesto horonotace přebírá téměř beze změny. Podrobnější popis Babbageovy notace
+s ukázkami z původních tabulí je v příloze na konci článku.
+
+Franz Reuleaux (1875) zavedl symbolický zápis kinematických
+dvojic, v němž má své znaménko i západka, a krok chápal jako druh rohatkového ústrojí.
+Časový průběh a počítání jeho zápis nezachytí. Dnešní norma ISO 3952 z těchto pokusů
+převzala jen grafické značky.
+
+Z novější doby jsou nejblíž čtyři směry:
+
+- **Výzkum mechanismu z Antikythéry** (Freeth a kol. 2006) pojmenovává kola podle osy
+  a pořadí (b1, e3 …) a kreslí schematický řez s počty zubů. Je to užitečná konvence
+  značení, ne obecný zápis.
+- **Denis Roegel** v rozpracovaném průvodci k Oechslinově knize (2025) Oechslinovu notaci
+  podrobně rozebírá. Píše, že pro ostatní je „téměř šifrou“ a používá ji jen její autor,
+  a navrhuje vlastní zápis rychlostí hřídelí vůči vztažným soustavám. Jde o algebru pro
+  výpočet period astronomických soukolí, ne o popis celého stroje. Roegel zároveň
+  postrádá čelní pohled vedle bočního a rozlišení soustředných trubek typem čáry. Obojí
+  horonotace dělá ve vrstvě E.
+- **Formální modely z inženýrství a umělé inteligence.** Projekt CLOCK (Forbus, Nielsen,
+  Faltings 1991) kvalitativně simuloval mechanické hodiny z geometrie dílů. Hong-Sen Yan
+  a jeho spolupracovníci (např. Hwang, Lin, Yan 2021) rekonstruují ztracené čínské
+  astronomické hodiny pomocí zobecněných kinematických řetězců s typy kloubů. Oba přístupy
+  slouží simulaci nebo hledání variant rekonstrukce, ne dokumentaci a evidenci.
+- **Soupisy věžních hodin.** Nejpropracovanější je formulář databáze Turret Clock Group
+  při britské Antiquarian Horological Society, která eviduje přes 7 500 strojů. Zapisuje se
+  typ rámu, krok, počet soukolí a hřídelí a způsob řízení bití. Počty zubů formulář
+  neobsahuje, jen žádá přiložit náčrt převodů. Je to katalog, ne popis mechanismu.
+
+Rešerše v knihovně ČSH, v zahraniční literatuře i na webu nenašla zápis, který by celý
+hodinový stroj formálně a strojově čitelně popsal: jicí i bicí soukolí, krok, indikace
+a jejich vzájemné vazby. Horonotace na tyto pokusy navazuje a snaží se je spojit.
+
 ## Jeden model, několik pohledů
 
-Základem horonotace je **model stroje** (vrstva A). Je to textový soubor ve formátu YAML,
-který se kontroluje proti pevnému schématu. Z modelu se pak vytvářejí ostatní vrstvy:
+Základem horonotace je **model stroje** (vrstva A): podrobný a uspořádaný popis stroje,
+který umí číst člověk i počítač. Jak vypadá zapsaný, ukazuje oddíl o počítačovém
+zpracování na konci článku. Z modelu se pak vytvářejí ostatní vrstvy:
 
 | Vrstva | Co to je | K čemu slouží |
 |---|---|---|
@@ -53,16 +164,21 @@ stačí obrázky vygenerovat znovu.
 Model popisuje stroj pěti druhy údajů:
 
 - **prvky** jsou všechny hmotné části: kola, pastorky, krokové kolo, kotva, kyvadlo, buben,
-  závaží, kladivo, zvon, ručky. Každý prvek má typ z řízeného slovníku (s českým,
-  anglickým a německým termínem) a podle typu další údaje, například počet zubů;
-- **hřídele** spojují prvky, které se otáčejí spolu (kolo a pastorek na téže ose). Sem
-  patří i soustředné trubky, například ručky Slunce a Měsíce nad sebou;
+  závaží, kladivo, cimbál, ručky, páky bicího ústrojí. Každý prvek má typ z řízeného
+  slovníku (s českým, anglickým a německým termínem) a podle typu další údaje, například
+  počet zubů nebo průměr bubnu;
+- **hřídele** spojují prvky, které se otáčejí spolu (kolo a pastorek na téže ose,
+  lanový buben s hlavním kolem). Sem patří i soustředné trubky, například ručky
+  astrolábu nad sebou;
 - **vazby** říkají, jak prvky na sebe působí: záběr ozubení, pohon, spouštění bití,
   blokování, pohon ručky;
 - **ústrojí** jsou funkční celky: pohon, jicí soukolí, krok, oscilátor, bicí soukolí,
   ukazovací ústrojí;
-- **konstrukce** říká, zda stroj stojí mezi deskami, v klecovém rámu, nebo v plochém
-  (flatbed) rámu. Na výpočet převodů to vliv nemá, jen na kreslení.
+- **konstrukce** říká, zda stroj stojí mezi deskami jako interiérové hodiny, nebo
+  v rámu jako věžní stroje: ve starším kovaném **klecovém rámu**, nebo v **plochém
+  (flatbed) rámu**, kde leží hřídele vedle sebe v jedné rovině. Na výpočet převodů to
+  vliv nemá, jen na kreslení. Komplikace, jako fáze Měsíce nebo kalendárium, bývají
+  u věžních hodin na straně ciferníku mimo rám a model to umí odlišit.
 
 Model je síť, ne strom: jicí a bicí soukolí se navzájem spouštějí a blokují, takže vazby
 tvoří smyčky. Popis nemusí být úplný. Stroj lze zapsat na úrovni bloků („má jicí a bicí
@@ -70,149 +186,366 @@ soukolí, jicí spouští bicí“), když počty zubů neznáme, nebo kolo po k
 **zapisuje se jen to, co je doloženo; nedoložené se nedomýšlí.** Nejistý údaj se označí,
 například počet zubů s tolerancí.
 
-## Stroj na jednom řádku
+## Věžní stroj na jednom řádku
 
-Pro text článku je model příliš dlouhý. Proto vznikl lineární zápis (vrstva B), který
-navazuje na tradiční zápis převodů. Jednoduchý nástěnný stroj se závažím a kotvovým krokem
-se zapíše takto:
+Model je podrobný a pro text článku příliš dlouhý. Proto vznikl lineární zápis (vrstva B), který
+navazuje na tradiční zápis převodů. Typický věžní stroj 19. století, s jicím a bicím
+soukolím, kotvovým krokem, vteřinovým kyvadlem a počitadlovým bitím, se zapíše takto:
 
 ```
-J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Sr>Ru=hodiny
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko,
+   Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
-Čte se: *jicí soukolí (J): závaží (Zv) pohání buben (Bu); na téže hřídeli je kolo
-s 96 zuby, které zabírá do pastorku s 12 listy; s pastorkem je na hřídeli kolo
-s 90 zuby, které nese minutovou ručku a zabírá do pastorku s 12 listy; s ním je na hřídeli
-krokové kolo s 30 zuby (Kk30) a kotva (Ko). Krok je kotvový, kyvadlo má periodu 2 s,
-hodinovou ručku pohání soukolí ručiček.*
+Řádek `J:` je jicí soukolí. Čte se: *závaží (Zv) pohání buben (Bu); na téže hřídeli je
+natahovací čtyřhran (Ct), klika (Kl) a hlavní kolo s 96 zuby, které zabírá do pastorku
+s 12 listy. S pastorkem je na hřídeli minutové kolo s 96 zuby; to spouští (`!`) prvek
+s návěštím `^1` v bicím soukolí a nese minutovou ručku. Minutové kolo zabírá do pastorku
+12, s ním je na hřídeli mezitimní kolo 90 v záběru s pastorkem 12 a s ním krokové kolo
+s 30 zuby (Kk30) a kotva (Ko). Krok je kotvový, kyvadlo má periodu 2 s, hodinovou ručku
+pohání soukolí ručiček.*
 
-Pravidel je málo. Prvky mají dvoupísmenné značky jako chemické prvky (Zv závaží,
-Pe pero, Sn šnek, Kn korunové kolo, Li lihýř, Kd kladivo, Zn zvon…). Pomlčka znamená „na
-téže hřídeli“, lomítko záběr. Zápis `96/12` je zároveň zlomek převodu, takže celkový
-převod je součin zlomků po cestě. Odbočky se píší do závorek a vzdálené prvky se propojují
-návěštím, stejně jako v chemickém zápisu SMILES. Bicí soukolí má vlastní oddíl (B:),
-astronomická indikace také.
+Řádek `B:` je bicí soukolí: *závaží, buben, hlavní kolo 96 (návěští `^2`) v záběru
+s pastorkem 12, kolo 84 s pastorkem 12 a kolíčkové kolo 48, které zvedá kladivo (Kd)
+a to bije na cimbál (Ci). Kolíčkové kolo zabírá do pastorku 8 větrníku (Ve).
+Vypouštěcí páka (Vp, to je ten `^1`, který spouští minutové kolo) uvolní závěrnou páku
+(Zr); závěrná páka blokuje (`#`) hlavní kolo bicího soukolí a sama je blokována
+závěrkovým kolem, tedy počitadlem (Za).*
+
+Pravidel je málo. Prvky mají dvoupísmenné značky jako chemické prvky (Zv závaží, Bu
+buben, Kk krokové kolo, Kd kladivo, Ci cimbál, Ve větrník…). Pomlčka znamená „na téže
+hřídeli“, lomítko záběr, `>>` pohon, `!` spouštění a `#` blokování. Zápis `96/12` je
+zároveň zlomek převodu, takže celkový převod je součin zlomků po cestě. Odbočky se píší do
+závorek a vzdálené prvky, například páky v bicím soukolí spouštěné z jicího, se propojují
+návěštím (`^1`), stejně jako v chemickém zápisu SMILES. Úplný seznam značek a operátorů
+je v příloze na konci článku.
+
+Z modelu se spočítá, co se dá z počtu zubů spočítat. Krokové kolo se otočí
+96/12 × 90/12 = 60krát za hodinu, tedy jednou za minutu, a při 30 zubech dává
+3 600 kyvů za hodinu: kyvadlo je vteřinové. Hlavní kolo jicího soukolí se otočí za
+8 hodin. Při osmi návinech lana na bubnu jde stroj 64 hodin. Závěrkové kolo s výřezy pro
+1 až 12 úderů nechá za 12 hodin odbít 78 úderů. Počty zubů v tomto příkladu jsou
+ilustrativní, ne z konkrétního stroje, převody jicího soukolí však odpovídají skutečnému
+vteřinovému kyvadlu.
 
 Stejný stroj se dá zapsat mnoha způsoby. Program, který lineární zápis vytváří z modelu,
 proto vybírá vždy jeden **kanonický tvar**, který nezávisí na pořadí údajů v modelu.
 Dva shodné modely tak dají do písmene stejný řádek a shodu dvou strojů lze poznat na
 první pohled.
 
+Zápis nemusí být úplný. Stroj ve věži, který nelze rozebrat, se zapíše jen tím, co je
+vidět a co je doloženo:
+
+```
+J: 96/12-90/12-Kk30, &J!&B; B:
+```
+
+*Jicí soukolí s koly 96 a 90 a krokovým kolem 30 spouští bicí soukolí; o bicím soukolí
+víc nevíme.* Prázdný oddíl `B:` říká jen to, že stroj bicí soukolí má.
+
 ## Schémata
 
-**Elevace soukolí (vrstva C)** kreslí stroj z boku v duchu Oechslinových elevací.
+**Elevace soukolí (vrstva C)** kreslí stroj z boku v duchu Oechslinových elevací (obr. 1).
 Svislá čára je hřídel, vodorovná úsečka kolo nebo pastorek, délka úsečky odpovídá počtu
 zubů a číslo u ní tento počet uvádí. Dvě úsečky na sousedních hřídelích, které se
 dotýkají, znamenají záběr. Krokové kolo má pilové konce, nad ním je kotva nebo vřeteno.
-Páky bicího ústrojí se kreslí u svých kol, čárkovaná šipka znamená spouštění, tečkovaná
-čára blokování. Dole visí závaží na laně z bubnu nebo je naznačen perovník.
+Věžní stroj má kolem soukolí silně kreslený rám s označením typu. Páky regulace bití se
+kreslí přímo u svých kol; čárkovaná šipka znamená spouštění a míří k tomu, co se spouští.
+Dole visí závaží na laně z bubnu a kyvadlo. Natahování ukazuje čtyřhran, klika a rohatka
+se západkou.
+
+![Obr. 1. Typický věžní stroj s jicím a bicím soukolím v plochém (flatbed) rámu, elevace
+soukolí (vrstva C). Vlevo jicí soukolí s kotvovým krokem a vteřinovým kyvadlem, vpravo
+bicí soukolí s kolíčkovým kolem, kladivem, cimbálem, větrníkem a počitadlem. Čárkovaná
+šipka vede od vypouštěcí páky u minutového kola k závěrné páce bicího soukolí. Počty
+zubů jsou ilustrativní.](../../render/styly/tisk/vezni-jici-bici.svg)
+
+**Čelní pohled na soukolí (vrstva E)** kreslí kola jako roztečné kružnice (obr. 2).
+Odpovídá plánu, který si kreslí restaurátor při kontrole záběrů (anglicky *depthing*):
+ukazuje, kde hřídele leží a jak se kola překrývají. Dotyk dvou kružnic znamená záběr.
+Když model zná skutečné polohy hřídelí v milimetrech, kreslí se stroj věrně v měřítku
+a program ohlásí, jak přesně kružnice na sebe navazují. Bez poloh, jako u našeho
+věžního stroje, se rozmístění dopočte z počtu zubů a jicí a bicí soukolí se kreslí pod
+sebou.
+
+![Obr. 2. Týž věžní stroj v čelním pohledu (vrstva E), schématicky z počtu zubů. Nahoře
+jicí soukolí 96 – 96 – 90 s pilovým krokovým kolem 30, dole bicí soukolí 96 – 84 – 48
+s pastorkem větrníku 8. Ústrojí se rozlišují typem čáry.](../../render/styly/tisk/vezni-jici-bici-front.svg)
 
 **Ciferník (vrstva D)** kreslí čelní pohled na indikace: soustředné stupnice hodin,
 minut a kalendáře, u astronomických hodin geometricky správný astroláb ve stereografické
 projekci. Od verze 0.2 lze ciferník popsat i seznamem prstenců od okraje ke středu
 a kreslit ho v měřítku.
 
-**Čelní pohled na soukolí (vrstva E)** kreslí kola jako roztečné kružnice. Odpovídá
-plánu, který si kreslí restaurátor při kontrole záběrů (anglicky *depthing*): ukazuje, kde hřídele leží a jak se kola
-překrývají. Dotyk dvou kružnic znamená záběr. Když model zná skutečné polohy hřídelí
-v milimetrech, kreslí se stroj věrně v měřítku a program ohlásí, jak přesně kružnice na
-sebe navazují. Bez poloh se rozmístění dopočte z počtu zubů.
-
 Schémata se kreslí v několika stylech: pro web, pro černobílý tisk (tenké písmo, ústrojí
 rozlišená typem čáry), pro barevný tisk a pro projekci. Obrázky v tomto článku jsou ve
 stylu pro tisk.
 
-![Obr. 1. Elevace soukolí ukázkového nástěnného stroje (vrstva C), zapsaného výše na
-jednom řádku. Kolo 96 na hřídeli bubnu zabírá do pastorku 12, kolo 90 s minutovou ručkou
-do pastorku 12 krokového kola s 30 zuby; pod deskou visí závaží a kyvadlo.](../../render/styly/tisk/ukazka-jednoduchy.svg)
+## Starší věžní stroj: vřetenový krok a italské hodiny
 
-## Zkouška na skutečném stroji: hodiny Jakuba Čecha z roku 1525
+Druhý příklad je vymyšlený stroj staršího typu, jaký mohl stát v kovaném klecovém rámu
+v 16. či 17. století: závažový pohon, vřetenový krok s korunovým kolem a lihýřem místo
+kyvadla, ciferník s italskými hodinami.
 
-Zápis vymyšlený na ukázkových strojích snadno projde. Proto jsem horonotaci vyzkoušel na
-stroji, který ukázkový není: na stolních astronomických hodinách Jakuba Čecha z roku 1525,
-které patří Society of Antiquaries of London. Počty zubů jsou doložené dvěma nezávislými
-rozbory stroje: Vulliamyho zprávou (Smyth 1849) a Ottovými články v Horological Journal
-(1930–1931); obě se v počtech zubů shodují. Rozměry a polohy hřídelí jsem odměřil
-z výkresů a fotografií a mají přesnost odhadu.
+```
+J: Zv>>Bu-96/12-96(>Ru="italské hodiny")(>Ru=minuty)/12-84/8-Kn15,
+   Kr:vretenovy, Vr, Li, Cf, In:francouzske-hodiny
+```
+
+Proti předchozímu stroji se mění hlavně konec řádku: místo krokového kola a kotvy je
+korunové kolo s 15 zuby (Kn15), vřeteno (Vr) a lihýř (Li). Korunové kolo se otočí
+96/12 × 84/8 = 84krát za hodinu, lihýř tedy vykoná 2 520 kyvů za hodinu a jeden kyv
+trvá asi 1,4 s. Ciferník (obr. 3) nese vně italské hodiny I až XXIV počítané od západu
+Slunce, uvnitř dvanáctihodinovou stupnici „francouzských“ hodin a minutovou stupnici.
+
+![Obr. 3. Ciferník imaginárního italského věžního stroje (vrstva D): soustředné stupnice
+italských hodin I–XXIV, francouzských hodin I–XII a minut.](../../render/styly/tisk/italske-vezni-cifernik.svg)
+
+## Staroměstský orloj: co je doloženo a co ne
+
+Třetí věžní příklad je skutečný stroj, pražský Staroměstský orloj, zapsaný podle Horského
+a Procházky (1964). Na něm je dobře vidět, jak notace zachází s tím, co doloženo je,
+a s tím, co doloženo není.
+
+```
+J: Zv>>K, Kr:foliotovy, Li, &J(~!&B)!^1;
+B: Zv>>&B, Ci, Kd, Za:pocitadlo, In:automat;
+astrolab: 24(/365@1->In:zverokruh=zvěrokruh)(/366@1->Ru=Slunce)/379@1(/^2)->Ru=Měsíc;
+faze: K57^2->In:faze-mesice="fáze Měsíce";
+kalendar: 365^1(>^3)->In:kalendar=kalendář, Cf;
+staroceske: In:staroceske-hodiny="staročeský čas"^3
+```
+
+**Astroláb** je doložený do posledního zubu. Společný pastorek s 24 zuby zabírá do tří
+kol se 365, 366 a 379 zuby, která sedí na soustředných trubkách jedné osy (`@1`). Kolo
+Slunce s 366 zuby se otočí jednou za sluneční den. Zvěrokruh má o zub méně, a proto se
+otáčí o něco rychleji, jednou za 23 h 56 min, tedy za hvězdný den. Kolo Měsíce má 379
+zubů a otočí se za 24 h 51 min, což odpovídá střednímu pohybu Měsíce. Koule fází Měsíce
+má vnitřní věnec s 57 zuby a kalendářní deska kolo s 365 zuby, které se posune o jeden
+zub o půlnoci. Fáze Měsíce i kalendárium jsou na straně ciferníku, mimo rám (obr. 4).
+
+**Jicí soukolí** naopak literatura v počtech zubů neuvádí. V zápisu proto zůstává jen
+`Zv>>K`: závaží pohání kolo, jehož počet zubů neznáme. Bicí soukolí je zapsané jen
+výčtem částí. Nic se nedopočítává ani neodhaduje. Krok je zapsaný v původní podobě
+s lihýřem; jeho pozdější přestavbu (podle modelu roku 1865) nese jen poznámka v modelu.
+
+V repozitáři je i druhý zápis orloje, podle *Zprávy o orloji pražském* Jana Táborského
+z roku 1570. Táborský počty zubů většinou neuvádí, a tak je astroláb v tomto zápisu
+složený z kol bez čísel (`K`). Topologie, tedy co pohání co, ale zapsat jde. Notace tak
+unese i popis stroje podle archivního pramene.
+
+![Obr. 4. Staroměstský orloj, elevace soukolí astrolábu (vrstva C). Společný pastorek 24
+pohání kola 365, 366 a 379 na soustředných trubkách; vpravo za čárkovanou čarou na straně
+ciferníku fáze Měsíce (věnec 57) a kalendárium (365). Jicí soukolí je jen naznačené
+blokem, protože jeho počty zubů nejsou doložené.](../../render/styly/tisk/praga-orloj.svg)
+
+## Zkouška na podrobně doloženém stroji: hodiny Jakuba Čecha z roku 1525
+
+Ilustrativní příklady snadno projdou. Proto jsem horonotaci vyzkoušel i na stroji, který
+je doložený do detailu, přestože to věžní stroj není: na stolních astronomických
+hodinách Jakuba Čecha z roku 1525, které patří Society of Antiquaries of London. Počty
+zubů jsou doložené dvěma nezávislými rozbory stroje, Vulliamyho zprávou (Smyth 1849)
+a Ottovými články v Horological Journal (1930–1931), které se v počtech zubů shodují.
+Rozměry a polohy hřídelí jsem odměřil z výkresů a fotografií a mají přesnost odhadu.
 
 Hodiny pohání pero v perovníku přes střívko a šnek, který vyrovnává klesající tah pera.
-Hlavní kolo na hřídeli šneku má 60 zubů a otočí se jednou za 6 hodin. Jicí soukolí končí
-příčným kolem a korunovým kolem s 21 zuby vřetenového kroku s lihýřem. Jedna ručka ukazuje
-24 hodin. Pod ciferníkem je kalendářní soukolí, které nese ukazatele Slunce a Měsíce ve
-zvěrokruhu, stáří Měsíce a obrazec aspektů. Kolo s jedním kolíkem jednou za hodinu zvedne
-kladívko, které udeří na zvonek.
-
-V lineárním zápisu vypadá celý stroj takto (zkrácený tvar):
+Jicí soukolí končí příčným kolem a korunovým kolem s 21 zuby vřetenového kroku
+s lihýřem. Jedna ručka ukazuje 24 hodin. Pod ciferníkem je kalendářní soukolí
+s ukazateli Slunce a Měsíce ve zvěrokruhu, stářím Měsíce a obrazcem aspektů. Kolo
+s jedním kolíkem jednou za hodinu zvedne kladívko, které udeří na zvonek. V lineárním
+zápisu vypadá jicí soukolí a hodinový signál takto:
 
 ```
-J: Kc!Ct@1-Ro18^1-Sn^2+60@1(-15/60@2^3>Ru="hodiny (24 h)")/10^4-56/8-48/6-Kn21,
-   Zp#Ro25-Pe->>Pv>>^2, Zp#^1, Kr:vretenovy, Vr-Li, <struna-snekova>,
-   <zarazka-natahu>#^2, Cf, In:staroceske-hodiny="staročeské (italské) hodiny",
-   &J~&B, &J.ukazovaci~&astro;
-B: 36(-^4)/36-33-+<koliky>1!Kd!Zn;
-astro: <koliky>6(-^3)/<hvezdice>12-6/82@2(>Ru="Měsíc ve zvěrokruhu")-36/36
-   -6/81@2>Ru="Slunce ve zvěrokruhu", In:aspekty=aspekty,
-   In:lunace="stáří Měsíce", In:zverokruh
+J: Kc!Ct@1-Ro18^1-Sn^2+60@1(-15/60@2^3>Ru="hodiny (24 h)")/10^4-56/8-48/6-Kn21, …;
+B: 36(-^4)/36-33-+<koliky>1!Kd!Zn; astro: …
 ```
 
-Na prvním řádku je celé jicí soukolí: šnek (Sn) unáší hlavní kolo 60 přes rohatku
-(operátor `+`), dále záběry `60/10`, `56/8`, `48/6` a korunové kolo s 21 zuby (Kn21).
-Řádek `B:` popisuje hodinový signál: na hřídeli pastorku 10, která se otočí jednou za
-hodinu, je kolo 36 v záběru s dalším kolem 36, s ním na hřídeli kolo 33 a na něm jeden
-kolík, který spouští kladívko, a kladívko zvonek (`!Kd!Zn`). Řádek `astro:` je kalendářní
-soukolí: šest kolíků posouvá hvězdici s 12 paprsky a odtud vedou převody ke kolům Měsíce
-(82 zubů) a Slunce (81 zubů).
+Šnek (Sn) unáší hlavní kolo 60 přes rohatku (operátor `+`), následují záběry 60/10,
+56/8, 48/6 a korunové kolo s 21 zuby. Z toho vychází 2 352 kyvů lihýře za
+hodinu, tedy jeden kyv za 1,53 s, a při osmi závitech šneku 48 hodin chodu. Kolo Slunce
+oběhne zvěrokruh za 369 dní místo 365,24; stáří Měsíce vychází přesněji, lunace trvá
+29,52 dne, o čtvrt hodiny méně než skutečná.
 
-Z modelu program spočítá, co se dá z počtu zubů spočítat. Korunové kolo se otočí za
-64,3 s; lihýř tedy vykoná 2 352 kyvů za hodinu a jeden kyv trvá 1,53 s. Při osmi závitech
-šneku jdou hodiny 48 hodin. Ukazatel Slunce oběhne zvěrokruh za 369 dní místo 365,24 a Měsíc za
-27,33 dne místo 27,32. Stáří Měsíce, které je rozdílem obou pohybů, vychází přesněji:
-lunace trvá 29,52 dne, o čtvrt hodiny méně než skutečná.
-
-![Obr. 2. Hodiny Jakuba Čecha, 1525: elevace soukolí (vrstva C). Mezi deskami vlevo
-perovník a šnek se střívkem, nad nimi jicí soukolí s hodinovým signálem a vřetenovým
-krokem, pod deskou lihýř; vpravo za čárkovanou čarou ukazovací a kalendářní soukolí na
-straně ciferníku.](../../render/styly/tisk/cech-1525.svg)
-
-![Obr. 3. Hodiny Jakuba Čecha, 1525: čelní pohled na soukolí (vrstva E) v měřítku podle
-odměřených poloh hřídelí. Levý panel ukazuje patro mezi deskami, pravý patro pod
+![Obr. 5. Hodiny Jakuba Čecha, 1525: čelní pohled na soukolí (vrstva E) ve věrném režimu
+podle odměřených poloh hřídelí. Levý panel ukazuje patro mezi deskami, pravý patro pod
 ciferníkem.](../../render/styly/tisk/cech-1525-front.svg)
-
-![Obr. 4. Hodiny Jakuba Čecha, 1525: ciferník (vrstva D) jako soustava prstenců od
-okraje ke středu: dvakrát I–XII, otočný prstenec 1–24, zvěrokruh, nápisy BONUM, MEDIUM
-a MALUM, stupnice stáří Měsíce a obrazec aspektů.](../../render/styly/tisk/cech-1525-cifernik.svg)
-
-### Co zkouška ukázala
 
 Verze 0.1 Čechovy hodiny zapsat neuměla, aspoň ne bez improvizací. Zápis jsem proto prošel
 místo po místu a sepsal, co chybí. Z toho vzniklo rozšíření **0.2** (zatím návrh), které
-jen přidává a nic z verze 0.1 nemění. Přibyly například:
-
-- druhy ozubení (korunové, rohatkové, kolíky, hvězdice) a způsob, jak kolo drží na hřídeli
-  (pevně, třením);
-- spojení bez záběru: rohatka se západkou, třecí spojka;
-- krokový převod, kdy kolík posune hvězdici o jeden paprsek;
-- hřídel rovnoběžná s deskami, na které sedí příčné kolo;
-- skutečné rozměry a polohy hřídelí pro věrné kreslení v měřítku;
-- ciferník popsaný prstenci a indikace, která „čte“ stupnici na jednom nosiči ukazatelem
-  na druhém (stáří Měsíce, aspekty);
-- nejistota počtu zubů.
+jen přidává a nic z verze 0.1 nemění. Přibyly například druhy ozubení (korunové,
+rohatkové, kolíky, hvězdice), spojení bez záběru (rohatka se západkou, třecí spojka),
+krokový převod, hřídel rovnoběžná s deskami, skutečné rozměry a polohy hřídelí,
+ciferník popsaný prstenci a nejistota počtu zubů. Mnohé z toho se uplatní i u věžních
+strojů.
 
 Stejně cenné je, co zapsat nejde a co v modelu zůstává jen jako poznámka: ruční
-seřizování okamžiku úderu pootočením kola s 33 zuby, dorazy a posuvná závažíčka lihýře,
-pořadí souosých kol podél hřídele, historie oprav (střívko nahrazené řetízkem) nebo
-písmena na ciferníku. To vysvětlí text, výkres a fotografie, ne schéma. Horonotace nemá
-nahradit popis stroje, ale dát mu společnou kostru.
+seřizování okamžiku úderu, dorazy a posuvná závažíčka lihýře, pořadí souosých kol podél
+hřídele, historie oprav nebo písmena na ciferníku. To vysvětlí text, výkres a fotografie,
+ne schéma. Horonotace nemá nahradit popis stroje, ale dát mu společnou kostru.
+
+## Zápis pro počítač: model v YAML
+
+Tento a další dva oddíly jsou pro ty, kdo chtějí s horonotací pracovat sami nebo ji
+zpracovávat počítačem. K porozumění předchozímu textu nejsou potřeba.
+
+Horonotace je od začátku navržená tak, aby se dala **zpracovat počítačem**. Model stroje
+(vrstva A) je obyčejný textový soubor ve formátu YAML. Člověk ho přečte v libovolném
+textovém editoru, a přitom ho bez úprav načte každý programovací jazyk. Úryvek z modelu
+věžního stroje z oddílu „Věžní stroj na jednom řádku“ vypadá takto:
+
+```yaml
+horonotace: "0.1"
+hlavicka:
+  nazev: "Věžní hodiny — typický stroj (jicí + bicí)"
+  typ: vezni
+  datace: "19. století"
+stroj:
+  konstrukce: { typ: flatbed-ram, material: "litina" }
+  prvky:
+    - { id: hlavni-kolo-j, typ: kolo, role: hlavni, zuby: 96 }
+    - { id: p-stredni, typ: pastorek, zuby: 12 }
+    - { id: stredni-kolo, typ: kolo, role: minutove, zuby: 96 }
+    - { id: vypousteci, typ: vypousteci-paka }
+    # … další kola, krok, kyvadlo, bicí soukolí, ručky
+  hridele:
+    - { id: h-stredni, nese: [p-stredni, stredni-kolo] }   # 1 ot./h
+  vazby:
+    - { typ: zaber, z: hlavni-kolo-j, do: p-stredni }
+    - { typ: spousteni, z: stredni-kolo, do: vypousteci }
+```
+
+Každý prvek má vlastní označení (`id`), typ z řízeného slovníku a údaje podle typu.
+Hřídel říká, které prvky nese, vazba říká, co na co působí. Hlavička nese údaje pro
+citaci a evidenci: název, výrobce, místo, dataci, inventární číslo, sbírku, případně
+odkaz do Wikidat.
+
+Co s takovým souborem počítač udělá:
+
+- **zkontroluje ho** proti pevnému schématu (JSON Schema): ohlásí chybějící povinný
+  údaj, chybnou stavbu souboru nebo neplatnou hodnotu tam, kde ji slovník pevně určuje,
+  například u druhu vazby nebo typu konstrukce;
+- **nakreslí** schémata C, D a E v kterémkoli stylu; u čelního pohledu v měřítku
+  ohlásí, jak přesně na sebe kružnice v záběru navazují;
+- **převede** model na lineární zápis a naopak: z řádku napsaného rukou sestaví model
+  zpět;
+- **umožní spočítat** převody, počet kyvů, dobu chodu a u astronomických ukazatelů
+  periodu a odchylku od skutečnosti, protože všechny potřebné údaje jsou v modelu
+  na jednom místě (samostatný výpočetní nástroj zatím hotový není; čísla v tomto
+  článku jsou z modelu spočítaná ručně);
+- **umožní vyhledávat a porovnávat** stroje ve sbírce nebo v databázi, například všechny stroje
+  s vřetenovým krokem nebo s počitadlovým bitím, nebo stroje se stejným jicím soukolím.
+  Protože každý typ má v slovníku český, anglický a německý termín, lze záznamy
+  sdílet i se zahraničím.
+
+Kdo nikdy neprogramoval, pro toho může být formální zápis v YAML zpočátku složitý.
+Záleží v něm na odsazení řádků, na dvojtečkách a závorkách a na přesných názvech polí
+a hodnot ze slovníku. Právě tuto překážku dnes dobře odstraní umělá inteligence. Stačí
+popsat stroj vlastními slovy, přiložit fotografie a spočítané zuby a jazykový model (AI)
+z toho sestaví soubor YAML podle schématu. Člověk pak kontroluje obsah, tedy zda model
+odpovídá stroji, a ne čárky a mezery; formální chyby ohlásí kontrola proti schématu.
+
+Model tedy nemusí nikdo psát od nuly. Nástroje, ve kterých se s horonotací pracuje,
+a postup, jak si s popisem stroje nechat pomoci od AI, popisují následující dva oddíly.
+
+## Nástroje
+
+S horonotací se dá pracovat bez instalace v prohlížeči i ve vlastním počítači.
+
+**Galerie** (<https://csh-cz.github.io/horonotace/>) ukazuje všechny příklady ve všech
+vrstvách, česky i anglicky, a katalog symbolů. U vybraných příkladů jsou i ukázky stylů
+pro tisk a prezentaci.
+
+**Živý editor** (<https://csh-cz.github.io/horonotace/editor.html>) běží celý
+v prohlížeči. Vlevo se píše model v YAML, vpravo se při psaní překresluje schéma
+(elevace, ciferník nebo čelní pohled) a pod ním se ukazuje lineární zápis. Když model
+nejde přečíst nebo vykreslit, editor místo obrázku ukáže chybu. Editor
+nabízí příklady z galerie jako výchozí bod a přepíná jazyk popisků a styl obrázku
+(web, tisk černobílý, tisk barevný, prezentace). Nic se neinstaluje, stačí počkat asi
+deset sekund, než se v prohlížeči načte Python.
+
+**Textový editor se schématem.** Model je obyčejný text, takže ho lze psát v jakémkoli
+editoru. Pohodlnější je editor, který rozumí schématu JSON Schema, například Visual Studio
+Code s rozšířením YAML. Řádek
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/csh-cz/horonotace/main/schema/horonotace.schema.json
+```
+
+na začátku souboru zapne kontrolu přímo při psaní: editor podtrhne chybějící povinný
+údaj a u polí s pevným výběrem, jako je druh vazby, nabídne povolené hodnoty.
+
+**Programy na příkazové řádce** (Python 3 s knihovnami PyYAML a jsonschema) jsou
+v repozitáři ve složce `tools/` a dělají totéž co editor, jen hromadně:
+
+| Program | Co dělá |
+|---|---|
+| `terse.py` | převod modelu na lineární zápis a zpět, sjednocení ručně psaného zápisu |
+| `render_svg.py` | elevace soukolí (vrstva C) |
+| `render_dial.py` | ciferník (vrstva D) |
+| `render_front.py` | čelní pohled na soukolí (vrstva E) |
+| `symboly.py` | katalog symbolů, jejich tabulka a symboly po jednom |
+| `check.py` | kontrola příkladů proti schématu a toho, zda obrázky v galerii odpovídají modelům |
+| `overlaps.py` | upozorní na překrývající se popisky v obrázku |
+| `spec_docx.py` | verze specifikace a tohoto článku pro Word |
+
+Všechny kreslicí programy berou volbu stylu (`--styl=tisk`) a jazyka (`--lang=en`).
+Obrázky vycházejí ve formátu SVG, který se bez ztráty kvality zvětší pro tisk
+a vloží do Wordu, sazby i prezentace.
+
+## Popis stroje s pomocí AI
+
+Jazykové modely, jako jsou Claude, ChatGPT nebo Gemini, umějí horonotaci číst i psát.
+Pravidla jsou veřejná a krátká, schéma je strojově čitelné a příklady ukazují, jak má
+výsledek vypadat. AI tak může z fotografií, výpisu počtů zubů nebo restaurátorské
+zprávy připravit první verzi modelu, kterou pak člověk zkontroluje a opraví. S pomocí AI
+vznikly i příklady v galerii a programy horonotace.
+
+**Co AI dát.** Odkaz na repozitář nebo přímo specifikaci a schéma, jeden podobný příklad
+(u věžního stroje třeba `examples/vezni-jici-bici.yaml`) a všechny podklady ke stroji:
+fotografie s popisem, co na které je, spočítané zuby, rozměry, výňatek z literatury.
+Čím přesnější podklady, tím méně si model domýšlí.
+
+**Jak zadání napsat.** Osvědčilo se zadání v tomto duchu:
+
+```
+Popiš hodinový stroj v horonotaci jako model YAML podle schématu
+https://github.com/csh-cz/horonotace (spec/specifikace.md,
+schema/horonotace.schema.json, vzor examples/vezni-jici-bici.yaml).
+Podklady: fotografie 1–12, výpis zubů v tabulce, restaurátorská zpráva s. 4–9.
+1. Používej jen údaje z podkladů. Co v nich není, vynech.
+2. Nejistý počet zubů zapiš i s odchylkou (zuby_nejistota).
+3. Ke každému počtu zubů napiš do pole pozn, odkud je (foto, strana).
+4. Pod model napiš lineární zápis, počet kyvů za hodinu a dobu chodu.
+5. Nakonec vypiš otázky k tomu, co v podkladech chybí.
+```
+
+**Jak výsledek zkontrolovat.** Model otevřete v textovém editoru se schématem, který
+ukáže chyby ve stavbě souboru. Pak ho vložte do živého editoru a vykreslené schéma
+porovnejte s fotografií stroje. Lineární zápis
+a z něj spočítané převody ověřte ručně, alespoň počet kyvů a dobu chodu. Každý počet zubů
+musí mít v poli `pozn` zdroj; údaj bez zdroje buď doplňte, nebo smažte.
+
+**Na co si dát pozor.** Jazykový model rád doplní „typické“ řešení tam, kde podklady
+mlčí: běžný počet zubů, obvyklý krok, chybějící kolo. Zásada horonotace, že se zapisuje
+jen doložené, platí pro AI dvojnásob. Neveřejné podklady, například nepublikovanou
+restaurátorskou zprávu nebo fotografie ze soukromé sbírky, nevkládejte do veřejné služby
+bez souhlasu jejich vlastníka.
+
+AI pomůže i opačným směrem. Z hotového modelu napíše slovní popis stroje pro katalog
+nebo výstavní popisku, přeloží ho do angličtiny či němčiny a odpoví na otázky typu
+„kolikrát za hodinu kmitne kyvadlo“ nebo „čím se liší tento stroj od jiného v galerii“.
 
 ## Kde notaci najít a jak se zapojit
 
 Horonotace je veřejně na <https://github.com/csh-cz/horonotace>: specifikace, slovník
-termínů, schéma pro kontrolu modelu, programy pro kreslení a osm příkladů, od ukázkového
-nástěnného stroje přes věžní stroje až po soukolí Staroměstského orloje podle Horského
-a Procházky (1964) a podle Táborského *Zprávy o orloji pražském* (1570). Galerie schémat je na
-<https://csh-cz.github.io/horonotace/>. V živém editoru
-(<https://csh-cz.github.io/horonotace/editor.html>) lze psát model a hned vidět schémata
-i lineární zápis. Dokumentace i příklady jsou pod licencí CC BY 4.0, programy pod EUPL 1.2.
+termínů, schéma pro kontrolu modelu, programy pro kreslení a osm příkladů. Galerie
+a živý editor jsou popsané v oddíle Nástroje. Dokumentace i příklady jsou pod licencí CC BY 4.0, programy pod EUPL 1.2.
+
+Věžní stroje v galerii jsou zatím ilustrativní, kromě orloje. **Nejvíc by notaci
+pomohly zápisy skutečných věžních strojů** s doloženými počty zubů, ať už z restaurátorské
+zprávy, z vlastního měření, nebo z literatury. Rád je do galerie zařadím s uvedením
+pramene a autora měření.
 
 Specifikace je pracovní návrh a čeká na oponenturu. Prosím restaurátory, muzejníky,
 hodináře a badatele hlavně o názor na tyto otázky:
@@ -221,13 +554,13 @@ hodináře a badatele hlavně o názor na tyto otázky:
    Hlavně u bicího ústrojí a natahování.
 2. **Konstrukce.** Vystihuje rozlišení *desky / klecový rám / plochý rám* a *komplikace na
    straně ciferníku mimo rám* skutečnost věžních i interiérových strojů?
-3. **Rozsah.** Chybí celá skupina částí, například repetice, hrací stroj, pohyblivé figury
-   nebo rovnice času?
+3. **Rozsah.** Chybí celá skupina částí, například čtvrťové bití, repetice, hrací stroj,
+   pohyblivé figury nebo rovnice času?
 4. **Podrobnost.** Stačí dvě úrovně (bloky a kola), nebo potřebujete pro restaurátorskou
    dokumentaci jemnější (čepy, ložiska, materiály)?
 5. **Čitelnost schémat.** Je elevace srozumitelná? Co byste kreslili jinak?
-6. **Využití.** Použili byste zápis pro evidenci sbírky, restaurátorskou zprávu nebo
-   srovnávací studii? Co by muselo přibýt?
+6. **Využití.** Použili byste zápis pro evidenci věžních hodin, restaurátorskou zprávu
+   nebo srovnávací studii? Co by muselo přibýt?
 7. **Identifikace stroje.** Které údaje v hlavičce záznamu (výrobce, datace, inventární
    číslo, sbírka, místo) jsou nezbytné?
 
@@ -235,16 +568,311 @@ Připomínky prosím k jednotlivým bodům, nejlépe s příkladem z konkrétní
 (pomůže i fotografie nebo náčrt) a u terminologie s uvedením pramene nebo místního úzu.
 Lze je zapsat jako *Issue* na GitHubu, nebo poslat autorovi přes Český spolek horologický.
 
+## Příloha: značky lineárního zápisu
+
+**Oddíly.** Řádek se dělí na oddíly podle ústrojí; oddíly odděluje středník, souvislé
+řetězy prvků v oddílu čárka.
+
+| Návěští | Ústrojí |
+|---|---|
+| `J:` | jicí soukolí (první oddíl smí být bez návěští) |
+| `B:` | bicí soukolí |
+| `Z:` | zvonící soukolí |
+| `J2:`, `B2:` … | druhé a další soukolí téhož druhu |
+| malými písmeny, např. `astrolab:` | komplikace s tímto označením |
+| `[flatbed-ram]` na začátku | typ konstrukce (nepovinné) |
+
+**Operátory** stojí mezi dvěma prvky a čtou se zleva doprava.
+
+| Operátor | Význam | Příklad |
+|---|---|---|
+| `-` | na téže hřídeli | `12-96` pastorek a kolo na jedné hřídeli |
+| `/` | záběr, hnací / hnaný | `96/12` |
+| `>>` | pohon | `Zv>>Bu` závaží pohání buben |
+| `>` | pohání ukazatel | `96>Ru=minuty` |
+| `~` | tok mezi ústrojími | `&J~&astrolab` |
+| `!` | spouštění | `Vp!Zr` vypouštěcí páka uvolní závěrnou |
+| `#` | blokování | `Za:pocitadlo#^3` |
+| `+` | spojení bez záběru (rohatka, tření; od verze 0.2) | `Sn+60` šnek unáší kolo 60 |
+| `( … )` | odbočka | `24(/365)(/366)/379` |
+| `^1`, `^2` … | návěští pro odkaz na vzdálený prvek | `96(!^1)` … `Vp^1` |
+| `&J`, `&B` … | odkaz na celé ústrojí | `&J!&B` jicí spouští bicí |
+
+**Upřesnění** se píše hned za značku prvku.
+
+| Zápis | Význam | Příklad |
+|---|---|---|
+| číslo | počet zubů (u pastorku listů) | `Kk30` |
+| `.slovo` | funkční role | `96.minutove` |
+| `:slovo` | druh | `Kr:kotvovy` |
+| `=slovo` | co ukazatel ukazuje | `Ru=minuty` |
+| `{…}` | perioda (u oscilátoru jeho, jinak hřídele) | `Ky{2 s}` |
+| `@1` | společná osa soustředných trubek | `365@1` |
+| `"…"` | text s mezerami nebo diakritikou | `Ru="italské hodiny"` |
+
+**Značky prvků.** Kolo a pastorek se obvykle píší jen počtem zubů, jak je zvykem
+(`96/12`): samotné číslo je pastorek, pokud je v každém svém záběru menším členem,
+jinak kolo. Typ, který značku nemá, se píše celým názvem ze slovníku v lomených
+závorkách, např. `<hvezdice>12`. Tabulky odpovídají katalogu symbolů v galerii: ke každé
+značce lineárního zápisu uvádějí symbol, kterým se prvek kreslí ve schématech, a typ,
+pod kterým se zapisuje do modelu. Foliot, počitadlo a zvon sdílejí symbol s lihýřem,
+závěrkovým kolem a cimbálem; krok jako celek a soukolí ručiček vlastní symbol nemají.
+
+**Pohon**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| ![](symboly/zavazi.svg) | `Zv` | závaží | `zavazi` |
+| ![](symboly/buben.svg) | `Bu` | lanový buben | `buben` |
+| ![](symboly/perovnik.svg) | `Pv` | perovník | `perovnik` |
+| ![](symboly/pero.svg) | `Pe` | péro tažné | `pero` |
+| ![](symboly/snek.svg) | `Sn` | šnek (závitek) | `snek` |
+| ![](symboly/retizek-snekovy.svg) | `Rs` | řetízek šnekový | `retizek-snekovy` |
+| ![](symboly/rohatka.svg) | `Ro` | rohatka | `rohatka` |
+| ![](symboly/zapadka.svg) | `Zp` | západka | `zapadka` |
+| ![](symboly/klika.svg) | `Kl` | natahovací klika | `klika` |
+| ![](symboly/natahovaci-ctyrhran.svg) | `Ct` | natahovací čtyřhran | `natahovaci-ctyrhran` |
+| ![](symboly/klicek.svg) | `Kc` | natahovací klíček | `klicek` |
+
+**Soukolí**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| ![](symboly/kolo.svg) | `K` nebo počet zubů | ozubené kolo | `kolo` |
+| ![](symboly/pastorek.svg) | `P` nebo počet zubů | pastorek | `pastorek` |
+| ![](symboly/cevkovy-pastorek.svg) | `Cp` | cévkový pastorek | `cevkovy-pastorek` |
+
+**Krok**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| — | `Kr` | krok (celé ústrojí) | `krok` |
+| ![](symboly/krokove-kolo.svg) | `Kk` | krokové kolo (pilové) | `krokove-kolo` |
+| ![](symboly/korunove-kolo.svg) | `Kn` | korunové kolo | `korunove-kolo` |
+| ![](symboly/kolickove-kolo.svg) | `Ki` | kolíčkové krokové kolo | `kolickove-kolo` |
+| ![](symboly/cylindrove-kolo.svg) | `Cy` | cylindrové (válcové) kolo | `cylindrove-kolo` |
+| ![](symboly/kotva.svg) | `Ko` | kotva vratná | `kotva` |
+| ![](symboly/kotva-grahamova.svg) | `Kg` | kotva klidová (Graham) | `kotva-grahamova` |
+| ![](symboly/kotva-pakova.svg) | `Kp` | kotva páková (volná) | `kotva-pakova` |
+| ![](symboly/vreteno.svg) | `Vr` | vřeteno | `vreteno` |
+| ![](symboly/paleta-kolikova.svg) | `Pk` | paleta kolíková (Amant) | `paleta-kolikova` |
+| ![](symboly/cylindr.svg) | `Cl` | cylindr (válec) | `cylindr` |
+| ![](symboly/detent.svg) | `De` | zarážka chronometru | `detent` |
+| ![](symboly/paleta.svg) | `Pa` | paleta | `paleta` |
+
+**Oscilátor**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| ![](symboly/kyvadlo.svg) | `Ky` | kyvadlo | `kyvadlo` |
+| ![](symboly/lihyr.svg) | `Li` | lihýř | `lihyr` |
+| ![](symboly/lihyr.svg) | `Fo` | foliot | `foliot` |
+| ![](symboly/setrvacka.svg) | `Se` | setrvačka | `setrvacka` |
+| ![](symboly/vlasek.svg) | `Vl` | vlásek | `vlasek` |
+
+**Bicí ústrojí**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| ![](symboly/zaverka.svg) | `Za` | závěrkové kolo | `zaverka` |
+| ![](symboly/zaverka.svg) | `Po` | počitadlo | `pocitadlo` |
+| ![](symboly/pocetnik.svg) | `Pc` | početník | `pocetnik` |
+| ![](symboly/stupnice.svg) | `St` | stupnice | `stupnice` |
+| ![](symboly/srdcovka.svg) | `Sd` | srdcovka | `srdcovka` |
+| ![](symboly/posuvka.svg) | `Ps` | posůvka | `posuvka` |
+| ![](symboly/vypousteci-kolo.svg) | `Vk` | vypouštěcí kolo | `vypousteci-kolo` |
+| ![](symboly/vypousteci-paka.svg) | `Vp` | vypouštěcí páka | `vypousteci-paka` |
+| ![](symboly/zaverna-paka.svg) | `Zr` | závěrná páka | `zaverna-paka` |
+| ![](symboly/zapadka-pocetniku.svg) | `Zc` | západka početníku | `zapadka-pocetniku` |
+| ![](symboly/sberaci-palec.svg) | `Sb` | sběrací palec | `sberaci-palec` |
+| ![](symboly/vetrnik.svg) | `Ve` | větrník | `vetrnik` |
+| ![](symboly/kladivko.svg) | `Kd` | kladivo | `kladivko` |
+| ![](symboly/cimbal.svg) | `Ci` | cimbál | `cimbal` |
+| ![](symboly/cimbal.svg) | `Zn` | zvon | `zvon` |
+
+**Ukazovací ústrojí**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| ![](symboly/cifernik.svg) | `Cf` | ciferník | `cifernik` |
+| ![](symboly/rucka.svg) | `Ru` | ručka | `rucka` |
+| — | `Sr` | soukolí ručiček | `soukoli-rucek` |
+| ![](symboly/indikace.svg) | `In` | indikace | `indikace` |
+
+**Zvláštní ústrojí**
+
+| Symbol | Značka | Prvek | Typ v modelu |
+|:-:|---|---|---|
+| ![](symboly/remontoir.svg) | `<remontoir>` | remontoár | `remontoir` |
+| ![](symboly/udrzbovy-pohon.svg) | `<udrzbovy-pohon>` | údržbový pohon | `udrzbovy-pohon` |
+
+## Příloha: Babbageova notace strojů z roku 1826
+
+Charles Babbage předložil Královské společnosti v Londýně článek *On a Method of
+Expressing by Signs the Action of Machinery* 17. ledna 1826 a přednesl ho 16. března
+téhož roku. Vyšel v 116. ročníku *Philosophical Transactions* na stranách 250–265
+s tabulemi (Babbage 1826). Přílohu jsme sestavili podle skenu originálu.
+
+**Proč notace vznikla.** Babbage v té době stavěl diferenční stroj, který měl počítat
+tabulky a rovnou je rytím přenášet na měděné desky. Z výkresů nedokázal rychle zjistit,
+zda se určitá část v daném okamžiku hýbe, nebo stojí, a ještě hůř zjišťoval stav
+několika částí najednou. Výkres zachytí stroj jen v jedné poloze a řada výkresů pro
+každý stav je drahá. Běžný jazyk mu připadal příliš rozvláčný, a tak sáhl po „jazyce
+znaků“ po vzoru matematické analýzy. Chtěl, aby šlo jedním pohledem vybrat kteroukoli
+část, zjistit její stav v libovolném okamžiku, její vztah k ostatním částem a zpětně
+dohledat cestu pohybu až k hnací síle. Hlavním příkladem jsou obyčejné osmidenní hodiny
+s bitím, protože jejich stavbu každý zná. Babbage ale notaci zamýšlel pro stroje
+a zařízení všeho druhu: v témž článku ji ukázal i na jednom vodním zařízení a později ji
+používal hlavně pro své počítací stroje.
+
+![Obr. 6. Babbage 1826, tabule VII: osmidenní hodiny s bitím. Dole dva perovníky
+s vykreslenými pery, nad nimi šneky a kola. Písmena u součástí se opakují v notaci
+(obr. 8).](../img/babbage-1826/tab07-hodiny.jpg)
+
+**Stavba zápisu.** Notace je velká tabulka. Každá pohyblivá část stroje má vlastní
+svislou *indikační čáru*. Části se vyjmenují jednotlivě, protože strojních součástí je
+příliš mnoho druhů, než aby pro ně šlo zavést znaky. Řadí se tak, aby části spolupracující
+na jednom úkonu stály vedle sebe: u hodin jicí část, ručky, bicí část a vedle ní oddělená
+opakovací (repetiční) část. Pod názvem následují v řádcích:
+
+1. písmeno, kterým je část označena na výkresech (pro různé průměty a, a′, a″);
+2. počet zubů kola, pastorku nebo sektoru, případně počet kolíků na otáčivém válci;
+3. lineární rychlost částí, které se posouvají;
+4. úhlová rychlost otáčivých částí; jednotkou je jedna otáčka zvolené části;
+5. *srovnávací* úhlová rychlost, tedy kolik otáček udělá část za jednu otáčku jiné části,
+   včetně doby, kdy stojí; dvě kola se stejnou rychlostí mají srovnávací rychlost 1 : 2,
+   když jedno z nich polovinu času stojí;
+6. původ pohybu: šipka od části, z níž pohyb přichází;
+7. seřízení a jejich pořadí;
+8. průběh pracovního cyklu, který Babbage považuje za nejpodstatnější údaj.
+
+**Pět druhů šipek.** Šipku zvolil proto, že se ve strojních výkresech běžně kreslí pro
+směr pohybu. Druh spojení rozlišil drobnou úpravou šipky (obr. 7). V horonotaci má každý
+druh svůj protějšek:
+
+| Spojení podle Babbage | Šipka | Horonotace |
+|---|---|---|
+| pevně, např. kolo a pastorek na téže hřídeli | s příčnou čárkou | prvky na téže hřídeli (pomlčka), `spojka` pevná |
+| hnaná část se pohne vždy s hnací, např. kolo a pastorek | prostá | záběr `zaber` (lomítko) |
+| třením, jako minutová trubka na centrálním kole | z čárek a teček | `spojka` třecí, kolo uložené třením |
+| hnaná část se nepohne pokaždé, např. čep jednou za otáčku zvedne páku | z poloviny plná, z poloviny tečkovaná | spouštění `spousteni` (`!`) |
+| rohatkou, jako hlavní kolo se šnekem | tečkovaná se zubem rohatky | `spojka` rohatková |
+
+![Obr. 7. Babbage 1826, s. 254: pět způsobů přenosu pohybu a jejich
+šipky.](../img/babbage-1826/s254-sipky.png)
+
+**Značky pro průběh cyklu.** Čas běží v tabulce shora dolů a v levém okraji je časová
+stupnice. Vedle indikační čáry každé části se kreslí doprovodné čáry: plná čára znamená
+pohyb, tečkovaná (nebo žádná) klid. Strana, na které čára leží, udává směr pohybu.
+Rovnoběžné rovné čáry znamenají rovnoměrný pohyb, křivka proměnnou rychlost a její
+vzdálenost od indikační čáry má být úměrná rychlosti. Pohyb s neurčitým začátkem nebo
+koncem se kreslí přes celé možné rozmezí a krátká příčná čárka označí pevný konec.
+U západek a závor ukazuje strana tečkované čáry, zda jsou v činnosti, nebo mimo ni. Pro případy, které pravidla nepokrývají, Babbage výslovně počítá s tím, že si
+uživatel značky doplní.
+
+**Seřízení.** Babbage rozlišuje seřízení trvalá (nastaví je výrobce jednou provždy),
+obvyklá (podle práce, kterou stroj právě dělá) a periodická (natahování; značí je
+písmenem P). U hodin jsou to například nastavení délky kyvadla, nastavení ručiček
+a natažení pera. Čísla na indikačních čarách dávají pořadí; co se seřizuje současně, má
+stejné číslo. Pro vzdálenost dvou míst a pro úhel dvou prvků na téže ose zavádí zvláštní
+značky.
+
+**Osmidenní hodiny.** Notace hodin zabírá tabuli IX (obr. 8). Jicí část začíná sloupci
+tíže, kyvadlo, vidlice a dvě palety, pokračuje soukolím a končí šnekem a perovníkem.
+Počty zubů a úhlové rychlosti jicí části jsou tyto (jednotkou je otáčka kola, které
+Babbage nazývá „escapement or 3rd wheel“, tedy jedna minuta):
+
+| Část | Zuby | Úhlová rychlost |
+|---|---|---|
+| kolo „escapement or 3rd wheel“ s pastorkem | 60 / 8 | 1 |
+| druhé kolo s pastorkem | 60 / 8 | 2/15 |
+| centrální (hodinové) kolo s pastorkem | 64 / 8 | 1/60 |
+| hlavní kolo | 96 | 1/720 |
+| soukolí ručiček | 40 / 40, 6 / 72 | 1/60, 1/720 |
+
+Čísla do sebe zapadají: centrální kolo se otočí jednou za hodinu, hlavní kolo a hodinová
+ručka jednou za dvanáct hodin. Srovnávací rychlost Babbage vysvětluje na bití. Hodiny
+odbijí za dvanáct hodin 78 úderů, kolíčkové kolo tím projde 78 kolíků a jeho srovnávací
+rychlost vůči hodinové ručce je 9¾; z toho plyne, že má 8 kolíků. Seřízení hodin jsou
+očíslována od 1 do 6: uvést hodiny do taktu, nastavit délku kyvadla na vteřinový kyv,
+současně nastavit ručky a stupnici bití, nastavit vteřinovou ručku, nastavit ručky podle
+kapesních hodinek a nakonec pustit kyvadlo z krajní výchylky v okamžiku, kdy hodinky
+dojdou k nastavenému času.
+
+![Obr. 8. Babbage 1826, tabule IX, levá horní čtvrtina: notace osmidenních hodin. Shora
+názvy částí, písmena z výkresů, počty zubů, rychlosti, původ pohybu (šipky), seřízení
+(čísla v kroužcích) a cyklus od 3 h 59 min 48 s přes čtvrtou hodinu. Vlnovky vlevo jsou
+kyvadlo a vidlice.](../img/babbage-1826/tab09-notace-a.png)
+
+Celý dvanáctihodinový cyklus by zabral příliš místa, a tak tabulka ukazuje jen úsek
+kolem čtvrté hodiny. Babbage na něm předvádí čtení. V sedmé vteřině po čtvrté se kyvadlo
+s vidlicí pohybuje zprava doleva, nejdřív zrychluje a pak zpomaluje. Jicí soukolí
+většinu té vteřiny stojí a těsně před jejím koncem se pohne celé najednou. Bicí soukolí
+se z větší části otáčí rovnoměrně, ale dvě jeho části na okamžik obrátí směr: to je
+úder. Ve stejném okamžiku působí západka početníku a posůvka. Historii jedné části
+přečteme podél její svislé čáry, vše, co se děje současně, podél vodorovné čáry daného
+času. Zpětně lze dohledat i pohon: minutová ručka je pevně na minutové trubce, ta je
+třením spojena s centrálním kolem, to je pevně na pastorku, do kterého zabírá hlavní
+kolo, hlavní kolo je rohatkou spojeno se šnekem a šnek táhne perovník, „počátek všech pohybů“.
+
+**Co z toho plyne pro horonotaci.** Horonotace od Babbage přebírá hlavní myšlenku, že
+spojení mezi částmi se dělí podle toho, zda a kdy se poháněná část pohne. Pojmenování
+částí, počty zubů a seskupení podle ústrojí mají obě notace společné; úhlové rychlosti
+horonotace nezapisuje, ale z modelu je spočítá. Dál jde horonotace v tom, že model je
+strojově čitelný, dá se zkontrolovat schématem a z jednoho zdroje se kreslí několik
+pohledů. Babbage má naopak dvě věci, které horonotace zatím nezná: časový průběh cyklu
+a seřízení. Obojí je kandidát na rozšíření, hlavně u bicího soukolí, kde o správné
+funkci rozhoduje pořadí úkonů: vypuštění, varování, úder a posůvka.
+
+Babbage se k notaci vracel celý život. Roku 1851 rozdával na světové výstavě v Londýně
+tisk s dvaceti „zákony mechanické notace“ a žádal o připomínky (Babbage 1889, s. 242–245;
+Dutz – Schlimm 2021). V pamětech navrhoval, aby se zákony notace zabývaly vědecké
+akademie a mezinárodní kongres (Babbage 1864). Notace jeho počítacích strojů se dochovaly
+v Babbageově pozůstalosti ve Science Museum v Londýně, mezi nimi 39 pracovních listů
+notace diferenčního stroje č. 2, většinou z let 1848–1849 (Science Museum Group).
+
 ## Literatura
 
+- Antiquarian Horological Society, Turret Clock Group: *Turret Clock Database Recording
+  form.* 2025. <https://tcg.ahsoc.org/>
+- Babbage, C.: On a Method of Expressing by Signs the Action of Machinery. *Philosophical
+  Transactions of the Royal Society of London* 116, 1826, s. 250–265, tab. VII–X.
+  doi:10.1098/rstl.1826.0022. Sken: <https://archive.org/details/philtrans09445034>
+- Babbage, C.: *Passages from the Life of a Philosopher.* London: Longman, Green, Longman,
+  Roberts & Green, 1864.
+- Babbage, C.: Laws of Mechanical Notation. In: Babbage, H. P. (ed.): *Babbage's
+  Calculating Engines. Being a Collection of Papers Relating to Them; Their History, and
+  Construction.* Cambridge: Cambridge University Press, 1889, s. 242–245.
+- Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
+  Century. *Advances in Historical Studies* 15 (4), 2026, s. 286–304.
+  doi:10.4236/ahs.2026.154011
+- Dutz, J. – Schlimm, D.: Babbage's Guidelines for the Design of Mathematical Notations.
+  *Studies in History and Philosophy of Science* 88, 2021, s. 92–101.
+  doi:10.1016/j.shpsa.2021.03.001
+- Forbus, K. – Nielsen, P. – Faltings, B.: Qualitative Spatial Reasoning: The CLOCK
+  Project. *Artificial Intelligence* 51, 1991, s. 417–471.
+- Freeth, T. a kol.: Decoding the Ancient Greek Astronomical Calculator Known as the
+  Antikythera Mechanism. *Nature* 444, 2006, s. 587–591.
 - Hajn, M.: *Základy jemné mechaniky a hodinářství.* 1953.
+- Hwang, Z.-H. – Lin, T.-Y. – Yan, H.-S.: Reconstruction Designs of an Early Chinese
+  Astronomical Clock with a Waterwheel Steelyard Clepsydra. *Mechanical Sciences* 12, 2021,
+  s. 891–911.
 - Horský, Z. – Procházka, E.: *Pražský orloj.* 1964.
-- ISO 3952-1 až 4: *Kinematic diagrams – Graphical symbols.* 1981.
+- ISO 3952-1 až 4: *Kinematic diagrams – Graphical symbols.* 1979–1984 (ČSN EN ISO 3952,
+  třídicí znak 01 3226).
 - Martínek, Z. – Řehoř, J.: *Základy hodinářství.* 1964.
 - Oechslin, L.: *Astronomische Uhren und Welt-Modelle der Priestermechaniker
   im 18. Jahrhundert.* 1996.
 - Otto, H.: The Famous Fusee Clock of Jacob Zech. *The Horological Journal*, 1930–1931,
   s. 44–46, 62–64, 80–82, 117–120, 138–139, 158–160, 176–178, 220–223.
+- Reuleaux, F.: *Theoretische Kinematik. Grundzüge einer Theorie des Maschinenwesens.*
+  1875.
+- Roegel, D.: *Astronomical Clocks 1735–1796. A Companion to Ludwig Oechslin's
+  Astronomische Uhren und Welt-Modelle der Priestermechaniker im 18. Jahrhundert.*
+  Rozpracováno, verze 0.18, 2025. <https://roegeld.github.io/oechslin/>
+- Science Museum Group: *The Babbage Papers.* Londýn, Science Museum; mj. *Draft Notation
+  of the Difference Engine No. 2* (BAB/J).
+  <https://collection.sciencemuseumgroup.org.uk/documents/aa110000018>
 - Smyth, W. H.: Description of an Astrological Clock, belonging to the Society of
   Antiquaries of London. *Archaeologia* 33, 1849, s. 8–35 (se zprávou B. L. Vulliamyho,
   s. 32–35).

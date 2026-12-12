@@ -7,8 +7,18 @@ verzování [SemVer](https://semver.org/lang/cs/).
 
 ### Přidáno
 - **Článek pro Zpravodaj** — [docs/clanek/horonotace-zpravodaj.md](docs/clanek/horonotace-zpravodaj.md)
-  a jeho Word verze: představení notace, vrstvy A–E, lineární zápis, zkouška na hodinách
-  Jakuba Čecha (1525) a otázky k připomínkám. Word vyrábí `tools/spec_docx.py`.
+  a jeho Word verze: představení notace s důrazem na věžní hodiny, model v YAML a jeho
+  zpracování počítačem, proč nestačí kinematické schéma (ISO 3952) a kdo se o zápis
+  pokusil (Babbage 1826, Reuleaux, Roegel, Antikythéra, AHS), vrstvy A–E, lineární zápis, zkouška na hodinách Jakuba Čecha (1525),
+  nástroje, popis stroje s pomocí AI, příloha se značkami a tabulkami symbolů, příloha
+  o Babbageově notaci s obrázky jeho tabulí a otázky k připomínkám. Word vyrábí `tools/spec_docx.py`; symboly v tabulkách jsou z
+  `tools/symboly.py --styl=tisk --glyphs docs/clanek/symboly` (nová volba: symbol po jednom).
+- **Doplňková rešerše prior-artu** — [docs/reserse-prior-art.md](docs/reserse-prior-art.md):
+  Babbageova znaková notace strojů (1826, osmidenní bicí hodiny), obsah ISO 3952, Modelica,
+  URDF/SDF, Roegelova notace rychlostí (2025), projekt CLOCK, Yanovy kinematické řetězce,
+  formulář AHS Turret Clock Group; u každého pramene vyznačeno, zda je ověřen.
+- **Popisky bicího soukolí ve vrstvě C česky** — závěrkové kolo, počitadlo, větrník aj.
+  už se nevypisují jako typ bez diakritiky.
 - **Styly vykreslení** — přepínač `--styl=web|tisk|prezentace` u vrstev C, D, E a listu
   symbolů; vzhled (písmo, velikosti, tloušťky čar, měřítko značek, barvy, vynechané popisky)
   určuje sdílený modul `tools/styly.py`. `web` je dosavadní vzhled (rendery bajtově shodné),

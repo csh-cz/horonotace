@@ -1,0 +1,5 @@
+<svg viewBox="0 0 52 52" width="52" height="52" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue','Segoe UI',Roboto,'Source Sans 3','Fira Sans','Noto Sans',Arial,sans-serif" font-weight="300" role="img">
+<polyline points="30.0,26.0 30.3,28.5 28.9,31.1 26.0,32.8 22.2,32.6 18.6,30.3 16.5,26.0 17.0,20.8 20.3,16.2 26.0,13.8 32.6,14.6 38.2,19.0 41.0,26.0" fill="none" stroke="#101010" stroke-width="1.08"/>
+<line x1="41.0" y1="26.0" x2="30.0" y2="26.0" stroke="#101010" stroke-width="0.79"/>
+<circle cx="26" cy="26" r="2" fill="#1c1c1c"/>
+</svg>

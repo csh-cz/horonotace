@@ -1,0 +1,15 @@
+<svg viewBox="0 0 52 52" width="52" height="52" xmlns="http://www.w3.org/2000/svg" font-family="'Helvetica Neue','Segoe UI',Roboto,'Source Sans 3','Fira Sans','Noto Sans',Arial,sans-serif" font-weight="300" role="img">
+<ellipse cx="26" cy="29" rx="13" ry="5" fill="none" stroke="#101010" stroke-width="0.94"/>
+<line x1="13" y1="29" x2="13" y2="37" stroke="#101010" stroke-width="0.72"/>
+<line x1="39" y1="29" x2="39" y2="37" stroke="#101010" stroke-width="0.72"/>
+<path d="M13,37 A13 5 0 0 0 39,37" fill="none" stroke="#101010" stroke-width="0.94"/>
+<line x1="26" y1="37" x2="26" y2="44" stroke="#101010" stroke-width="0.86"/>
+<path d="M13.5,29.0 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M17.1,25.5 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M20.6,24.5 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M24.2,24.1 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M27.8,24.1 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M31.4,24.5 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M34.9,25.5 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+<path d="M38.5,29.0 l1.3,-5 l2.4,5" fill="none" stroke="#101010" stroke-width="0.4"/>
+</svg>
