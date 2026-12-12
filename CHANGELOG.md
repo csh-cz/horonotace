@@ -61,6 +61,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Článek: číslované odkazy na literaturu** — seznam literatury je očíslovaný a text na
+  každý pramen odkazuje číslem v hranatých závorkách; dosud necitované prameny (Hajn,
+  Špatný, Horský – Procházka, Weininger aj.) mají v textu odkaz.
 - **Word verze specifikace** (`spec/specifikace.docx`, `spec/specification.en.docx`) jsou
   přegenerované z aktuálních Markdownů a renderů; postup zachycuje nový `tools/spec_docx.py`
   (pandoc, obrázky jako PNG 1700 px, odkazy do repozitáře jako text, obsah do úrovně 2).
@@ -106,6 +109,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
   původ zápisu převodu zlomkem a dvě nejasné věty.
 - **Poznámky o Babbageovi: záběr kol** — Babbage značí záběr prostou šipkou, příčka patří
   pevnému spojení.
+- **Staroměstský orloj: druh kroku** — příklad má `druh: vretenovy` podle slovníku typů
+  místo hodnoty `foliotovy`, kterou slovník nezná; lihýř zůstává zapsaný jako oscilátor.
+  Ukázka ve `spec/vrstva-b.md` a v článku je opravená, rendery se nemění.
+- **Článek pro Zpravodaj: drobné opravy a literatura** — společný základ mají jen česká
+  a sovětská norma (RVHP), Babbageův tisk z roku 1851 obsahuje jen pravidla pro značení
+  výkresů písmeny, přestavba kroku orloje je popsaná konkrétně; v literatuře je doplněný
+  původní tisk z roku 1851, u Horského a Procházky sborník a strany, u knih místo vydání
+  a nakladatel.
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
   nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
   jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí

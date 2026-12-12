@@ -23,12 +23,12 @@ jak stroj bije a co ukazuje.
 
 Hodináři si částečně pomáhají už dlouho. Zápis převodů typu `96/12 – 96/12 – 90/12 – 30`
 je přesný a dá se z něj počítat, ale končí u jicího soukolí: krok, bití a indikace
-nepopíše a každý autor ho píše trochu jinak. Martínek a Řehoř (1964) kreslí stroj jako
+nepopíše a každý autor ho píše trochu jinak. Martínek a Řehoř [17] kreslí stroj jako
 blokové schéma: pohon, soukolí, krok, oscilátor a ukazovací větev. Ludwig Oechslin
-kreslí ve svých knihách soukolí důsledně jako „elevaci mezi deskami“: vodorovné čáry jsou
+kreslí ve svých knihách (např. [18]) soukolí důsledně jako „elevaci mezi deskami“: vodorovné čáry jsou
 desky, svislé hřídele a vodorovné úsečky s čísly kola.
 
-Jiné obory formální zápis mají. Chemik zapíše molekulu na jeden řádek (SMILES), šachista
+Jiné obory formální zápis mají. Chemik zapíše molekulu na jeden řádek (SMILES [27]), šachista
 partii (PGN), hudebník skladbu (ABC, MEI). Ve všech případech se odděluje *podstata* od
 *vykreslení*: z jednoho zápisu se kreslí obrázek, počítá a vyhledává. Horonotace zkouší
 totéž pro hodinové stroje.
@@ -41,13 +41,13 @@ kinematickým schématem.
 **Co je kinematické schéma a kdo ho určuje.** Kinematické schéma zjednodušeně ukazuje,
 jak stroj přenáší pohyb: které členy jsou spojené, jak se pohybují a jakým převodem.
 Značky pro něj stanoví mezinárodní norma ISO 3952 *Kinematic diagrams – Graphical
-symbols*. Má čtyři části z let 1979–1984 a připravila ji technická komise ISO/TC 10;
+symbols* [16]. Má čtyři části z let 1979–1984 a připravila ji technická komise ISO/TC 10;
 Československo pro ni hlasovalo. Všechny části platí dodnes v prvním vydání, ISO je
 naposledy potvrdila roku 2024. Jediná pozdější změna, z roku 2002, přidala značku pro
 koncový efektor robotu. U nás platí jako ČSN EN ISO 3952-1 až 4 z let 1997 a 1999.
-Před nimi platila ČSN 01 3226 z roku 1982, převzatá z normy RVHP ST SEV 2519-80. Tutéž
-normu RVHP označuje i sovětská GOST 2.770-68. Česká, sovětská i mezinárodní kinematická
-schémata tedy vycházejí ze společného základu.
+Před nimi platila ČSN 01 3226 [7] z roku 1982, převzatá z normy RVHP ST SEV 2519-80. Tutéž
+normu RVHP označuje i sovětská GOST 2.770-68 [12]. Česká a sovětská kinematická schémata
+tedy měla společný základ v normě RVHP.
 
 **Jak se kreslí.** Hřídel je silná čára. Kolo je v bočním pohledu tenká úsečka napříč
 hřídelí. Ozubené kolo má na obou koncích krátké příčky, takže připomíná písmeno I;
@@ -63,8 +63,8 @@ Norma umí vyznačit i druh pohybu. Šipka se schodem znamená pohyb jedním sm�
 s přestávkami, šipka se dvěma hroty kývání.
 
 **Co se ke značkám píše.** Samotná ISO 3952 stanoví jen značky. Pravidla kreslení,
-tloušťky čar a údaje u značek obsahovala samostatná norma, u nás ČSN 01 3225 z roku 1981
-(v SSSR GOST 2.703-68). Ta u ozubeného kola požadovala počet zubů a modul a hřídele
+tloušťky čar a údaje u značek obsahovala samostatná norma, u nás ČSN 01 3225 z roku 1981 [6]
+(v SSSR GOST 2.703-68 [11]). Ta u ozubeného kola požadovala počet zubů a modul a hřídele
 číslovala římskými číslicemi. Roku 2002 byla zrušena bez náhrady. Počet zubů se tedy
 k dnešnímu kinematickému schématu píše ze zvyku, ne proto, že by to norma vyžadovala.
 
@@ -96,7 +96,7 @@ páka (jako vačka s pákou), 6 spouštění bití, 7 kladivo a zvon, 8 ručky. 
 je značka pohybu s přestávkami, u kyvadla značka kývání.](obr/kinematicke-schema-vezni.svg)
 
 S touto potíží se potkali i hodináři, kteří kinematické schéma používali. Sovětská
-učebnice S. V. Tarasova *Pribory vremeni* (1976) kreslí soukolí hodinového stroje se
+učebnice S. V. Tarasova *Pribory vremeni* (1976) [26] kreslí soukolí hodinového stroje se
 setrvačkou značkami normy GOST i s počty zubů. Pro setrvačku, vlásek a kotvu ale musí použít vlastní obrázky,
 protože norma pro ně značky nemá. „Kinematické schéma“ nástěnných hodin se závažím je
 v téže knize dokonce perspektivní kresba.
@@ -165,7 +165,7 @@ a míru doloženosti.
 
 Myšlenka zapsat hodinový stroj znaky není nová. Charles Babbage roku 1826 navrhl ve
 *Philosophical Transactions* způsob, jak znaky vyjádřit činnost strojů, a jako hlavní
-příklad zvolil právě obyčejné osmidenní hodiny s bitím (Babbage 1826). K notaci ho
+příklad zvolil právě obyčejné osmidenní hodiny s bitím [2]. K notaci ho
 dohnala stavba diferenčního stroje: z výkresů nedokázal zjistit, která část se
 v daném okamžiku hýbe a která stojí, protože výkres zachytí stroj jen v jedné poloze.
 
@@ -181,35 +181,35 @@ Babbage zapsal i seřízení hodin a jejich pořadí, od uvedení do taktu po sp
 podle kapesních hodinek.
 
 Babbage notaci dál rozvíjel na svých počítacích strojích a roku 1851 rozdával na světové
-výstavě v Londýně dvacet „zákonů mechanické notace“ (Babbage 1889; Dutz – Schlimm 2021).
+výstavě v Londýně tisk *Laws of Mechanical Notation* s dvaceti pravidly, jak značit
+výkresy strojů písmeny [4, 8].
 Mimo jeho vlastní práci se ale neujala: byla příliš složitá a brzy upadla v zapomnění
-(Ceccarelli – Krylov 2026). Rozdělení spojení podle toho, zda a kdy se poháněná část
+[5]. Rozdělení spojení podle toho, zda a kdy se poháněná část
 pohne, přesto horonotace přebírá téměř beze změny. Podrobnější popis Babbageovy notace
 s ukázkami z původních tabulí je v příloze na konci článku.
 
-Franz Reuleaux (1875) zavedl symbolický zápis kinematických
-dvojic, v němž má své znaménko i západka, a krok chápal jako druh rohatkového ústrojí.
+Franz Reuleaux [20] zavedl roku 1875 symbolický zápis
+kinematických dvojic, v němž má své znaménko i západka, a krok chápal jako druh rohatkového ústrojí.
 Časový průběh a počítání jeho zápis nezachytí, stejně jako dnešní kinematické
 schéma.
 
 Z novější doby jsou nejblíž čtyři směry:
 
-- **Výzkum mechanismu z Antikythéry** (Freeth a kol. 2006) pojmenovává kola podle osy
+- **Výzkum mechanismu z Antikythéry** [10] pojmenovává kola podle osy
   a pořadí (b1, e3 …) a kreslí schematický řez s počty zubů. Je to užitečná konvence
   značení, ne obecný zápis.
-- **Denis Roegel** v rozpracovaném průvodci k Oechslinově knize (2025) Oechslinovu notaci
+- **Denis Roegel** v rozpracovaném průvodci k Oechslinově knize [21] Oechslinovu notaci
   podrobně rozebírá. Píše, že pro ostatní je „téměř šifrou“ a používá ji jen její autor,
   a navrhuje vlastní zápis rychlostí hřídelí vůči vztažným soustavám. Jde o algebru pro
   výpočet period astronomických soukolí, ne o popis celého stroje. Roegel zároveň
   postrádá čelní pohled vedle bočního a rozlišení soustředných trubek typem čáry. Obojí
   horonotace dělá ve vrstvě E.
-- **Formální modely z inženýrství a umělé inteligence.** Projekt CLOCK (Forbus, Nielsen,
-  Faltings 1991) kvalitativně simuloval mechanické hodiny z geometrie dílů. Hong-Sen Yan
-  a jeho spolupracovníci (např. Hwang, Lin, Yan 2021) rekonstruují ztracené čínské
+- **Formální modely z inženýrství a umělé inteligence.** Projekt CLOCK [9] kvalitativně simuloval mechanické hodiny z geometrie dílů. Hong-Sen Yan
+  a jeho spolupracovníci (např. [15]) rekonstruují ztracené čínské
   astronomické hodiny pomocí zobecněných kinematických řetězců s typy kloubů. Oba přístupy
   slouží simulaci nebo hledání variant rekonstrukce, ne dokumentaci a evidenci.
 - **Soupisy věžních hodin.** Nejpropracovanější je formulář databáze Turret Clock Group
-  při britské Antiquarian Horological Society, která eviduje přes 7 500 strojů. Zapisuje se
+  při britské Antiquarian Horological Society, která eviduje přes 7 500 strojů [1]. Zapisuje se
   typ rámu, krok, počet soukolí a hřídelí a způsob řízení bití. Počty zubů formulář
   neobsahuje, jen žádá přiložit náčrt převodů. Je to katalog, ne popis mechanismu.
 
@@ -220,8 +220,8 @@ a jejich vzájemné vazby. Horonotace na tyto pokusy navazuje a snaží se je sp
 ## Jeden model, několik pohledů
 
 Základem horonotace je **model stroje** (vrstva A): podrobný a uspořádaný popis stroje,
-který umí číst člověk i počítač. Jak vypadá zapsaný, ukazuje oddíl o počítačovém
-zpracování na konci článku. Z modelu se pak vytvářejí ostatní vrstvy:
+který umí číst člověk i počítač. Jak vypadá zapsaný, ukazuje oddíl „Zápis pro počítač:
+model v YAML“ dále v článku. Z modelu se pak vytvářejí ostatní vrstvy:
 
 | Vrstva | Co to je | K čemu slouží |
 |---|---|---|
@@ -241,7 +241,8 @@ Model popisuje stroj pěti druhy údajů:
 
 - **prvky** jsou všechny hmotné části: kola, pastorky, krokové kolo, kotva, kyvadlo, buben,
   závaží, kladivo, cimbál, ručky, páky bicího ústrojí. Každý prvek má typ z řízeného
-  slovníku (s českým, anglickým a německým termínem) a podle typu další údaje, například
+  slovníku (s českým, anglickým a německým termínem; české termíny vycházejí
+  z hodinářské literatury, např. [13, 24]) a podle typu další údaje, například
   počet zubů nebo průměr bubnu;
 - **hřídele** spojují prvky, které se otáčejí spolu (kolo a pastorek na téže ose,
   lanový buben s hlavním kolem). Sem patří i soustředné trubky, například ručky
@@ -322,7 +323,7 @@ víc nevíme.* Prázdný oddíl `B:` říká jen to, že stroj bicí soukolí m�
 
 ## Schémata
 
-**Elevace soukolí (vrstva C)** kreslí stroj z boku v duchu Oechslinových elevací (obr. 2).
+**Elevace soukolí (vrstva C)** kreslí stroj z boku v duchu Oechslinových elevací [18] (obr. 2).
 Svislá čára je hřídel, vodorovná úsečka kolo nebo pastorek, délka úsečky odpovídá počtu
 zubů a číslo u ní tento počet uvádí. Dvě úsečky na sousedních hřídelích, které se
 dotýkají, znamenají záběr. Krokové kolo má pilové konce, nad ním je kotva nebo vřeteno.
@@ -383,11 +384,11 @@ italských hodin I–XXIV, francouzských hodin I–XII a minut.](../../render/s
 ## Staroměstský orloj: co je doloženo a co ne
 
 Třetí věžní příklad je skutečný stroj, pražský Staroměstský orloj, zapsaný podle Horského
-a Procházky (1964). Na něm je dobře vidět, jak notace zachází s tím, co doloženo je,
+a Procházky [14]. Na něm je dobře vidět, jak notace zachází s tím, co doloženo je,
 a s tím, co doloženo není.
 
 ```
-J: Zv>>K, Kr:foliotovy, Li, &J(~!&B)!^1;
+J: Zv>>K, Kr:vretenovy, Li, &J(~!&B)!^1;
 B: Zv>>&B, Ci, Kd, Za:pocitadlo, In:automat;
 astrolab: 24(/365@1->In:zverokruh=zvěrokruh)(/366@1->Ru=Slunce)/379@1(/^2)->Ru=Měsíc;
 faze: K57^2->In:faze-mesice="fáze Měsíce";
@@ -395,7 +396,7 @@ kalendar: 365^1(>^3)->In:kalendar=kalendář, Cf;
 staroceske: In:staroceske-hodiny="staročeský čas"^3
 ```
 
-**Astroláb** je doložený do posledního zubu. Společný pastorek s 24 zuby zabírá do tří
+**Astroláb** je doložený do posledního zubu [14]. Společný pastorek s 24 zuby zabírá do tří
 kol se 365, 366 a 379 zuby, která sedí na soustředných trubkách jedné osy (`@1`). Kolo
 Slunce s 366 zuby se otočí jednou za sluneční den. Zvěrokruh má o zub méně, a proto se
 otáčí o něco rychleji, jednou za 23 h 56 min, tedy za hvězdný den. Kolo Měsíce má 379
@@ -405,11 +406,12 @@ zub o půlnoci. Fáze Měsíce i kalendárium jsou na straně ciferníku, mimo r
 
 **Jicí soukolí** naopak literatura v počtech zubů neuvádí. V zápisu proto zůstává jen
 `Zv>>K`: závaží pohání kolo, jehož počet zubů neznáme. Bicí soukolí je zapsané jen
-výčtem částí. Nic se nedopočítává ani neodhaduje. Krok je zapsaný v původní podobě
-s lihýřem; jeho pozdější přestavbu (podle modelu roku 1865) nese jen poznámka v modelu.
+výčtem částí. Nic se nedopočítává ani neodhaduje. Krok je zapsaný v původní podobě,
+vřetenový s lihýřem. Že ho při opravě v letech 1865–1866 nahradil chronometr Romualda
+Božka, říká jen poznámka v modelu.
 
 V repozitáři je i druhý zápis orloje, podle *Zprávy o orloji pražském* Jana Táborského
-z roku 1570. Táborský počty zubů většinou neuvádí, a tak je astroláb v tomto zápisu
+z roku 1570 [25]. Táborský počty zubů většinou neuvádí, a tak je astroláb v tomto zápisu
 složený z kol bez čísel (`K`). Topologie, tedy co pohání co, ale zapsat jde. Notace tak
 unese i popis stroje podle archivního pramene.
 
@@ -423,8 +425,8 @@ blokem, protože jeho počty zubů nejsou doložené.](../../render/styly/tisk/p
 Ilustrativní příklady snadno projdou. Proto jsem horonotaci vyzkoušel i na stroji, který
 je doložený do detailu, přestože to věžní stroj není: na stolních astronomických
 hodinách Jakuba Čecha z roku 1525, které patří Society of Antiquaries of London. Počty
-zubů jsou doložené dvěma nezávislými rozbory stroje, Vulliamyho zprávou (Smyth 1849)
-a Ottovými články v Horological Journal (1930–1931), které se v počtech zubů shodují.
+zubů jsou doložené dvěma nezávislými rozbory stroje, Vulliamyho zprávou [23]
+a Ottovými články v Horological Journal [19], které se v počtech zubů shodují.
 Rozměry a polohy hřídelí jsem odměřil z výkresů a fotografií a mají přesnost odhadu.
 
 Hodiny pohání pero v perovníku přes střívko a šnek, který vyrovnává klesající tah pera.
@@ -790,7 +792,7 @@ závěrkovým kolem a cimbálem; krok jako celek a soukolí ručiček vlastní s
 Charles Babbage předložil Královské společnosti v Londýně článek *On a Method of
 Expressing by Signs the Action of Machinery* 17. ledna 1826 a přednesl ho 16. března
 téhož roku. Vyšel v 116. ročníku *Philosophical Transactions* na stranách 250–265
-s tabulemi (Babbage 1826). Přílohu jsme sestavili podle skenu originálu.
+s tabulemi [2]. Přílohu jsem sestavil podle skenu originálu.
 
 **Proč notace vznikla.** Babbage v té době stavěl diferenční stroj, který měl počítat
 tabulky a rovnou je rytím přenášet na měděné desky. Z výkresů nedokázal rychle zjistit,
@@ -911,67 +913,99 @@ a seřízení. Obojí je kandidát na rozšíření, hlavně u bicího soukolí,
 funkci rozhoduje pořadí úkonů: vypuštění, varování, úder a posůvka.
 
 Babbage se k notaci vracel celý život. Roku 1851 rozdával na světové výstavě v Londýně
-tisk s dvaceti „zákony mechanické notace“ a žádal o připomínky (Babbage 1889, s. 242–245;
-Dutz – Schlimm 2021). V pamětech navrhoval, aby se zákony notace zabývaly vědecké
-akademie a mezinárodní kongres (Babbage 1864). Notace jeho počítacích strojů se dochovaly
+čtyřstránkový tisk *Laws of Mechanical Notation (for consideration)*. Tisk obsahuje jen
+první kapitolu, dvacet pravidel pro značení výkresů písmeny, a na konci žádá o připomínky
+[4, 8]. V pamětech pak Babbage navrhoval, aby se zásadami a zákony notace obecně, nejen
+té mechanické, zabývaly vědecké akademie a mezinárodní kongres [3]. Notace jeho počítacích strojů se dochovaly
 v Babbageově pozůstalosti ve Science Museum v Londýně, mezi nimi 39 pracovních listů
-notace diferenčního stroje č. 2, většinou z let 1848–1849 (Science Museum Group).
+notace diferenčního stroje č. 2, většinou z let 1848–1849 [22].
 
 ## Literatura
 
-- Antiquarian Horological Society, Turret Clock Group: *Turret Clock Database Recording
-  form.* 2025. <https://tcg.ahsoc.org/>
-- Babbage, C.: On a Method of Expressing by Signs the Action of Machinery. *Philosophical
-  Transactions of the Royal Society of London* 116, 1826, s. 250–265, tab. VII–X.
-  doi:10.1098/rstl.1826.0022. Sken: <https://archive.org/details/philtrans09445034>
-- Babbage, C.: *Passages from the Life of a Philosopher.* London: Longman, Green, Longman,
-  Roberts & Green, 1864.
-- Babbage, C.: Laws of Mechanical Notation. In: Babbage, H. P. (ed.): *Babbage's
-  Calculating Engines. Being a Collection of Papers Relating to Them; Their History, and
-  Construction.* London: E. & F. N. Spon, 1889, s. 242–245.
-- Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
-  Century. *Advances in Historical Studies* 15 (4), 2026, s. 286–304.
-  doi:10.4236/ahs.2026.154011
-- ČSN 01 3225 (1981, převzetí ST SEV 1187-78; pravidla kreslení kinematických schémat,
-  zrušena 2002 bez náhrady).
-- ČSN 01 3226: *Výkresy ve strojírenství. Značky pro kinematická schémata.* 1982
-  (převzetí ST SEV 2519-80; zrušena 1999).
-- Dutz, J. – Schlimm, D.: Babbage's Guidelines for the Design of Mathematical Notations.
-  *Studies in History and Philosophy of Science* 88, 2021, s. 92–101.
-  doi:10.1016/j.shpsa.2021.03.001
-- Forbus, K. – Nielsen, P. – Faltings, B.: Qualitative Spatial Reasoning: The CLOCK
-  Project. *Artificial Intelligence* 51, 1991, s. 417–471.
-- Freeth, T. a kol.: Decoding the Ancient Greek Astronomical Calculator Known as the
-  Antikythera Mechanism. *Nature* 444, 2006, s. 587–591.
-- GOST 2.703-68: *JESKD. Pravila vypolnenija kinematičeskich schem.* 1968.
-- GOST 2.770-68 (ST SEV 2519-80): *JESKD. Oboznačenija uslovnyje grafičeskije v schemach.
-  Elementy kinematiki.* 1968.
-- Hajn, M.: *Základy jemné mechaniky a hodinářství.* 1953.
-- Horský, Z. – Procházka, E.: *Pražský orloj.* 1964.
-- Hwang, Z.-H. – Lin, T.-Y. – Yan, H.-S.: Reconstruction Designs of an Early Chinese
-  Astronomical Clock with a Waterwheel Steelyard Clepsydra. *Mechanical Sciences* 12, 2021,
-  s. 891–911.
-- ISO 3952-1:1981, ISO 3952-2:1981, ISO 3952-3:1979, ISO 3952-4:1984: *Kinematic
-  diagrams – Graphical symbols* (potvrzeny 2024; ISO 3952-1/Amd 1:2002). Česky ČSN EN
-  ISO 3952-1 až 3 (1997) a ČSN EN ISO 3952-4 (1999), třídicí znak 01 3226.
-- Martínek, Z. – Řehoř, J.: *Základy hodinářství.* 1964.
-- Oechslin, L.: *Astronomische Uhren und Welt-Modelle der Priestermechaniker
-  im 18. Jahrhundert.* 1996.
-- Otto, H.: The Famous Fusee Clock of Jacob Zech. *The Horological Journal*, 1930–1931,
-  s. 44–46, 62–64, 80–82, 117–120, 138–139, 158–160, 176–178, 220–223.
-- Reuleaux, F.: *Theoretische Kinematik. Grundzüge einer Theorie des Maschinenwesens.*
-  1875.
-- Roegel, D.: *Astronomical Clocks 1735–1796. A Companion to Ludwig Oechslin's
-  Astronomische Uhren und Welt-Modelle der Priestermechaniker im 18. Jahrhundert.*
-  Rozpracováno, verze 0.18, 2025. <https://roegeld.github.io/oechslin/>
-- Science Museum Group: *The Babbage Papers.* Londýn, Science Museum; mj. *Draft Notation
-  of the Difference Engine No. 2* (BAB/J).
-  <https://collection.sciencemuseumgroup.org.uk/documents/aa110000018>
-- Smyth, W. H.: Description of an Astrological Clock, belonging to the Society of
-  Antiquaries of London. *Archaeologia* 33, 1849, s. 8–35 (se zprávou B. L. Vulliamyho,
-  s. 32–35).
-- Špatný, F.: *Německo-český slovník pro hodináře a pouzdráře hodinářské.* 1882.
-- Táborský z Klokotské Hory, J.: *Zpráva o orloji pražském.* 1570.
-- Tarasov, S. V.: *Pribory vremeni.* Moskva: Mašinostrojenije, 1976.
-- Weininger, D.: SMILES, a Chemical Language and Information System. *Journal of Chemical
-  Information and Computer Sciences* 28 (1), 1988, s. 31–36.
+\[1\] Antiquarian Horological Society, Turret Clock Group: *Turret Clock Database Recording
+form.* 2025. <https://tcg.ahsoc.org/>
+
+\[2\] Babbage, C.: On a Method of Expressing by Signs the Action of Machinery. *Philosophical
+Transactions of the Royal Society of London* 116, 1826, s. 250–265, tab. VII–X.
+doi:10.1098/rstl.1826.0022. Sken: <https://archive.org/details/philtrans09445034>
+
+\[3\] Babbage, C.: *Passages from the Life of a Philosopher.* London: Longman, Green, Longman,
+Roberts & Green, 1864.
+
+\[4\] Babbage, C.: *Laws of Mechanical Notation (for consideration).* \[London\], červenec
+1851, 4 s. Sken: <https://archive.org/details/TO01157442_TO0324_62167_000000>. Přetisk in:
+Babbage, H. P. (ed.): *Babbage's Calculating Engines. Being a Collection of Papers Relating
+to Them; Their History, and Construction.* London: E. & F. N. Spon, 1889, s. 242–245.
+
+\[5\] Ceccarelli, M. – Krylov, E.: Early Symbolic Notations for Mechanism Design in the 19th
+Century. *Advances in Historical Studies* 15 (4), 2026, s. 286–304.
+doi:10.4236/ahs.2026.154011
+
+\[6\] ČSN 01 3225 (1981, převzetí ST SEV 1187-78; pravidla kreslení kinematických schémat,
+zrušena 2002 bez náhrady).
+
+\[7\] ČSN 01 3226: *Výkresy ve strojírenství. Značky pro kinematická schémata.* 1982
+(převzetí ST SEV 2519-80; zrušena 1999).
+
+\[8\] Dutz, J. – Schlimm, D.: Babbage's Guidelines for the Design of Mathematical Notations.
+*Studies in History and Philosophy of Science* 88, 2021, s. 92–101.
+doi:10.1016/j.shpsa.2021.03.001
+
+\[9\] Forbus, K. – Nielsen, P. – Faltings, B.: Qualitative Spatial Reasoning: The CLOCK
+Project. *Artificial Intelligence* 51, 1991, s. 417–471.
+
+\[10\] Freeth, T. a kol.: Decoding the Ancient Greek Astronomical Calculator Known as the
+Antikythera Mechanism. *Nature* 444, 2006, s. 587–591.
+
+\[11\] GOST 2.703-68: *JESKD. Pravila vypolnenija kinematičeskich schem.* 1968.
+
+\[12\] GOST 2.770-68 (ST SEV 2519-80): *JESKD. Oboznačenija uslovnyje grafičeskije v schemach.
+Elementy kinematiki.* 1968.
+
+\[13\] Hajn, M.: *Základy jemné mechaniky a hodinářství.* Praha: Práce, 1953.
+
+\[14\] Horský, Z. – Procházka, E.: Pražský orloj. *Sborník pro dějiny přírodních věd
+a techniky* 9, 1964, s. 83–146.
+
+\[15\] Hwang, Z.-H. – Lin, T.-Y. – Yan, H.-S.: Reconstruction Designs of an Early Chinese
+Astronomical Clock with a Waterwheel Steelyard Clepsydra. *Mechanical Sciences* 12, 2021,
+s. 891–911.
+
+\[16\] ISO 3952-1:1981, ISO 3952-2:1981, ISO 3952-3:1979, ISO 3952-4:1984: *Kinematic
+diagrams – Graphical symbols* (potvrzeny 2024; ISO 3952-1/Amd 1:2002). Česky ČSN EN
+ISO 3952-1 až 3 (1997) a ČSN EN ISO 3952-4 (1999), třídicí znak 01 3226.
+
+\[17\] Martínek, Z. – Řehoř, J.: *Základy hodinářství.* Praha: SNTL, 1964.
+
+\[18\] Oechslin, L.: *Astronomische Uhren und Welt-Modelle der Priestermechaniker
+im 18. Jahrhundert.* Neuchâtel: Antoine Simonin, 1996.
+
+\[19\] Otto, H.: The Famous Fusee Clock of Jacob Zech. *The Horological Journal*, 1930–1931,
+s. 44–46, 62–64, 80–82, 117–120, 138–139, 158–160, 176–178, 220–223.
+
+\[20\] Reuleaux, F.: *Theoretische Kinematik. Grundzüge einer Theorie des Maschinenwesens.*
+Braunschweig: Friedrich Vieweg und Sohn, 1875.
+
+\[21\] Roegel, D.: *Astronomical Clocks 1735–1796. A Companion to Ludwig Oechslin's
+Astronomische Uhren und Welt-Modelle der Priestermechaniker im 18. Jahrhundert.*
+Rozpracováno, verze 0.18, 2025. <https://roegeld.github.io/oechslin/>
+
+\[22\] Science Museum Group: *The Babbage Papers.* Londýn, Science Museum; mj. *Draft Notation
+of the Difference Engine No. 2* (BAB/J).
+<https://collection.sciencemuseumgroup.org.uk/documents/aa110000018>
+
+\[23\] Smyth, W. H.: Description of an Astrological Clock, belonging to the Society of
+Antiquaries of London. *Archaeologia* 33, 1849, s. 8–35 (se zprávou B. L. Vulliamyho,
+s. 32–35).
+
+\[24\] Špatný, F.: *Německo-český slovník pro hodináře a pouzdráře hodinářské.* Praha:
+Společenstvo hodinářské, 1882.
+
+\[25\] Táborský z Klokotské Hory, J.: *Zpráva o orloji pražském.* 1570. Opis z roku 1628
+v Orlojní knize, Archiv hlavního města Prahy, Sbírka rukopisů, inv. č. 7916, fol. 10–19.
+Tiskem vydal J. Teige, Praha 1901.
+
+\[26\] Tarasov, S. V.: *Pribory vremeni.* Moskva: Mašinostrojenije, 1976.
+
+\[27\] Weininger, D.: SMILES, a Chemical Language and Information System. *Journal of Chemical
+Information and Computer Sciences* 28 (1), 1988, s. 31–36.
