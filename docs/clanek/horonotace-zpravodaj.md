@@ -437,17 +437,46 @@ kinematických dvojic, v němž má své znaménko i západka, a krok chápal ja
 Časový průběh a počítání jeho zápis nezachytí, stejně jako dnešní kinematické
 schéma.
 
-Z novější doby jsou nejblíž čtyři směry:
+Nejblíž horonotaci má z novější doby dvojice prací o astronomických hodinách 18. století.
+**Ludwig Oechslin** v nich roku 1996 rozebral 28 astronomických hodin a mechanismů, které
+postavili kněží-mechanici (*Priestermechaniker*) v Německu, Rakousku a jinde, a k nim
+orrery George Adamse [2]. Většinu strojů sám rozebral a restauroval, spočítal zuby
+každého kola, kola změřil, nakreslil a spočítal převody. Šest strojů je pražských: tři
+hodiny Jana Kleina z let 1732–1752 a tři Seigeovy stroje z konce 18. století. Oechslin
+kreslí soukolí z boku. Každé kolo je obdélník s jednou vynechanou stranou; při pohledu
+z této strany se kolo otáčí ve směru hodinových ručiček. Kola v záběru mají vynechanou
+stranu střídavě, takže lze sledovat směr otáčení podél celého soukolí. Čísla dostávají
+jen hřídele a trubky, kola ne. Převody počítá vlastním zápisem se třemi indexy: kolikrát
+se otočí hřídel *a*, když se hřídel *b* otočí jednou, měřeno vůči vztažné části *c*.
 
-- **Výzkum mechanismu z Antikythéry** [21] pojmenovává kola podle osy
+**Denis Roegel** Oechslinovu práci nyní zpřístupňuje v rozpracovaném průvodci,
+který je volně na webu [21]. Oechslinova kniha podle něj nedostala pozornost, kterou
+si zaslouží: vyšla v nákladu 550 výtisků, německy, s černobílými obrázky a drobně
+tištěnými tabulemi. Oechslinův zápis je pro ostatní „téměř šifrou“ a kromě autora ho
+nikdo soustavně nepoužívá. Roegel proto všech 29 mechanismů prochází znovu, Oechslinovy
+výpočty přepočítává a podává srozumitelněji. Místo počtu otáček používá rychlost hřídele
+vůči zvolené vztažné části v otáčkách za den, kladnou proti směru hodinových ručiček,
+protože tak se pohybuje většina nebeských těles. Rychlosti se pak jen sčítají a odčítají
+a není třeba pamatovat si zvláštní vzorce. K Oechslinovým výkresům Roegel dodává, co by
+jim pomohlo: čelní pohled vedle bočního, odlišení soustředných trubek, jména kol místo
+čísel hřídelí (číslo hřídele si sám několikrát spletl s počtem zubů) a u počtu zubů
+prosté *N* místo značky *z* z normy ISO 701, když se jiné údaje o ozubení neuvádějí.
+
+Pro horonotaci z toho plyne několik věcí. Elevace ve vrstvě C vychází z Oechslinových
+výkresů, jeho značení směru otáčení ale zatím nepřebírá. Většinu Roegelových přání
+horonotace splňuje: čelní pohled je vrstva E, soustředné trubky se ve vrstvě C kreslí
+vnořené a různě dlouhé, každý prvek má vlastní jméno a počet zubů je samostatný údaj,
+v lineárním zápisu prosté číslo. Roegelův počet s rychlostmi ve vztažných částech
+horonotace naopak nemá. Zná jen periodu hřídele vůči rámu, a u planetárií s koly
+obíhajícími na ramenech by se jeho postup hodil jako rozšíření. Oechslin ani Roegel ale
+nepopisují krok, bití ani vazby mezi ústrojími. Jde jim o převody astronomických
+indikací, ne o popis celého stroje.
+
+Z dalších novějších prací jsou nejblíž tři směry:
+
+- **Výzkum mechanismu z Antikythéry** [22] pojmenovává kola podle osy
   a pořadí (b1, e3 …) a kreslí schematický řez s počty zubů. Je to užitečná konvence
   značení, ne obecný zápis.
-- **Denis Roegel** v rozpracovaném průvodci k Oechslinově knize [22] Oechslinovu notaci
-  podrobně rozebírá. Píše, že pro ostatní je „téměř šifrou“ a používá ji jen její autor,
-  a navrhuje vlastní zápis rychlostí hřídelí vůči vztažným soustavám. Jde o algebru pro
-  výpočet period astronomických soukolí, ne o popis celého stroje. Roegel zároveň
-  postrádá čelní pohled vedle bočního a rozlišení soustředných trubek typem čáry. Obojí
-  horonotace dělá ve vrstvě E.
 - **Formální modely z inženýrství a umělé inteligence.** Projekt CLOCK [23] kvalitativně simuloval mechanické hodiny z geometrie dílů. Hong-Sen Yan
   a jeho spolupracovníci (např. [24]) rekonstruují ztracené čínské
   astronomické hodiny pomocí zobecněných kinematických řetězců s typy kloubů. Oba přístupy
@@ -948,8 +977,8 @@ hlavního města Prahy. Tiskem vydal J. Teige, Praha 1901.
 Antiquaries of London. *Archaeologia*, roč. 33 (1849), s. 8–35. Se zprávou
 B. L. Vulliamyho na s. 32–35.
 
-\[9\] OTTO, H. The Famous Fusee Clock of Jacob Zech. *The Horological Journal*, 1930–1931,
-s. 44–46, 62–64, 80–82, 117–120, 138–139, 158–160, 176–178, 220–223.
+\[9\] OTTO, H. The Famous Fusee Clock of Jacob Zech. *The Horological Journal*, roč. 73
+(1930–1931), s. 44–46, 62–64, 80–82, 117–120, 138–139, 158–160, 176–178, 220–223.
 
 \[10\] ISO 3952-1:1981, ISO 3952-2:1981, ISO 3952-3:1979, ISO 3952-4:1984. *Kinematic
 diagrams – Graphical symbols.* Potvrzeny 2024; změna ISO 3952-1:1981/Amd 1:2002. Česky
@@ -961,8 +990,10 @@ Převzetí ST SEV 2519-80; zrušena 1999.
 \[12\] GOST 2.770-68. *JESKD. Oboznačenija uslovnyje grafičeskije v schemach. Elementy
 kinematiki.* Odpovídá ST SEV 2519-80.
 
-\[13\] ČSN 01 3225:1981. \[Pravidla kreslení kinematických schémat.\] Převzetí ST SEV
-1187-78; zrušena 2002 bez náhrady.
+\[13\] ČSN 01 3225:1981. \[Výkresy ve strojírenství. Kinematická schémata. Požadavky na
+kreslení.\] Název přeložen ze slovenského registru norem (STN 01 3225: *Výkresy
+v strojárstve. Kinematické schémy. Požiadavky na kreslenie*), český název neověřen.
+Převzetí ST SEV 1187-78; zrušena 2002 bez náhrady.
 
 \[14\] GOST 2.703-68. *JESKD. Pravila vypolnenija kinematičeskich schem.*
 
@@ -990,15 +1021,15 @@ Dostupné také z: <https://doi.org/10.4236/ahs.2026.154011>.
 \[20\] REULEAUX, Franz. *Theoretische Kinematik: Grundzüge einer Theorie des
 Maschinenwesens.* Braunschweig: Friedrich Vieweg und Sohn, 1875.
 
-\[21\] FREETH, T.; BITSAKIS, Y.; MOUSSAS, X.; SEIRADAKIS, J. H.; TSELIKAS, A. et al. Decoding
-the Ancient Greek Astronomical Calculator Known as the Antikythera Mechanism. *Nature*,
-roč. 444 (2006), č. 7119, s. 587–591. Dostupné také z:
-<https://doi.org/10.1038/nature05357>.
-
-\[22\] ROEGEL, Denis. *Astronomical Clocks 1735–1796: A Companion to Ludwig Oechslin's
+\[21\] ROEGEL, Denis. *Astronomical Clocks 1735–1796: A Companion to Ludwig Oechslin's
 Astronomische Uhren und Welt-Modelle der Priestermechaniker im 18. Jahrhundert.* Online.
 Rozpracováno, verze 0.18. 2025. Dostupné z: <https://roegeld.github.io/oechslin/>.
 \[citováno 2026-12-12\].
+
+\[22\] FREETH, T.; BITSAKIS, Y.; MOUSSAS, X.; SEIRADAKIS, J. H.; TSELIKAS, A. et al. Decoding
+the Ancient Greek Astronomical Calculator Known as the Antikythera Mechanism. *Nature*,
+roč. 444 (2006), č. 7119, s. 587–591. Dostupné také z:
+<https://doi.org/10.1038/nature05357>.
 
 \[23\] FORBUS, Kenneth D.; NIELSEN, Paul a FALTINGS, Boi. Qualitative Spatial Reasoning: The
 CLOCK Project. *Artificial Intelligence*, roč. 51 (1991), č. 1–3, s. 417–471. Dostupné

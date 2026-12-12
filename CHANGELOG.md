@@ -61,6 +61,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Článek: dvě citace doplněny** — Ottovy články mají ročník (*The Horological Journal*,
+  roč. 73, 1930–1931). ČSN 01 3225 má název přeložený ze slovenského registru norem;
+  český název se nepodařilo ověřit a položka to uvádí.
+- **Článek: Oechslin a Roegel podrobněji** — v oddílu o dřívějších pokusech mají vlastní
+  odstavce: Oechslinova kniha (1996) a jeho výkresová konvence, Roegelův průvodce a jeho
+  zápis rychlostí, pražské stroje Kleina a Seigeho a co z toho plyne pro horonotaci.
+  Odkazy [21] a [22] si vyměnily čísla (pořadí prvního výskytu).
 - **Článek: stavba podle revize** — oddíly o kinematickém schématu a o předchůdcích jsou
   až za příklady a obrázky jsou přečíslované (kinematické schéma je obr. 6). Oddíl
   o kinematickém schématu je zkrácený: výčet osmi mezer zůstal jen v popisku obrázku,
