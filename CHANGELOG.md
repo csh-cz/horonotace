@@ -61,6 +61,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Článek: stavba podle revize** — oddíly o kinematickém schématu a o předchůdcích jsou
+  až za příklady a obrázky jsou přečíslované (kinematické schéma je obr. 6). Oddíl
+  o kinematickém schématu je zkrácený: výčet osmi mezer zůstal jen v popisku obrázku,
+  historie norem a strojové formáty jsou v poznámkách pod čarou. Řádky orloje a Čechových
+  hodin mají slovní čtení a tabulka programů čtyři řádky.
+- **Článek: citace podle ČSN ISO 690:2022** — příjmení verzálkami, u článků ročník, číslo
+  a strany slovy, DOI jako odkaz, u online zdrojů „Online“ a datum citování; seznam je
+  řazený a číslovaný podle prvního odkazu v textu.
 - **Článek: číslované odkazy na literaturu** — seznam literatury je očíslovaný a text na
   každý pramen odkazuje číslem v hranatých závorkách; dosud necitované prameny (Hajn,
   Špatný, Horský – Procházka, Weininger aj.) mají v textu odkaz.
