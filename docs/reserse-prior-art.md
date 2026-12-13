@@ -175,9 +175,27 @@ otevřen a přečten; **[sekundárně]** = jen katalog, citace nebo cizí shrnut
   18. 10. 2025, <https://roegeld.github.io/oechslin/>), kap. 1.1.2 a 1.2.2 **[ověřeno]**.
   Oechslinova notace je „almost a cypher for others“ a používá ji jen on sám; Roegel
   navrhuje zápis V^a_b (rychlost hřídele a vůči rámci b v otáčkách za den, Chaslesova
-  relace). Postrádá čelní pohled a rozlišení soustředných trubek typem čáry (→ naše
-  vrstva E). Zmiňuje též Oestmannovu knihu o štrasburském orloji (1993) s rychlostmi
+  relace). Postrádá čelní pohled vedle bočního a lepší odlišení soustředných trubek
+  („at least two different types of lines“); čelní pohled = naše vrstva E, trubky kreslí
+  vrstva C vnořené, různě dlouhé a v barevném stylu různou barvou (ne typem čáry).
+  Zmiňuje též Oestmannovu knihu o štrasburském orloji (1993) s rychlostmi
   a Oechslinův popis Faciniho přístroje (1985). Algebra převodů, ne model stroje.
+  Doplněno z kap. 1.1–1.2 (prosinec 2026) **[ověřeno]**:
+  - Oechslin 1996 = 28 strojů Priestermechaniker + Adamsovo orrery (29 kapitol průvodce);
+    většinu rozebral a restauroval, spočítal a změřil zuby, nakreslil, spočítal převody.
+    Náklad 550 výtisků, německy, černobíle, drobný tisk tabulí.
+  - Pražské stroje v průvodci: Klein, geografické hodiny (c1732–1737), tychonské (1751),
+    koperníkovské (1752); Seige, kovové orrery (c1781?), dřevěné orrery (c1785?),
+    Weltmaschine (1791).
+  - Oechslinova výkresová konvence: kolo = obdélník s vynechanou stranou, z té strany se
+    otáčí po směru hodinových ručiček; kola v záběru střídavě; číslují se hřídele
+    a trubky, ne kola; vztažné části (rámce) pojmenované. Konvence vznikla asi 1985–1989.
+    Výpočty U^c_(a−b) se třemi indexy (Umdrehungen), poprvé tiskem 1985.
+  - Roegel: číslo hřídele si vícekrát spletl s počtem zubů → kola pojmenovat; značku z
+    (ISO 701) pro pouhý počet zubů odmítá, navrhuje N. Rychlosti v otáčkách/den, kladně
+    proti směru hodinových ručiček; pro časové ukazatele zvlášť symbol T.
+  - Pro horonotaci: konvence směru otáčení ve vrstvě C chybí (kandidát rozšíření);
+    rychlosti ve vztažných částech (epicyklická soukolí planetárií) také chybí.
 - **Freeth, T. a kol.: Decoding the ancient Greek astronomical calculator known as the
   Antikythera Mechanism.** *Nature* 444 (2006), 587–591, doi:10.1038/nature05357
   **[ověřeno]** — systematické značení kol písmenem osy a pořadím (b1, e3 …), schematický
