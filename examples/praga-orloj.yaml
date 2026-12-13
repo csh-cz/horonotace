@@ -1,5 +1,5 @@
 # Staroměstský orloj (Pražský orloj) — astronomický číselník (astroláb)
-# Jádro 1410 (Mikuláš z Kadaně, výpočet Jan Šindel); rekonstrukce 1865–66 (R. Božek).
+# Jádro 1410 (Mikuláš z Kadaně, výpočet Jan Šindel); oprava 1864–66 (městská komise; chronometr R. Božek 1866).
 #
 # Zdroje počtů zubů a konstrukce:
 #   - Horský, Z. & Procházka, E. (1964): Prague's Astronomical Horloge. [Zotero R68FP2W8]
@@ -13,7 +13,7 @@ horonotace: "0.1"
 
 hlavicka:
   nazev: "Staroměstský orloj — astronomický číselník"
-  autor: "Mikuláš z Kadaně; výpočet Jan Šindel (1410). Rekonstr. Romuald Božek (1865–66)"
+  autor: "Mikuláš z Kadaně; výpočet Jan Šindel (1410). Chronometr Romuald Božek (1866)"
   misto: "Praha, Staroměstská radnice"
   datace: "1410 (s pozdějšími rekonstrukcemi)"
   typ: orloj
@@ -40,9 +40,9 @@ stroj:
     # --- pohon a jdoucí soukolí ---
     - { id: zavazi, typ: zavazi, ustroji: pohon }
     - { id: going, typ: kolo, role: jdouci, ustroji: jdouci, pozn: "přesné počty zubů jdoucího soukolí literatura neuvádí (proto bez 'zuby')" }
-    # původně vřetenový krok s lihýřem; 1865 nahrazen chronometrovým impulzem á 1 min
-    - { id: krok-orloj, typ: krok, druh: vretenovy, ustroji: krok, pozn: "původně lihýř/foliot; 1865 chronometrová regulace, uvolnění á 1 min" }
-    - { id: lihyr, typ: lihyr, ustroji: oscilator, pozn: "původní regulátor; po 1865 chronometr" }
+    # původně vřetenový krok s lihýřem; 1866 lihýř odstraněn, stroj spouští á 1 min Božkův chronometr (orloj.eu)
+    - { id: krok-orloj, typ: krok, druh: vretenovy, ustroji: krok, pozn: "původně lihýř/foliot; od 1866 spouštěn á 1 min Božkovým chronometrem" }
+    - { id: lihyr, typ: lihyr, ustroji: oscilator, pozn: "původní regulátor; od 1866 chronometr R. Božka" }
 
     # --- ASTROLÁB: společný pastorek 24 z → tři souosá kola na soustředných trubkách ---
     - { id: pastorek-spol, typ: pastorek, ustroji: astrolab, zuby: 24, pozn: "společný hnací pastorek astrolábu" }

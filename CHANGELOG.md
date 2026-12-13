@@ -125,6 +125,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   Božkovi. Doložený je jeho chronometr z opravy 1866; deska je od konce 15. století,
   malbu udělal Josef Mánes (1865–66), od 1880 je na orloji kopie. Opraven model,
   překlad popisku a šest renderů orloje; Word článku znovu sestaven (obr. 4).
+- **Orloj: Božek jen jako autor chronometru** — záhlaví modelu ho uvádělo jako autora
+  „rekonstrukce 1865–66“. Opravu 1864–66 řídila městská komise (hodináři Želízko, Hainz,
+  Stibral, Holub a Božek, astronom Böhm aj.); Božek dodal chronometr, který od roku 1866
+  spouští starý stroj každou minutu. Záhlaví je teď „Chronometr Romuald Božek (1866)“,
+  letopočet u kroku a lihýře opraven z 1865 na 1866 (zdroj orloj.eu); upraven i komentář
+  v zápisu podle Táborského.
 - **Italský věžní příklad: ručka italských hodin** — ručku už nepohání přímo minutové kolo
   (otočila by se jednou za hodinu), ale soukolí ručiček; perioda hlavního kola je 8 h podle
   převodu 96/12, ne 10 h. Elevace příkladu a ukázka ve `spec/vrstva-b.md` jsou přegenerované.

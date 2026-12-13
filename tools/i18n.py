@@ -91,8 +91,8 @@ TR = {
     "Bicí": "Striking", "Ukazovací": "Indication", "Speciální": "Special",
     "Oscilátor (kyvadlo)": "Oscillator (pendulum)", "Vřetenový krok": "Verge escapement",
     "vetrnik": "fly", "pocitadlo": "count wheel", "going": "going wheel",
-    "Mikuláš z Kadaně; výpočet Jan Šindel (1410). Rekonstr. Romuald Božek (1865–66) · 1410 (s…":
-        "Mikuláš of Kadaň; calc. Jan Šindel (1410). Reconstr. Romuald Božek (1865–66) · 1410 (s…",
+    "Mikuláš z Kadaně; výpočet Jan Šindel (1410). Chronometr Romuald Božek (1866) · 1410 (s…":
+        "Mikuláš of Kadaň; calc. Jan Šindel (1410). Chronometer Romuald Božek (1866) · 1410 (s…",
     # --- ostatní příklady: názvy z modelů (nadpisy, ústrojí, ukazatele) ---
     "Astronomická indikace — astroláb (ukázka)": "Astronomical indication — astrolabe (example)",
     "Astrolábová indikace": "Astrolabe indication", "Fáze Měsíce": "Moon phase",
