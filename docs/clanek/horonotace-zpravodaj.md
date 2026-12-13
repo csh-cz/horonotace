@@ -1,14 +1,18 @@
-# Horonotace: návrh jednotného zápisu hodinových strojů
+# Horonotace: jednotný zápis hodinových strojů
+
+**Návrh a podklad k diskusi**
 
 *David Knespl, Český spolek horologický*
 
 **Hodinový stroj umíme popsat textem, nakreslit nebo vyfotografovat. Chybí ale stručný
 a jednotný zápis, ze kterého by se dal stroj spočítat, nakreslit i citovat. Horonotace je
-návrh takového zápisu. Článek ukazuje, jak je uspořádaná a jak se čte, hlavně na
-věžních strojích: na typickém stroji s jicím a bicím soukolím, na starším stroji
-s vřetenovým krokem a na Staroměstském orloji. Na stolních hodinách Jakuba Čecha z roku
-1525 pak ukazuje, co notace unese u skutečného, podrobně doloženého stroje. Na konci
-prosí čtenáře o připomínky.**
+návrh takového zápisu a tento článek ji předkládá k diskusi muzejníkům, restaurátorům,
+hodinářům, sběratelům a všem, kdo hodinové stroje popisují. Nic v ní není konečné ani
+závazné. Článek ukazuje, jak je zápis uspořádaný a jak se čte, hlavně na věžních
+strojích: na typickém stroji s jicím a bicím soukolím, na starším stroji s vřetenovým
+krokem a na Staroměstském orloji. Na stolních hodinách Jakuba Čecha z roku 1525 pak
+zkouší, co zápis unese u skutečného, podrobně doloženého stroje. Hlavní text končí
+otázkami, ke kterým čtenáře prosím o připomínky.**
 
 ## Proč nový zápis
 
@@ -25,17 +29,24 @@ Hodináři si částečně pomáhají už dlouho. Zápis převodů typu `96/12 �
 je přesný a dá se z něj počítat, ale končí u jicího soukolí: krok, bití a indikace
 nepopíše a každý autor ho píše trochu jinak. Martínek a Řehoř [1] kreslí stroj jako
 blokové schéma: pohon, soukolí, krok, oscilátor a ukazovací větev. Ludwig Oechslin
-kreslí ve svých knihách (např. [2]) soukolí důsledně jako „elevaci mezi deskami“: vodorovné čáry jsou
-desky, svislé hřídele a vodorovné úsečky s čísly kola.
+kreslí ve svých knihách (např. [2]) soukolí důsledně jako „elevaci mezi deskami“:
+vodorovné čáry jsou desky, svislé čáry hřídele a úzké obdélníky s počtem zubů kola.
 
 Jiné obory formální zápis mají. Chemik zapíše molekulu na jeden řádek (SMILES [3]), šachista
 partii (PGN), hudebník skladbu (ABC, MEI). Ve všech případech se odděluje *podstata* od
 *vykreslení*: z jednoho zápisu se kreslí obrázek, počítá a vyhledává. Horonotace zkouší
 totéž pro hodinové stroje.
 
+Jednotný zápis má smysl jen tehdy, když ho přijmou ti, kdo stroje skutečně popisují:
+muzejníci při evidenci sbírek, restaurátoři ve zprávách, hodináři a sběratelé při popisu
+vlastních strojů. Proto horonotaci nepředkládám jako hotovou normu, ale jako návrh, který
+má projít oponenturou a podle připomínek se změnit. Podobně postupoval už Charles Babbage,
+když roku 1851 rozdával svá pravidla mechanické notace s poznámkou „for consideration“,
+tedy k posouzení (podrobněji v oddílu „Kdo se o to pokusil dřív“).
+
 Článek nejdřív ukáže notaci na příkladech. Proč k témuž nestačí kinematické schéma,
 kterým se kreslí jiné mechanismy, a kdo se o podobný zápis pokusil dřív, rozebírají dva
-oddíly za příklady.
+oddíly za příklady. Závěrečný oddíl shrnuje otázky k diskusi.
 
 ## Jeden model, několik pohledů
 
@@ -74,7 +85,7 @@ Model popisuje stroj pěti druhy údajů:
 - **konstrukce** říká, zda stroj stojí mezi deskami jako interiérové hodiny, nebo
   v rámu jako věžní stroje: ve starším kovaném **klecovém rámu**, nebo v **plochém
   (flatbed) rámu**, kde leží hřídele vedle sebe v jedné rovině. Na výpočet převodů to
-  vliv nemá, jen na kreslení. Komplikace, jako fáze Měsíce nebo kalendárium, bývají
+  vliv nemá, jen na kreslení. Komplikace jako fáze Měsíce nebo kalendárium bývají
   u věžních hodin na straně ciferníku mimo rám a model to umí odlišit.
 
 Model je síť, ne strom: jicí soukolí spouští bicí a bicí soukolí se přes počitadlo
@@ -123,8 +134,8 @@ Z modelu se spočítá, co se dá z počtu zubů spočítat. Krokové kolo se ot
 3 600 kyvů za hodinu: kyvadlo je vteřinové. Hlavní kolo jicího soukolí se otočí za
 8 hodin. Při osmi návinech lana na bubnu jde stroj 64 hodin. Závěrkové kolo s výřezy pro
 1 až 12 úderů nechá za 12 hodin odbít 78 úderů. Počty zubů v tomto příkladu jsou
-ilustrativní, ne z konkrétního stroje, převody jicího soukolí však odpovídají skutečnému
-vteřinovému kyvadlu.
+ilustrativní a nepocházejí z konkrétního stroje; převody jicího soukolí však odpovídají
+skutečnému vteřinovému kyvadlu.
 
 Stejný stroj se dá zapsat mnoha způsoby. Program, který lineární zápis vytváří z modelu,
 proto vybírá vždy jeden **kanonický tvar**, který nezávisí na pořadí údajů v modelu.
@@ -166,7 +177,7 @@ a program ohlásí, jak přesně kružnice na sebe navazují. Bez poloh, jako u 
 věžního stroje, se rozmístění dopočte z počtu zubů a jicí a bicí soukolí se kreslí pod
 sebou.
 
-![Obr. 2. Týž věžní stroj v čelním pohledu (vrstva E), schématicky z počtu zubů. Nahoře
+![Obr. 2. Týž věžní stroj v čelním pohledu (vrstva E), schematicky z počtu zubů. Nahoře
 jicí soukolí 96 – 96 – 90 s pilovým krokovým kolem 30, dole bicí soukolí 96 – 84 – 48
 s pastorkem větrníku 8. Ústrojí se rozlišují typem čáry.](../../render/styly/tisk/vezni-jici-bici-front.svg)
 
@@ -437,8 +448,8 @@ kinematických dvojic, v němž má své znaménko i západka, a krok chápal ja
 Časový průběh a počítání jeho zápis nezachytí, stejně jako dnešní kinematické
 schéma.
 
-Nejblíž horonotaci má z novější doby dvojice prací o astronomických hodinách 18. století.
-**Ludwig Oechslin** v nich roku 1996 rozebral 28 astronomických hodin a mechanismů, které
+Z novější doby má k horonotaci nejblíž dvojice prací o astronomických hodinách 18. století.
+**Ludwig Oechslin** v knize z roku 1996 rozebral 28 astronomických hodin a mechanismů, které
 postavili kněží-mechanici (*Priestermechaniker*) v Německu, Rakousku a jinde, a k nim
 orrery George Adamse [2]. Většinu strojů sám rozebral a restauroval, spočítal zuby
 každého kola, kola změřil, nakreslil a spočítal převody. Šest strojů je pražských: tři
@@ -467,8 +478,8 @@ výkresů, jeho značení směru otáčení ale zatím nepřebírá. Většinu R
 horonotace splňuje: čelní pohled je vrstva E, soustředné trubky se ve vrstvě C kreslí
 vnořené a různě dlouhé, každý prvek má vlastní jméno a počet zubů je samostatný údaj,
 v lineárním zápisu prosté číslo. Roegelův počet s rychlostmi ve vztažných částech
-horonotace naopak nemá. Zná jen periodu hřídele vůči rámu, a u planetárií s koly
-obíhajícími na ramenech by se jeho postup hodil jako rozšíření. Oechslin ani Roegel ale
+horonotace naopak nemá. Zná jen periodu hřídele vůči rámu; u planetárií s koly
+obíhajícími na ramenech by se Roegelův postup hodil jako rozšíření. Oechslin ani Roegel ale
 nepopisují krok, bití ani vazby mezi ústrojími. Jde jim o převody astronomických
 indikací, ne o popis celého stroje.
 
@@ -541,10 +552,10 @@ Co s takovým souborem počítač udělá:
   článku jsou z modelu spočítaná ručně);
 - **umožní vyhledávat a porovnávat** stroje ve sbírce nebo v databázi, například všechny stroje
   s vřetenovým krokem nebo s počitadlovým bitím, nebo stroje se stejným jicím soukolím.
-  Protože každý typ má v slovníku český, anglický a německý termín, lze záznamy
+  Protože každý typ má ve slovníku český, anglický a německý termín, lze záznamy
   sdílet i se zahraničím.
 
-Kdo nikdy neprogramoval, pro toho může být formální zápis v YAML zpočátku složitý.
+Kdo nikdy neprogramoval, tomu může formální zápis v YAML zpočátku připadat složitý.
 Záleží v něm na odsazení řádků, na dvojtečkách a závorkách a na přesných názvech polí
 a hodnot ze slovníku. Právě tuto překážku dnes dobře odstraní umělá inteligence. Stačí
 popsat stroj vlastními slovy, přiložit fotografie a spočítané zuby a jazykový model (AI)
@@ -556,7 +567,7 @@ a postup, jak si s popisem stroje nechat pomoci od AI, popisují následující 
 
 ## Nástroje
 
-S horonotací se dá pracovat bez instalace v prohlížeči i ve vlastním počítači.
+S horonotací se dá pracovat v prohlížeči bez instalace i ve vlastním počítači.
 
 **Galerie** (<https://csh-cz.github.io/horonotace/>) ukazuje všechny příklady ve všech
 vrstvách, česky i anglicky, a katalog symbolů. U vybraných příkladů jsou i ukázky stylů
@@ -641,37 +652,50 @@ AI pomůže i opačným směrem. Z hotového modelu napíše slovní popis stroj
 nebo výstavní popisku, přeloží ho do angličtiny či němčiny a odpoví na otázky typu
 „kolikrát za hodinu kmitne kyvadlo“ nebo „čím se liší tento stroj od jiného v galerii“.
 
-## Kde notaci najít a jak se zapojit
+## Otázky k diskusi
 
 Horonotace je veřejně na <https://github.com/csh-cz/horonotace>: specifikace, slovník
 termínů, schéma pro kontrolu modelu, programy pro kreslení a osm příkladů. Galerie
-a živý editor jsou popsané v oddíle Nástroje. Dokumentace i příklady jsou pod licencí CC BY 4.0, programy pod EUPL 1.2.
+a živý editor jsou popsané v oddílu Nástroje. Dokumentace i příklady jsou pod licencí
+CC BY 4.0, programy pod EUPL 1.2, takže je může kdokoli volně používat a upravovat.
+
+Specifikace je pracovní návrh a čeká na oponenturu. Prosím čtenáře o názor hlavně na
+tyto otázky:
+
+1. **Smysl.** Potřebuje horologická praxe jednotný zápis vůbec? Kde by vám pomohl a kde
+   by byl spíš na obtíž?
+2. **Čitelnost lineárního zápisu.** Je řádek jako `J: Zv>>Bu-96/12-…` srozumitelný,
+   nebo je pro praxi příliš šifrovaný? Pomohly by místo dvoupísmenných značek celé české
+   názvy?
+3. **Terminologie.** Jsou české termíny ve slovníku správné a odpovídají vaší praxi?
+   Hlavně u bicího ústrojí a natahování.
+4. **Konstrukce.** Vystihuje rozlišení *desky / klecový rám / plochý rám* a *komplikace na
+   straně ciferníku mimo rám* skutečnost věžních i interiérových strojů?
+5. **Rozsah.** Chybí celá skupina částí, například čtvrťové bití, repetice, hrací stroj,
+   pohyblivé figury nebo rovnice času?
+6. **Podrobnost.** Stačí dvě úrovně (bloky a kola), nebo potřebujete pro restaurátorskou
+   dokumentaci jemnější (čepy, ložiska, materiály)?
+7. **Čitelnost schémat.** Je elevace srozumitelná? Co byste kreslili jinak?
+8. **Využití.** Použili byste zápis pro evidenci věžních hodin, restaurátorskou zprávu
+   nebo srovnávací studii? Co by muselo přibýt?
+9. **Identifikace stroje.** Které údaje v hlavičce záznamu (výrobce, datace, inventární
+   číslo, sbírka, místo) jsou nezbytné? A které údaje o strojích v soukromých sbírkách
+   naopak zveřejňovat nelze?
+
+Každá skupina čtenářů může pomoci něčím jiným. **Muzejníci a správci sbírek** posoudí,
+zda se zápis hodí k evidenci a ke srovnání strojů napříč sbírkami. **Restaurátoři
+a hodináři** nejlépe ověří terminologii a podrobnost popisu. **Sběratelé** mohou zkusit
+v živém editoru popsat vlastní stroj a říct, kde zápis nestačil.
 
 Věžní stroje v galerii jsou zatím ilustrativní, kromě orloje. **Nejvíc by notaci
 pomohly zápisy skutečných věžních strojů** s doloženými počty zubů, ať už z restaurátorské
 zprávy, z vlastního měření, nebo z literatury. Rád je do galerie zařadím s uvedením
 pramene a autora měření.
 
-Specifikace je pracovní návrh a čeká na oponenturu. Prosím restaurátory, muzejníky,
-hodináře a badatele hlavně o názor na tyto otázky:
-
-1. **Terminologie.** Jsou české termíny ve slovníku správné a odpovídají vaší praxi?
-   Hlavně u bicího ústrojí a natahování.
-2. **Konstrukce.** Vystihuje rozlišení *desky / klecový rám / plochý rám* a *komplikace na
-   straně ciferníku mimo rám* skutečnost věžních i interiérových strojů?
-3. **Rozsah.** Chybí celá skupina částí, například čtvrťové bití, repetice, hrací stroj,
-   pohyblivé figury nebo rovnice času?
-4. **Podrobnost.** Stačí dvě úrovně (bloky a kola), nebo potřebujete pro restaurátorskou
-   dokumentaci jemnější (čepy, ložiska, materiály)?
-5. **Čitelnost schémat.** Je elevace srozumitelná? Co byste kreslili jinak?
-6. **Využití.** Použili byste zápis pro evidenci věžních hodin, restaurátorskou zprávu
-   nebo srovnávací studii? Co by muselo přibýt?
-7. **Identifikace stroje.** Které údaje v hlavičce záznamu (výrobce, datace, inventární
-   číslo, sbírka, místo) jsou nezbytné?
-
 Připomínky prosím k jednotlivým bodům, nejlépe s příkladem z konkrétního stroje
 (pomůže i fotografie nebo náčrt) a u terminologie s uvedením pramene nebo místního úzu.
-Lze je zapsat jako *Issue* na GitHubu, nebo poslat autorovi přes Český spolek horologický.
+Poslat je lze autorovi přes Český spolek horologický; kdo pracuje s GitHubem, může je
+zapsat i jako *Issue* přímo u projektu.
 
 ## Příloha: značky lineárního zápisu
 

@@ -61,6 +61,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **Článek jako návrh k diskusi** — nový název „Horonotace: jednotný zápis hodinových
+  strojů“ s podtitulem „Návrh a podklad k diskusi“; perex a úvod oslovují muzejníky,
+  restaurátory, hodináře a sběratele, závěrečný oddíl „Otázky k diskusi“ má devět otázek
+  (nově smysl zápisu a čitelnost lineárního zápisu) a co od které skupiny čtenářů
+  potřebujeme. Jazyková korektura (např. „schematicky“, „ve slovníku“, čárky).
 - **Článek: dvě citace doplněny** — Ottovy články mají ročník (*The Horological Journal*,
   roč. 73, 1930–1931), stejně tak zdroje v `examples/cech-1525.yaml`. ČSN 01 3225 má
   název přeložený ze slovenského registru norem; český název se nepodařilo ověřit
