@@ -6,6 +6,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Návrh aplikace pro macOS** — [docs/navrh-macos-aplikace.md](docs/navrh-macos-aplikace.md):
+  nativní aplikace (SwiftUI s přibaleným Pythonem nad stávajícími `tools/`) s formulářovým
+  editorem modelu, živým náhledem vrstev C–E a lokální AI pro první návrh modelu. Uživatelé
+  a postupy, architektura, rozsah první verze, fáze, rizika a otevřené otázky; zatím jen
+  návrh k diskusi, nic se neimplementuje.
 - **Článek: kinematické schéma podle ISO 3952 podrobněji** — co norma obsahuje a jak se
   podle ní kreslí, její původ (ST SEV, GOST) a zrušená pravidla ČSN 01 3225, typický věžní
   stroj nakreslený podle normy (nový obr. 1, `tools/obr_kinematicke_schema.py`), sovětská
