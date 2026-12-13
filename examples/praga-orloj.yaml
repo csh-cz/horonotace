@@ -32,7 +32,7 @@ stroj:
     - { id: oscilator, typ: oscilator, nazev: "Oscilátor" }
     - { id: astrolab, typ: komplikace, nazev: "Astroláb (Slunce / Měsíc / zvěrokruh)" }
     - { id: faze, typ: komplikace, umisteni: cifernik, nazev: "Fáze Měsíce (polostříbřená koule)" }
-    - { id: kalendar, typ: komplikace, umisteni: cifernik, nazev: "Kalendárium (deska, R. Božek)" }
+    - { id: kalendar, typ: komplikace, umisteni: cifernik, nazev: "Kalendárium (deska)" }
     - { id: staroceske, typ: komplikace, umisteni: cifernik, nazev: "Staročeský (italský) čas" }
     - { id: bici, typ: soukoli-bici, nazev: "Bicí stroj + apoštolové" }
 
@@ -58,8 +58,8 @@ stroj:
     - { id: koule-mesic, typ: indikace, druh: faze-mesice, ukazuje: "fáze Měsíce", ustroji: faze }
 
     # --- KALENDÁRIUM ---
-    - { id: kolo-kalendar, typ: kolo, role: kalendar, ustroji: kalendar, zuby: 365, pozn: "posun 1 zub o půlnoci; 1 ot./rok (Romuald Božek 1865–66)" }
-    - { id: deska-kalendar, typ: cifernik, ustroji: kalendar, pozn: "kalendária; malba Josef Mánes 1865 (dnes kopie)" }
+    - { id: kolo-kalendar, typ: kolo, role: kalendar, ustroji: kalendar, zuby: 365, pozn: "posun 1 zub o půlnoci; 1 ot./rok" }
+    - { id: deska-kalendar, typ: cifernik, ustroji: kalendar, pozn: "kalendářní deska přibyla asi 1490 (mistr Hanuš), dříve ji orlojník posouval ručně; malba Josef Mánes 1865–66, od 1880 kopie (originál v Muzeu hl. m. Prahy); zdroj orloj.eu (Mánesova kalendářní deska). Kdy deska dostala samočinný posun, neověřeno." }
     - { id: indikace-kalendar, typ: indikace, druh: kalendar, ukazuje: "kalendář", ustroji: kalendar }
 
     # --- STAROČESKÝ ČAS ---

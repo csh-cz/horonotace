@@ -38,8 +38,8 @@
 <text x="55" y="687.3" font-size="10" text-anchor="start"  fill="#8a8170">Astrolabe (Sun / Moon / zodiac)</text>
 <text x="249.2" y="687.3" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Moon phase (semi-silvered sphere)</text>
 <text x="249.2" y="687.3" font-size="10" text-anchor="start"  fill="#8a8170">Moon phase (semi-silvered sphere)</text>
-<text x="55" y="704.3" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Calendarium (plate, R. Božek)</text>
-<text x="55" y="704.3" font-size="10" text-anchor="start"  fill="#8a8170">Calendarium (plate, R. Božek)</text>
+<text x="55" y="704.3" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Calendarium (plate)</text>
+<text x="55" y="704.3" font-size="10" text-anchor="start"  fill="#8a8170">Calendarium (plate)</text>
 <text x="600.6" y="704.3" font-size="10" text-anchor="end" font-style="italic" aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">horonotace · layer E</text>
 <text x="600.6" y="704.3" font-size="10" text-anchor="end" font-style="italic" fill="#8a8170">horonotace · layer E</text>
 </svg>

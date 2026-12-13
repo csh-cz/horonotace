@@ -121,6 +121,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Orloj: kalendárium bez Božka** — model orloje připisoval kalendářní desku Romualdu
+  Božkovi. Doložený je jeho chronometr z opravy 1866; deska je od konce 15. století,
+  malbu udělal Josef Mánes (1865–66), od 1880 je na orloji kopie. Opraven model,
+  překlad popisku a šest renderů orloje; Word článku znovu sestaven (obr. 4).
 - **Italský věžní příklad: ručka italských hodin** — ručku už nepohání přímo minutové kolo
   (otočila by se jednou za hodinu), ale soukolí ručiček; perioda hlavního kola je 8 h podle
   převodu 96/12, ne 10 h. Elevace příkladu a ukázka ve `spec/vrstva-b.md` jsou přegenerované.

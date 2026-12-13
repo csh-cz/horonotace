@@ -59,7 +59,7 @@ TR = {
     "Jicí soukolí": "Going train", "Bicí soukolí (počitadlové)": "Striking train (count-wheel)",
     "Astroláb (Slunce / Měsíc / zvěrokruh)": "Astrolabe (Sun / Moon / zodiac)",
     "Fáze Měsíce (polostříbřená koule)": "Moon phase (semi-silvered sphere)",
-    "Kalendárium (deska, R. Božek)": "Calendarium (plate, R. Božek)",
+    "Kalendárium (deska)": "Calendarium (plate)",
     # --- Čechovy hodiny (1525): názvy z modelu ---
     "Stolní hodiny Jakuba Čecha (1525)": "Table clock by Jakub Čech (1525)",
     "Hodinový signál": "Hour signal", "Ukazovací ústrojí": "Motion work",

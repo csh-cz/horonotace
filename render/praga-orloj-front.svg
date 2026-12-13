@@ -38,8 +38,8 @@
 <text x="55" y="687.3" font-size="10" text-anchor="start"  fill="#8a8170">Astroláb (Slunce / Měsíc / zvěrokruh)</text>
 <text x="55" y="704.3" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Fáze Měsíce (polostříbřená koule)</text>
 <text x="55" y="704.3" font-size="10" text-anchor="start"  fill="#8a8170">Fáze Měsíce (polostříbřená koule)</text>
-<text x="259.6" y="704.3" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Kalendárium (deska, R. Božek)</text>
-<text x="259.6" y="704.3" font-size="10" text-anchor="start"  fill="#8a8170">Kalendárium (deska, R. Božek)</text>
+<text x="259.6" y="704.3" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Kalendárium (deska)</text>
+<text x="259.6" y="704.3" font-size="10" text-anchor="start"  fill="#8a8170">Kalendárium (deska)</text>
 <text x="589.1" y="704.3" font-size="10" text-anchor="end" font-style="italic" aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">horonotace · vrstva E</text>
 <text x="589.1" y="704.3" font-size="10" text-anchor="end" font-style="italic" fill="#8a8170">horonotace · vrstva E</text>
 </svg>

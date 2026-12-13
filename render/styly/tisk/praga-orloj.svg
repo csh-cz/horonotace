@@ -105,8 +105,8 @@
 <text x="196.2" y="155.0" font-size="12.5" fill="#262626" text-anchor="middle">Astroláb (Slunce / Měsíc / zvěrokruh)</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round" x="378.3" y="140.0" font-size="12.5" fill="#ffffff" text-anchor="middle">Fáze Měsíce (polostříbřená koule)</text>
 <text x="378.3" y="140.0" font-size="12.5" fill="#6c6c6c" text-anchor="middle">Fáze Měsíce (polostříbřená koule)</text>
-<text aria-hidden="true" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round" x="627.5" y="155.0" font-size="12.5" fill="#ffffff" text-anchor="middle">Kalendárium (deska, R. Božek)</text>
-<text x="627.5" y="155.0" font-size="12.5" fill="#4a4a4a" text-anchor="middle">Kalendárium (deska, R. Božek)</text>
+<text aria-hidden="true" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round" x="593.1" y="155.0" font-size="12.5" fill="#ffffff" text-anchor="middle">Kalendárium (deska)</text>
+<text x="593.1" y="155.0" font-size="12.5" fill="#4a4a4a" text-anchor="middle">Kalendárium (deska)</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="246.0" font-size="12.5" font-style="italic" fill="#ffffff" text-anchor="middle">24</text>
 <text x="150.0" y="246.0" font-size="12.5" font-style="italic" fill="#101010" text-anchor="middle">24</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="6.88" stroke-linejoin="round" x="242.3" y="246.0" font-size="12.5" font-style="italic" fill="#ffffff" text-anchor="middle">365</text>
