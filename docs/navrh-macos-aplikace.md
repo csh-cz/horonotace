@@ -232,6 +232,55 @@ Co stojí za vyzkoušení: malému modelu v zařízení zadat, aby psal **lineá
 místo celého YAML. Je mnohem kratší, má přesnou gramatiku a `terse.py` ho buď přijme, nebo
 odmítne s chybou. Názvy, poznámky a zdroje by se doplnily ve formuláři.
 
+### Zkouška s otevřenými modely (prosinec 2026)
+
+Převod slovního popisu na model byl vyzkoušen na sedmi příkladech z `examples/`. Osmý,
+`ukazka-jednoduchy`, posloužil jako vzorový pár popis–model v zadání. Ke každému příkladu
+napsal jiný jazykový model souvislý český popis podle hotového YAML (239 až 1589 slov).
+Zkoušený model dostal jen popis, pravidla z kapitoly 5, vzorový pár a schéma, podle
+kterého musel odpovědět. Výsledek se porovnal s ručně psaným příkladem: počty zubů, záběry
+kol, sestavy na hřídelích, druh kroku, kontrola schématem a vykreslení. Teplota 0, jeden
+běh na příklad.
+
+| Model | Kde běžel | Platný a vykreslitelný | Zacyklení | Doplněno nad popis | Čas na příklad |
+|---|---|---|---|---|---|
+| Qwen 3.5 9B | Mac s M3 Max a 36 GB, Ollama | 5 ze 7 | astroláb, Čech | 2 kola u Pražského orloje | 17–42 s |
+| **Qwen 3.8 27B** | server se 128 GB sdílené paměti, llama.cpp | **7 ze 7** | žádné | nic kromě kola, které přidaly všechny tři modely (níže) | 1–3 min |
+| Qwen4 35B-A3B | týž server | 5 ze 7 | Čech; u astrolábu za 30 min žádná odpověď | kotvový krok u orloje podle Táborského, kolo u Pražského orloje | 1,5–2,5 min |
+
+**Co z toho plyne:**
+
+1. **Generovací schéma musí být přísnější než schéma notace.** Ve schématu notace je skoro
+   všechno nepovinné. S ním vrátily Qwen 3.5 9B i Qwen4 u všech příkladů model bez jediného
+   prvku: popis rozepsaly do konstrukce a referencí a dva výstupy se zacyklily na
+   odkazech. Teprve schéma, které vyžaduje neprázdné ústrojí, prvky, hřídele a vazby
+   a pole `reference` vynechává, je donutilo soukolí opravdu zapsat. Aplikace proto
+   potřebuje vlastní schéma pro generování. Výsledek pak projde běžnou kontrolou.
+2. **Jednoduché stroje zvládnou všechny tři modely.** U věžních hodin s počitadlem
+   a italských věžních hodin souhlasily počty zubů, záběry i hřídele beze zbytku. Občas
+   chyběl druh kroku, i u nejlepšího modelu.
+3. **Dlouhý popis je třeba dělit.** Popis Čechových hodin (1589 slov) nezvládl celý žádný
+   model. Qwen 3.8 27B zapsal 11 z 23 kol, ale každé správně. Ostatní dva se zacyklily.
+   Aplikace má posílat popis po ústrojích a výsledky skládat. Každé volání potřebuje strop
+   délky odpovědi a časový limit.
+4. **Modely si doplňují.** U bicích věžních hodin přidaly všechny tři shodně jedno kolo,
+   které v ručně psaném příkladu není. Jinak Qwen 3.8 27B nic nevymyslel. Qwen4 doplnil
+   kotvový krok k orloji ze 16. století, kdy kotvový krok ještě neexistoval. Pravidla
+   z kapitoly 5 (AI jen navrhuje, uživatel potvrzuje po částech) tím platí beze změny.
+5. **Čeština bez cizích znaků.** Žádný výstup neobsahoval cyrilici ani čínské znaky.
+   Výstupy jsou ale krátké a jde v nich hlavně o strukturu, ne o souvislý text.
+6. **27B na Macu s 36 GB nestačí.** Qwen 3.8 27B (18 GB) pracoval na nejmenším příkladu
+   přes hodinu, protože systém odkládal paměť na disk. Výsledek byl přitom bezchybný. Pro
+   model stažený do aplikace tedy na běžném Macu připadá v úvahu třída kolem 9B.
+
+**Doporučení:** jako výchozí model Qwen 3.8 27B na vlastním serveru; Qwen 3.5 9B jako
+rychlá volba přímo na Macu pro jednoduché stroje, s pečlivou kontrolou výsledku; Qwen4
+zatím ne.
+
+**Výhrady.** Sedm příkladů, každý v jediném běhu. Popisy psal model podle hotových YAML,
+takže používají stejné názvy a uvádějí počty zubů jasně. Skutečná restaurátorská zpráva
+nebo sken z literatury bude těžší. Tabulky ze skenů a fotografie zkoušeny nebyly.
+
 ## 6. Rozsah první verze
 
 **Obsahuje:**
@@ -285,6 +334,7 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 | Web a aplikace se rozejdou | dva editory kreslí různě | společný modul `tools/api.py`; `check.py` zůstává měřítkem |
 | AI doplní „typické“ řešení, které v podkladech není | nedoložené údaje v modelu | pravidla z kapitoly 5; počty zubů z fotografií vždy s nejistotou; potvrzení po částech |
 | Model v systému není dostupný nebo neumí česky | AI nefunguje u části uživatelů | tři možnosti běhu modelu; aplikace je plně použitelná bez AI |
+| Model se u dlouhého popisu zacyklí nebo neodpoví | uživatel čeká a nedostane nic | přísné generovací schéma; popis po ústrojích; strop délky odpovědi a časový limit (viz zkouška v kapitole 5) |
 | Údržba dvou rozhraní jedním člověkem | zastarání jednoho z nich | tenké rozhraní nad společným jádrem; žádná logika notace ve Swiftu |
 | Grafový editor spotřebuje víc času, než se čeká | odklad užitečnějších věcí | až jako čtvrtá fáze; rychlý zápis soukolí pokryje většinu potřeby dřív |
 
@@ -333,6 +383,13 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - Apple Foundation Models: model v zařízení, výstup v předepsané struktuře, nutná kontrola
   dostupnosti a zapnutá Apple Intelligence, vstupy v podporovaném jazyce;
 - MLX pro Swift: spouští jazykové modely i modely s podporou obrázků na procesorech Apple.
+
+**Ověřeno zkouškou (14. 12. 2026), podrobně v kapitole 5:**
+
+- převod slovního popisu na model otevřenými modely Qwen 3.5 9B, Qwen 3.8 27B
+  a Qwen4 35B-A3B na sedmi příkladech, s výsledky porovnanými proti ručně psaným modelům;
+- nutnost přísnějšího schématu pro generování;
+- zacyklení u dlouhých popisů a rychlost na Macu s 36 GB.
 
 **Neověřeno, k vyzkoušení ve fázi 0 nebo 3:**
 
