@@ -782,8 +782,9 @@ def plan(B):
     # --- hlavička ---
     hl = doc.get("hlavicka", {})
     name = hl.get("nazev", "Soukolí")
-    sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
-            raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
+    if styly.keep("title"):
+        sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
+                raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
     view = {"zezadu": T("pohled od víka (zezadu); ze strany ciferníku je obraz zrcadlový",
                         "seen from the back (lid side); mirrored when seen from the dial"),
             "zepredu": T("pohled od ciferníku (zepředu)", "seen from the dial (front)")}.get(konstr.get("pohled"), "")
@@ -910,15 +911,18 @@ def front(B):
                     local[cc] = (x + cd * math.cos(ang), y + cd * math.sin(ang))
                     q.append(cc)
             comps.append(local)
-        ycur = 0.0                                     # komponenty pod sebe (bez překryvu)
+        xcur = ycur = 0.0                              # komponenty pod sebe (bez překryvu) …
         for local in comps:
             cys = [local[c][1] + s * colrad(c) for c in local for s in (-1, 1)]
             cxs = [local[c][0] + s * colrad(c) for c in local for s in (-1, 1)]
             lo, hi, lx = min(cys), max(cys), min(cxs)
             dy = ycur - lo
             for c in local:
-                center[c] = (local[c][0] - lx, local[c][1] + dy)
-            ycur += (hi - lo) + 60
+                center[c] = (local[c][0] - lx + xcur, local[c][1] + dy)
+            if styly.side_by_side():                   # … nebo vedle sebe (obrázek v článku)
+                xcur += (max(cxs) - lx) + 50
+            else:
+                ycur += (hi - lo) + 60
 
     # normalizace do plátna
     xs = [center[c][0] + dx for c in gear_cols if c in center for dx in (-colrad(c), colrad(c))]
@@ -931,7 +935,7 @@ def front(B):
     sub = ("kola = roztečné kružnice (⌀ ∝ zubům) · záběr = dotyk kružnic · režim: schématický (z počtu zubů)")
     # legenda ústrojí se zalamuje; šířka plátna pojme i titulek a podtitul
     W = round(max((max(xs) - minx) + 2 * MARGIN if xs else 400, 600,
-                  tw(name, 17) + tw("— čelní pohled", 12) + 2 * MARGIN + 12,
+                  tw(name, 17) + tw("— čelní pohled", 12) + 2 * MARGIN + 12 if styly.keep("title") else 0,
                   tw(sub, 11) + 2 * MARGIN if styly.keep("subtitle") else 0), 1)
     its = [(key_w() + tw(ust_name.get(u, u), 10), u) for u in usts]
     rows = legend_rows(its, MARGIN, W - 2 * MARGIN - (150 if styly.keep("stamp") else 0))   # vpravo dole zůstává místo na razítko
@@ -941,8 +945,9 @@ def front(B):
     sh = Sheet()
     sh.W = W
     A = sh.draw
-    sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
-            raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
+    if styly.keep("title"):
+        sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
+                raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
     if styly.keep("subtitle"):
         sh.text(MARGIN, 58, sub, 11, THIN)
 

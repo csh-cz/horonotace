@@ -5,7 +5,7 @@
                                           # docs/clanek/horonotace-zpravodaj.docx,
                                           # docs/clanek/horonotace-sbornik-tmb.docx
 
-Needs pandoc and rsvg-convert.  The figures (SVG renders) become PNG 1700 px wide (symbols
+Needs pandoc and rsvg-convert (the proceedings article also Pillow).  The figures (SVG renders) become PNG 1700 px wide (symbols
 inside table rows become small icons 12 mm wide), links to
 files in the repository become plain text (the Word copy travels on its own), the language
 switcher line is dropped and the specification gets a table of contents (levels 1–2).
@@ -23,10 +23,21 @@ DOCS = [
     ("docs/clanek/horonotace-sbornik-tmb.md", "docs/clanek/horonotace-sbornik-tmb.docx", None, None, "a4"),
 ]
 WIDTH = 1700
+WIDTH_PRINT = 4000                               # article for print: about 600 dpi at 16 cm
+
+
+def trim(png):
+    """Cut the empty white margin off a figure, so the drawing uses the whole printed width."""
+    from PIL import Image, ImageChops
+    im = Image.open(png).convert("L")
+    x0, y0, x1, y1 = ImageChops.invert(im).point(lambda v: 255 if v > 8 else 0).getbbox()
+    pad = im.width // 100
+    im.crop((max(0, x0 - pad), max(0, y0 - pad), min(im.width, x1 + pad),
+             min(im.height, y1 + pad))).save(png, optimize=True)
 
 
 def a4_reference(path):
-    """Pandoc's reference.docx set up as a manuscript page: A4, 2.5 cm margins, 11 pt, Czech."""
+    """Pandoc's reference.docx set up as a manuscript page: A4, 2.5 cm margins, 11 pt Times, Czech."""
     import zipfile
     ref = subprocess.run(["pandoc", "--print-default-data-file", "reference.docx"],
                          check=True, capture_output=True).stdout
@@ -46,7 +57,28 @@ def a4_reference(path):
                                     '<w:sz w:val="22" />\n        <w:szCs w:val="22" />', 1)
                 data = data.replace('w:val="en-US" w:eastAsia', 'w:val="cs-CZ" w:eastAsia', 1)
                 data = data.replace('<w:spacing w:before="180" w:after="180" />',
-                                    '<w:spacing w:before="0" w:after="120" />', 1).encode()
+                                    '<w:spacing w:before="0" w:after="120" />', 1)
+                # fixed common fonts, so the page breaks are the same in Word and in LibreOffice
+                data = re.sub(r'<w:rFonts\s+w:asciiTheme="(?:minor|major)HAnsi"[^>]*/>',
+                              '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" '
+                              'w:cs="Times New Roman" />', data)
+                data = data.replace('"Consolas"', '"Courier New"')
+
+                def style(sid, *subs):           # edit one paragraph or character style
+                    nonlocal data
+                    m = re.search(rf'<w:style [^>]*w:styleId="{sid}".*?</w:style>', data, re.S)
+                    new = m.group(0)
+                    for a, b in subs:
+                        new, n = re.subn(a, b, new)
+                        assert n, (sid, a)
+                    data = data[:m.start()] + new + data[m.end():]
+                black = (r'<w:color [^>]*/>', '<w:b />')
+                style("Heading1", black, (r'w:val="40"', 'w:val="34"'), (r'w:before="360"', 'w:before="0"'))
+                style("Heading2", black, (r'w:val="32"', 'w:val="26"'), (r'w:before="160"', 'w:before="200"'))
+                style("VerbatimChar", (r'w:val="22"', 'w:val="19"'))
+                # table cells use Compact: keep the rows of a table on one page
+                style("Compact", (r'<w:pPr>', '<w:pPr><w:keepNext />'))
+                data = data.encode()
             zout.writestr(item, data)
     os.remove(src)
 
@@ -61,7 +93,10 @@ def build(src, out, title, toc_title, page=None):
             alt, path = m.group(1), m.group(2)
             svg = os.path.normpath(os.path.join(ROOT, os.path.dirname(src), path))
             png = os.path.join("img", os.path.splitext(os.path.basename(svg))[0] + ".png")
-            subprocess.run(["rsvg-convert", "-w", str(WIDTH), svg, "-o", os.path.join(tmp, png)], check=True)
+            w = WIDTH_PRINT if page == "a4" else WIDTH
+            subprocess.run(["rsvg-convert", "-w", str(w), svg, "-o", os.path.join(tmp, png)], check=True)
+            if page == "a4":
+                trim(os.path.join(tmp, png))
             return f"![{alt}]({png})"
         def icon(m):                             # a symbol inside a table row → small PNG, 12 mm wide
             alt, path = m.group(1), m.group(2)

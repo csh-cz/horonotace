@@ -41,7 +41,7 @@ Nejistý údaj se označí, například počet zubů s tolerancí.
 Z modelu se odvozují další pohledy (vrstvy):
 
 | Vrstva | Co to je | K čemu slouží |
-|---|---|---|
+|-----------------|-------------------------|-------------------------------------|
 | A – model | strukturovaný popis stroje | zdroj, ze kterého se počítá i kreslí |
 | B – lineární zápis | jeden řádek textu | citace v článku, rychlé psaní rukou |
 | C – elevace soukolí | schéma stroje z boku | jak je stroj poskládaný podél hřídelí |
@@ -77,7 +77,7 @@ který nelze rozebrat, se zapíše jen tím, co je vidět: `J: 96/12-90/12-Kk30,
 ![Obr. 1. Typický věžní stroj v plochém (flatbed) rámu, elevace soukolí (vrstva C).
 Vlevo jicí soukolí s kotvovým krokem a vteřinovým kyvadlem, vpravo bicí soukolí
 s kolíčkovým kolem, kladivem, cimbálem, větrníkem a počitadlem. Čárkovaná šipka vede od
-vypouštěcí páky u minutového kola k závěrné páce. Počty zubů jsou ilustrativní.](../../render/styly/tisk/vezni-jici-bici.svg)
+vypouštěcí páky u minutového kola k závěrné páce. Počty zubů jsou ilustrativní.](../../render/styly/clanek/vezni-jici-bici.svg)
 
 **Elevace soukolí** (obr. 1) kreslí stroj z boku v duchu výkresů Ludwiga Oechslina [3]:
 svislá čára je hřídel, vodorovná úsečka kolo s počtem zubů, dotyk úseček na sousedních
@@ -86,7 +86,7 @@ podobně jako plán, který si kreslí restaurátor při kontrole záběrů; kdy
 skutečné polohy hřídelí, kreslí stroj v měřítku. **Ciferník** kreslí stupnice hodin, minut a kalendáře,
 u astronomických hodin i astroláb.
 
-![Obr. 2. Týž stroj v čelním pohledu (vrstva E). Nahoře jicí, dole bicí soukolí.](../../render/styly/tisk/vezni-jici-bici-front.svg){width=38%}
+![Obr. 2. Týž stroj v čelním pohledu (vrstva E). Vlevo jicí, vpravo bicí soukolí.](../../render/styly/clanek/vezni-jici-bici-front.svg)
 
 ## Co zápis unese
 
@@ -99,7 +99,7 @@ Táborského z roku 1570, nemá počty zubů vůbec, a přesto zachytí, co poh�
 
 ![Obr. 3. Staroměstský orloj, elevace soukolí astrolábu. Pastorek 24 pohání kola 365, 366
 a 379 na soustředných trubkách; vpravo na straně ciferníku fáze Měsíce a kalendárium.
-Jicí soukolí je jen naznačené, jeho počty zubů nejsou doložené.](../../render/styly/tisk/praga-orloj.svg){width=62%}
+Jicí soukolí je jen naznačené, jeho počty zubů nejsou doložené.](../../render/styly/clanek/praga-orloj.svg){width=75%}
 
 Zkouškou na podrobně doloženém stroji byly stolní astronomické hodiny Jakuba Čecha
 z roku 1525. Co se v nich zapsat nedalo, doplnil návrh rozšíření 0.2: například korunové
@@ -116,7 +116,7 @@ kinematika zná spojitý převod, kdežto hodiny pracují po krocích a rozhoduj
 řídicí: jicí soukolí bicí **spouští**, závěrná páka ho **blokuje** a počitadlo
 **odpočítá** údery. Schéma navíc nezná periodu hřídele, neřekne, co ručka ukazuje,
 a neumí vyjádřit neznámý údaj. Horonotace z něj přebírá hřídel a záběr a doplňuje, co
-hodinám chybí. Podrobné srovnání je ve specifikaci a v rešerši na webu projektu.
+hodinám chybí. Podrobněji se normou zabývá rešerše na webu projektu.
 
 ## Na co navazuje
 

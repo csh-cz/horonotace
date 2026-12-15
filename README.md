@@ -54,6 +54,7 @@ Renderery vrstev C, D, E i list symbolů berou vzhled ze sdíleného modulu
 | `web` (výchozí) | web, galerie | patkové písmo na krémovém papíře, tlumená barevná paleta |
 | `tisk` | tištěná publikace | technický styl: tenké bezpatkové písmo (řez 300), tenčí čáry, vlasové pomocné čáry, jen šedé tóny pro černobílý tisk; ústrojí ve vrstvě E se kromě odstínu liší i typem čáry (plná, čárkovaná, tečkovaná …) |
 | `tisk-barva` | barevný tisk | stejný technický styl jako `tisk` (písmo, čáry, bílý papír), ale barvy ústrojí, trubek a ciferníku zůstávají jako ve stylu `web`; ústrojí se rozlišují barvou, typ čáry nepotřebují |
+| `clanek` | malý obrázek v článku | černobílý jako `tisk`, ale popisky a značky jsou dost velké, aby se daly číst i po zmenšení na šířku sloupce (nejmenší popisek kolem 7 bodů při šířce 16 cm); bez nadpisu a legendy, jicí a bicí soukolí ve vrstvě E vedle sebe |
 | `prezentace` | PowerPoint, projektor | větší písmo i značky, silné čáry, vysoký kontrast na bílém podkladu; na snímku širokém 1920 px má nejmenší popisek aspoň 20 px a nejtenčí čára aspoň 2,5 px |
 
 ```

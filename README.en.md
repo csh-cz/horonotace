@@ -55,6 +55,7 @@ module [tools/styly.py](tools/styly.py). The style is chosen with `--styl=`:
 | `web` (default) | web, gallery | serif type on cream paper, muted colour palette |
 | `tisk` (print) | printed publication | technical style: thin sans-serif type (weight 300), thinner lines, hairline auxiliary lines, grey tones only for black-and-white print; in layer E the trains differ by line type (solid, dashed, dotted …) as well as by tone |
 | `tisk-barva` (colour print) | colour printing | the same technical style as `tisk` (type, lines, white paper), but the colours of the trains, tubes and dial stay as in `web`; the trains differ by colour, so they need no line types |
+| `clanek` (article) | a small figure in an article | black and white like `tisk`, but with labels and symbols large enough to read when the figure is reduced to a text column (smallest label around 7 pt at 16 cm width); no title or legend, going and striking trains side by side in layer E |
 | `prezentace` (slides) | PowerPoint, projector | larger type and symbols, heavy lines, high contrast on white; on a slide 1920 px wide the smallest label is at least 20 px and the thinnest line at least 2.5 px |
 
 ```

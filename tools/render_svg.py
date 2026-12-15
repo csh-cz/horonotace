@@ -492,13 +492,15 @@ def render(B):
       f'orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="{OUT}"/></marker></defs>')
 
     # rohové razítko (titulek dole vpravo, jako v knize) + nahoře
-    L(f'<text x="{LEFT}" y="38" font-size="21" fill="{INK}">{esc(hl.get("nazev",""))}</text>')
+    if styly.keep("title"):
+        L(f'<text x="{LEFT}" y="38" font-size="21" fill="{INK}">{esc(hl.get("nazev",""))}</text>')
     sub = " · ".join(filter(None, [hl.get("autor",""), hl.get("datace","")]))
     if len(sub) > 92: sub = sub[:92].rsplit(" ", 1)[0] + "…"
     if not WEB and tw(sub, 12) > W - LEFT - 20:  # větší písmo: podtitul zkrátit na šířku plátna
         n = int((W - LEFT - 20) / (F(12) * 0.52)) - 1
         sub = sub[:n].rsplit(" ", 1)[0] + "…"
-    L(f'<text x="{LEFT}" y="59" font-size="12" fill="{THIN}">{esc(sub)}</text>')
+    if styly.keep("title"):                      # podtitul jde s titulkem (prezentace ho ponechává)
+        L(f'<text x="{LEFT}" y="59" font-size="12" fill="{THIN}">{esc(sub)}</text>')
 
     # --- desky / rám: jen kolem strojové části; komplikace na straně ciferníku jsou mimo ---
     inframe = [c for c in corder if in_frame(c)]

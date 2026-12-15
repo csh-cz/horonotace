@@ -11,6 +11,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   verze: krátká informace o připravované horonotaci (nejvýš 6 tiskových stran včetně
   obrázků) na příkladech věžních strojů a orloje, s odkazem na web pro úplnou specifikaci.
   `tools/spec_docx.py` ho sází na stranu A4 (okraje 2,5 cm, 11 bodů), aby šel ověřit rozsah.
+- **Styl vykreslení `clanek`** (`--styl=clanek`) — černobílé obrázky pro článek, čitelné i po
+  zmenšení na šířku stránky: větší popisky a značky, bez nadpisu a legendy, jicí a bicí
+  soukolí v čelním pohledu vedle sebe. Ukázky v `render/styly/clanek/`.
 - **Návrh aplikace pro macOS** — [docs/navrh-macos-aplikace.md](docs/navrh-macos-aplikace.md):
   nativní aplikace (SwiftUI s přibaleným Pythonem nad stávajícími `tools/`) s formulářovým
   editorem modelu, živým náhledem vrstev C–E a lokální AI pro první návrh modelu. Uživatelé

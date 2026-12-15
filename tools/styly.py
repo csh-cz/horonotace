@@ -22,6 +22,10 @@ Lines and colours are applied to the finished SVG by ``finish()``.
                         the colours of the trains and dials kept, on white paper
     --styl=prezentace   slides / projector: larger type and symbols, heavy lines, high contrast,
                         secondary labels left out
+    --styl=clanek       black-and-white print as a small figure in an article: grey tones and
+                        line types as tisk, but type and symbols large enough to stay readable
+                        when the drawing is reduced to a text column; no title, subtitle,
+                        legend or stamp (the caption says it)
 
 Usage in a renderer:
 
@@ -77,6 +81,19 @@ STYLES = {
         "paper": "#ffffff", "colors": "contrast",
         "sym": {"C": 1.5, "D": 1.0, "E": 1.0, "S": 1.4},
         "omit": {"legend", "subtitle", "stamp", "note", "fine"},
+    },
+    # a figure in an article, reduced to about 0.35–0.4 pt per drawing unit: the smallest label
+    # is 17 units (about 6 pt in print), the thinnest line 0.75 (about 0.25 pt)
+    "clanek": {
+        "font": SANS, "weight": "400",
+        "font_k": {"C": 1.2, "D": 1.2, "E": 1.25, "S": 1.3},
+        "font_min": {"C": 17.0, "E": 17.0},      # smallest label in drawing units, per layer
+        "stroke_k": 1.0, "hair_at": 0.8, "hair": 0.75, "stroke_min": 0.75,
+        "paper": "#ffffff", "colors": "grey",
+        "sym": {"C": 1.5, "D": 1.0, "E": 1.0, "S": 1.4},
+        "omit": {"title", "legend", "subtitle", "stamp", "note", "fine"},
+        "train_dash": {"E"},
+        "side_by_side": {"E"},                   # going and striking train next to each other
     },
 }
 NAMES = tuple(STYLES)
@@ -151,6 +168,7 @@ def F(size):
     px = S.get("font_min_px")
     if px and CANVAS_W:
         v = max(v, px * CANVAS_W / 1920.0)
+    v = max(v, _tok("font_min", 0.0))
     return round(v, 1)
 
 
@@ -160,13 +178,18 @@ def sym():
 
 
 def keep(kind):
-    """Is a secondary label of this kind drawn? (legend, subtitle, stamp, note)"""
+    """Is a secondary label of this kind drawn? (title, legend, subtitle, stamp, note)"""
     return NAME == "web" or kind not in S.get("omit", ())
 
 
 def train_lines():
     """Are the trains (ústrojí) of this layer told apart by line type too? (tisk, layer E)"""
     return LAYER in S.get("train_dash", ())
+
+
+def side_by_side():
+    """Are separate trains laid out next to each other instead of one below the other?"""
+    return LAYER in S.get("side_by_side", ())
 
 
 def g_open(x, y):
@@ -256,7 +279,7 @@ def _fmt(v):
 
 
 def _stroke(sw, W):
-    if "hair_at" in S:                         # print styles (tisk, tisk-barva)
+    if "hair_at" in S:                         # print styles (tisk, tisk-barva, clanek)
         if sw <= S["hair_at"]:
             return S["hair"]
         return max(sw * S["stroke_k"], S["stroke_min"])
