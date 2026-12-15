@@ -2,13 +2,16 @@
 """Build the Word copies of the specification and the article from the Markdown sources.
 
     python3 tools/spec_docx.py            # spec/specifikace.docx, spec/specification.en.docx,
-                                          # docs/clanek/horonotace-zpravodaj.docx
+                                          # docs/clanek/horonotace-zpravodaj.docx,
+                                          # docs/clanek/horonotace-sbornik-tmb.docx
 
 Needs pandoc and rsvg-convert.  The figures (SVG renders) become PNG 1700 px wide (symbols
 inside table rows become small icons 12 mm wide), links to
 files in the repository become plain text (the Word copy travels on its own), the language
 switcher line is dropped and the specification gets a table of contents (levels 1–2).
-The article keeps its own heading as the title and has no table of contents.
+The articles keep their own heading as the title and have no table of contents; the
+proceedings article (sborník TMB) is laid out on an A4 manuscript page (2.5 cm margins,
+11 pt) so its length in printed pages can be checked.
 """
 import os, re, shutil, subprocess, sys, tempfile
 
@@ -17,11 +20,38 @@ DOCS = [
     ("spec/specifikace.md", "spec/specifikace.docx", "Horonotace — specifikace v0.1", "Obsah"),
     ("spec/specification.en.md", "spec/specification.en.docx", "Horonotace — Specification v0.1", "Contents"),
     ("docs/clanek/horonotace-zpravodaj.md", "docs/clanek/horonotace-zpravodaj.docx", None, None),
+    ("docs/clanek/horonotace-sbornik-tmb.md", "docs/clanek/horonotace-sbornik-tmb.docx", None, None, "a4"),
 ]
 WIDTH = 1700
 
 
-def build(src, out, title, toc_title):
+def a4_reference(path):
+    """Pandoc's reference.docx set up as a manuscript page: A4, 2.5 cm margins, 11 pt, Czech."""
+    import zipfile
+    ref = subprocess.run(["pandoc", "--print-default-data-file", "reference.docx"],
+                         check=True, capture_output=True).stdout
+    src = path + ".src"
+    open(src, "wb").write(ref)
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "word/document.xml":
+                data = data.decode().replace(
+                    "<w:sectPr>", '<w:sectPr><w:pgSz w:w="11906" w:h="16838" />'
+                    '<w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" '
+                    'w:header="709" w:footer="709" w:gutter="0" />', 1).encode()
+            elif item.filename == "word/styles.xml":
+                data = data.decode()
+                data = data.replace('<w:sz w:val="24" />\n        <w:szCs w:val="24" />',
+                                    '<w:sz w:val="22" />\n        <w:szCs w:val="22" />', 1)
+                data = data.replace('w:val="en-US" w:eastAsia', 'w:val="cs-CZ" w:eastAsia', 1)
+                data = data.replace('<w:spacing w:before="180" w:after="180" />',
+                                    '<w:spacing w:before="0" w:after="120" />', 1).encode()
+            zout.writestr(item, data)
+    os.remove(src)
+
+
+def build(src, out, title, toc_title, page=None):
     md = open(os.path.join(ROOT, src), encoding="utf-8").read()
     md = re.sub(r"^\*(Čeština · \[English\]\([^)]+\)|\[Čeština\]\([^)]+\) · English)\*\n\n?", "", md, flags=re.M)
     with tempfile.TemporaryDirectory() as tmp:
@@ -49,6 +79,9 @@ def build(src, out, title, toc_title):
                 "--resource-path", os.path.join(ROOT, os.path.dirname(src))]
         if title:
             args += ["-M", f"title={title}"]
+        if page == "a4":
+            a4_reference(os.path.join(tmp, "a4.docx"))
+            args += ["--reference-doc", "a4.docx"]
         if toc_title:
             args += ["--toc", "--toc-depth=2", "-M", f"toc-title={toc_title}"]
         subprocess.run(args + ["-o", "spec.docx"], cwd=tmp, check=True)
