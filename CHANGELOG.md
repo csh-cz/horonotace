@@ -6,6 +6,26 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Notace 0.3 (návrh)** — jen přidávací rozšíření, soubory 0.1 a 0.2 platí beze změny.
+  Planetová soukolí (`hridel.unasec`, `pohyb`, `smysl`), šroub bez konce (`sroub-bez-konce`
+  s polem `chody`), ozubení `snekove`, `kuzelove` a `vnitrni`, nové typy `rameno`, `segment`
+  (`zuby_segmentu`), `vacka`, `paka`, `kladka`, `lano`, `hraci-valec`, odkazy mezi soubory
+  (`vstup` + `odkud`, `vystup` + `kam`, `ustroji.soubor`), `jistota` a `doklad` u prvku,
+  hřídele, vazby i ústrojí, minutový prstenec ciferníku. Popis ve specifikaci (§8.5b), ve
+  [spec/horonotace-0.1.md](spec/horonotace-0.1.md) (§2.6) a ve slovníku typů.
+- **`tools/periody.py`** — periody všech hřídelí v přesných zlomcích včetně planetových
+  soukolí, vůči ramenu i vůči rámu; kontrola proti zapsaným periodám a kontrola odkazů mezi
+  soubory. `check.py` nálezy vypisuje jako upozornění, návratový kód nemění.
+- **`tools/render_prehled.py`** — přehled ústrojí: rámečky, tok a spouštění, jistota typem
+  čáry, odkazy na podrobné soubory.
+- **Tři příklady s vymyšlenými počty zubů** — `ukazka-rozvod`, `ukazka-planetova`
+  a `ukazka-prehled` s výkresy česky a anglicky.
+- **Kreslení prostředků 0.3** — vrstva C: rameno se svými hřídelemi, stojící kolo, šroub bez
+  konce, kuželová kola, vnitřní ozubení, segment, páka, vačka, vstup a výstup, víc soukolí
+  vedle sebe; vrstva D: minutový prstenec; vrstva E: rameno, segment, vnitřní záběr. Pravidla
+  rozvržení, která by změnila starší výkresy, platí jen pro soubory 0.3.
+- **Vrstva B** — značky `Sk`, `Vs`, `Vy`, `Ra`, `Sg`, `Va`, rameno `*1`, smysl `{+1 d}`,
+  stojící a kývavá hřídel `{0}`, `{~}`.
 - **Článek do sborníku 2. hodinářského kolokvia v TMB** —
   [docs/clanek/horonotace-sbornik-tmb.md](docs/clanek/horonotace-sbornik-tmb.md) a jeho Word
   verze: krátká informace o připravované horonotaci (nejvýš 6 tiskových stran včetně
@@ -139,6 +159,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Dva popisky ve výkresech** — podtitul čelního pohledu (vrstva E) u úzkých strojů přečníval
+  přes okraj a kotouč bez názvu v legendě ciferníku (vrstva D) neměl popisek. Uložené
+  výkresy se tím nezměnily.
 - **Orloj: „jicí soukolí“ v obrázku** — popisek naznačeného soukolí v elevaci orloje zněl
   „jdoucí soukolí“, články píšou „jicí soukolí“. Překresleny tři rendery orloje a znovu
   sestaveny Word verze obou článků a specifikace.

@@ -14,6 +14,7 @@ Projekt vzniká v kontextu Českého spolku horologického (ČSH).
 ## Stav
 
 Verze **0.1** — návrh. Jádrem je strukturní datový model (vrstva A, YAML + JSON Schema).
+Rozšíření **0.2** a **0.3** (návrhy) jen přidávají a starší soubory platí dál.
 Vykreslovací vrstvy existují jako **prototypy**: **C** elevace soukolí, **D** čelní pohled
 na číselník, **E** čelní pohled na soukolí (kola jako kružnice). Lineární „terse" zápis
 (vrstva **B**, např. `96/12-96/12-90/12-Kk30-Ko`) je ve stadiu **návrhu** s referenčním
@@ -39,8 +40,8 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [spec/vrstva-b.md](spec/vrstva-b.md) | Lineární zápis (vrstva B) — návrh gramatiky, značky, kanonický tvar |
 | [spec/slovnik-typu.md](spec/slovnik-typu.md) | Řízený slovník `typ`/`role`/`druh` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) pro validaci |
-| [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570) |
-| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `symboly.py` (list symbolů); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace a článku pandocem) |
+| [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570, hodiny Jakuba Čecha 1525, vymyšlené ukázky planetového soukolí a rozvodu) |
+| [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (přehled ústrojí), `symboly.py` (list symbolů); `periody.py` (periody hřídelí v přesných zlomcích a kontrola odkazů mezi soubory); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace a článku pandocem) |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů; [render/styly/](render/styly/) ukázky stylů tisk, tisk-barva a prezentace |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 

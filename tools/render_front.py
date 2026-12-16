@@ -19,7 +19,7 @@ from collections import defaultdict, deque
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from render_svg import build, esc  # noqa: E402
+from render_svg import build, esc, newer  # noqa: E402
 import i18n  # noqa: E402
 import styly  # noqa: E402
 
@@ -29,6 +29,7 @@ PAPER, INK = styly.PAPER, styly.INK      # základní paleta (styl web)
 THIN, ACC = "#8a8170", "#9a3b2e"
 PAL = ["#2f6b6b", "#9a3b2e", "#5b4b8a", "#b5702a", "#33506b",   # shodná paleta s vrstvou C (render_svg)
        "#3f7d56", "#6f7a2a", "#8a4b6b", "#4a6a8a"]
+ARM = "#33506b"         # rameno planetového soukolí
 R_MAX = 118.0          # poloměr největšího kola (px)
 MARGIN, TITLE_H = 40, 70
 
@@ -414,6 +415,8 @@ def plan(B):
     GAP, TOP = 46, 118
     n = len(levels)
     W = round(2 * MARGIN + n * 2 * S + (n - 1) * GAP)
+    if newer(doc) and styly.keep("title"):       # dlouhý název se musí vejít
+        W = max(W, round(2 * MARGIN + tw(doc.get("hlavicka", {}).get("nazev", "") , 17) + tw("— čelní pohled", 12) + 12))
     mirror = konstr.get("pohled") == "zepredu"   # y vždy nahoru; pohled jen popisuje, odkud se díváme
     def P2(lv, xy):
         i = levels.index(lv)
@@ -789,10 +792,15 @@ def plan(B):
                         "seen from the back (lid side); mirrored when seen from the dial"),
             "zepredu": T("pohled od ciferníku (zepředu)", "seen from the dial (front)")}.get(konstr.get("pohled"), "")
     if styly.keep("subtitle"):
-        sh.text(MARGIN, 58, T("kola = roztečné kružnice ve skutečných průměrech · záběr = dotyk kružnic · "
-                              "režim: věrný (polohy hřídelí a průměry z modelu, mm)",
-                              "wheels = pitch circles at true diameters · mesh = circles touching · "
-                              "mode: faithful (arbor positions and diameters from the model, mm)"), 11, THIN)
+        subs = (T("kola = roztečné kružnice ve skutečných průměrech · záběr = dotyk kružnic · "
+                  "režim: věrný (polohy hřídelí a průměry z modelu, mm)",
+                  "wheels = pitch circles at true diameters · mesh = circles touching · "
+                  "mode: faithful (arbor positions and diameters from the model, mm)"),
+                T("kola = roztečné kružnice ve skutečných průměrech (mm) · záběr = dotyk kružnic",
+                  "wheels = pitch circles at true diameters (mm) · mesh = circles touching"),
+                T("roztečné kružnice ve skutečných průměrech (mm)", "pitch circles at true diameters (mm)"))
+        # a single-panel sheet is too narrow for the full subtitle: take the longest one that fits
+        sh.text(MARGIN, 58, next((x for x in subs if tw(x, 11) <= W - 2 * MARGIN), subs[-1]), 11, THIN)
     if view and styly.keep("subtitle"):
         sh.text(MARGIN, 74, view + (T(" · obě patra ve stejném pohledu", " · both levels in the same view")
                                     if n > 1 else ""), 11, THIN, style='font-style="italic"')
@@ -886,6 +894,12 @@ def front(B):
         cadj[cz].append((cd, z, d))
         cadj[cd].append((cz, d, z))
 
+    HR = {h["id"]: h for h in doc["stroj"].get("hridele", [])}
+    new = newer(doc)                                   # pravidla 0.3 nesmějí změnit starší výkresy
+    def inner(e): return P[e].get("ozubeni") == "vnitrni"
+    def gap(za, db):                                   # osová vzdálenost záběru; u vnitřního rozdíl poloměrů
+        return abs(rad(za) - rad(db)) if new and (inner(za) or inner(db)) else rad(za) + rad(db)
+
     center = {}
     if True:                                           # schématický režim — BFS zigzag
         ALT = math.radians(24)
@@ -904,8 +918,17 @@ def front(B):
                     if cc in placed:
                         continue
                     placed.add(cc)
-                    cd = rad(za) + rad(db)             # středová vzdálenost = součet poloměrů
+                    cd = gap(za, db)                   # středová vzdálenost = součet poloměrů
                     ang = ALT * (1 if counter % 2 == 0 else -1)
+                    if new:                            # směr, v němž se kola nejméně kryjí a smyčka záběrů se zavře
+                        def cost(a):
+                            x, y = local[c][0] + cd * math.cos(a), local[c][1] + cd * math.sin(a)
+                            v = sum(max(0.0, colrad(o) + colrad(cc) - math.hypot(x - q[0], y - q[1]))
+                                    for o, q in local.items() if o != c)
+                            return v + sum(4 * abs(math.hypot(x - local[o][0], y - local[o][1]) - gap(p, r))
+                                           for o, p, r in cadj[cc] if o in local and o != c)
+                        ang = min((ang + math.radians(s * d) for d in range(0, 181, 6) for s in (1, -1)),
+                                  key=lambda a: round(cost(a), 3))
                     counter += 1
                     x, y = local[c]
                     local[cc] = (x + cd * math.cos(ang), y + cd * math.sin(ang))
@@ -951,6 +974,16 @@ def front(B):
     if styly.keep("subtitle"):
         sh.text(MARGIN, 58, sub, 11, THIN)
 
+    # rameno planetového soukolí: od osy ramene ke hřídelím, které unáší
+    carried = False
+    for c in gear_cols if new else []:
+        arm = next((HR[a]["unasec"] for a in B["col_arbors"][c] if HR[a].get("unasec")), None)
+        ca = next((k for k, v in B["col_arbors"].items() if arm in v), None)
+        if arm is None or ca not in center or c not in center or ca == c: continue
+        carried = True
+        (x1, y1), (x2, y2) = pt(ca), pt(c)
+        A(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{ARM}" stroke-opacity="0.28" stroke-width="9" stroke-linecap="round"/>')
+
     # spojnice středů (osa záběru)
     drawn = set()
     for z, d in meshes:
@@ -966,6 +999,9 @@ def front(B):
         # bod záběru
         L = math.hypot(x2 - x1, y2 - y1) or 1
         t = rad(z) / L
+        if new:
+            if abs(L - gap(z, d)) > 2: continue        # smyčka se v rovině nezavřela: kružnice se nedotýkají
+            if inner(d) and not inner(z): t = -t       # vnitřní záběr: dotyk na opačné straně, než je střed věnce
         A(f'<circle cx="{round(x1+(x2-x1)*t,1)}" cy="{round(y1+(y2-y1)*t,1)}" r="2.4" '
           f'fill="none" stroke="{ACC}" stroke-width="1.1"/>')
 
@@ -976,6 +1012,22 @@ def front(B):
         cx, cy = pt(c)
         for e in sorted(col_gears[c], key=lambda e: -rad(e)):
             r = rad(e); typ = P[e].get("typ"); clr = color(e); z = P[e].get("zuby")
+            if typ == "segment":                       # ozubený segment: jen výseč na straně záběru
+                mate = next((col_of(b if a == e else a) for a, b in meshes if e in (a, b)), None)
+                mx, my = pt(mate) if mate in center else (cx + 1, cy)
+                mid = math.atan2(my - cy, mx - cx)
+                half = math.pi * min(1.0, P[e].get("zuby_segmentu", (z or 6) / 6) / (z or 6))
+                (xa, ya), (xb, yb) = ((cx + r * math.cos(mid + q), cy + r * math.sin(mid + q)) for q in (-half, half))
+                A(f'<path d="M{cx},{cy} L{xa:.1f},{ya:.1f} A{r:.1f},{r:.1f} 0 {int(half > math.pi / 2)} 1 {xb:.1f},{yb:.1f} z" '
+                  f'fill="{clr}" fill-opacity="0.08" stroke="{clr}" stroke-width="1.4"/>')
+                continue
+            if typ == "sroub-bez-konce":               # šroub bez konce z boku
+                A(f'<rect x="{cx-5}" y="{cy-11}" width="10" height="22" fill="{PAPER}" stroke="{clr}" stroke-width="1.3"/>')
+                for q in range(-9, 8, 4):
+                    A(f'<line x1="{cx-5}" y1="{round(cy+q,1)}" x2="{cx+5}" y2="{round(cy+q+3,1)}" stroke="{clr}" stroke-width="1"/>')
+                continue
+            if new and inner(e):                       # věnec s vnitřním ozubením: druhá kružnice vně
+                A(f'<circle cx="{cx}" cy="{cy}" r="{round(r+4,1)}" fill="none" stroke="{clr}" stroke-width="0.8"/>')
             if typ == "krokove-kolo":
                 A(f'<circle cx="{cx}" cy="{cy}" r="{round(r,1)}" fill="none" stroke="{clr}" stroke-width="1.5"/>')
                 n = min(int(z or 24), 36)
@@ -996,6 +1048,15 @@ def front(B):
         big = max(col_gears[c], key=lambda e: rad(e))
         if P[big].get("zuby"):
             rb = rad(big)
+            if P[big].get("typ") == "segment":   # počet zubů segmentu u oblouku, ne nad celou kružnicí
+                mate = next((col_of(b if a == big else a) for a, b in meshes if big in (a, b)), None)
+                mx, my = pt(mate) if mate in center else (cx + 1, cy)
+                q = math.hypot(mx - cx, my - cy) or 1
+                n_ = f'{P[big]["zuby"]}' + (f' ({P[big]["zuby_segmentu"]})' if P[big].get("zuby_segmentu") else "")
+                sh.put([(cx + (mx - cx) / q * rb * k, cy + (my - cy) / q * rb * k + 4, "middle") for k in (0.55, 0.4, 0.7)],
+                       n_, 11, color(big))
+                A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
+                continue
             sh.put([(cx, cy - rb - 4, "middle"), (cx, cy + rb + 12, "middle"), (cx + rb + 4, cy + 4, "start"),
                     (cx - rb - 4, cy + 4, "end")], P[big]["zuby"], 11, color(big))
         # menší soustředná kola: čísla u středu (stohovaná, ať se nepřekrývají)
@@ -1007,6 +1068,11 @@ def front(B):
             sh.text(cx + max(6, rp + 4), cy + 3 + i * dF(11, 9), P[e]["zuby"], 9, color(e))
             i += 1
         A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
+
+    if carried and styly.keep("legend"):
+        la = H - 16 - dF(17, 10) * len(rows)
+        A(f'<line x1="{MARGIN+2}" y1="{la-4}" x2="{MARGIN+20}" y2="{la-4}" stroke="{ARM}" stroke-opacity="0.28" stroke-width="9" stroke-linecap="round"/>')
+        sh.text(MARGIN + 30, la, T("Rameno, které unáší hřídele", "Arm carrying the arbors"), 10, THIN)
 
     # legenda ústrojí (zalomená do šířky) + razítko vpravo dole
     ly = H - 16 - dF(17, 10) * (len(rows) - 1)

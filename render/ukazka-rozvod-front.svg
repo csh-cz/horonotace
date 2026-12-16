@@ -1,0 +1,48 @@
+<svg viewBox="0 0 639.0 416.0" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
+<title>Rozvod s denním a týdenním údajem (vymyšlená ukázka)</title>
+<rect width="639.0" height="416.0" fill="#f4eedd"/>
+<line x1="73.7" y1="190.5" x2="135.3" y2="217.9" stroke="#8a8170" stroke-width="0.6" stroke-dasharray="2 3"/>
+<circle cx="104.5" cy="204.2" r="2.4" fill="none" stroke="#9a3b2e" stroke-width="1.1"/>
+<line x1="135.3" y1="217.9" x2="205.1" y2="186.9" stroke="#8a8170" stroke-width="0.6" stroke-dasharray="2 3"/>
+<circle cx="143.5" cy="214.2" r="2.4" fill="none" stroke="#9a3b2e" stroke-width="1.1"/>
+<line x1="205.1" y1="186.9" x2="297.5" y2="228.0" stroke="#8a8170" stroke-width="0.6" stroke-dasharray="2 3"/>
+<circle cx="189.7" cy="180.0" r="2.4" fill="none" stroke="#9a3b2e" stroke-width="1.1"/>
+<circle cx="73.7" cy="190.5" r="33.7" fill="none" stroke="#2f6b6b" stroke-width="1.4"/>
+<circle cx="73.7" cy="190.5" r="2.2" fill="#1f1c14"/>
+<circle cx="135.3" cy="217.9" r="33.7" fill="none" stroke="#2f6b6b" stroke-width="1.4"/>
+<rect x="130.3" y="206.9" width="10" height="22" fill="#f4eedd" stroke="#2f6b6b" stroke-width="1.3"/>
+<line x1="130.3" y1="208.9" x2="140.3" y2="211.9" stroke="#2f6b6b" stroke-width="1"/>
+<line x1="130.3" y1="212.9" x2="140.3" y2="215.9" stroke="#2f6b6b" stroke-width="1"/>
+<line x1="130.3" y1="216.9" x2="140.3" y2="219.9" stroke="#2f6b6b" stroke-width="1"/>
+<line x1="130.3" y1="220.9" x2="140.3" y2="223.9" stroke="#2f6b6b" stroke-width="1"/>
+<line x1="130.3" y1="224.9" x2="140.3" y2="227.9" stroke="#2f6b6b" stroke-width="1"/>
+<circle cx="135.3" cy="217.9" r="2.2" fill="#1f1c14"/>
+<circle cx="205.1" cy="186.9" r="67.4" fill="none" stroke="#2f6b6b" stroke-width="1.4"/>
+<circle cx="205.1" cy="186.9" r="16.9" fill="#9a3b2e" fill-opacity="0.18" stroke="#9a3b2e" stroke-width="1.3"/>
+<circle cx="205.1" cy="186.9" r="2.2" fill="#1f1c14"/>
+<circle cx="297.5" cy="228.0" r="122.0" fill="none" stroke="#9a3b2e" stroke-width="0.8"/>
+<circle cx="297.5" cy="228.0" r="118.0" fill="none" stroke="#9a3b2e" stroke-width="1.4"/>
+<circle cx="297.5" cy="228.0" r="2.2" fill="#1f1c14"/>
+<circle cx="45" cy="396.0" r="5" fill="none" stroke="#2f6b6b" stroke-width="1.4"/>
+<circle cx="109.2" cy="396.0" r="5" fill="none" stroke="#9a3b2e" stroke-width="1.4"/>
+<text x="40" y="40" font-size="17" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="9.35" stroke-linejoin="round">Rozvod s denním a týdenním údajem (vymyšlená ukázka) <tspan font-size="12" fill="#8a8170">— čelní pohled</tspan></text>
+<text x="40" y="40" font-size="17" text-anchor="start"  fill="#1f1c14">Rozvod s denním a týdenním údajem (vymyšlená ukázka) <tspan font-size="12" fill="#8a8170">— čelní pohled</tspan></text>
+<text x="40" y="58" font-size="11" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round">kola = roztečné kružnice (⌀ ∝ zubům) · záběr = dotyk kružnic · režim: schématický (z počtu zubů)</text>
+<text x="40" y="58" font-size="11" text-anchor="start"  fill="#8a8170">kola = roztečné kružnice (⌀ ∝ zubům) · záběr = dotyk kružnic · režim: schématický (z počtu zubů)</text>
+<text x="73.7" y="152.8" font-size="11" text-anchor="middle"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round">24</text>
+<text x="73.7" y="152.8" font-size="11" text-anchor="middle"  fill="#2f6b6b">24</text>
+<text x="135.3" y="180.2" font-size="11" text-anchor="middle"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round">24</text>
+<text x="135.3" y="180.2" font-size="11" text-anchor="middle"  fill="#2f6b6b">24</text>
+<text x="205.1" y="115.5" font-size="11" text-anchor="middle"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round">48</text>
+<text x="205.1" y="115.5" font-size="11" text-anchor="middle"  fill="#2f6b6b">48</text>
+<text x="226.0" y="189.9" font-size="9" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round">12</text>
+<text x="226.0" y="189.9" font-size="9" text-anchor="start"  fill="#9a3b2e">12</text>
+<text x="297.5" y="106.0" font-size="11" text-anchor="middle"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round">84</text>
+<text x="297.5" y="106.0" font-size="11" text-anchor="middle"  fill="#9a3b2e">84</text>
+<text x="55" y="400.0" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Rozvod</text>
+<text x="55" y="400.0" font-size="10" text-anchor="start"  fill="#8a8170">Rozvod</text>
+<text x="119.2" y="400.0" font-size="10" text-anchor="start"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">Týden</text>
+<text x="119.2" y="400.0" font-size="10" text-anchor="start"  fill="#8a8170">Týden</text>
+<text x="599.0" y="400.0" font-size="10" text-anchor="end" font-style="italic" aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">horonotace · vrstva E</text>
+<text x="599.0" y="400.0" font-size="10" text-anchor="end" font-style="italic" fill="#8a8170">horonotace · vrstva E</text>
+</svg>

@@ -345,6 +345,64 @@ středu; **E** kreslí věrný plán ze skutečných průměrů, patra (mezi des
 ciferníkem) v samostatných panelech, hřídel rovnoběžnou s deskami z boku a rohatky, kolíky
 a hvězdici odlišně od kol v záběru.
 
+### 8.5b Přírůstky 0.3 (návrh)
+
+Verze **0.3 (návrh)** opět jen přidává: soubory 0.1 a 0.2 platí beze změny a žádné pole
+nemění význam. Soubor, který nové prostředky používá, uvádí `horonotace: "0.3"`. Přibyla
+planetová soukolí, šroub bez konce, kuželová kola a vnitřní ozubení, členy, které se
+neotáčejí dokola (páka, segment, vačka), odkazy mezi soubory a jistota údaje. Hodnoty
+slovníku viz [slovnik-typu.md](slovnik-typu.md) (položky **[0.3]**).
+
+| Kde | Pole / hodnota | Význam |
+|---|---|---|
+| hřídel | `unasec: <id hřídele>` | hřídel nese rameno, které se otáčí s uvedenou hřídelí (planetové soukolí); `perioda`, `smysl` i `pohyb` pak platí **vůči ramenu** |
+| hřídel | `pohyb`: `otacivy` · `pevny` · `kyvavy` | otáčí se (výchozí), stojí (pevné kolo), jen kývá (páka, segment) |
+| hřídel | `smysl`: `po-smeru` · `proti-smeru` | smysl otáčení při pohledu podle `konstrukce.pohled` |
+| prvek | `typ: sroub-bez-konce` + `chody` | šroub bez konce; převod = počet chodů : zuby šnekového kola |
+| prvek | `ozubeni`: `snekove` · `kuzelove` · `vnitrni` | šnekové kolo, kuželové kolo, vnitřní ozubení (záběr zachovává smysl otáčení) |
+| prvek | `typ: rameno`, `segment`, `vacka`, `paka`, `kladka`, `lano`, `hraci-valec` | rameno planetového soukolí, ozubený segment, vačka, páka, kladka, tažný člen, hrací válec |
+| segment | `zuby`, `zuby_segmentu` | `zuby` = počet na celý kruh (aby platil převod), `zuby_segmentu` = kolik jich na segmentu je |
+| prvek | `typ: vstup` + `odkud`, `typ: vystup` + `kam` | pohyb z jiného stroje a do jiného stroje; odkaz je `{ soubor, prvek }` s cestou relativní k souboru |
+| ústrojí | `soubor`, `popis`, `misto: [sloupec, řádek]` | odkaz na podrobný zápis, krátký údaj a místo v přehledu ústrojí |
+| prvek, hřídel, vazba, ústrojí | `jistota`: `dolozeno` · `odvozeno` · `predpoklad` · `chybi`, `doklad` | jak jistý údaj je a čím je doložen (volný text) |
+| ciferník | prstenec `druh: minuty`, `pocet`, `cislovani` | minutové dělení; čísla po `cislovani` dílcích (výchozí 5, 0 = bez čísel) |
+
+**Planetové soukolí.** Rameno a kola, která po něm chodí, popisují hřídele, ne zvláštní
+druh záběru:
+
+```yaml
+hridele:
+  - { id: h-rameno, nese: [vstup, rameno], perioda: "1 d", smysl: po-smeru }
+  - { id: h-pevna,  nese: [pevne], pohyb: pevny }                  # stojí, kola se po něm odvalují
+  - { id: h-rocni,  unasec: h-rameno, nese: [rocni], perioda: "365 d", smysl: po-smeru }
+```
+
+Záběr se posuzuje v soustavě ramena (Willisovo pravidlo) a platí *absolutní rychlost =
+rychlost vůči ramenu + rychlost ramena*. Roční kolo z příkladu se vůči ramenu otočí za
+365 dní, vůči rámu za 365/366 dne. Počítá to `tools/periody.py` v přesných zlomcích;
+zároveň hlásí rozpor mezi počty zubů a zapsanou periodou a odkaz, který nikam nevede.
+
+**Meze.** Smysl otáčení za kuželovým a šnekovým záběrem z počtu zubů neplyne, proto se
+zapisuje (`smysl`); bez něj má absolutní perioda dvě možné hodnoty. Pohyb kývavých členů
+(páka na vačce, segment) se nepočítá. Tvar vačky notace nepopisuje.
+
+**Kreslení.** **C** kreslí rameno jako rám uvnitř desek, který nese své hřídele, pevné
+kolo se šrafou a nápisem „stojí", šroub bez konce, kuželová kola, vnitřní ozubení,
+segment, páku, vačku a vstup a výstup šipkou s odkazem na soubor; víc soukolí v jednom
+stroji řadí vedle sebe. **D** umí minutový prstenec. **E** kreslí rameno jako pruh
+a segment jako výseč; záběry pod úhlem 90° rozkládá do roviny, takže poloha kol za nimi
+je jen schématická. **Přehled ústrojí** (`tools/render_prehled.py`) je nový výkres úrovně
+1: ústrojí jako rámečky, tok a spouštění jako šipky, jistota typem čáry.
+
+Příklady s vymyšlenými počty zubů:
+[ukazka-rozvod.yaml](../examples/ukazka-rozvod.yaml),
+[ukazka-planetova.yaml](../examples/ukazka-planetova.yaml) a
+[ukazka-prehled.yaml](../examples/ukazka-prehled.yaml).
+
+![Elevace planetového soukolí](../render/ukazka-planetova.svg)
+
+![Přehled ústrojí](../render/ukazka-prehled-ustroji.svg)
+
 ### 8.6 Úplný řízený slovník
 
 Hodnoty `typ`/`role`/`druh` jsou **ukotvené na hodinářský glosář** (prameny §14).
@@ -555,7 +613,9 @@ notace unese i zápis podle archivního pramene, kde autor počty zubů většin
 - **délka chodu / čas** z průměru bubnu, počtu otáček a dráhy závaží,
 - **astronomické poměry a chyba** — periody se ukládají jako **přesné zlomky** se
   smyslem otáčení; u indikace volitelně cílová astronomická perioda a dopočtený
-  **drift** (po vzoru Oechslinovy dokumentační praxe, §14).
+  **drift** (po vzoru Oechslinovy dokumentační praxe, §14),
+- **periody všech hřídelí** včetně planetových soukolí, vůči ramenu i vůči rámu
+  (`tools/periody.py`, §8.5b); rozpor s periodou zapsanou v modelu se ohlásí.
 
 ## 12. Otázky k připomínkám
 

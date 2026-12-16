@@ -288,6 +288,10 @@ def rings(doc, cif, cx, cy, R, lx):
         if n and n not in ang:
             ang[n] = DEMO_ANGLES[len(ang) % len(DEMO_ANGLES)]
 
+    free = [it["prvek"] for it in items if it.get("druh") in ("rucka", "ukazatel")
+            and it.get("prvek") and not it.get("nosic") and it["prvek"] not in ang]
+    for q, n in enumerate(free[1:], 1):              # další ručky bez nosiče: vějířem, ať se nekryjí s první
+        ang[n] = 28.0 * q
     zod = next((it for it in items if it.get("druh") == "zverokruh"), {})
     ztop = SIGNS.index(zod["nahore"]) if zod.get("nahore") in SIGNS else 0
     zdir = -1 if zod.get("smer") == "proti-smeru" else 1
@@ -434,6 +438,15 @@ def rings(doc, cif, cx, cy, R, lx):
             if rep_ == 2: main += T(" (dvakrát)", " (twice)")
             elif rep_ > 2: main += f" ({rep_}×)"
             if it.get("prvek"): main += " — " + name(it["prvek"])
+        elif d == "minuty":
+            n, every = int(it.get("pocet", 60)), int(it.get("cislovani", 5))
+            ring(ro, ri)
+            for j in range(n):
+                big = every and j % every == 0
+                tick(turn + j * 360.0 / n, ro, ro - wid * (0.36 if big else 0.2), 1.2 if big else 0.6)
+            for j in range(every, n + 1, every) if every else ():
+                label(turn + j * 360.0 / n, ri + wid * 0.3, str(j), round(min(11.0, wid * 0.42), 1))
+            main = T(f"minutové dělení, {n} dílků", f"minute track, {n} divisions")
         elif d == "stupne":
             dd = float(it.get("deleni", 5))
             ring(ro, ri)
@@ -496,7 +509,7 @@ def rings(doc, cif, cx, cy, R, lx):
         elif d == "kotouc":
             s.append(f'<circle cx="{cx}" cy="{cy}" r="{ro:.1f}" fill="#e6d6a8" stroke="{GOLD2}" stroke-width="1"/>')
             s.append(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{GOLD2}"/>')
-            main = T("kotouč", "disc")
+            main = T("kotouč: ", "disc: ") + name(it["prvek"]) if it.get("prvek") else T("kotouč", "disc")
         elif d in ("ukazatel", "rucka"):
             flush()
             car = it.get("nosic") or it.get("prvek")

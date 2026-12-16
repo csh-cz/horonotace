@@ -1,0 +1,49 @@
+# Rozvod pohybu od věžního stroje: kuželová kola, šroub bez konce se šnekovým kolem a věnec
+# s vnitřním ozubením (přírůstky 0.3, návrh). Vymyšlený stroj s vymyšlenými počty zubů.
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Rozvod s denním a týdenním údajem (vymyšlená ukázka)"
+  datace: "ilustrativní"
+  typ: jine
+
+stroj:
+  konstrukce: { typ: desky }
+
+  ustroji:
+    - { id: rozvod, typ: ukazovaci,  pohon: odvozeny, nazev: "Rozvod" }
+    - { id: tyden,  typ: komplikace, pohon: odvozeny, nazev: "Týden" }
+
+  prvky:
+    # pohyb přichází z jiného souboru: minutová hřídel věžního stroje
+    - { id: vstup,      typ: vstup, ustroji: rozvod, odkud: { soubor: vezni-jici-bici.yaml, prvek: stredni-kolo } }
+    - { id: kuzel-a,    typ: kolo, ozubeni: kuzelove, ustroji: rozvod, zuby: 24 }
+    - { id: kuzel-b,    typ: kolo, ozubeni: kuzelove, ustroji: rozvod, zuby: 24 }
+    - { id: sroub,      typ: sroub-bez-konce, chody: 2, ustroji: rozvod }
+    - { id: denni-kolo, typ: kolo, ozubeni: snekove, ustroji: rozvod, zuby: 48, pozn: "48/2 = 24, tedy 1 ot. za den" }
+    - { id: vystup-den, typ: vystup, ustroji: rozvod, ukazuje: "denní pohyb", kam: { soubor: ukazka-planetova.yaml, prvek: vstup } }
+    - { id: p-tyden,    typ: pastorek, ustroji: tyden, zuby: 12 }
+    - { id: venec,      typ: kolo, ozubeni: vnitrni, ustroji: tyden, zuby: 84, pozn: "zuby dovnitř: smysl otáčení se nemění" }
+    - { id: r-minuty,   typ: rucka, ustroji: rozvod, ukazuje: minuty }
+    - { id: r-tyden,    typ: indikace, ustroji: tyden, druh: kalendar, ukazuje: "den v týdnu" }
+    - id: cifernik
+      typ: cifernik
+      ustroji: rozvod
+      sablona: prstence
+      prstence:
+        - { druh: minuty, vnejsi: 300, vnitrni: 262, pocet: 60, cislovani: 5 }
+        - { druh: kotouc, vnejsi: 180, prvek: r-tyden, nosic: r-tyden, pohyb: hnany }
+        - { druh: rucka, prvek: r-minuty, delka: 128, pohyb: hnany }
+
+  hridele:
+    - { id: h-minuta, nese: [vstup, kuzel-a, r-minuty], perioda: "1 h", smysl: po-smeru }
+    - { id: h-sroub,  nese: [kuzel-b, sroub], perioda: "1 h", smer: rovnobezna }
+    - { id: h-den,    nese: [denni-kolo, p-tyden, vystup-den], perioda: "1 d", smysl: po-smeru }
+    - { id: h-tyden,  nese: [venec], perioda: "7 d", smysl: po-smeru }
+
+  vazby:
+    - { typ: zaber,  z: kuzel-a, do: kuzel-b, uhel: 90 }
+    - { typ: zaber,  z: sroub, do: denni-kolo, uhel: 90 }     # 2 chody : 48 zubů
+    - { typ: zaber,  z: p-tyden, do: venec }                  # 12 : 84, vnitřní záběr
+    - { typ: pohani, z: kuzel-a, do: r-minuty }
+    - { typ: pohani, z: venec, do: r-tyden }

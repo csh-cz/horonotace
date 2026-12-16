@@ -375,6 +375,67 @@ true diameters, the levels (between the plates × under the dial) in separate pa
 arbor parallel to the plates edge-on, and ratchets, pins and the star wheel unlike
 meshing wheels.
 
+### 8.5b Additions in 0.3 (draft)
+
+Version **0.3 (draft)** again only adds: 0.1 and 0.2 files stay valid and no field changes
+its meaning. A file that uses the new means states `horonotace: "0.3"`. New are planetary
+trains, the worm, bevel wheels and internal gearing, members that do not turn full circle
+(lever, sector, cam), links between files and the certainty of a datum. For the vocabulary
+values see [slovnik-typu.md](slovnik-typu.md) (items marked **[0.3]**).
+
+| Where | Field / value | Meaning |
+|---|---|---|
+| arbor | `unasec: <arbor id>` | the arbor is carried by the arm that turns with the named arbor (planetary train); `perioda`, `smysl` and `pohyb` are then **relative to the arm** |
+| arbor | `pohyb`: `otacivy` · `pevny` · `kyvavy` | turns (default), stands still (fixed wheel), only rocks (lever, sector) |
+| arbor | `smysl`: `po-smeru` · `proti-smeru` | sense of rotation (clockwise, counter-clockwise) seen according to `konstrukce.pohled` |
+| element | `typ: sroub-bez-konce` + `chody` | worm; ratio = number of starts : teeth of the worm wheel |
+| element | `ozubeni`: `snekove` · `kuzelove` · `vnitrni` | worm wheel, bevel wheel, internal gearing (the mesh keeps the sense of rotation) |
+| element | `typ: rameno`, `segment`, `vacka`, `paka`, `kladka`, `lano`, `hraci-valec` | arm of a planetary train, toothed sector, cam, lever, pulley, pulling member (rope, cord, wire), pin barrel |
+| sector | `zuby`, `zuby_segmentu` | `zuby` = number for the full circle (so that the ratio holds), `zuby_segmentu` = how many the sector has |
+| element | `typ: vstup` + `odkud`, `typ: vystup` + `kam` | motion from another movement and to another movement; the link is `{ soubor, prvek }` with a path relative to the file |
+| assembly | `soubor`, `popis`, `misto: [column, row]` | link to the detailed record, a short note and the place in the overview of assemblies |
+| element, arbor, link, assembly | `jistota`: `dolozeno` · `odvozeno` · `predpoklad` · `chybi`, `doklad` | how certain the datum is (documented, derived, assumed, missing in the source) and what documents it (free text) |
+| dial | ring `druh: minuty`, `pocet`, `cislovani` | minute divisions; a number every `cislovani` divisions (default 5, 0 = no numbers) |
+
+**Planetary trains.** The arm and the wheels that travel with it are described by the
+arbors, not by a special kind of mesh:
+
+```yaml
+hridele:
+  - { id: h-rameno, nese: [vstup, rameno], perioda: "1 d", smysl: po-smeru }
+  - { id: h-pevna,  nese: [pevne], pohyb: pevny }                  # stands still, the wheels roll on it
+  - { id: h-rocni,  unasec: h-rameno, nese: [rocni], perioda: "365 d", smysl: po-smeru }
+```
+
+A mesh is judged in the frame of the arm (Willis' rule), and *absolute speed = speed
+relative to the arm + speed of the arm*. The annual wheel of the example turns once in
+365 days relative to the arm and once in 365/366 of a day relative to the frame. This is
+computed in exact fractions by `tools/periody.py`, which also reports a contradiction
+between the tooth counts and a stated period, and a link that leads nowhere.
+
+**Limits.** The sense of rotation behind a bevel or worm mesh does not follow from the
+tooth counts, so it is written down (`smysl`); without it the absolute period has two
+possible values. The motion of rocking members (a lever on a cam, a sector) is not
+computed. The notation does not describe the shape of a cam.
+
+**Drawing.** **C** draws the arm as a frame inside the plates that carries its arbors,
+a fixed wheel with hatching and the label "fixed", the worm, bevel wheels, internal
+gearing, the sector, the lever, the cam, and an input or output as an arrow with a link to
+the file; several trains of one movement stand side by side. **D** can draw a minute ring.
+**E** draws the arm as a band and the sector as a wedge; it unfolds meshes at 90° into the
+plane, so the position of the wheels behind them is schematic only. The **overview of
+assemblies** (`tools/render_prehled.py`) is a new drawing of level 1: assemblies as boxes,
+flow and let-off as arrows, certainty shown by the line type.
+
+Examples with invented tooth counts:
+[ukazka-rozvod.yaml](../examples/ukazka-rozvod.yaml),
+[ukazka-planetova.yaml](../examples/ukazka-planetova.yaml) and
+[ukazka-prehled.yaml](../examples/ukazka-prehled.yaml).
+
+![Elevation of a planetary train](../render/ukazka-planetova-en.svg)
+
+![Overview of assemblies](../render/ukazka-prehled-ustroji-en.svg)
+
 ### 8.6 The complete controlled vocabulary
 
 The `typ`/`role`/`druh` values are **anchored to the horological glossary** (sources
@@ -592,7 +653,10 @@ mostly does not give the tooth counts.
   weight's travel,
 - **astronomical ratios and error** — the periods are stored as **exact fractions** with
   a sense of rotation; for an indication, optionally the target astronomical period and
-  the computed **drift** (after the model of Oechslin's documentation practice, §14).
+  the computed **drift** (after the model of Oechslin's documentation practice, §14),
+- the **periods of all arbors**, planetary trains included, relative to the arm and to the
+  frame (`tools/periody.py`, §8.5b); a contradiction with a period stated in the model is
+  reported.
 
 ## 12. Questions for review
 

@@ -12,6 +12,10 @@ Položky označené **[0.2]** patří k přírůstkům „0.2 (návrh)" — jsou
 soubory `horonotace: "0.1"` zůstávají platné. Kde u nich není cizojazyčný termín ověřený
 v pramenech, stojí „k ověření".
 
+Položky **[0.3]** patří k přírůstkům „0.3 (návrh)", které jsou také jen přidávací. České
+termíny mají oporu v pramenech uvedených v poznámce; anglické a německé u nich v pramenech
+ověřené nejsou, pokud poznámka neříká jinak.
+
 ## 1. Pohon (`pohon`, `pohon-b`, …)
 
 | `typ` | cs (glosář) | en | de | poznámka |
@@ -20,7 +24,7 @@ v pramenech, stojí „k ověření".
 | `buben` | buben (lanový / řetězový) | drum / barrel | Trommel | pole `prumer`, `otacky`, `lano` |
 | `pero` | péro tažné / pohonná zpruha | mainspring | Zugfeder | |
 | `perovnik` | perovník | mainspring barrel | Federhaus | var. *bubínek pérový* (Sušický) |
-| `snek` / `zavitek` | závitek / šnek | fusee | Schnecke | vyrovnává tah pera; POZOR: „šnek" = i šnekový převod (níže) |
+| `snek` / `zavitek` | závitek / šnek | fusee | Schnecke | vyrovnává tah pera; POZOR: „šnek" znamená i šnekový převod; ten má typ `sroub-bez-konce` **[0.3]** (§2) |
 | `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette | |
 | `struna-snekova` **[0.2]** | střívková struna (šneku) | gut line | Darmsaite | ohebný člen starších strojů se šnekem; `material: "střívko"`. Hrana `pohon` ji uvádí polem `pres` |
 | `rohatka` | rohatka | ratchet wheel | Sperrad | s západkou drží nátah |
@@ -42,6 +46,16 @@ s polem `druh`:
 | `rohatka` | jednosměrná spojka (rohatka se západkou) | šnek → hlavní kolo: při chodu unáší, při natahování přeskakuje |
 | `treci` | třecí spojka | lze prokluzovat (nastavování); u jednoho prvku stačí `ulozeni: treci` |
 | `pevna` | pevné spojení | dva souosé prvky na různých hřídelích spojené napevno |
+
+**Tažné členy a kladky** [0.3]:
+
+| `typ` | cs | en | de | poznámka |
+|---|---|---|---|---|
+| `lano` **[0.3]** | lano, šňůra, drát | rope, cord, wire | Seil, Schnur, Draht | jeden typ pro všechny ohebné tažné členy; čím se liší, říká `druh` (`snura`, `drat`, `retez`) a `material`. Řetízek a struna šneku mají dál vlastní typy |
+| `kladka` **[0.3]** | kladka | pulley | Rolle | `druh: osmihran` = osmihranný kotouč pro článkový řetěz; `prumer` volný text |
+
+Pole `lano` u bubnu (volný text) zůstává; samostatný prvek `lano` použijte, když tažný člen
+něco spojuje (páku s pákou, stroj s figurou).
 
 Natahování: v elevaci se na hnacím (natahovacím) čepu kreslí čtyřhran + klika
 a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `klika`.
@@ -75,6 +89,19 @@ a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `
 | `typ: koliky` | kolíky (na čele kola) | pins | Stifte | `zuby` = počet kolíků; pohánějí hvězdici nebo zvedají kladivo |
 | `typ: hvezdice` | hvězdice | star wheel | Sternrad | `zuby` = počet paprsků; posouvá se krokově |
 
+**Šroub bez konce a členy, které se neotáčejí dokola [0.3]:**
+
+| `typ` | cs | en | de | poznámka |
+|---|---|---|---|---|
+| `sroub-bez-konce` | šroub bez konce (šnek šnekového převodu) | worm | Schraube ohne Ende | `chody` = počet chodů; převod = `chody` : zuby šnekového kola. Není to `snek` (ten vyrovnává tah pera). Sušický 1900 „šroub bez konce“; Bureš 1974 „šnekový převod“; de dle Strnadta 1791 „Schraube ohne Ende“ |
+| `segment` | ozubený segment | toothed sector | Zahnsegment | `zuby` = počet na celý kruh (kvůli převodu), `zuby_segmentu` = kolik jich na segmentu je; hřídel má `pohyb: kyvavy` |
+| `rameno` | rameno planetového soukolí (unášeč) | arm, planet carrier | Steg | leží na hřídeli, na kterou ukazuje `hridel.unasec`; typ jen pojmenuje součást, výpočet určuje pole `unasec` |
+| `vstup` | vstup pohybu z jiného stroje | input | Antrieb | `odkud: { soubor, prvek }`; hřídel nese periodu, se kterou pohyb přichází |
+| `vystup` | výstup pohybu do jiného stroje | output | Abtrieb | `kam: { soubor, prvek }`, `ukazuje` = krátký popis |
+
+`unasec` není typ prvku, ale pole hřídele (§8). Pro součást, kterou jeden stroj předává
+pohyb druhému, slouží `vystup`.
+
 **Druh ozubení — `ozubeni` [0.2].** Pole `zuby` je počet členů ozubení; o jaké ozubení
 jde, říká `ozubeni`. Bez pole platí `celni`, u typů `rohatka`, `koliky`, `hvezdice`
 a `korunove-kolo` se druh odvodí z typu.
@@ -87,6 +114,9 @@ a `korunove-kolo` se druh odvodí z typu.
 | `rohatkove` | pilové zuby rohatky | ne |
 | `koliky` | kolíky | ne — krokový převod |
 | `hvezdice` | paprsky hvězdice | ne — krokový převod |
+| `snekove` **[0.3]** | šnekové kolo, zabírá se šroubem bez konce (Hajn 1953 „šnekové kolo“, Horský a Procházka 1964 „šroubové kolo“) | ano, s osou šroubu kolmo |
+| `kuzelove` **[0.3]** | kuželové kolo (Hajn 1953 „kuželová ozubená kola“) | ano; osy svírají `uhel` hrany `zaber`, obvykle 90 |
+| `vnitrni` **[0.3]** | vnitřní ozubení, zuby dovnitř | ano, zevnitř; záběr zachovává smysl otáčení |
 
 Krokový převod (kolík → hvězdice) je hrana `zaber` s `druh: krokovy`: převodový poměr
 se počítá stejně (počet kolíků : počet paprsků), pohyb ale není plynulý.
@@ -185,6 +215,14 @@ páka), `blokuje` (zámek — závěrná páka / početník blokuje bicí soukol
 | `kladivko` | kladivo | hammer | Hammer | zvedají ho kolíčky kolíčkového kola a po sklouznutí udeří na zvon. U věžních hodin prameny píšou „kladivo“ (Táborský 1570 podle Horského a Procházky 1964: „vyzdvihne kladivo neb palici“; Procházka 1958), učebnice u domácích hodin „kladívko“ (Sladkovský 1947: „kolíčků, které zvedají raménka kladívka“; Michal 1987); slug `kladivko` zůstává. En dle Encyclopaedia Britannica 1911 „before a pin begins to lift the hammer“; de dle Špatného 1882 „Hammer m. kladivo; kleiner H. kladívko“ |
 | `cimbal` / `zvon` | cimbál / zvon | bell | Glocke | `pocet` = počet. Cimbál je hodinový zvon, na který bije kladivo (Špatný 1882: „der Hammer schlägt an die Glocke kladívko bije na cimbál, na zvonec“; „Glocke f. zvon; das Glöcklein zvonec, zvoneček, cimbál“; u domácích hodin i „Uhrschale f. cimbál“). En dle Encyclopaedia Britannica 1911 „strikes the hours on a bell or gong (… Ger. *Glocke*, a bell)“. Gong je jiné znějící těleso (de *Tonfeder*, patent DE92235C), ne překlad cimbálu |
 
+**Vačky, páky a hrací válec [0.3]** — nejen v bicím soukolí:
+
+| `typ` | cs | en | de | poznámka |
+|---|---|---|---|---|
+| `vacka` | vačka | cam | Nocken | `druh` = k čemu je (např. `casova-rovnice`); co zvedá, říká hrana `pohani` nebo `spousteni` |
+| `paka` | páka (bez zvláštního jména) | lever | Hebel | pro páky bití použijte `vypousteci-paka` a `zaverna-paka`; hřídel má `pohyb: kyvavy` |
+| `hraci-valec` | hrací válec | pin barrel | Stiftwalze | zvonkohra; `pocet` = počet kolíků, je-li znám |
+
 > **Aliasy → kanonický slug:** `rechen` → **`pocetnik`**, `staffel` → **`stupnice`**
 > (dřívější německé slugy nahrazeny českými z glosáře).
 
@@ -218,6 +256,7 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 | `druh` | cs | hlavní pole |
 |---|---|---|
 | `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `znacky`, `hmatniky` |
+| `minuty` **[0.3]** | minutové dělení | `pocet` (výchozí 60), `cislovani` (číslo po kolika dílcích, výchozí 5; 0 = bez čísel) |
 | `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních) |
 | `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |
 | `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč) |
@@ -255,6 +294,35 @@ u ciferníku v mm.
 |---|---|---|
 | `hlavicka.funkce` | seznam slugů, např. `astronomicke`, `bici`, `budik`, `kalendarni` | co stroj umí; `hlavicka.typ` dál říká provedení (stolní, věžní…) |
 | `ustroji.pohon` | `vlastni` (výchozí) · `odvozeny` | `odvozeny` = ústrojí nemá vlastní pohon a bere sílu z jiného (hodinový signál z jicího soukolí) |
+
+**Přehled ústrojí [0.3]:**
+
+| pole | hodnoty | význam |
+|---|---|---|
+| `ustroji.soubor` | relativní cesta k souboru `.yaml` | kde je ústrojí zapsané podrobně |
+| `ustroji.popis` | volný text, např. `"1 ot./h"` | krátký údaj do rámečku přehledu |
+| `ustroji.misto` | `[sloupec, řádek]` od nuly | místo v přehledu; bez pole ho určí tok |
+
+## 9. Planetová soukolí, smysl otáčení, jistota [0.3]
+
+| pole | hodnoty | význam |
+|---|---|---|
+| `hridel.unasec` | id hřídele | hřídel nese rameno otáčející se s touto hřídelí (Hajn 1953 „planetové soukolí“); `perioda`, `smysl` a `pohyb` platí vůči ramenu |
+| `hridel.pohyb` | `otacivy` (výchozí) · `pevny` · `kyvavy` | otáčí se · stojí · jen kývá |
+| `hridel.smysl` | `po-smeru` · `proti-smeru` | směr otáčení při pohledu podle `konstrukce.pohled` |
+| `odkud`, `kam` | `{ soubor, prvek }` | odkaz na prvek v jiném souboru |
+| `jistota` | `dolozeno` · `odvozeno` · `predpoklad` · `chybi` | viz níže; u prvku, hřídele, vazby i ústrojí |
+| `doklad` | volný text | čím je údaj doložen: předmět, výkres, popis, fotografie, literatura |
+
+| `jistota` | kdy |
+|---|---|
+| `dolozeno` | pramen nebo předmět údaj přímo ukazuje |
+| `odvozeno` | plyne z jiných doložených údajů (výpočet, měření z kresby) |
+| `predpoklad` | domněnka autora zápisu |
+| `chybi` | součást nebo spojení tam být musí, ale pramen o něm mlčí |
+
+Bez pole `jistota` zápis o spolehlivosti nic neříká. Jistota platí pro celou položku;
+nejistý počet zubů dál zapisuje `zuby_nejistota`.
 
 ## Zdroj a údržba
 

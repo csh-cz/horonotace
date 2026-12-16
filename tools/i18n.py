@@ -117,6 +117,21 @@ TR = {
     "posůvka": "gathering pallet", "vypouštěcí kolo": "let-off wheel", "západka početníku": "rack hook",
     "sběrací palec": "gathering pallet", "stupnice": "snail", "srdcovka": "hoop wheel",
     "šnek (fáze)": "worm (phase)",
+    # --- příklady k přírůstkům 0.3 (vymyšlené stroje) ---
+    "Rozvod s denním a týdenním údajem (vymyšlená ukázka)": "Take-off with daily and weekly indication (invented example)",
+    "Střední a pravý čas s planetovým soukolím (vymyšlená ukázka)":
+        "Mean and true time with a planetary train (invented example)",
+    "Astronomické hodiny z ukázkových strojů (vymyšlený přehled)":
+        "Astronomical clock made of the example movements (invented overview)",
+    "Rozvod": "Take-off", "Týden": "Week", "den v týdnu": "day of the week", "denní pohyb": "daily motion",
+    "Roční převod na rameni": "Annual train on the arm", "Časová rovnice": "Equation of time",
+    "střední čas": "mean time", "pravý čas": "true time",
+    "Jicí stroj": "Going movement", "Bicí stroj": "Striking movement", "Střední a pravý čas": "Mean and true time",
+    "Pohyblivé figury": "Moving figures",
+    "1 ot./h": "1 turn/h", "1 ot./d": "1 turn/d", "1 ot./d, 7 d": "1 turn/d, 7 d", "78 úderů za 12 h": "78 strokes in 12 h",
+    "1 výjev za hodinu": "1 scene per hour", "1× za hodinu": "once per hour", "po bití": "after striking",
+    "Pohon jicího soukolí (závaží)": "Going-train drive (weight)", "Pohon bicího soukolí (závaží)": "Striking-train drive (weight)",
+    "Ukazovací ústrojí (ručky)": "Motion work (hands)",
     # --- vrstva D bez šablony číselníku ---
     "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
         "Dial view (layer D) — schematic. Indicator positions are illustrative.",

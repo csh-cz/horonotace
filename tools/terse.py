@@ -14,6 +14,8 @@ qualifiers, and drops ids, notes, names, materials and positions.
     +          spojka (coupling, 0.2 draft)
     ( ... )    branch                  ^1      cross reference (label)
     @1         concentric axis (osa)   {1 h}   period
+    *1         arbor carried by the arm of ^1 (planetary train, 0.3 draft)
+    {0} {~}    arbor that stands / only rocks; {+1 d} {-1 d} sense of rotation (0.3 draft)
     J: B: Z:   going / striking / chiming train; lowercase label = komplikace
 
 Grammar and rules: spec/vrstva-b.md.  This file is the reference canonicaliser.
@@ -57,6 +59,8 @@ SYMBOLS = {
     "cimbal": "Ci", "zvon": "Zn",
     # ukazovaci
     "cifernik": "Cf", "rucka": "Ru", "soukoli-rucek": "Sr", "indikace": "In",
+    # 0.3 (návrh): šroub bez konce (číslo = počet chodů), vstup, výstup, rameno, segment, vačka
+    "sroub-bez-konce": "Sk", "vstup": "Vs", "vystup": "Vy", "rameno": "Ra", "segment": "Sg", "vacka": "Va",
 }
 SYM2TYP = {v: k for k, v in SYMBOLS.items()}
 assert len(SYM2TYP) == len(SYMBOLS), "duplicate symbol"
@@ -79,7 +83,14 @@ GEAR = {"kolo", "pastorek", "cevkovy-pastorek", "krokove-kolo", "korunove-kolo",
         "kolickove-kolo", "cylindrove-kolo", "vypousteci-kolo", "venec"}
 # a lone element of these types sits on an arbor of its own
 ROTARY = GEAR | {"buben", "perovnik", "snek", "zavitek", "rohatka", "zaverka", "pocitadlo",
-                 "stupnice", "srdcovka", "posuvka", "vetrnik", "vreteno"}
+                 "stupnice", "srdcovka", "posuvka", "vetrnik", "vreteno",
+                 "sroub-bez-konce", "vstup", "vystup", "rameno", "segment", "vacka", "paka", "kladka",
+                 "hraci-valec"}
+WORM = "sroub-bez-konce"           # its number is the number of starts (chody), not of teeth
+NEW_03 = {"sroub-bez-konce", "vstup", "vystup", "rameno", "segment", "vacka", "paka", "kladka",
+          "hraci-valec", "lano"}
+SENSE = {"+": "po-smeru", "-": "proti-smeru"}
+REST = {"0": "pevny", "~": "kyvavy"}
 
 MAIN_OF = {"soukoli-jdouci": "J", "soukoli-bici": "B", "soukoli-zvonici": "Z"}
 TYPE_OF_MAIN = {v: k for k, v in MAIN_OF.items()}
@@ -264,7 +275,7 @@ class _Canon:
     # ---- tokens ---------------------------------------------------------------
     def core(self, e):
         p = self.P[e]
-        t, z = p.get("typ"), p.get("zuby")
+        t, z = p.get("typ"), p.get("chody" if p.get("typ") == WORM else "zuby")
         z = z if isinstance(z, int) and not isinstance(z, bool) else None
         if t in ("kolo", "pastorek"):
             letter = "K" if t == "kolo" else "P"
@@ -302,16 +313,24 @@ class _Canon:
             per = p.get("perioda")
         elif h is not None and not self.short:
             per = h.get("perioda")
+            rest = {v: k for k, v in REST.items()}.get(h.get("pohyb"))
+            sign = {v: k for k, v in SENSE.items()}.get(h.get("smysl"), "")
+            per = rest or (sign + str(per or "") if per or sign else None)
         if per:
             s += "{" + str(per).replace("\\", "\\\\").replace("}", "\\}") + "}"
         if h is not None and h.get("osa"):
             s += "\x01A" + str(h["osa"]) + "\x02"
+        arm = self.members.get(h.get("unasec")) if h is not None else None
+        if arm:                                      # the arm is named by an element of its arbor
+            a = min(arm, key=lambda m: (self.rank(m), self.key(m), self.idx[m]))
+            self.ref_targets.add(a)
+            s += "*\x01R" + a + "\x02"
         return s + "\x01D" + e + "\x02"
 
     def rank(self, e):
         p = self.P[e]
         t = p.get("typ")
-        if t in DRIVE: return 0
+        if t in DRIVE or t == "vstup": return 0
         if t in ESC: return 2
         if t in OSC: return 3
         if t in IND: return 5
@@ -638,7 +657,7 @@ class _Parser:
             self.err("expected an element")
         m = self.take(r"\d+")
         if m:
-            el["zuby"] = int(m.group(0))
+            el["chody" if el["typ"] == WORM else "zuby"] = int(m.group(0))
         idx = len(self.elems)
         self.elems.append(el)
         while True:
@@ -662,6 +681,11 @@ class _Parser:
                     else:
                         out.append(ch)
                 el["period"] = "".join(out).strip()
+            elif c == "*":
+                m = self.take(r"\*(\d+)")
+                if not m:
+                    self.err("expected the number of the arm")
+                el["arm"] = int(m.group(1))
             elif c == "@":
                 m = self.take(r"@(\d+)")
                 if not m:
@@ -762,6 +786,7 @@ class _Parser:
             if el.get("druh"): p["druh"] = el["druh"]
             p["ustroji"] = el["ustroji"]
             if el["zuby"] is not None: p["zuby"] = el["zuby"]
+            if el.get("chody"): p["chody"] = el["chody"]
             if el.get("ukazuje"): p["ukazuje"] = el["ukazuje"]
             if el.get("period") and el["typ"] in OSC: p["perioda"] = el["period"]
             prvky.append(p)
@@ -783,22 +808,38 @@ class _Parser:
         groups = defaultdict(list)
         for i in range(len(E)):
             groups[find(i)].append(i)
-        hridele = []
+        hridele, arbor_at, arms = [], {}, {}
+        for el in E:
+            if "arm" in el and el["arm"] not in self.labels:
+                raise ParseError(f"arm *{el['arm']} has no labelled element")
+        carriers = {self.labels[el["arm"]] for el in E if "arm" in el}
         for root in sorted(groups):
             mem = groups[root]
             per = [E[i]["period"] for i in mem if E[i].get("period") and E[i]["typ"] not in OSC]
             axis = [E[i]["axis"] for i in mem if "axis" in E[i]]
-            if len(set(per)) > 1 or len(set(axis)) > 1:
-                raise ParseError("one arbor carries two different periods or axes")
+            arm = {self.labels[E[i]["arm"]] for i in mem if "arm" in E[i]}
+            if len(set(per)) > 1 or len(set(axis)) > 1 or len(arm) > 1:
+                raise ParseError("one arbor carries two different periods, axes or arms")
             lone = E[mem[0]]
-            if len(mem) == 1 and not per and not axis and lone["typ"] not in ROTARY \
+            if len(mem) == 1 and not per and not axis and not arm and mem[0] not in carriers \
+                    and lone["typ"] not in ROTARY \
                     and lone["zuby"] is None:
                 continue
             h = {"id": uniq(f"h-{len(hridele) + 1}")}
             if axis: h["osa"] = f"os-{axis[0]}"
             h["nese"] = [E[i]["id"] for i in mem]
-            if per: h["perioda"] = per[0]
+            if per and per[0] in REST:
+                h["pohyb"] = REST[per[0]]
+            elif per:
+                m = re.fullmatch(r"([+-]?)(.*)", per[0], re.S)
+                if m[2]: h["perioda"] = m[2]
+                if m[1]: h["smysl"] = SENSE[m[1]]
+            arbor_at.update({i: h["id"] for i in mem})
+            if arm: arms[h["id"]] = arm.pop()
             hridele.append(h)
+        for h in hridele:
+            if h["id"] in arms:
+                h["unasec"] = arbor_at[arms[h["id"]]]
 
         # edges
         def ident(n):
@@ -825,7 +866,8 @@ class _Parser:
         if prvky: stroj["prvky"] = prvky
         if hridele: stroj["hridele"] = hridele
         if vazby: stroj["vazby"] = vazby
-        return {"horonotace": "0.1", "stroj": stroj}
+        new = any(p["typ"] in NEW_03 for p in prvky) or any(k in h for h in hridele for k in ("unasec", "pohyb", "smysl"))
+        return {"horonotace": "0.3" if new else "0.1", "stroj": stroj}
 
 
 def parse(text):
@@ -888,7 +930,7 @@ def _signature(doc):
     blk = {u["id"] for u in st.get("ustroji") or []}
 
     def el(p):
-        return (p.get("typ"), p.get("zuby"), p.get("role"), p.get("druh"), p.get("ukazuje"))
+        return (p.get("typ"), p.get("zuby") or p.get("chody"), p.get("role"), p.get("druh"), p.get("ukazuje"))
     els = sorted(map(repr, (el(p) for p in P.values())))
     edges = sorted(repr((v.get("typ"), el(P[v["z"]]), el(P[v["do"]])))
                    for v in st.get("vazby") or []
@@ -897,7 +939,11 @@ def _signature(doc):
                  if (v.get("z") in blk or v.get("do") in blk) and v.get("typ") != "tok")
     arbors = sorted(repr(sorted(map(repr, (el(P[e]) for e in h.get("nese", []) if e in P))))
                     for h in st.get("hridele") or [] if len(h.get("nese", [])) > 1)
-    return els, edges, blocky, arbors, len({e for e in shaft})
+    H = {h["id"]: h for h in st.get("hridele") or []}
+    mem = lambda h: sorted(repr(el(P[e])) for e in h.get("nese", []) if e in P)
+    arms = sorted(repr((mem(h), h.get("pohyb"), h.get("smysl"), mem(H[h["unasec"]]) if h.get("unasec") in H else None))
+                  for h in H.values() if h.get("pohyb") or h.get("smysl") or h.get("unasec"))
+    return els, edges, blocky, arbors, arms
 
 
 def _check(paths):
@@ -925,7 +971,7 @@ def _check(paths):
             if not short:
                 a, b = _signature(doc), _signature(m)
                 for what, x, y in zip(("elements", "element edges", "block edges",
-                                       "arbors"), a, b):
+                                       "arbors", "arms and senses"), a, b):
                     if x != y:
                         problems.append(f"{what} differ after the round trip")
         print(("FAIL " if problems else "ok   ") + name + "".join("\n       " + p for p in problems))

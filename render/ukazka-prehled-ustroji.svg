@@ -1,0 +1,82 @@
+<svg viewBox="0 0 881 344" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
+<title>Astronomické hodiny z ukázkových strojů (vymyšlený přehled)</title>
+<rect width="881" height="344" fill="#f4eedd"/>
+<path d="M230,127.7 L258,127.7 L258,138.5 L351.4,138.5" fill="none" stroke="#9a3b2e" stroke-width="1.6"/>
+<path d="M358.4,138.5 l-9,-4 v8 z" fill="#9a3b2e"/>
+<path d="M230,149.3 L248,149.3 L248,237.5 L351.4,237.5" fill="none" stroke="#33506b" stroke-width="1.6"/>
+<path d="M358.4,237.5 l-9,-4 v8 z" fill="#33506b"/>
+<path d="M548.4,237.5 L566.4,237.5 L566.4,237.5 L643.8,237.5" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="9 4"/>
+<path d="M650.8,237.5 l-9,-4 v8 z" fill="#33506b"/>
+<path d="M548.4,138.5 L576.4,138.5 L576.4,138.5 L643.8,138.5" fill="none" stroke="#9a3b2e" stroke-width="1.6" stroke-dasharray="1.5 4"/>
+<path d="M650.8,138.5 l-9,-4 v8 z" fill="#9a3b2e"/>
+<rect x="40" y="106" width="190" height="65" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<path d="M213,114 v6 M208,120 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
+<rect x="358.4" y="106" width="190" height="65" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<path d="M531.4,114 v6 M526.4,120 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
+<rect x="358.4" y="205" width="190" height="65" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<rect x="650.8" y="205" width="190" height="65" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<rect x="650.8" y="106" width="190" height="65" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M823.8,114 v6 M818.8,120 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
+<line x1="40" y1="300" x2="66" y2="300" stroke="#33506b" stroke-width="1.6"/>
+<line x1="150.6" y1="300" x2="176.6" y2="300" stroke="#9a3b2e" stroke-width="1.6"/>
+<line x1="315.8" y1="300" x2="341.8" y2="300" stroke="#1f1c14" stroke-width="1.6" stroke-dasharray="9 4"/>
+<line x1="415.5" y1="300" x2="441.5" y2="300" stroke="#1f1c14" stroke-width="1.6" stroke-dasharray="4 3"/>
+<line x1="526.1" y1="300" x2="552.1" y2="300" stroke="#1f1c14" stroke-width="1.6" stroke-dasharray="1.5 4"/>
+<path d="M679.0,290 v4 m-5,0 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="344.4" y="133.5" font-size="10" text-anchor="end"  fill="#f4eedd">1× za hodinu</text>
+<text x="344.4" y="133.5" font-size="10" text-anchor="end"  fill="#9a3b2e">1× za hodinu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="344.4" y="232.5" font-size="10" text-anchor="end"  fill="#f4eedd">1 ot./h</text>
+<text x="344.4" y="232.5" font-size="10" text-anchor="end"  fill="#33506b">1 ot./h</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="636.8" y="232.5" font-size="10" text-anchor="end"  fill="#f4eedd">1 ot./d</text>
+<text x="636.8" y="232.5" font-size="10" text-anchor="end"  fill="#33506b">1 ot./d</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="636.8" y="133.5" font-size="10" text-anchor="end"  fill="#f4eedd">po bití</text>
+<text x="636.8" y="133.5" font-size="10" text-anchor="end"  fill="#9a3b2e">po bití</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="571.4" y="142.5" font-size="13" text-anchor="end" font-weight="bold" fill="#f4eedd">?</text>
+<text x="571.4" y="142.5" font-size="13" text-anchor="end" font-weight="bold" fill="#9a3b2e">?</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="52" y="126" font-size="13" text-anchor="start"  fill="#f4eedd">Jicí stroj</text>
+<text x="52" y="126" font-size="13" text-anchor="start"  fill="#1f1c14">Jicí stroj</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="52" y="141" font-size="10.5" text-anchor="start"  fill="#f4eedd">1 ot./h</text>
+<text x="52" y="141" font-size="10.5" text-anchor="start"  fill="#6b6253">1 ot./h</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.23" stroke-linejoin="round" x="52" y="155" font-size="9.5" text-anchor="start" font-style="italic" fill="#f4eedd">vezni-jici-bici</text>
+<text x="52" y="155" font-size="9.5" text-anchor="start" font-style="italic" fill="#6b6253">vezni-jici-bici</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="370.4" y="126" font-size="13" text-anchor="start"  fill="#f4eedd">Bicí stroj</text>
+<text x="370.4" y="126" font-size="13" text-anchor="start"  fill="#1f1c14">Bicí stroj</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="370.4" y="141" font-size="10.5" text-anchor="start"  fill="#f4eedd">78 úderů za 12 h</text>
+<text x="370.4" y="141" font-size="10.5" text-anchor="start"  fill="#6b6253">78 úderů za 12 h</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.23" stroke-linejoin="round" x="370.4" y="155" font-size="9.5" text-anchor="start" font-style="italic" fill="#f4eedd">vezni-jici-bici</text>
+<text x="370.4" y="155" font-size="9.5" text-anchor="start" font-style="italic" fill="#6b6253">vezni-jici-bici</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="370.4" y="225" font-size="13" text-anchor="start"  fill="#f4eedd">Rozvod</text>
+<text x="370.4" y="225" font-size="13" text-anchor="start"  fill="#1f1c14">Rozvod</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="370.4" y="240" font-size="10.5" text-anchor="start"  fill="#f4eedd">1 ot./d, 7 d</text>
+<text x="370.4" y="240" font-size="10.5" text-anchor="start"  fill="#6b6253">1 ot./d, 7 d</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.23" stroke-linejoin="round" x="370.4" y="254" font-size="9.5" text-anchor="start" font-style="italic" fill="#f4eedd">ukazka-rozvod</text>
+<text x="370.4" y="254" font-size="9.5" text-anchor="start" font-style="italic" fill="#6b6253">ukazka-rozvod</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="662.8" y="225" font-size="13" text-anchor="start"  fill="#f4eedd">Střední a pravý čas</text>
+<text x="662.8" y="225" font-size="13" text-anchor="start"  fill="#1f1c14">Střední a pravý čas</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="662.8" y="240" font-size="10.5" text-anchor="start"  fill="#f4eedd">1 d, 365 d</text>
+<text x="662.8" y="240" font-size="10.5" text-anchor="start"  fill="#6b6253">1 d, 365 d</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.23" stroke-linejoin="round" x="662.8" y="254" font-size="9.5" text-anchor="start" font-style="italic" fill="#f4eedd">ukazka-planetova</text>
+<text x="662.8" y="254" font-size="9.5" text-anchor="start" font-style="italic" fill="#6b6253">ukazka-planetova</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="662.8" y="126" font-size="13" text-anchor="start"  fill="#f4eedd">Pohyblivé figury</text>
+<text x="662.8" y="126" font-size="13" text-anchor="start"  fill="#1f1c14">Pohyblivé figury</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="662.8" y="141" font-size="10.5" text-anchor="start"  fill="#f4eedd">1 výjev za hodinu</text>
+<text x="662.8" y="141" font-size="10.5" text-anchor="start"  fill="#6b6253">1 výjev za hodinu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="74" y="304" font-size="10.5" text-anchor="start"  fill="#f4eedd">tok pohybu</text>
+<text x="74" y="304" font-size="10.5" text-anchor="start"  fill="#6b6253">tok pohybu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="184.6" y="304" font-size="10.5" text-anchor="start"  fill="#f4eedd">spouštění, blokování</text>
+<text x="184.6" y="304" font-size="10.5" text-anchor="start"  fill="#6b6253">spouštění, blokování</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="349.8" y="304" font-size="10.5" text-anchor="start"  fill="#f4eedd">odvozeno</text>
+<text x="349.8" y="304" font-size="10.5" text-anchor="start"  fill="#6b6253">odvozeno</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="449.5" y="304" font-size="10.5" text-anchor="start"  fill="#f4eedd">předpoklad</text>
+<text x="449.5" y="304" font-size="10.5" text-anchor="start"  fill="#6b6253">předpoklad</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="560.1" y="304" font-size="10.5" text-anchor="start"  fill="#f4eedd">v prameni chybí</text>
+<text x="560.1" y="304" font-size="10.5" text-anchor="start"  fill="#6b6253">v prameni chybí</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="698.0" y="304" font-size="10.5" text-anchor="start"  fill="#f4eedd">vlastní pohon</text>
+<text x="698.0" y="304" font-size="10.5" text-anchor="start"  fill="#6b6253">vlastní pohon</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="841" y="328" font-size="10" text-anchor="end" font-style="italic" fill="#f4eedd">horonotace · přehled ústrojí</text>
+<text x="841" y="328" font-size="10" text-anchor="end" font-style="italic" fill="#6b6253">horonotace · přehled ústrojí</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="10.45" stroke-linejoin="round" x="40" y="38" font-size="19" text-anchor="start"  fill="#f4eedd">Astronomické hodiny z ukázkových strojů (vymyšlený přehled)</text>
+<text x="40" y="38" font-size="19" text-anchor="start"  fill="#1f1c14">Astronomické hodiny z ukázkových strojů (vymyšlený přehled)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="40" y="58" font-size="11" text-anchor="start"  fill="#f4eedd">Přehled ústrojí: odkud kam jde pohyb a co co spouští</text>
+<text x="40" y="58" font-size="11" text-anchor="start"  fill="#6b6253">Přehled ústrojí: odkud kam jde pohyb a co co spouští</text>
+</svg>

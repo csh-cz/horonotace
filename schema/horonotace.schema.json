@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://csh.cz/horonotace/schema/0.1",
   "title": "Horonotace",
-  "description": "Strukturní model hodinového stroje (vrstva A). Verze 0.1 s přírůstky 0.2 (návrh); přírůstky jsou jen přidávací, soubory 0.1 zůstávají platné. — Structured model of a clock movement (layer A). Version 0.1 with the 0.2 (draft) additions; the additions are purely additive, 0.1 files remain valid.",
+  "description": "Strukturní model hodinového stroje (vrstva A). Verze 0.1 s přírůstky 0.2 a 0.3 (návrh); přírůstky jsou jen přidávací, soubory 0.1 a 0.2 zůstávají platné. — Structured model of a clock movement (layer A). Version 0.1 with the 0.2 and 0.3 (draft) additions; the additions are purely additive, 0.1 and 0.2 files remain valid.",
   "type": "object",
   "required": ["horonotace", "stroj"],
   "additionalProperties": false,
@@ -10,7 +10,7 @@
     "horonotace": {
       "type": "string",
       "pattern": "^\\d+\\.\\d+$",
-      "description": "Verze formátu, např. \"0.1\"; soubor, který používá přírůstky 0.2 (návrh), uvádí \"0.2\". — Format version, e.g. \"0.1\"; a file that uses the 0.2 (draft) additions states \"0.2\"."
+      "description": "Verze formátu, např. \"0.1\"; soubor, který používá přírůstky 0.2 nebo 0.3 (návrh), uvádí \"0.2\", resp. \"0.3\". — Format version, e.g. \"0.1\"; a file that uses the 0.2 or 0.3 (draft) additions states \"0.2\" or \"0.3\"."
     },
     "hlavicka": { "$ref": "#/$defs/hlavicka" },
     "stroj": { "$ref": "#/$defs/stroj" },
@@ -100,6 +100,17 @@
           "description": "[0.2 návrh] Odkud ústrojí bere sílu: vlastni = má vlastní pohon (závaží, pero; default); odvozeny = bez vlastního pohonu, bere sílu z jiného ústrojí (např. hodinový signál poháněný z jicího soukolí). — [0.2 draft] Where the assembly takes its power from: vlastni = it has its own drive (weight, spring; default); odvozeny = no drive of its own, power is taken from another assembly (e.g. an hour signal driven from the going train)."
         },
         "nazev": { "type": "string" },
+        "popis": { "type": "string", "description": "[0.3 návrh] Krátký údaj pro přehledové schéma, např. \"1 ot./h\". — [0.3 draft] A short note for the overview diagram, e.g. \"1 ot./h\" (1 turn per hour)." },
+        "soubor": { "$ref": "#/$defs/soubor", "description": "[0.3 návrh] Soubor horonotace s podrobným zápisem ústrojí; cesta je relativní k tomuto souboru. — [0.3 draft] The horonotace file with the detailed record of the assembly; the path is relative to this file." },
+        "misto": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "[0.3 návrh] Místo v přehledovém schématu: [sloupec, řádek] od nuly; bez pole ho určí renderer z toku. — [0.3 draft] Place in the overview diagram: [column, row] from zero; without the field the renderer derives it from the flow."
+        },
+        "jistota": { "$ref": "#/$defs/jistota" },
+        "doklad": { "$ref": "#/$defs/doklad" },
         "pozn": { "type": "string" }
       }
     },
@@ -118,17 +129,24 @@
             "krok", "krokove-kolo", "kotva", "paleta",
             "kyvadlo", "lihyr", "foliot", "setrvacka", "vlasek",
             "zaverka", "pocitadlo", "pocetnik", "stupnice", "srdcovka", "posuvka", "vypousteci-kolo", "vetrnik", "kladivko", "cimbal", "zvon",
-            "cifernik", "rucka", "soukoli-rucek", "indikace"
+            "cifernik", "rucka", "soukoli-rucek", "indikace",
+            "sroub-bez-konce", "vstup", "vystup", "rameno", "segment", "vacka", "paka", "kladka", "lano", "hraci-valec"
           ]
         },
         "role": { "type": "string", "description": "Funkční role, např. hlavni|minutove|kolickove. — Functional role, e.g. hlavni|minutove|kolickove." },
         "ustroji": { "$ref": "#/$defs/id", "description": "ID bloku úrovně 1, kam prvek patří. — ID of the level-1 block the element belongs to." },
         "zuby": { "type": "integer", "minimum": 1, "description": "Počet zubů kola / ceví pastorku; obecně počet členů ozubení (zubů rohatky, kolíků, paprsků hvězdice) — o jaké ozubení jde, říká `ozubeni`. — Number of teeth (wheel) / leaves (pinion); in general the number of members of the toothing (ratchet teeth, pins, rays of a star) — `ozubeni` says which kind." },
+        "chody": { "type": "integer", "minimum": 1, "description": "[0.3 návrh] U `sroub-bez-konce`: počet chodů; jedna otáčka šroubu posune šnekové kolo o tolik zubů (převod = chody / zuby). — [0.3 draft] For `sroub-bez-konce` (worm): number of starts; one turn of the worm advances the worm wheel by this many teeth (ratio = chody / zuby)." },
+        "zuby_segmentu": { "type": "integer", "minimum": 1, "description": "[0.3 návrh] U `segment`: kolik zubů na segmentu skutečně je. `zuby` u segmentu udává počet na celý kruh, aby platil převod. — [0.3 draft] For `segment`: how many teeth the sector really has. `zuby` of a sector gives the number for the full circle, so that the ratio holds." },
+        "odkud": { "$ref": "#/$defs/odkaz", "description": "[0.3 návrh] U `vstup`: prvek jiného stroje, ze kterého pohyb přichází. — [0.3 draft] For `vstup` (input): the element of another movement the motion comes from." },
+        "kam": { "$ref": "#/$defs/odkaz", "description": "[0.3 návrh] U `vystup`: prvek jiného stroje, kam pohyb pokračuje. — [0.3 draft] For `vystup` (output): the element of another movement the motion continues to." },
+        "jistota": { "$ref": "#/$defs/jistota" },
+        "doklad": { "$ref": "#/$defs/doklad" },
         "zuby_nejistota": { "type": "integer", "minimum": 1, "description": "[0.2 návrh] Nejistota počtu zubů: `zuby: 25` a `zuby_nejistota: 1` znamená 25 ± 1 (nespočítáno, odhad z kresby nebo fotografie). — [0.2 draft] Uncertainty of the tooth count: `zuby: 25` with `zuby_nejistota: 1` means 25 ± 1 (not counted; estimated from a drawing or photograph)." },
         "ozubeni": {
           "type": "string",
-          "enum": ["celni", "pricne", "korunove", "rohatkove", "koliky", "hvezdice"],
-          "description": "[0.2 návrh] Druh ozubení. celni = čelní ozubení na obvodu (default); pricne = zuby kolmo k rovině kola (příčné/kontrátní kolo), záběr s pastorkem na ose kolmé; korunove = pilové zuby korunového (krokového) kola; rohatkove = pilové zuby rohatky (nezabírají s jiným kolem); koliky = kolíky na čele kola; hvezdice = paprsky hvězdice (krokový převod). Kreslení: jako kola v záběru se kreslí jen celni a pricne. — [0.2 draft] Kind of toothing. celni = spur teeth on the rim (default); pricne = teeth perpendicular to the plane of the wheel (contrate wheel), meshing with a pinion on a perpendicular axis; korunove = saw teeth of a crown (escape) wheel; rohatkove = ratchet teeth (not meshing with another wheel); koliky = pins on the face of a wheel; hvezdice = rays of a star wheel (intermittent transmission). Drawing: only celni and pricne are drawn as meshing wheels."
+          "enum": ["celni", "pricne", "korunove", "rohatkove", "koliky", "hvezdice", "snekove", "kuzelove", "vnitrni"],
+          "description": "[0.2 návrh] Druh ozubení. celni = čelní ozubení na obvodu (default); pricne = zuby kolmo k rovině kola (příčné/kontrátní kolo), záběr s pastorkem na ose kolmé; korunove = pilové zuby korunového (krokového) kola; rohatkove = pilové zuby rohatky (nezabírají s jiným kolem); koliky = kolíky na čele kola; hvezdice = paprsky hvězdice (krokový převod). [0.3 návrh] snekove = šnekové kolo, zabírá se šroubem bez konce; kuzelove = kuželové kolo; vnitrni = vnitřní ozubení (zuby dovnitř, záběr zachovává smysl otáčení). Kreslení: jako kola v záběru se kreslí celni, pricne, snekove, kuzelove a vnitrni. — [0.2 draft] Kind of toothing. celni = spur teeth on the rim (default); pricne = teeth perpendicular to the plane of the wheel (contrate wheel), meshing with a pinion on a perpendicular axis; korunove = saw teeth of a crown (escape) wheel; rohatkove = ratchet teeth (not meshing with another wheel); koliky = pins on the face of a wheel; hvezdice = rays of a star wheel (intermittent transmission). [0.3 draft] snekove = worm wheel, meshing with a worm; kuzelove = bevel wheel; vnitrni = internal gearing (teeth pointing inwards; the mesh keeps the sense of rotation). Drawing: celni, pricne, snekove, kuzelove and vnitrni are drawn as meshing wheels."
         },
         "ulozeni": {
           "type": "string",
@@ -191,8 +209,8 @@
       "properties": {
         "druh": {
           "type": "string",
-          "enum": ["hodiny", "stupne", "zverokruh", "napis", "lunace", "aspekty", "kotouc", "ukazatel", "rucka"],
-          "description": "Co prstenec nese: hodiny = hodinové číslice; stupne = dělení zvěrokruhu po stupních; zverokruh = pás znamení; napis = nápisy (po znameních nebo volné); lunace = stupnice stáří Měsíce 1–29½; aspekty = obrazec aspektů; kotouc = hladký kotouč; ukazatel = ukazatel nesený kotoučem; rucka = ručka. — What the ring carries: hodiny = hour numerals; stupne = degree divisions of the zodiac; zverokruh = band of signs; napis = inscriptions (per sign or free); lunace = scale of the age of the Moon 1–29½; aspekty = aspect figure; kotouc = plain disc; ukazatel = pointer carried by a disc; rucka = hand."
+          "enum": ["hodiny", "minuty", "stupne", "zverokruh", "napis", "lunace", "aspekty", "kotouc", "ukazatel", "rucka"],
+          "description": "Co prstenec nese: hodiny = hodinové číslice; stupne = dělení zvěrokruhu po stupních; zverokruh = pás znamení; napis = nápisy (po znameních nebo volné); lunace = stupnice stáří Měsíce 1–29½; aspekty = obrazec aspektů; kotouc = hladký kotouč; ukazatel = ukazatel nesený kotoučem; rucka = ručka; [0.3 návrh] minuty = minutové dělení. — What the ring carries: hodiny = hour numerals; stupne = degree divisions of the zodiac; zverokruh = band of signs; napis = inscriptions (per sign or free); lunace = scale of the age of the Moon 1–29½; aspekty = aspect figure; kotouc = plain disc; ukazatel = pointer carried by a disc; rucka = hand; [0.3 draft] minuty = minute divisions."
         },
         "prvek": { "$ref": "#/$defs/id", "description": "ID prvku modelu (indikace, ručky), který prstenec zobrazuje. — ID of the model element (indication, hand) this ring depicts." },
         "vnejsi": { "type": "number", "exclusiveMinimum": 0, "description": "Vnější průměr v mm. — Outer diameter in mm." },
@@ -207,6 +225,7 @@
         "cislice": { "type": "string", "enum": ["rimske", "arabske"], "description": "Druh číslic. — Kind of numerals." },
         "pocet": { "type": "integer", "minimum": 1, "description": "Počet dílků jedné řady (12, 24…). — Number of divisions in one series (12, 24…)." },
         "opakovani": { "type": "integer", "minimum": 1, "description": "Kolikrát se řada po obvodu opakuje (2 = I–XII dvakrát). — How many times the series repeats around the circle (2 = I–XII twice)." },
+        "cislovani": { "type": "integer", "minimum": 0, "description": "[0.3 návrh] U `druh: minuty`: po kolika dílcích stojí číslo (default 5; 0 = bez čísel). — [0.3 draft] For `druh: minuty`: a number after how many divisions (default 5; 0 = no numbers)." },
         "deleni": { "type": "number", "exclusiveMinimum": 0, "description": "Krok dělení ve stupních zvěrokruhu (např. 5). — Division step in degrees of the zodiac (e.g. 5)." },
         "nahore": { "type": "string", "description": "Co leží nahoře (na 12 hodinách): číslo řady (\"12\") nebo u zvěrokruhu znamení, které tam ZAČÍNÁ ve směru `smer` (např. \"rak\" = nahoře je hranice Blíženci/Rak). — What lies at the top (12 o'clock): a number of the series (\"12\") or, for the zodiac, the sign that BEGINS there in the direction `smer` (e.g. \"rak\" = the Gemini/Cancer boundary is at the top)." },
         "smer": { "type": "string", "enum": ["po-smeru", "proti-smeru"], "description": "Směr, kterým řada roste při pohledu na ciferník (default po-smeru hodinových ruček). — Direction in which the series increases seen from the dial (default po-smeru = clockwise)." },
@@ -242,7 +261,20 @@
           "description": "ID souosých prvků na téže hřídeli. — IDs of the coaxial elements on the same arbor."
         },
         "osa": { "$ref": "#/$defs/id", "description": "Štítek společné osy pro soustředné hřídele (Stützrohr) — hřídele se stejnou hodnotou 'osa' se kreslí v jednom sloupci nad sebou. Volný seskupovací klíč (slug), NEMUSÍ odkazovat na existující prvek/hřídel. — A free grouping key (slug); it need NOT reference an existing element/arbor." },
-        "perioda": { "type": "string", "description": "Doba jedné otáčky, např. \"1 h\". — Time for one revolution, e.g. \"1 h\"." },
+        "perioda": { "type": "string", "description": "Doba jedné otáčky, např. \"1 h\"; zlomek se píše \"1/2 d\". [0.3 návrh] U hřídele s `unasec` se počítá vůči ramenu, absolutní periodu dopočte `tools/periody.py`. — Time for one revolution, e.g. \"1 h\"; a fraction is written \"1/2 d\". [0.3 draft] For an arbor with `unasec` it is relative to the arm; the absolute period is computed by `tools/periody.py`." },
+        "unasec": { "$ref": "#/$defs/id", "description": "[0.3 návrh] ID hřídele, s níž se otáčí rameno nesoucí tuto hřídel (planetové soukolí). Bez pole je hřídel uložená v rámu. — [0.3 draft] ID of the arbor that turns the arm carrying this arbor (planetary train). Without the field the arbor is pivoted in the frame." },
+        "pohyb": {
+          "type": "string",
+          "enum": ["otacivy", "pevny", "kyvavy"],
+          "description": "[0.3 návrh] otacivy = otáčí se (default); pevny = stojí (pevné kolo planetového soukolí); kyvavy = jen kývá (páka, ozubený segment), nemá periodu otáčky. S `unasec` vůči ramenu. — [0.3 draft] otacivy = turns (default); pevny = stands still (the fixed wheel of a planetary train); kyvavy = only rocks (lever, toothed sector) and has no period of revolution. With `unasec` relative to the arm."
+        },
+        "smysl": {
+          "type": "string",
+          "enum": ["po-smeru", "proti-smeru"],
+          "description": "[0.3 návrh] Smysl otáčení při pohledu podle `konstrukce.pohled` (default od ciferníku), ve stejné soustavě jako `perioda` (s `unasec` vůči ramenu). U kuželového a šnekového záběru ho z počtu zubů určit nelze. — [0.3 draft] Sense of rotation seen according to `konstrukce.pohled` (default from the dial), in the same frame as `perioda` (with `unasec` relative to the arm). For bevel and worm meshes it cannot be derived from the tooth counts."
+        },
+        "jistota": { "$ref": "#/$defs/jistota" },
+        "doklad": { "$ref": "#/$defs/doklad" },
         "poloha": {
           "type": "array",
           "items": { "type": "number" },
@@ -279,8 +311,35 @@
         },
         "uhel": { "type": "number", "description": "[0.2 návrh] U `zaber`: úhel mezi osami obou kol ve stupních (default 0 = osy rovnoběžné; 90 = příčné kolo s pastorkem). — [0.2 draft] For `zaber`: angle between the axes of the two wheels in degrees (default 0 = parallel axes; 90 = contrate wheel and pinion)." },
         "pres": { "$ref": "#/$defs/id", "description": "[0.2 návrh] U `pohon`: ohebný člen, který sílu přenáší (struna, řetízek, lano). — [0.2 draft] For `pohon`: the flexible member that transmits the power (gut line, chain, rope)." },
+        "jistota": { "$ref": "#/$defs/jistota" },
+        "doklad": { "$ref": "#/$defs/doklad" },
         "pozn": { "type": "string" }
       }
+    },
+    "jistota": {
+      "type": "string",
+      "enum": ["dolozeno", "odvozeno", "predpoklad", "chybi"],
+      "description": "[0.3 návrh] Jak jistý údaj je. dolozeno = pramen nebo předmět ho přímo ukazuje; odvozeno = plyne z jiných doložených údajů (výpočet, měření z kresby); predpoklad = domněnka autora zápisu; chybi = součást nebo spojení tam být musí, ale pramen o něm mlčí. Bez pole se jistota neuvádí. Nejistotu počtu zubů dál zapisuje `zuby_nejistota`. — [0.3 draft] How certain the datum is. dolozeno = shown directly by the source or the object; odvozeno = follows from other documented data (computation, measuring a drawing); predpoklad = an assumption of the author of the record; chybi = the part or connection must exist but the source is silent about it. Without the field the certainty is not stated. The uncertainty of a tooth count is still given by `zuby_nejistota`."
+    },
+    "doklad": {
+      "type": "string",
+      "description": "[0.3 návrh] Čím je údaj doložen, volný text: předmět, výkres, popis, fotografie, literatura, případně s místem (\"výkres, list 3\"). — [0.3 draft] What documents the datum, free text: object, drawing, description, photograph, literature, optionally with the place (\"výkres, list 3\").",
+      "examples": ["výkres", "popis", "předmět", "fotografie", "výkres, list 3"]
+    },
+    "soubor": {
+      "type": "string",
+      "pattern": "^[^/\\\\:]+(/[^/\\\\:]+)*\\.ya?ml$",
+      "description": "[0.3 návrh] Relativní cesta k souboru horonotace. — [0.3 draft] Relative path to a horonotace file."
+    },
+    "odkaz": {
+      "type": "object",
+      "required": ["soubor", "prvek"],
+      "additionalProperties": false,
+      "properties": {
+        "soubor": { "$ref": "#/$defs/soubor" },
+        "prvek": { "$ref": "#/$defs/id", "description": "ID prvku v tom souboru. — ID of the element in that file." }
+      },
+      "description": "[0.3 návrh] Odkaz na prvek v jiném souboru. — [0.3 draft] Reference to an element in another file."
     },
     "id": {
       "type": "string",

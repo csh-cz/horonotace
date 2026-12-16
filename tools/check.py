@@ -8,6 +8,8 @@
    render/ is stale, or a renderer change altered an older example.
 3. Does the same for the style samples in render/styly/<style>/ (tisk, tisk-barva, clanek, prezentace):
    each file there is rendered again with --styl=<style> and compared.
+4. Lists contradictions between tooth counts and stated periods, and broken links between
+   files (tools/periody.py).  This is a warning: it does not change the exit code.
 
     python3 tools/check.py                    # compare with render/
     python3 tools/check.py --baseline=DIR     # compare with DIR (a copy of render/)
@@ -28,8 +30,11 @@ import tempfile
 import jsonschema
 import yaml
 
+import periody
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VIEWS = (("render_svg", ""), ("render_dial", "-cifernik"), ("render_front", "-front"))
+VIEWS = (("render_svg", ""), ("render_dial", "-cifernik"), ("render_front", "-front"),
+         ("render_prehled", "-ustroji"))
 LANGS = (("cs", ""), ("en", "-en"))
 STYLES_DIR = os.path.join("render", "styly")
 
@@ -58,6 +63,10 @@ def main():
         if errs:
             print("SCHEMA", f, [e.message[:100] for e in errs[:4]])
     print(f"schema errors total: {bad} ({len(examples)} examples)")
+    warn = [f"{os.path.basename(f)}: {p}" for f in examples for p in periody.problems(f)]
+    for w in warn:
+        print("WARNING", w)
+    print(f"period and link warnings: {len(warn)}")
 
     differ, failed, compared = [], [], 0
 

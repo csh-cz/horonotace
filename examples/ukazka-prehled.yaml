@@ -1,0 +1,24 @@
+# Přehled stroje složeného z několika souborů: jen ústrojí a tok mezi nimi (úroveň 1).
+# `soubor` vede na podrobný zápis, `jistota` u hran říká, co je doložené (přírůstky 0.3, návrh).
+# Vymyšlený celek z ukázkových strojů.
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Astronomické hodiny z ukázkových strojů (vymyšlený přehled)"
+  datace: "ilustrativní"
+  typ: orloj
+  funkce: [hodiny, bici, astronomicke, automaty]
+
+stroj:
+  ustroji:
+    - { id: jici,     typ: soukoli-jdouci, nazev: "Jicí stroj", popis: "1 ot./h", soubor: vezni-jici-bici.yaml }
+    - { id: biti,     typ: soukoli-bici,   nazev: "Bicí stroj", popis: "78 úderů za 12 h", soubor: vezni-jici-bici.yaml }
+    - { id: rozvod,   typ: ukazovaci,  pohon: odvozeny, nazev: "Rozvod", popis: "1 ot./d, 7 d", soubor: ukazka-rozvod.yaml }
+    - { id: cas,      typ: ukazovaci,  pohon: odvozeny, nazev: "Střední a pravý čas", popis: "1 d, 365 d", soubor: ukazka-planetova.yaml }
+    - { id: figury,   typ: komplikace, pohon: vlastni,  nazev: "Pohyblivé figury", popis: "1 výjev za hodinu", jistota: predpoklad }
+
+  vazby:
+    - { typ: spousteni, z: jici, do: biti,   jistota: dolozeno, doklad: "výkres", pozn: "1× za hodinu" }
+    - { typ: tok,       z: jici, do: rozvod, jistota: dolozeno, doklad: "výkres", pozn: "1 ot./h" }
+    - { typ: tok,       z: rozvod, do: cas,  jistota: odvozeno, pozn: "1 ot./d" }
+    - { typ: spousteni, z: biti, do: figury, jistota: chybi, pozn: "po bití" }

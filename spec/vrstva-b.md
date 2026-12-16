@@ -69,7 +69,10 @@ Ky{2 s}       kyvadlo, perioda 2 s
 | `:slovo` | `druh` | |
 | `=slovo` | `ukazuje` | |
 | `{text}` | `perioda` | u oscilátoru perioda prvku, jinak perioda **hřídele** |
+| `{+1 d}`, `{-1 d}` | `perioda` a `smysl` hřídele | po směru, proti směru (0.3 návrh) |
+| `{0}`, `{~}` | `pohyb` hřídele | stojí, jen kývá; píše se místo periody (0.3 návrh) |
 | `@1` | `osa` hřídele | souosé trubky nesou stejné číslo |
+| `*1` | `unasec` hřídele | hřídel nese rameno prvku s návěštím `^1` (0.3 návrh) |
 | `^1` | – | návěští pro křížový odkaz (§5) |
 
 Hodnota bez uvozovek smí obsahovat písmena, číslice a spojovník, za nímž následuje
@@ -83,7 +86,7 @@ nemá, se píše celým slugem v lomených závorkách: `<venec>57`.
 | Skupina | Značky |
 |---|---|
 | Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` perovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
-| Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek |
+| Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek · `Sk` šroub bez konce (číslo = počet chodů) · `Sg` segment · `Ra` rameno · `Va` vačka · `Vs` vstup · `Vy` výstup (od `Sk` dál 0.3 návrh) |
 | Krok | `Kr` krok · `Kk` krokové kolo · `Kn` korunové kolo · `Ki` kolíčkové kolo · `Cy` cylindrové kolo · `Ko` kotva · `Kg` kotva Grahamova · `Kp` kotva páková · `Vr` vřeteno · `Pk` paleta kolíková · `Cl` cylindr · `De` detent · `Pa` paleta |
 | Oscilátor | `Ky` kyvadlo · `Li` lihýř · `Fo` foliot · `Se` setrvačka · `Vl` vlásek |
 | Bicí | `Za` závěrkové kolo · `Po` počitadlo · `Pc` početník · `St` stupnice · `Sd` srdcovka · `Ps` posůvka · `Vk` vypouštěcí kolo · `Vp` vypouštěcí páka · `Zr` závěrná páka · `Zc` západka početníku · `Sb` sběrací palec · `Ve` větrník · `Kd` kladivo · `Ci` cimbál · `Zn` zvon |
@@ -211,7 +214,7 @@ dílčí     = "pohon" | "krok" | "oscilator" | "ukazovaci"
 prvek     = jádro { upřesnění }
 jádro     = číslo | ("K" | "P") [ číslo ] | značka [ číslo ] | "<" slug ">" [ číslo ]
 upřesnění = "." hodnota | ":" hodnota | "=" hodnota
-          | "{" text "}" | "@" číslo | "^" číslo
+          | "{" text "}" | "@" číslo | "*" číslo | "^" číslo
 hodnota   = holé-slovo | '"' text '"'
 ```
 
@@ -232,6 +235,10 @@ Při převodu A → B se ztrácí:
   `druh` (`spojka` i krokový `zaber`), `uhel` a `pres`. Nové typy prvků (`koliky`,
   `hvezdice`, `struna-snekova`, `zarazka-natahu`) se píší výslovně jako `<slug>`;
   vlastní značky zatím nemají.
+- přírůstky horonotace 0.3 (návrh) kromě `chody`, `unasec`, `pohyb` a `smysl`:
+  `zuby_segmentu`, `odkud`, `kam`, `jistota`, `doklad`, u ústrojí `soubor`, `popis`
+  a `misto`. Druh ozubení (`snekove`, `kuzelove`, `vnitrni`) se ztrácí jako ostatní hodnoty
+  `ozubeni`. Typy `paka`, `kladka`, `lano` a `hraci-valec` se píší jako `<slug>`.
 - pořadí prvků na hřídeli (`nese`).
 
 Při převodu B → A se model **normalizuje**:
@@ -311,6 +318,36 @@ astro: 365.kalendar^2->In:kalendar="svátky (na „předním kole\")", P(-^1)(/K
 ```
 
 Počty zubů Táborský neuvádí, proto `K` a `P` bez čísla.
+
+**Rozvod se šroubem bez konce (vymyšlený)** – `ukazka-rozvod.yaml`
+
+```
+[desky] J: Vs{+1 h}-Ru=minuty^1-24(>^1)/24{1 h}-Sk2/48{+1 d}^2-Vy="denní pohyb", Cf;
+tyden: 12(-^2)/84{+7 d}>In:kalendar="den v týdnu"
+```
+
+Dvouchodý šroub a kolo 48 (`Sk2/48`) dávají 1 otáčku za den.
+
+**Planetové soukolí (vymyšlené)** – `ukazka-planetova.yaml`
+
+```
+[desky] rok: Vs{+1 d}@1^1-Ra->Ru="střední čas", 40.hlavni{0}@1/K20.vlozene{1/2 d}*1/40{1 d}*1-10/50{5 d}*1-16/16{5 d}*1-Sk1/73{+365 d}@1*1^2, Cf;
+rovnice: Va:casova-rovnice(-^2)><paka>{~}*1-Sg120/30{~}@1*1>Ru="pravý čas"
+```
+
+Rameno `Ra` má návěští `^1`; hřídele s `*1` nese a jejich periody platí vůči němu. Pevné
+kolo `40{0}` stojí.
+
+**Přehled stroje z několika souborů (vymyšlený)** – `ukazka-prehled.yaml`
+
+```
+J: &J!&B;
+B: &B!&figury;
+figury:
+```
+
+Rozvod a střední čas v zápisu chybějí: zápis zná v jicí sekci jen jedno ukazovací ústrojí
+a tok do něj nepíše (§6). Přehled složeného stroje proto patří do modelu a výkresu ústrojí.
 
 ## 11. Nástroj
 
