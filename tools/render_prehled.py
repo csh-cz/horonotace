@@ -203,6 +203,8 @@ def render(doc):
             vx[n] = left + 18 + 10 * k
 
     used = set()
+    labels = []
+    lines, asks = [], []                         # (link, segment) of every link; where a question mark may stand
     for n, e in enumerate(es):
         (ca, ra), (cb, rb) = at[e["z"]], at[e["do"]]
         (xa, ya), (xb, yb) = port[n, 0], port[n, 1]
@@ -216,6 +218,7 @@ def render(doc):
             out = [q for r in range(nrow) for q in lanes[r] if at[q["z"]][0] == ca]
             xo = xa + 4 + 11 * out.index(e) / len(out)          # own vertical, left of those of the next column
             pts += [(xo, ya), (xo, yl), (vx[n], yl), (vx[n], yb)]
+        lines += [(n, p, q) for p, q in zip(pts, pts[1:] + [(xb, yb)])]
         sg = -1 if e["same"] else 1              # the arrow enters from the left, within a column from the right
         pts.append((xb - sg * 7, yb))
         d = "M" + " L".join(f"{round(px, 1)},{round(py, 1)}" for px, py in pts)
@@ -224,8 +227,29 @@ def render(doc):
         s.append(f'<path d="M{round(xb, 1)},{round(yb, 1)} l{-sg * 9},-4 v8 z" fill="{clr}"/>')
         if e["pozn"] and not e["same"]:
             text(xb - 14, yb - 5, tr(e["pozn"]), 10, clr, "end")
+            labels.append((xb - 14 - tw(tr(e["pozn"]), 10), yb - 5 - dF(10, 10), xb - 14, yb - 3))
         if j == "chybi":
-            text(vx[n] - 5, (pts[-2][1] + pts[-3][1]) / 2 + 4, "?", 13, clr, "end", 'font-weight="bold"')
+            asks.append((n, pts, clr))
+
+    qw, qh, taken = tw("?", 13), dF(13, 13), []
+    for n, pts, clr in asks:                     # beside or on its own line, clear of the other links, labels and boxes
+        segs, cand = list(zip(pts, pts[1:])), []
+        for (ax, ay), (bx, by) in sorted(segs, key=lambda q: -abs(q[0][0] - q[1][0]) - abs(q[0][1] - q[1][1])):
+            for f in (0.5, 0.35, 0.65, 0.2, 0.8):
+                mx, my = ax + f * (bx - ax), ay + f * (by - ay)
+                cand += [(mx - 5 - qw, my), (mx + 5, my)] if ax == bx else [(mx - qw / 2, my)]
+        cand.insert(0, (vx[n] - 5 - qw, (pts[-2][1] + pts[-3][1]) / 2))
+
+        def clash(c):
+            x0, y0, x1, y1 = c[0] - 2, c[1] - qh * 0.45, c[0] + qw + 2, c[1] + qh * 0.45
+            hit = sum(min(p[0], q[0]) < x1 and max(p[0], q[0]) > x0 and min(p[1], q[1]) < y1 and max(p[1], q[1]) > y0
+                      for m, p, q in lines if m != n)
+            hit += sum(xs[c_] < x1 and xs[c_] + boxw > x0 and ys[r_] < y1 and ys[r_] + rowh[r_] > y0 for c_, r_ in at.values())
+            hit += sum(b[0] < x1 and b[2] > x0 and b[1] < y1 and b[3] > y0 for b in taken + labels)
+            return hit
+        c = min(cand, key=clash)                 # the first of the best places
+        taken.append((c[0], c[1] - qh * 0.45, c[0] + qw, c[1] + qh * 0.45))
+        text(c[0], c[1] + 4, "?", 13, clr, "start", 'font-weight="bold"')
 
     def own_drive(u):                            # default of the trains, unless their drive has a box of its own
         return (u["typ"] in ("soukoli-jdouci", "soukoli-bici", "soukoli-zvonici")

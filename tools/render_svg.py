@@ -67,7 +67,8 @@ def newer(doc):
     return tuple(int(x) for x in str(doc.get("horonotace", "0.1")).split(".")) >= (0, 3)
 
 
-def build(doc):
+def build(doc, own_rows=False):
+    """Topologie a rozvržení. `own_rows`: každé samostatné soukolí dostane vlastní řady (jen 0.3)."""
     st = doc["stroj"]
     P = {p["id"]: p for p in st.get("prvky", [])}
     hridele = st.get("hridele", [])
@@ -105,13 +106,18 @@ def build(doc):
     ust_um = {u["id"]: u.get("umisteni", "ram") for u in st.get("ustroji", [])}
     def dial_side(e): return ust_um.get(P[e].get("ustroji")) == "cifernik"
     split_of = {}
+    unasec = {h["id"]: h["unasec"] for h in hridele if h.get("unasec") in arbor_elems}
+    shows = {v.get("z") for v in vazby if v.get("typ") == "pohani"}
+    def placed(e):                               # co se kreslí na místě svého ústrojí (0.3: i vačka, páka, rameno…)
+        return is_gear(e) or newer(doc) and e in P and (P[e].get("typ") in MECH_CS or e in shows)
     for c, arbs in list(col_arbors.items()):
-        gs = [e for a in arbs for e in arbor_elems[a] if is_gear(e)]
+        gs = [e for a in arbs for e in arbor_elems[a] if placed(e)]
         dial = [g for g in gs if dial_side(g)]
         if dial and len(dial) < len(gs):
             vc = f"{c}~cif"
             for g in dial: col_key[g] = vc
-            col_arbors[vc] = [a for a in arbs if any(g in arbor_elems[a] for g in dial)]
+            col_arbors[vc] = [a for a in arbs if any(g in arbor_elems[a] for g in dial)
+                              or any(any(e in P and dial_side(e) for e in arbor_elems[b]) for b, arm in unasec.items() if arm == a)]
             split_of[vc] = c
 
     col_gears = {}
@@ -181,7 +187,7 @@ def build(doc):
                 for g, r in near:
                     if g not in part and g not in row and is_gear(g): part[g] = r; q.append(g)
             taken = {(col_of(g), r) for g, r in row.items()}
-            s = -min(part.values())
+            s = -min(part.values()) + (max(row.values(), default=-1) + 1 if own_rows else 0)
             while any((col_of(g), r + s) in taken for g, r in part.items()): s += 1
             for g, r in part.items(): row[g] = r + s
     # zbylá kola
@@ -287,7 +293,41 @@ def build(doc):
                 return [next(it) if col_rank(c) == rank else c for c in corder]
             corder = min((full(pm) for pm in itertools.permutations(rest)), key=cost)
 
-    return dict(doc=doc, P=P, vazby=vazby, meshes=meshes, ust_name=ust_name,
+    # 0.3: hřídele na rameni stojí pohromadě vedle osy, se kterou se rameno otáčí, ostatní mimo ně
+    def carried(a):                              # sloupce hřídelí na rameni `a`, i přes další rameno
+        def on(h, n=0): return h in unasec and n < len(unasec) and (unasec[h] == a or on(unasec[h], n + 1))
+        return {c for c in corder if col_arbors[c] and all(on(h) for h in col_arbors[c])}
+    if newer(doc):
+        for a in dict.fromkeys(unasec.values()):
+            for rank in (0, 1):
+                A = [c for c in corder if c in carried(a) and col_rank(c) == rank]
+                ca = next((c for c in corder if a in col_arbors[c] and col_rank(c) == rank), None)
+                if not A or ca is None: continue
+                near, todo = [], [ca]            # soukolí, které zabírá s osou ramene mimo rameno: nalevo od ní
+                while todo:
+                    for b in sorted(cadj[todo.pop(0)], key=str):
+                        if b not in near and b != ca and b not in A and b in corder and col_rank(b) == rank:
+                            near.append(b); todo.append(b)
+                rest = [c for c in corder if c not in A]
+                right = set(rest[rest.index(ca) + 1:])
+                mv = [c for c in near if c in right]
+                i = rest.index(ca)
+                corder = rest[:i] + mv[::-1] + [ca] + A + [c for c in rest[i + 1:] if c not in mv]
+
+    crossed = 0                                  # spoje záběru, které vedou přes cizí kolo nebo součást
+    pos = {c: i for i, c in enumerate(corder)}
+    for z, d in meshes:
+        cz, cd = col_of(z), col_of(d)
+        if cz == cd or cz not in pos or cd not in pos: continue
+        lo, hi = sorted((pos[cz], pos[cd]))
+        for c in corder[lo + 1:hi]:
+            crossed += any(col_of(g) == c and row[g] in (row.get(z), row.get(d)) for g in row
+                           if is_gear(g) or P[g].get("typ") in MECH_ROW)
+    if newer(doc) and crossed and not own_rows:  # řadu sdílejí soukolí, jen když se jejich čáry nekříží s cizím kolem
+        alt = build(doc, own_rows=True)
+        if alt["crossed"] < crossed: return alt
+
+    return dict(doc=doc, P=P, vazby=vazby, meshes=meshes, ust_name=ust_name, crossed=crossed, carried=carried,
                 arbor_of=arbor_of, arbor_elems=arbor_elems, col_of=col_of,
                 col_arbors=col_arbors, col_gears=col_gears, corder=corder,
                 row=row, is_gear=is_gear, split_of=split_of, corder0=corder0)
@@ -297,10 +337,16 @@ def render(B):
     P, row, vazby = B["P"], B["row"], B["vazby"]
     corder, col_gears, col_arbors = B["corder"], B["col_gears"], B["col_arbors"]
     split_of = B.get("split_of", {})
+    dial_u = {u["id"] for u in B["doc"]["stroj"].get("ustroji", []) if u.get("umisteni") == "cifernik"}
+    dial_el = {e for e, p in P.items() if p.get("ustroji") in dial_u}
     def geo_arbors(c):                           # hřídele, které ve sloupci nesou kola (jinak všechny)
         g = [a for a in col_arbors[c]
-             if any(B["is_gear"](e) and B["col_of"](e) == c or P.get(e, {}).get("typ") in MECH_CS
-                    for e in B["arbor_elems"][a])]
+             if any(B["is_gear"](e) and B["col_of"](e) == c or P.get(e, {}).get("typ") in MECH_CS and B["col_of"](e) == c
+                    or newer(B["doc"]) and B["col_of"](e) == c and any(
+                        v.get("typ") == "pohani" and v.get("z") == e for v in vazby)
+                    for e in B["arbor_elems"][a])
+             or any(h.get("unasec") == a and set(h.get("nese", [])) & dial_el for h in B["doc"]["stroj"].get("hridele", []))
+             and c in split_of]
         return g or list(col_arbors[c])
     carbs = {c: geo_arbors(c) for c in corder}
     hl = B["doc"].get("hlavicka", {})
@@ -450,15 +496,15 @@ def render(B):
 
     # --- soustředné trubky: poloměr každé trubky kolem společné osy ---
     arbor_of = B["arbor_of"]
-    r_tube = {}                                # poloměr trubky (0 = střední osa)
+    r_tube = {}                                # (sloupec, hřídel) -> poloměr trubky (0 = střední osa)
     tube_top = {}                              # horní konec (čím vnitřnější, tím delší → výš)
     for c in corder:
         arbs = carbs[c]
         if len(arbs) > 1:
             kk = len(arbs)
             for i, a in enumerate(arbs):
-                r_tube[a] = i * 6
-                tube_top[a] = 120 - (kk - 1 - i) * dF(15, 10.5)
+                r_tube[c, a] = i * 6
+                tube_top[c, a] = 120 - (kk - 1 - i) * dF(15, 10.5)
     def gx(e):                                 # kola jsou na společné ose (střed sloupce)
         c = B["col_of"](e)
         return cx[c] if c in cx else None
@@ -472,6 +518,7 @@ def render(B):
         arbs = carbs[c]
         if len(arbs) > 1:
             for i, a in enumerate(arbs):
+                if newer(B["doc"]) and c in split_of and a in aclr: continue      # za deskou drží barvu hřídele
                 aclr[a] = TUBEPAL[i % len(TUBEPAL)]
         elif arbs and not (c in split_of and arbs[0] in aclr):   # část hřídele za deskou drží barvu hřídele
             aclr[arbs[0]] = cc(c)
@@ -603,14 +650,19 @@ def render(B):
     # --- rameno (unášeč) planetového soukolí: klec na hřídeli `unasec`, která nese další hřídele ---
     span = {}                                    # sloupec unášených hřídelí -> (y horního, y dolního ložiska)
     arms = []                                    # (hřídel ramene, x osy, [sloupce], y nahoře, y dole)
-    for a in HR:
-        cols = [c for c in corder if col_arbors[c] and all(HR.get(h, {}).get("unasec") == a for h in col_arbors[c])]
-        ca = next((c for c in corder if a in col_arbors[c]), None)
-        rows_ = [row[e] for c in cols for h in col_arbors[c] for e in B["arbor_elems"][h] if e in row]
-        if ca is None or not rows_: continue
-        y0, y1 = Y0 + min(rows_) * ROWH - 30, Y0 + max(rows_) * ROWH + 27
-        arms.append((a, cx[ca] + r_tube.get(a, 0), cols, y0, y1))
-        for c in cols: span[c] = (y0, y1)
+    def inner(a): return 1 + max([inner(b) for b in HR if HR[b].get("unasec") == a and b != a
+                                  and any(q.get("unasec") == b for q in HR.values())] or [0])
+    for a in sorted({h["unasec"] for h in HR.values() if h.get("unasec") in HR}, key=inner, reverse=True):
+        for side_ in (True, False):              # v rámu a na straně ciferníku má rameno každé svou klec
+            cols = [c for c in corder if c in B["carried"](a) and in_frame(c) == side_]
+            ca = next((c for c in corder if a in col_arbors[c] and in_frame(c) == side_), None) \
+                or next((c for c in corder if a in col_arbors[c]), None)
+            rows_ = [row[e] for c in cols for h in col_arbors[c] for e in B["arbor_elems"][h] if e in row]
+            if ca is None or not rows_: continue
+            pad = 9 * (inner(a) - 1)             # rameno na rameni: vnější klec o kus větší
+            y0, y1 = Y0 + min(rows_) * ROWH - 30 - pad, Y0 + max(rows_) * ROWH + 27 + pad
+            arms.append((a, cx[ca] + r_tube.get((ca, a), 0), cols, y0, y1))
+            for c in cols: span[c] = (y0, y1)
     for a, xa, cols, y0, y1 in arms:
         clr = aclr.get(a, THIN)
         wid = lambda c: max([rad(P[g].get("zuby")) for g in col_gears[c]] + [10.0])
@@ -628,17 +680,20 @@ def render(B):
             f'font-style="italic" fill="{clr}"')
 
     # --- hřídele / soustředné trubky (vnořené kolem společné osy) ---
+    free_top = {c for c in span if not any(v.get("typ") == "pohani" and B["col_of"](v.get("z")) == c
+                and P.get(v.get("do"), {}).get("typ") not in MECH_CS for v in vazby)}   # na rameni a bez ukazatele
     for c in corder:
         x = cx[c]; arbs = carbs[c]
         if len(arbs) > 1:                                     # soustředná sestava kolem osy
-            rmax = max(r_tube[a] for a in arbs)
+            rmax = max(r_tube[c, a] for a in arbs)
             for a in arbs:
-                r = r_tube[a]; clr = aclr[a]; top = tube_top[a]    # různě dlouhé (teleskopicky)
+                r = r_tube[c, a]; clr = aclr[a]
+                top = span[c][0] if c in free_top else tube_top[c, a]    # různě dlouhé (teleskopicky)
                 walls = (0,) if r == 0 else (-r, r)           # střední hřídel = jedna osa; ostatní = trubka (dvě stěny)
                 for w in walls:
-                    L(f'<line x1="{x+w}" y1="{botPlate}" x2="{x+w}" y2="{top}" '
+                    L(f'<line x1="{x+w}" y1="{span[c][1] if c in span else botPlate}" x2="{x+w}" y2="{top}" '
                       f'stroke="{clr}" stroke-width="1.2"/>')
-            for yy in (TOP_PLATE, botPlate):                  # společné ložisko sestavy
+            for yy in (span[c] if c in span else (TOP_PLATE, botPlate)):      # společné ložisko sestavy
                 L(f'<line x1="{x-rmax-2}" y1="{yy}" x2="{x+rmax+2}" y2="{yy}" stroke="{INK}" stroke-width="1.8"/>')
         else:                                                 # plný hřídel = jedna čára
             a = arbs[0]; clr = aclr.get(a, cc(c))
@@ -761,7 +816,7 @@ def render(B):
         for a in col_arbors[c]:
             for e in B["arbor_elems"][a]:
                 p = P.get(e, {})
-                if B["col_of"](e) != c and B["is_gear"](e):
+                if B["col_of"](e) != c and (B["is_gear"](e) or newer(B["doc"])):
                     continue                             # kolo patří do druhé části téže hřídele (za deskou)
                 t_ = p.get("typ")
                 if t_ == "segment":
@@ -771,7 +826,7 @@ def render(B):
                     continue
                 if t_ in MECH_CS:
                     if t_ in ("vstup", "vystup"):        # pohyb přichází z jiného stroje / odchází do něj: šipka pod deskou
-                        xo = x + r_tube.get(a, 0) + (gd(12) if t_ == "vystup" and any(
+                        xo = x + r_tube.get((c, a), 0) + (gd(12) if t_ == "vystup" and any(
                             P.get(q, {}).get("typ") == "vstup" for q in B["arbor_elems"][a]) else 0)
                         ya, yb = botPlate + 8, botPlate + 30
                         if t_ == "vystup": ya, yb = yb, ya
@@ -807,7 +862,7 @@ def render(B):
                     elif p.get("ulozeni") == "volne":
                         pass                             # volně na hřídeli: bez klínu
                     elif coax:                           # klín na poloměru VLASTNÍ trubky (osa = jeden uprostřed)
-                        rt = r_tube.get(a, 0)
+                        rt = r_tube.get((c, a), 0)
                         for k in ((0,) if rt == 0 else (-rt, rt)):
                             if fric: L(f'<circle cx="{x+k}" cy="{yy}" r="3.6" fill="{PAPER}" stroke="{clr}" stroke-width="1.3"/>')
                             else: L(f'<rect x="{x+k-3}" y="{yy-3}" width="6" height="6" fill="{clr}"/>')
@@ -867,8 +922,11 @@ def render(B):
         if v.get("typ") == "pohani" and P.get(v.get("do"), {}).get("typ") not in MECH_CS:
             src = v.get("z")
             c = B["col_of"](src)
-            if c in cx and src in row:
+            if c in cx and (src in row or newer(B["doc"]) and arbor_of.get(src) in carbs[c]):
                 out_by_col[c].append((src, P.get(v.get("do"), {}), v.get("do")))
+            elif newer(B["doc"]):                # nic nesmí z výkresu zmizet mlčky
+                print(f"⚠ ukazatel {v.get('do')} není ve výkresu: prvek {src}, který ho pohání, nemá místo na žádné hřídeli",
+                      file=sys.stderr)
     late_out = []                                # popisky „▲ …" se umístí, až jsou známé popisky trubek
     for c, outs in out_by_col.items():
         x = cx[c]
@@ -887,7 +945,7 @@ def render(B):
                 if same[0][2] != tid: continue
                 name = ", ".join(str(name_(o[1].get("ukazuje") or o[1].get("druh") or o[2])) for o in same)
             if multi_tube:                       # ukazatel VYCHÁZÍ ze své trubky (z její stěny), ne ze středu
-                a2 = arbor_of[src]; ty = tube_top[a2]; ox = x + r_tube[a2]
+                a2 = arbor_of[src]; ty = tube_top[c, a2]; ox = x + r_tube[c, a2]
                 L(f'<circle cx="{ox}" cy="{ty}" r="2.8" fill="{scol}"/>')                         # objímka na konci trubky
                 L(f'<line x1="{ox}" y1="{ty}" x2="{ox+24}" y2="{ty}" stroke="{scol}" stroke-width="2"/>')  # ručka
                 L(f'<path d="M{ox+24},{ty-3} l6,3 l-6,3 z" fill="{scol}"/>')                      # hrot
@@ -1238,10 +1296,15 @@ def render(B):
         if vc in cx and c0 in cx:
             xa, xb, yl = cx[c0], cx[vc], botPlate + 58
             clr = aclr.get(carbs[vc][0], THIN) if carbs.get(vc) else THIN
+            link = "táž hřídel — prochází deskou k ciferníku"
+            if newer(B["doc"]):                  # spojnice jen mezi částmi téže hřídele; jinak mají jen společnou osu
+                both = next((a for a in carbs[c0] if a in carbs[vc]), None)
+                if both: clr, xa, xb = aclr.get(both, THIN), xa + r_tube.get((c0, both), 0), xb + r_tube.get((vc, both), 0)
+                else: clr, link = THIN, T("společná osa, různé hřídele", "common axis, different arbors")
             L(f'<path d="M{xa},{botPlate} V{yl} H{xb} V{botPlate}" fill="none" stroke="{clr}" '
               f'stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="6 3"/>')
             L(f'<text x="{round((xa+xb)/2,1)}" y="{yl+dF(14, 10)}" font-size="10" fill="{THIN}" text-anchor="middle" '
-              f'font-style="italic">táž hřídel — prochází deskou k ciferníku</text>')
+              f'font-style="italic">{link}</text>')
 
     # --- legenda: vysvětlivky symbolů + razítko (v prezentaci se vynechávají) ---
     yy = H - 30

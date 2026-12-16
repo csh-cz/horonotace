@@ -976,9 +976,12 @@ def front(B):
 
     # rameno planetového soukolí: od osy ramene ke hřídelím, které unáší
     carried = False
+    dial_u = {u["id"] for u in doc["stroj"].get("ustroji", []) if u.get("umisteni") == "cifernik"}
+    def at_dial(c): return any(P[e].get("ustroji") in dial_u for e in col_gears[c])
     for c in gear_cols if new else []:
         arm = next((HR[a]["unasec"] for a in B["col_arbors"][c] if HR[a].get("unasec")), None)
-        ca = next((k for k, v in B["col_arbors"].items() if arm in v), None)
+        ca = min((k for k, v in B["col_arbors"].items() if arm in v and k in center),
+                 key=lambda k: at_dial(k) != at_dial(c), default=None)       # osa ramene na téže straně desky
         if arm is None or ca not in center or c not in center or ca == c: continue
         carried = True
         (x1, y1), (x2, y2) = pt(ca), pt(c)

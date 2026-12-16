@@ -159,6 +159,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Elevace planetových soukolí (soubory 0.3)** — hřídele na rameni stojí pohromadě a rám ramene
+  už nezahrne cizí hřídele; samostatná soukolí dostanou vlastní řady, když by čára záběru vedla
+  přes cizí kolo; rameno, vačka a páka ústrojí u ciferníku se kreslí na jeho straně desky,
+  takže se neztratí ukazatel. Ukazatel, který se nakreslit nedá, `render_svg.py` ohlásí.
+  Také čelní pohled vede rameno k ose na téže straně desky.
+- **Přehled ústrojí** — otazník u nedoložené vazby se vyhýbá sousedním čarám, popiskům a rámečkům.
 - **Dva popisky ve výkresech** — podtitul čelního pohledu (vrstva E) u úzkých strojů přečníval
   přes okraj a kotouč bez názvu v legendě ciferníku (vrstva D) neměl popisek. Uložené
   výkresy se tím nezměnily.
