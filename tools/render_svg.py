@@ -918,10 +918,10 @@ def render(B):
             L(f'<rect x="{x-36}" y="{Y0-14}" width="72" height="40" rx="3" fill="none" '
               f'stroke="{DRV}" stroke-width="1.2" stroke-dasharray="4 3"/>')
             if WEB:
-                L(f'<text x="{x}" y="{Y0+2}" font-size="9.5" fill="{DRV}" text-anchor="middle">jdoucí soukolí</text>')
+                L(f'<text x="{x}" y="{Y0+2}" font-size="9.5" fill="{DRV}" text-anchor="middle">jicí soukolí</text>')
                 L(f'<text x="{x}" y="{Y0+16}" font-size="8.5" fill="{THIN}" text-anchor="middle">zuby nedoloženy</text>')
             else:                                # větší písmo: dva řádky, poznámka o zubech odpadá
-                for i_, w_ in enumerate(["going train"] if LANG == "en" else ["jdoucí", "soukolí"]):
+                for i_, w_ in enumerate(["going train"] if LANG == "en" else ["jicí", "soukolí"]):
                     L(f'<text x="{x}" y="{Y0+4+i_*round(F(9.5)+1,1)}" font-size="9.5" fill="{DRV}" '
                       f'text-anchor="middle">{w_}</text>')
 

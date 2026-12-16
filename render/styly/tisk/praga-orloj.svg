@@ -131,8 +131,8 @@
 <text x="541.7" y="75.8" font-size="11" fill="#4a4a4a" text-anchor="start">staročeský čas</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="6.33" stroke-linejoin="round" x="378.3" y="93" font-size="11.5" text-anchor="middle" fill="#ffffff">▲ fáze Měsíce</text>
 <text x="378.3" y="93" font-size="11.5" text-anchor="middle" fill="#6c6c6c">▲ fáze Měsíce</text>
-<text aria-hidden="true" stroke="#ffffff" stroke-width="5.23" stroke-linejoin="round" x="40" y="258.0" font-size="9.5" fill="#ffffff" text-anchor="middle">jdoucí</text>
-<text x="40" y="258.0" font-size="9.5" fill="#4a4a4a" text-anchor="middle">jdoucí</text>
+<text aria-hidden="true" stroke="#ffffff" stroke-width="5.23" stroke-linejoin="round" x="40" y="258.0" font-size="9.5" fill="#ffffff" text-anchor="middle">jicí</text>
+<text x="40" y="258.0" font-size="9.5" fill="#4a4a4a" text-anchor="middle">jicí</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="5.23" stroke-linejoin="round" x="40" y="268.5" font-size="9.5" fill="#ffffff" text-anchor="middle">soukolí</text>
 <text x="40" y="268.5" font-size="9.5" fill="#4a4a4a" text-anchor="middle">soukolí</text>
 <text aria-hidden="true" stroke="#ffffff" stroke-width="4.95" stroke-linejoin="round" x="613.3" y="217.0" font-size="9" text-anchor="start" fill="#ffffff">kladivo</text>

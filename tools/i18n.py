@@ -39,7 +39,7 @@ TR = {
         "colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)",
     "klíny = kolo spojené se svou dráhou": "squares = wheel fixed to its path",
     "osa (nejdelší) + kratší trubky → ukazatele": "axis (longest) + shorter tubes → indicators",
-    "jdoucí soukolí": "going train", "zuby nedoloženy": "no tooth counts",
+    "jicí soukolí": "going train", "zuby nedoloženy": "no tooth counts",
     "na straně ciferníku (mimo rám)": "on the dial side (outside the frame)",
     "Regulace bití": "Striking regulation",
     "závaží": "weight", "kyvadlo 2 s": "pendulum 2 s", "kyvadlo": "pendulum",

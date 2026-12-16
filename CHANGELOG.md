@@ -136,6 +136,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Orloj: „jicí soukolí“ v obrázku** — popisek naznačeného soukolí v elevaci orloje zněl
+  „jdoucí soukolí“, články píšou „jicí soukolí“. Překresleny tři rendery orloje a znovu
+  sestaveny Word verze obou článků a specifikace.
 - **Orloj: kalendárium bez Božka** — model orloje připisoval kalendářní desku Romualdu
   Božkovi. Doložený je jeho chronometr z opravy 1866; deska je od konce 15. století,
   malbu udělal Josef Mánes (1865–66), od 1880 je na orloji kopie. Opraven model,
