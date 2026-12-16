@@ -96,7 +96,7 @@ generuje vše ostatní.
 
 Vrstvy C a E jsou **dvě ortografické projekce téhož stroje** (z boku a zepředu).
 
-Vrstva A je **graf** (síť), ne strom — soukolí a spřažení jdoucího a bicího ústrojí
+Vrstva A je **graf** (síť), ne strom — soukolí a spřažení jicího a bicího ústrojí
 tvoří smyčky. Restaurátor ani muzejník nemusí psát vrstvu A ručně; cílem je pohodlný
 formulář/nástroj. Tato specifikace ji popisuje, aby bylo zřejmé, *co všechno* zápis
 zachytí.
@@ -113,7 +113,7 @@ Stroj se skládá z pěti druhů údajů:
   Slunce / Měsíce / zvěrokruhu nad sebou).
 - **vazby** — *hrany* mezi prvky: záběr ozubení, pohon, tok pohybu, spouštění bití,
   blokování (zámek), pohon ukazatele.
-- **ústrojí** — funkční bloky (pohon, jdoucí soukolí, krok, oscilátor, bicí soukolí,
+- **ústrojí** — funkční bloky (pohon, jicí soukolí, krok, oscilátor, bicí soukolí,
   ukazovací ústrojí, komplikace).
 - **konstrukce** — typ nosné konstrukce: **desky** (plotny), **klecový rám**, **flatbed
   rám**.
@@ -304,7 +304,7 @@ Vše hmotné je typovaný prvek. Společná pole `id`, `typ`; další pole závi
 | `pohon` | pohon roztáčí první kolo | pohon → kolo |
 | `zaber` | záběr ozubení | hnací → hnaný (kolo i pastorek) |
 | `tok` | tok síly/pohybu mezi ústrojími (úroveň 1) | ústrojí → ústrojí |
-| `spousteni` | jdoucí soukolí spouští bicí; páka uvolní páku (let-off / aktuace) | prvek/ústrojí → prvek/ústrojí |
+| `spousteni` | jicí soukolí spouští bicí; páka uvolní páku (let-off / aktuace) | prvek/ústrojí → prvek/ústrojí |
 | `blokuje` | člen zamyká/blokuje druhý (zámek bicího stroje, západka) | páka/kolo → soukolí/prvek |
 | `pohani` | soukolí pohání ukazovací prvek | prvek → rucka/indikace |
 | `spojka` **[0.2]** | spojení bez záběru (`druh`: `rohatka`, `treci`, `pevna`) | prvek → prvek |
@@ -537,7 +537,7 @@ Elevace (vrstva C):
 
 ![Elevace pražského orloje](../render/praga-orloj.svg)
 
-Zápis: [examples/praga-orloj.yaml](../examples/praga-orloj.yaml). Počty zubů *jdoucího*
+Zápis: [examples/praga-orloj.yaml](../examples/praga-orloj.yaml). Počty zubů *jicího*
 soukolí orloje nejsou ve veřejných pramenech jednoznačně doloženy — v zápisu jsou
 označeny jako **nedoložené** a nevymýšlíme je.
 

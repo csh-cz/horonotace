@@ -18,7 +18,7 @@ hlavicka:
   wikidata: Q729370
   pozn: >
     Táborský dělí orloj na 4 „strany", každá „svú váhu, svůj zvláštní stroj a svá kola má"
-    (fol. 10): 1. minutní (jdoucí, „grunt"), 2. spouštěcí (varovka + zvonec), 3. bicí
+    (fol. 10): 1. minutní (jicí, „grunt"), 2. spouštěcí (varovka + zvonec), 3. bicí
     — PŮVODNĚ NAHOŘE NA VĚŽI, spouštěná drátem zdola (do 1570 snesena dolů do jedné
     skříně, fol. 11), 4. astronomická — tři velká kola Slunce/Měsíc/zvěrokruh hnaná
     TŘEMI tryblíky na konci hřídele hlavního kola (fol. 19) = Listových „3 tryby".
@@ -42,7 +42,7 @@ stroj:
 
   # --- ÚROVEŇ 2: prvky ---
   prvky:
-    # === 1. STRANA — minutní (jdoucí) ===
+    # === 1. STRANA — minutní (jicí) ===
     - { id: zavazi-j, typ: zavazi, ustroji: pohon-j }
     - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, pozn: 'hlavní kolo; na hřídeli vál/rumpál s váhou; „grunt", vede ostatní strany (fol. 11)' }
     - { id: druhe-kolo, typ: kolo, ustroji: jdouci, pozn: 'druhé, „dobře mnoho menší" kolo (fol. 11)' }
@@ -102,7 +102,7 @@ stroj:
     - { typ: spousteni, z: jdouci, do: kolo-kalendar, pozn: 'posun kalendáře o 1 zub o půlnoci (samočinný „stroj s kolečky" přidal Táborský 1566)' }
     - { typ: pohani, z: kolo-kalendar, do: indikace-kalendar }
 
-    # 1. → 2. spouštěcí: jdoucí v celou hodinu odemkne spouštěcí stranu
+    # 1. → 2. spouštěcí: jicí strana v celou hodinu odemkne spouštěcí stranu
     - { typ: pohon, z: zavazi-s, do: kolo-s }
     - { typ: spousteni, z: jdouci, do: kolo-s, pozn: '„když první strana palici její vyzdvihne" (fol. 11)' }
     - { typ: pohani, z: kolo-s, do: zvonec, pozn: 'při spouštění zvoní malý zvonec (předzvěst)' }

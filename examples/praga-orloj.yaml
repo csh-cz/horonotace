@@ -6,7 +6,7 @@
 #   - orloj.eu (Otakar Zámečník) — http://www.orloj.eu/cs/zuby_kol_astrolabu.htm
 #   - cs/en Wikipedia (cross-check)
 # Počty zubů ASTROLÁBU, MĚSÍČNÍ KOULE a KALENDÁŘE jsou doložené.
-# Přesné zuby jdoucího soukolí (závaží → pastorek) literatura NEUVÁDÍ — viz pozn.
+# Přesné zuby jicího soukolí (závaží → pastorek) literatura NEUVÁDÍ — viz pozn.
 # yaml-language-server: $schema=../schema/horonotace.schema.json
 
 horonotace: "0.1"
@@ -27,7 +27,7 @@ stroj:
 
   ustroji:
     - { id: pohon, typ: pohon, nazev: "Pohon (závaží)" }
-    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jdoucí soukolí" }
+    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jicí soukolí" }
     - { id: krok, typ: krok, nazev: "Krok" }
     - { id: oscilator, typ: oscilator, nazev: "Oscilátor" }
     - { id: astrolab, typ: komplikace, nazev: "Astroláb (Slunce / Měsíc / zvěrokruh)" }
@@ -37,9 +37,9 @@ stroj:
     - { id: bici, typ: soukoli-bici, nazev: "Bicí stroj + apoštolové" }
 
   prvky:
-    # --- pohon a jdoucí soukolí ---
+    # --- pohon a jicí soukolí ---
     - { id: zavazi, typ: zavazi, ustroji: pohon }
-    - { id: going, typ: kolo, role: jdouci, ustroji: jdouci, pozn: "přesné počty zubů jdoucího soukolí literatura neuvádí (proto bez 'zuby')" }
+    - { id: going, typ: kolo, role: jdouci, ustroji: jdouci, pozn: "přesné počty zubů jicího soukolí literatura neuvádí (proto bez 'zuby')" }
     # původně vřetenový krok s lihýřem; 1866 lihýř odstraněn, stroj spouští á 1 min Božkův chronometr (orloj.eu)
     - { id: krok-orloj, typ: krok, druh: vretenovy, ustroji: krok, pozn: "původně lihýř/foliot; od 1866 spouštěn á 1 min Božkovým chronometrem" }
     - { id: lihyr, typ: lihyr, ustroji: oscilator, pozn: "původní regulátor; od 1866 chronometr R. Božka" }
@@ -98,7 +98,7 @@ stroj:
     # diferenciál: rám koule se otáčí s měsíční ručkou (unášeč) → V_abs = V_rel + V_carrier
     - { typ: zaber, z: kolo-mesic, do: venec-koule, pozn: "přes dvouchodý šnek; 1 ot./synodický měsíc" }
     - { typ: pohani, z: venec-koule, do: koule-mesic }
-    # kalendárium: jdoucí soukolí posune kolo o 1 zub o půlnoci
+    # kalendárium: jicí soukolí posune kolo o 1 zub o půlnoci
     - { typ: spousteni, z: jdouci, do: kolo-kalendar, pozn: "krok 1 zub/půlnoc" }
     - { typ: pohani, z: kolo-kalendar, do: indikace-kalendar }
     # staročeský čas: klikový převod z kalendáře

@@ -17,8 +17,8 @@ stroj:
 
   # --- ÚROVEŇ 1: funkční ústrojí (blokové schéma) ---
   ustroji:
-    - { id: pohon-j, typ: pohon, nazev: "Pohon jdoucího soukolí" }
-    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jdoucí soukolí" }
+    - { id: pohon-j, typ: pohon, nazev: "Pohon jicího soukolí" }
+    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jicí soukolí" }
     - { id: krok, typ: krok, nazev: "Krok" }
     - { id: oscilator, typ: oscilator, nazev: "Oscilátor" }
     - { id: pohon-b, typ: pohon, nazev: "Pohon bicího soukolí" }
@@ -29,7 +29,7 @@ stroj:
   prvky:
     # pohon
     - { id: zavazi-j, typ: zavazi, ustroji: pohon-j }
-    # jdoucí soukolí (going train)
+    # jicí soukolí (going train)
     - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 96 }
     - { id: p-stredni, typ: pastorek, ustroji: jdouci, zuby: 12 }
     - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90, pozn: "nese minutovou ručku, 1 ot./h" }
@@ -66,7 +66,7 @@ stroj:
   vazby:
     # pohon
     - { typ: pohon, z: zavazi-j, do: hlavni-kolo }
-    # záběry jdoucího soukolí (úroveň 2)
+    # záběry jicího soukolí (úroveň 2)
     - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
     - { typ: zaber, z: stredni-kolo, do: p-treti }    # 90/10 = 9
     - { typ: zaber, z: treti-kolo, do: p-krokove }    # 80/8  = 10

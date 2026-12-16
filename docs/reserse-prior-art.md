@@ -16,7 +16,7 @@ nebyl nalezen; horologické rozšíření CIDOC-CRM neexistuje (potvrzená mezer
 
 | Konvence | Co umí | Kde končí |
 |---|---|---|
-| **Train count** (zuby/leaves, `Z/z`; Hajn 1953 `90—90—80—80 / 14—12—10—10`) | Přesný, počitatelný zápis převodů jdoucího soukolí | Jen aritmetika; každý autor jiné značení; nepokrývá krok/bití/indikace |
+| **Train count** (zuby/leaves, `Z/z`; Hajn 1953 `90—90—80—80 / 14—12—10—10`) | Přesný, počitatelný zápis převodů jicího soukolí | Jen aritmetika; každý autor jiné značení; nepokrývá krok/bití/indikace |
 | **Beats/hour vzorec** (BHI/Britten/Daniels) | Jediný skutečně kanonický výpočetní artefakt | Výpočet, ne notace |
 | **Blokové „skupinové" schéma** (Martínek & Řehoř 1964) | `hnací → soukolí → krok → oscilátor` + ukazovací větev; modulárně i pro bicí/budík/samonatah | Kreslicí konvence, ne kodifikovaná sada značek ani datový formát |
 | **Schlagwerk taxonomie** (Schlossscheibe vs. Rechenschlagwerk) | Nejčistší slovník bicích strojů, nese i sémantiku (rack se samočinně koriguje) | Termíny balí chování+mechanismus do jednoho slova → nekomponovatelné |

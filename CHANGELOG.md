@@ -76,6 +76,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- **„Jicí soukolí“ v celém repozitáři** — „jdoucí soukolí“ nahrazeno termínem „jicí soukolí“
+  ve specifikaci, slovníku typů, rešerši, příkladech a ve dvou renderech věžního stroje
+  s počitadlem. Identifikátor typu `soukoli-jdouci` se nemění, stávající zápisy platí dál.
 - **Článek jako návrh k diskusi** — nový název „Horonotace: jednotný zápis hodinových
   strojů“ s podtitulem „Návrh a podklad k diskusi“; perex a úvod oslovují muzejníky,
   restaurátory, hodináře a sběratele, závěrečný oddíl „Otázky k diskusi“ má devět otázek

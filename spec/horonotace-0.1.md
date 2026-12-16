@@ -17,7 +17,7 @@ ve stadiu návrhu ([vrstva-b.md](vrstva-b.md)), **C/D/E** (vykreslení) existuj�
 | **D — pohled na číselník** | SVG (web) | Schematický **čelní pohled na ciferník** — jak ukazatele opravdu vypadají (zejm. astronomické hodiny: astroláb s polem den/noc, ekliptika, sluneční/měsíční ručka s fází; kalendárium). Generuje se z indikačních prvků A. Prototyp: `tools/render_dial.py`. | prototyp |
 | **E — čelní pohled na soukolí** | SVG (web) | **Čelní pohled na soukolí** — kola jako roztečné kružnice (⌀ ∝ zubům), záběr = dotyk, soustředná kola sdílejí střed. Planární uspořádání hřídelí (obdoba depthing plánu); ortografický doplněk elevace C. Schématický režim z počtů zubů, věrný režim z pole `poloha`. Prototyp: `tools/render_front.py`. | prototyp |
 
-Vrstva A je **graf se smyčkami**, ne strom — soukolí i spřažení jdoucího a bicího
+Vrstva A je **graf se smyčkami**, ne strom — soukolí i spřažení jicího a bicího
 ústrojí tvoří smyčky.
 
 ## 2. Datový model
@@ -44,7 +44,7 @@ stroj:
 
 Stroj se popisuje na **dvou vnořených úrovních**:
 
-- **Úroveň 1 (blokové schéma)** — uzly jsou `ustroji` (pohon, jdoucí soukolí, krok,
+- **Úroveň 1 (blokové schéma)** — uzly jsou `ustroji` (pohon, jicí soukolí, krok,
   oscilátor, bicí soukolí, ukazovací ústrojí, komplikace), hrany jsou vazby typu
   `tok` a `spousteni`. Stačí samo o sobě (graceful partial spec à la InChI) — když
   detaily kol neznáme, popíšeme jen ústrojí a tok mezi nimi.
@@ -142,7 +142,7 @@ hřídelí dopočtou schématicky z počtů zubů. Od 0.2 (návrh) určuje osy a
 | `pohon` | pohon roztáčí první kolo | pohon → kolo |
 | `zaber` | záběr ozubení | hnací → hnaný (kolo i pastorek) |
 | `tok` | tok síly/pohybu mezi ústrojími (úroveň 1) | ústrojí → ústrojí |
-| `spousteni` | jdoucí soukolí spouští bicí; páka uvolní páku (let-off / aktuace) | prvek/ústrojí → prvek/ústrojí |
+| `spousteni` | jicí soukolí spouští bicí; páka uvolní páku (let-off / aktuace) | prvek/ústrojí → prvek/ústrojí |
 | `blokuje` | člen zamyká/blokuje druhý (zámek bicího stroje, západka) | páka/kolo → soukolí/prvek |
 | `pohani` | soukolí pohání ukazovací prvek | prvek → rucka/indikace |
 | `spojka` **[0.2]** | spojení bez záběru (`druh`: `rohatka`, `treci`, `pevna`) | prvek → prvek |

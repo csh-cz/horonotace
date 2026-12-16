@@ -107,7 +107,7 @@ TR = {
     "svátky (na „předním kole\")": "feast days (on the “front wheel”)",
     "Ukázkový jicí stroj": "Example going movement", "ilustrativní": "illustrative",
     "Věžní hodiny — ukázkový stroj": "Tower clock — example movement",
-    "Jdoucí soukolí": "Going train", "italské hodiny": "Italian hours", "minuty": "minutes",
+    "italské hodiny": "Italian hours", "minuty": "minutes",
     "deska": "plate",
     # --- druhy kroku a členy regulace bití, které příklady zatím nekreslí (termíny jako v listu symbolů) ---
     "krok: Grahamův": "escapement: Graham deadbeat", "krok: Amantův": "escapement: Amant pin-wheel",

@@ -15,7 +15,7 @@ hlavicka:
 stroj:
   ustroji:
     - { id: pohon, typ: pohon, nazev: "Pohon" }
-    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jdoucí soukolí" }
+    - { id: jdouci, typ: soukoli-jdouci, nazev: "Jicí soukolí" }
     - { id: astrolab, typ: komplikace, nazev: "Astrolábová indikace" }
     - { id: faze, typ: komplikace, nazev: "Fáze Měsíce" }
 
