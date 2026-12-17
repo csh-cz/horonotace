@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Technický prototyp Horonotace pro macOS** – [výsledky fáze 0](docs/prototyp-faze-0.md).
+  Okno SwiftUI s živým náhledem používá původní kreslicí programy v přibaleném Pythonu.
+  Ověřili jsme místní podpis, shodu všech 103 SVG a uložení 11 neupravených příkladů
+  bez změny jediného bajtu. Zpráva obsahuje měření a postup pro budoucí notarizaci.
 - **Notace 0.3 (návrh)** — jen přidávací rozšíření, soubory 0.1 a 0.2 platí beze změny.
   Planetová soukolí (`hridel.unasec`, `pohyb`, `smysl`), šroub bez konce (`sroub-bez-konce`
   s polem `chody`), ozubení `snekove`, `kuzelove` a `vnitrni`, nové typy `rameno`, `segment`
@@ -37,8 +41,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Návrh aplikace pro macOS** — [docs/navrh-macos-aplikace.md](docs/navrh-macos-aplikace.md):
   nativní aplikace (SwiftUI s přibaleným Pythonem nad stávajícími `tools/`) s formulářovým
   editorem modelu, živým náhledem vrstev C–E a lokální AI pro první návrh modelu. Uživatelé
-  a postupy, architektura, rozsah první verze, fáze, rizika a otevřené otázky; zatím jen
-  návrh k diskusi, nic se neimplementuje. Kapitola o AI obsahuje zkoušku tří otevřených
+  a postupy, architektura, rozsah první verze, fáze, rizika a otevřené otázky; návrh
+  k diskusi doplňují výsledky fáze 0. Kapitola o AI obsahuje zkoušku tří otevřených
   modelů (Qwen 3.5 9B, Qwen 3.8 27B, Qwen4 35B-A3B) na sedmi příkladech: převod slovního
   popisu na model, nutnost přísnějšího generovacího schématu a dělení dlouhých popisů.
 - **Článek: kinematické schéma podle ISO 3952 podrobněji** — co norma obsahuje a jak se

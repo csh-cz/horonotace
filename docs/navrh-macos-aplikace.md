@@ -1,6 +1,7 @@
 # Návrh: aplikace Horonotace pro macOS
 
-**Stav:** návrh k diskusi, 14. 12. 2026. Nic z toho zatím není naprogramováno.
+**Stav:** návrh k diskusi z 14. 12. 2026. Dne 17. 12. 2026 jsme dokončili
+[technický prototyp fáze 0](prototyp-faze-0.md). Formulář patří do fáze 1.
 
 Nativní aplikace pro Mac, ve které se popis hodinového stroje zadává formulářem a schémata
 se kreslí hned vedle. Pracuje bez připojení k internetu, ukládá stejné soubory YAML, jaké
@@ -57,7 +58,7 @@ verzi neřeší. Uložený soubor YAML je k tomu dostatečný.
 
 ## 3. Architektura
 
-### Z čeho se vychází
+### Výchozí stav k 14. 12. 2026
 
 - Jádro notace je dnes v Pythonu: `tools/` má zhruba 5 250 řádků, z toho kreslení
   (`render_svg.py`, `render_front.py`, `render_dial.py`, `symboly.py`, `styly.py`) asi
@@ -81,9 +82,9 @@ Druhá implementace by se při každé změně notace rozešla s první.
 
 ### Doporučení
 
-**Varianta A**, s variantou B jako záložní. O volbě mezi nimi rozhodne krátký technický
-prototyp (fáze 0), protože jediná vážná nejistota varianty A je podepsání a notarizace
-aplikace s přibaleným Pythonem. Přepis do Swiftu (D) má smysl až po ustálení notace,
+**Varianta A**, s variantou B jako záložní. [Prototyp](prototyp-faze-0.md) ověřil
+přibalení Pythonu a místní podpis. Distribuční podpis a notarizace závisejí na vývojářském
+účtu Apple. Přepis do Swiftu (D) má smysl až po ustálení notace,
 nejdřív s verzí 1.0. Tauri (C) nesplňuje zadání nativní aplikace.
 
 ### Stavba aplikace
@@ -123,7 +124,7 @@ když přijde novější změna. Zrychlení čelního pohledu by pomohlo i webov
 - **Komentáře a úprava souboru se musí zachovat.** Příklady nesou v komentářích zdroje
   a výhrady (Čechovy hodiny mají 199 řádků, z toho desítky komentářů). Běžné načtení
   a zápis YAML komentáře zahodí. Aplikace proto potřebuje knihovnu, která je zachovává,
-  a zkoušku: otevřít a bez změny uložit všech osm příkladů musí dát bajtově stejné soubory.
+  a zkoušku: otevřít a bez změny uložit všechny příklady musí dát bajtově stejné soubory.
 - Export: SVG (přímo z kreslení), PDF a PNG, vše ve zvoleném stylu a jazyce.
 
 ### Distribuce
@@ -172,7 +173,7 @@ a změna v něm se promítne do formuláře.
   (`zuby_nejistota`) a zdroj údaje. Zásada notace, že se zapisuje jen doložené, má být
   ve formuláři pohodlnější než její porušení.
 - **Šablony.** Nový dokument se zakládá z prázdné kostry podle druhu hodin nebo z některého
-  z osmi příkladů.
+  z přibalených příkladů.
 
 ### Co přijde až po první verzi
 
@@ -293,7 +294,7 @@ nebo sken z literatury bude těžší. Tabulky ze skenů a fotografie zkoušeny 
 - lineární zápis pod náhledem;
 - záložku se zdrojovým textem YAML;
 - export SVG a PDF;
-- osm příkladů jako šablony;
+- příklady z `examples/` jako šablony;
 - rozhraní česky a anglicky.
 
 **Neobsahuje:** AI, grafový editor, výpočty převodů, propojení náhledu s formulářem,
@@ -301,7 +302,7 @@ odesílání do společné sbírky, verzi pro iPad, Windows a Linux.
 
 **Kdy je první verze hotová:**
 
-1. Všech osm příkladů jde otevřít a bez změny uložit bajtově stejně.
+1. Všechny příklady z `examples/` jde otevřít a bez změny uložit bajtově stejně.
 2. Vykreslení každého příkladu v aplikaci se bajtově shoduje se souborem v `render/`.
 3. Model `ukazka-jednoduchy` jde zadat od prázdného dokumentu jen formulářem, bez psaní
    YAML, a výsledek projde `check.py`.
@@ -313,7 +314,7 @@ Odhady jsou hrubé a počítají s jedním vývojářem, který má k ruce AI as
 
 | Fáze | Obsah | Výsledek | Odhad |
 |---|---|---|---|
-| **0 – technický prototyp** | okno s náhledem jednoho příkladu; přibalený Python; podpis a notarizace; zkouška zachování komentářů | rozhodnutí mezi variantou A a B, změřený start a velikost | dny |
+| **0 – technický prototyp** | okno s náhledem příkladů, přibalený Python, místní podpis a zkouška zachování komentářů | [varianta A, měření a podmínky notarizace](prototyp-faze-0.md) | dny |
 | **1 – první verze** | rozsah z kapitoly 6; modul `tools/api.py` | aplikace ke stažení | 4–6 týdnů |
 | **2 – pohodlí** | výpočty převodů a doby chodu v `tools/`; propojení náhledu s formulářem; zrychlení čelního pohledu | rychlejší práce u stroje | 2–3 týdny |
 | **3 – AI** | návrh ze slovního popisu, potom z tabulky, nakonec z fotografie | první verze modelu z podkladů | 3–4 týdny |
@@ -326,10 +327,10 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 
 | Riziko | Dopad | Opatření |
 |---|---|---|
-| Podpis a notarizace aplikace s přibaleným Pythonem se zadrhnou | zdržení první verze | fáze 0 to ověří jako první; záložní varianta B |
-| Knihovna `jsonschema` vyžaduje zkompilovanou součást (`rpds-py`) | složitější přibalení a podpis | ve fázi 0 vyzkoušet; případně jiná knihovna pro kontrolu schématu, která je čistě v Pythonu |
+| Podpis a notarizace aplikace s přibaleným Pythonem se zadrhnou | zdržení první verze | místní podpis ověřen, distribuční podpis a notarizaci vyzkoušet po volbě držitele účtu |
+| Knihovna `jsonschema` vyžaduje zkompilovanou součást (`rpds-py`) | složitější přibalení a podpis | přibalení a místní podpis ověřeny ve fázi 0 |
 | Notace se změní (0.2 a dál) | formulář přestane odpovídat | pole odvozená ze schématu; `tools/` se přibalují, nepřepisují; aplikace ukazuje verzi notace |
-| Uložení poškodí ručně psaný soubor (komentáře, úprava) | ztráta zdrojů a výhrad zapsaných v komentářích | knihovna zachovávající komentáře; zkouška na všech příkladech jako podmínka vydání |
+| Uložení poškodí ručně psaný soubor (komentáře, úprava) | ztráta zdrojů a výhrad zapsaných v komentářích | uchovat původní text, kontrolovat výsledek úprav a před vydáním ověřit všechny příklady |
 | Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | kreslit jen zobrazený pohled, s prodlevou a rušením starých výpočtů; zrychlit `render_front.py` |
 | Web a aplikace se rozejdou | dva editory kreslí různě | společný modul `tools/api.py`; `check.py` zůstává měřítkem |
 | AI doplní „typické“ řešení, které v podkladech není | nedoložené údaje v modelu | pravidla z kapitoly 5; počty zubů z fotografií vždy s nejistotou; potvrzení po částech |
@@ -391,11 +392,18 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - nutnost přísnějšího schématu pro generování;
 - zacyklení u dlouhých popisů a rychlost na Macu s 36 GB.
 
-**Neověřeno, k vyzkoušení ve fázi 0 nebo 3:**
+**Ověřeno v [prototypu fáze 0](prototyp-faze-0.md) dne 17. 12. 2026**
 
-- podpis a notarizace aplikace s přibaleným Pythonem a její výsledná velikost;
-- čím nahradit `jsonschema`, pokud se její zkompilovaná součást nepodaří přibalit;
-- která knihovna zachová komentáře v YAML tak, aby se příklady ukládaly beze změny;
+- Varianta A v `app/macos/` funguje s přibaleným Pythonem včetně `jsonschema` a `rpds-py`.
+  Podpis ad hoc prošel místní kontrolou. Aplikace na disku zabírá 46,0 MiB.
+- První náhled se načetl za 417 ms (medián). Jádro vykreslilo všech 103 SVG shodně s repozitářem.
+- Při úplném přepisu přes `ruamel.yaml` se ztratilo pět řádků komentářů. Uchování původního
+  textu umožnilo uložit všech 11 příkladů bez úprav bajtově shodně.
+
+**Zbývá ověřit**
+
+- podpis Developer ID, notarizaci a první spuštění stažené aplikace na jiném Macu;
+- bezpečné ukládání všech druhů změn z formuláře ve fázi 1;
 - start a rychlost varianty B (Pyodide z přibalených souborů);
 - podpora češtiny a obrázků v modelu, který je součástí macOS;
 - kvalita rozpoznání tabulek zubů ze skenů a rukopisů;

@@ -1,0 +1,106 @@
+"""Run with the bundled interpreter. All writes go to a temporary directory."""
+import io
+import sys
+import tempfile
+import unittest
+from collections import Counter
+from pathlib import Path
+
+import yaml
+from ruamel.yaml import YAML
+
+APP = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(APP / "core"))
+from yaml_edit import Document
+
+EXAMPLES = APP.parents[1] / "examples"
+ORIGINALS = {"cech-1525", "italske-vezni", "orloj-astrolab", "praga-orloj-taborsky",
+             "praga-orloj", "ukazka-jednoduchy", "vezni-jici-bici", "vezni-pocitadlo"}
+PARTS = ["stroj", "prvky"]
+
+
+def comments(text):
+    return Counter(s.strip() for s in text.splitlines() if s.lstrip().startswith("#"))
+
+
+class SourceTests(unittest.TestCase):
+    def test_examples(self):
+        files = sorted(EXAMPLES.glob("*.yaml"))
+        self.assertTrue(ORIGINALS <= {f.stem for f in files})
+        identical = lost = edits = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            for src in files:
+                with self.subTest(file=src.name):
+                    raw = src.read_bytes()
+                    doc = Document.from_bytes(raw)
+                    target = Path(tmp) / src.name
+                    target.write_bytes(doc.to_bytes())
+                    self.assertEqual(raw, target.read_bytes())
+
+                    # Control experiment. Do not treat lossy output as a save path.
+                    rt = YAML(typ="rt")
+                    rt.preserve_quotes = True
+                    rt.width = 4096
+                    rt.indent(mapping=2, sequence=4, offset=2)
+                    buf = io.StringIO()
+                    rt.dump(rt.load(doc.source), buf)
+                    out = buf.getvalue()
+                    identical += out.encode() == raw
+                    missing = comments(doc.source) - comments(out)
+                    lost += missing.total()
+                    if missing:
+                        print(src.name, "lost:", list(missing.elements()))
+
+                    expected = yaml.safe_load(raw)
+                    for i, part in enumerate(expected["stroj"].get("prvky", [])):
+                        if type(part.get("zuby")) is int:
+                            part["zuby"] *= 10
+                            doc = doc.set_value(PARTS + [i, "zuby"], part["zuby"])
+                            edits += 1
+                    self.assertEqual(yaml.safe_load(doc.source), expected)
+                    self.assertEqual(comments(raw.decode()), comments(doc.source))
+        print(f"ruamel dump: {identical}/{len(files)} identical, {lost} full-line comments lost")
+        print(f"Source saves: {len(files)}/{len(files)} identical, tooth counts edited: {edits}")
+        self.assertGreater(edits, 0)
+
+    def test_only_requested_bytes_change(self):
+        raw = ('\ufeffstroj:\r\n  prvky:\r\n    - { id: k, zuby: 9, pozn: měřeno  dvakrát }   # 9\r\n').encode()
+        doc = Document.from_bytes(raw)
+        changed = doc.set_value(PARTS + [0, "zuby"], 10)
+        self.assertEqual(changed.to_bytes(), raw.replace(b"zuby: 9", b"zuby: 10"))
+        self.assertEqual(doc.to_bytes(), raw)
+
+    def test_append_and_add(self):
+        for eol in ("", "\n", "\r\n"):
+            source = "x:\n  - { id: k, typ: kolo } # source" + eol
+            doc = Document.from_bytes(source.encode())
+            doc = doc.set_value(["x", 0, "zuby"], 60)
+            doc = doc.append_item(["x"], {"id": "p", "pozn": 'a: "b" # c'})
+            self.assertTrue(doc.source.startswith(source.replace("kolo }", "kolo, zuby: 60 }")))
+            self.assertEqual(yaml.safe_load(doc.source)["x"][1]["pozn"], 'a: "b" # c')
+            self.assertEqual(doc.source.endswith("\n"), bool(eol))
+
+    def test_append_after_block_mapping(self):
+        raw = b"x:\n  - id: a\n    typ: kolo # note\n# next\ny: 1\n"
+        doc = Document.from_bytes(raw).append_item(["x"], {"id": "b"})
+        self.assertEqual(doc.to_bytes(), raw.replace(b"# next", b'  - { id: "b" }\n# next'))
+
+    def test_unsafe_append_is_rejected(self):
+        for source in ("x: [{ id: a }]\n", "x:\n  - id: a\n    pozn: |\n      source\n",
+                       "x:\n  - id: a\n    pozn: >\n      source\n"):
+            with self.subTest(source=source):
+                doc = Document.from_bytes(source.encode())
+                with self.assertRaises(ValueError):
+                    doc.append_item(["x"], {"id": "b"})
+                self.assertEqual(doc.source, source)
+
+    def test_unsafe_replacements_are_rejected(self):
+        for source in ("x: first\n  second\n", "x: >\n  note\n", "x: [a, b]", "a: &z 10\nx: *z\n"):
+            with self.subTest(source=source):
+                doc = Document.from_bytes(source.encode())
+                with self.assertRaises(ValueError):
+                    doc.set_value(["x"], 9)
+
+
+if __name__ == "__main__":
+    unittest.main()
