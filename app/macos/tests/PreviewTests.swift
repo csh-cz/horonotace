@@ -76,6 +76,14 @@ enum PreviewTests {
             throw PreviewError("Ambiguous YAML merge was reported as valid")
         }
         print("OK: duplicate keys in a YAML merge are visible in the editor")
+        for fields in ["<<: {zuby: !!int invalid}, zuby: 96", "<<: [{zuby: 96}, {zuby: !!int invalid}]"] {
+            let invalid = text.replacingOccurrences(of: "zuby: 96", with: fields)
+            await preview.update(Request(text: invalid), using: core)
+            guard preview.problem != nil, preview.validation.isEmpty, preview.terse.isEmpty else {
+                throw PreviewError("Invalid inherited value passed validation")
+            }
+        }
+        print("OK: invalid inherited values are visible before recovery")
         await preview.update(Request(text: text), using: core)
         guard preview.problem == nil, preview.validation.contains("jsonschema"), !preview.terse.isEmpty else {
             throw PreviewError("Valid preview failed: \(preview.problem ?? preview.validation)")

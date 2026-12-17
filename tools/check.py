@@ -28,9 +28,11 @@ import sys
 import tempfile
 
 import jsonschema
-from yaml_merge import load_model
+import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import periody
+from yaml_merge import load_model
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = (("render_svg", ""), ("render_dial", "-cifernik"), ("render_front", "-front"),
@@ -58,7 +60,12 @@ def main():
     examples = sorted(glob.glob("examples/*.yaml"))
     bad = 0
     for f in examples:
-        errs = list(validator.iter_errors(load_model(open(f))))
+        try:
+            with open(f, encoding="utf-8") as stream:
+                model = load_model(stream)
+        except (yaml.YAMLError, ValueError) as error:
+            sys.exit(f"YAML {f}: {error}")
+        errs = list(validator.iter_errors(model))
         bad += len(errs)
         if errs:
             print("SCHEMA", f, [e.message[:100] for e in errs[:4]])

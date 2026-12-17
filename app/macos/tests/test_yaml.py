@@ -1,5 +1,7 @@
 """Run with the bundled interpreter. All writes go to a temporary directory."""
 import io
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,6 +37,22 @@ class SourceTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "Duplicate"):
                         parse(text)
 
+    def test_shadowed_values_must_be_readable(self):
+        for value in ("!!int invalid", '!!timestamp "2026-02-31"', r'"\uD800"',
+                      "{<<: 14}", "[{zuby: !!int invalid}]", "{id: a, id: b}"):
+            for fields in (f"<<: {{zuby: {value}}}, zuby: 96",
+                           f"<<: [{{zuby: 96}}, {{zuby: {value}}}]"):
+                source = f"x: {{{fields}}}"
+                with self.subTest(source=source):
+                    for parse in (load_model, lambda s: Document.from_bytes(s.encode())):
+                        with self.assertRaises(ValueError):
+                            parse(source)
+        # A readable but schema-invalid inherited count may be overridden.
+        for fields in ("<<: {zuby: 0}, zuby: 96", "<<: [{zuby: 96}, {zuby: 0}]"):
+            source = f"x: {{{fields}}}"
+            self.assertEqual(load_model(source)["x"], {"zuby": 96})
+            self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
+
     def test_merge_priority(self):
         for first, second in ((96, 97), (97, 96)):
             sources = f"[{{zuby: {first}, id: k}}, {{zuby: {second}, typ: kolo}}]"
@@ -53,12 +71,14 @@ class SourceTests(unittest.TestCase):
 base: &base {zuby: 95, a: 0}
 wheel: &wheel {<<: *base, zuby: 96, a: 1}
 other: &other {zuby: 97, a: 2}
-x: {<<: [*wheel, *other]}
+x: {<<: &sources [*wheel, *other]}
 y: {<<: [*other, *wheel]}
+z: {<<: *sources}
 """
         model = load_model(source)
         self.assertEqual(model["x"], {"zuby": 96, "a": 1})
         self.assertEqual(model["y"], {"zuby": 97, "a": 2})
+        self.assertEqual(model["z"], model["x"])
         self.assertEqual(model["base"], {"zuby": 95, "a": 0})
         self.assertEqual(model, YAML(typ="rt").load(source))
 
@@ -87,6 +107,57 @@ y: {<<: [*other, *wheel]}
                 with self.subTest(first=first):
                     merged = render(f"<<: [{{zuby: {first}}}, {{zuby: {second}}}]")
                     self.assertEqual(merged, render(f"zuby: {first}"))
+
+    def test_invalid_merge_in_tools(self):
+        # Exercise the real check.py without editing the repository's examples.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for folder in ("tools", "schema"):
+                shutil.copytree(EXAMPLES.parent / folder, root / folder,
+                                ignore=shutil.ignore_patterns("__pycache__"))
+            (root / "examples").mkdir()
+            src = root / "examples/vezni-pocitadlo.yaml"
+            tower = (EXAMPLES / src.name).read_text()
+
+            def run(tool, *args):
+                return subprocess.run([sys.executable, "-IB", root / "tools" / tool, *args],
+                                      cwd=root, capture_output=True, text=True, timeout=15)
+
+            for fields, reason in (("<<: {zuby: 96, zuby: 0}", "Duplicate"),
+                                   ("<<: [{zuby: 96, zuby: 0}]", "Duplicate"),
+                                   ("<<: {zuby: !!int invalid}, zuby: 96", "invalid"),
+                                   ("<<: &self {<<: *self}", "Cyclic"),
+                                   ("<<: [{zuby: 96}, {zuby: 0}]", None)):
+                src.write_text(tower.replace("zuby: 96", fields, 1))
+                for tool, args in (("check.py", ["--keep=out"]), ("terse.py", [src]),
+                                   ("render_svg.py", [src, root / "tower.svg"])):
+                    with self.subTest(fields=fields, tool=tool):
+                        result = run(tool, *args)
+                        if reason:
+                            self.assertNotEqual(result.returncode, 0)
+                            self.assertIn(reason, result.stderr + result.stdout)
+                            if tool == "check.py":
+                                self.assertIn(f"YAML examples/{src.name}:", result.stderr)
+                                self.assertIn("on line ", result.stderr)
+                                self.assertNotIn("Traceback", result.stderr)
+                        else:
+                            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_standalone_imports(self):
+        example = EXAMPLES / "ukazka-planetova.yaml"
+        for tool in ("terse.py", "periody.py"):
+            args = [EXAMPLES.parent / "tools" / tool, example]
+            expected = subprocess.check_output([sys.executable, "-B", *args], timeout=15)
+            for flags, env in (("-IB", {}), ("-PB", {}), ("-B", {"PYTHONSAFEPATH": "1"})):
+                with self.subTest(tool=tool, flags=flags):
+                    out = subprocess.check_output([sys.executable, flags, *args],
+                                                  env={**os.environ, **env}, timeout=15)
+                    self.assertEqual(out, expected)
+        # The layer B parser must still work without site-packages.
+        for option in ("--canon", "--parse"):
+            out = subprocess.check_output([sys.executable, "-IBS", EXAMPLES.parent / "tools/terse.py",
+                                           option, "96/12 - 90/12-Kk30"], timeout=15)
+            self.assertTrue(out)
 
     def test_merge_overrides_and_aliases(self):
         for source in ("x: {<<: {zuby: 96}, zuby: 97}",

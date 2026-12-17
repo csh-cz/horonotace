@@ -26,6 +26,8 @@ from fractions import Fraction as F
 if __package__:
     from .yaml_merge import load_model
 else:
+    if __name__ == "__main__":
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     from yaml_merge import load_model
 
 UNIT = {"s": F(1, 86400), "min": F(1, 1440), "h": F(1, 24), "d": F(1)}      # days

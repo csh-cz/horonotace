@@ -113,6 +113,10 @@ class BundleTests(unittest.TestCase):
                 (tower.replace("zuby: 96", "<<: {zuby: 96, zuby: 97}", 1), "Duplicate key"),
                 (tower.replace("zuby: 96", "<<: [{zuby: 96, zuby: 97}]", 1), "Duplicate key"),
                 (tower.replace("zuby: 96", "<<: &self {<<: *self}", 1), "Cyclic"),
+                (tower.replace("zuby: 96", "<<: {zuby: !!int invalid}, zuby: 96", 1), "invalid"),
+                (tower.replace("zuby: 96", "<<: [{zuby: 96}, {zuby: !!int invalid}]", 1), "invalid"),
+                (tower.replace("zuby: 96", r'<<: {zuby: "\uD800"}, zuby: 96', 1), "Invalid Unicode"),
+                (tower.replace("zuby: 96", "<<: [{zuby: 96}, {zuby: {<<: 14}}]", 1), "merge mapping"),
                 (tower.replace('nazev: "', r'nazev: "\uD800', 1), "Invalid Unicode"),
             ):
                 self.assertNotEqual(tower, text)
