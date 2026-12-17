@@ -24,10 +24,15 @@ def comments(text):
 
 
 class SourceTests(unittest.TestCase):
+    def test_invalid_source(self):
+        for text in ('x: {zuby: 96, zuby: 97}', 'x: {<<: {a: 1}, <<: {b: 2}}', r'x: "Test\uD800"'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                Document.from_bytes(text.encode())
+
     def test_examples(self):
         files = sorted(EXAMPLES.glob("*.yaml"))
         self.assertTrue(ORIGINALS <= {f.stem for f in files})
-        identical = lost = edits = 0
+        identical = lost = edits = saved = 0
         with tempfile.TemporaryDirectory() as tmp:
             for src in files:
                 with self.subTest(file=src.name):
@@ -36,6 +41,7 @@ class SourceTests(unittest.TestCase):
                     target = Path(tmp) / src.name
                     target.write_bytes(doc.to_bytes())
                     self.assertEqual(raw, target.read_bytes())
+                    saved += 1
 
                     # Control experiment. Do not treat lossy output as a save path.
                     rt = YAML(typ="rt")
@@ -60,7 +66,7 @@ class SourceTests(unittest.TestCase):
                     self.assertEqual(yaml.safe_load(doc.source), expected)
                     self.assertEqual(comments(raw.decode()), comments(doc.source))
         print(f"ruamel dump: {identical}/{len(files)} identical, {lost} full-line comments lost")
-        print(f"Source saves: {len(files)}/{len(files)} identical, tooth counts edited: {edits}")
+        print(f"Source saves: {saved}/{len(files)} identical, tooth counts edited: {edits}")
         self.assertGreater(edits, 0)
 
     def test_only_requested_bytes_change(self):

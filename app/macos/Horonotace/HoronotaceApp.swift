@@ -46,10 +46,6 @@ struct ContentView: View {
     @State private var core = PythonCore()
     @State private var name = "vezni-pocitadlo"
     @State private var request = Request(text: (try? Examples.text("vezni-pocitadlo")) ?? "")
-    @State private var status = ""
-    @State private var problem: String?
-    @State private var terse = ""
-    @State private var validation = ""
     @State private var first = true
 
     var body: some View {
@@ -86,15 +82,15 @@ struct ContentView: View {
             }
             Divider()
             VStack(alignment: .leading, spacing: 4) {
-                if let problem {
+                if let problem = preview.problem {
                     Text(problem).foregroundStyle(.red).lineLimit(4)
-                } else if !terse.isEmpty {
-                    Text(terse).font(.caption.monospaced()).lineLimit(2)
+                } else if !preview.terse.isEmpty {
+                    Text(preview.terse).font(.caption.monospaced()).lineLimit(2)
                 }
                 HStack {
-                    Text(validation).lineLimit(2)
+                    Text(preview.validation).lineLimit(2)
                     Spacer()
-                    Text(status)
+                    Text(preview.status)
                     Text("· Notace \(Examples.revision)").foregroundStyle(.secondary)
                 }
             }.font(.caption).padding(10).textSelection(.enabled)
@@ -103,43 +99,17 @@ struct ContentView: View {
             do {
                 request.text = try Examples.text(selected)
                 request.layer = selected == "ukazka-prehled" ? "overview" : "C"
-            } catch { problem = error.localizedDescription }
+            } catch { preview.problem = error.localizedDescription }
         }
         .task(id: request) {
             if let index = CommandLine.arguments.firstIndex(of: "--benchmark") {
                 await Benchmark.run(core, preview, arguments: Array(CommandLine.arguments.dropFirst(index + 1)))
             } else {
-                await update(request)
+                if !first { try? await Task.sleep(for: .milliseconds(220)) }
+                guard !Task.isCancelled else { return }
+                first = false
+                await preview.update(request, using: core)
             }
-        }
-    }
-
-    private func update(_ input: Request) async {
-        do {
-            if !first { try await Task.sleep(for: .milliseconds(220)) }
-            first = false
-            status = "Vykresluji…"
-            validation = ""
-            terse = ""
-            let time = try await preview.render(input, using: core)
-            problem = nil
-            status = String(format: "Kreslení %.1f ms", time)
-        } catch {
-            guard !Task.isCancelled else { return }
-            status = "Náhled není aktuální"
-            problem = error.localizedDescription
-            return
-        }
-        do {
-            let schema = try await core.send(Request(op: "validate", text: input.text))
-            try Task.checkCancellation()
-            validation = schema.errors?.first ?? "Schéma v pořádku · \(schema.validator ?? "")"
-            let linear = try await core.send(Request(op: "terse", text: input.text))
-            try Task.checkCancellation()
-            terse = linear.terse ?? ""
-        } catch {
-            guard !Task.isCancelled else { return }
-            problem = error.localizedDescription
         }
     }
 }

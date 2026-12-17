@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 struct PreviewError: LocalizedError {
@@ -24,19 +25,29 @@ struct Response: Decodable {
     let terse: String?
 }
 
-// One outstanding line at a time. Blocking pipe I/O stays off the main actor.
+// One line in flight. Never suspend the actor in the middle of an exchange.
 actor PythonCore {
     static let resources = Bundle.main.resourceURL!
     static let root = resources.appendingPathComponent("horonotace")
     private var process: Process?
     private var input: FileHandle?
     private var output: FileHandle?
+    private let resourcesURL: URL
+    private let timeout: TimeInterval
+
+    init(resources: URL = PythonCore.resources, timeout: TimeInterval = 10) {
+        resourcesURL = resources
+        self.timeout = timeout
+    }
+
+    private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
     func start() throws {
         if process?.isRunning == true { return }
         let child = Process()
-        child.executableURL = Self.resources.appendingPathComponent("python/bin/python3.12")
-        child.arguments = ["-I", "-B", "-u", Self.root.appendingPathComponent("core/horonotace_core.py").path]
+        child.executableURL = resourcesURL.appendingPathComponent("python/bin/python3.12")
+        let script = resourcesURL.appendingPathComponent("horonotace/core/horonotace_core.py")
+        child.arguments = ["-I", "-B", "-u", script.path]
         let stdin = Pipe(), stdout = Pipe()
         child.standardInput = stdin
         child.standardOutput = stdout
@@ -44,23 +55,59 @@ actor PythonCore {
         process = child
         input = stdin.fileHandleForWriting
         output = stdout.fileHandleForReading
-        // A terminated helper must yield a write error, not terminate the app.
-        _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         struct Hello: Decodable { let ready: Bool }
         do {
-            guard try read(Hello.self).ready else { throw PreviewError("Jádro není připravené.") }
+            let fd = stdin.fileHandleForWriting.fileDescriptor
+            // A large document must not block a write if the child stops reading.
+            guard fcntl(fd, F_SETNOSIGPIPE, 1) == 0,
+                  fcntl(fd, F_SETFL, O_NONBLOCK) == 0 else { throw disconnected }
+            guard try read(Hello.self, until: now + timeout).ready else {
+                throw PreviewError("Jádro není připravené.")
+            }
         } catch {
             stop()
             throw error
         }
     }
 
-    private func read<T: Decodable>(_ type: T.Type) throws -> T {
+    private let disconnected = PreviewError("Spojení s Pythonem bylo přerušeno.")
+
+    private func wait(_ fd: Int32, for event: Int32, until deadline: TimeInterval) throws {
+        var descriptor = pollfd(fd: fd, events: Int16(event), revents: 0)
+        while true {
+            try Task.checkCancellation()
+            guard now < deadline else { throw PreviewError("Python neodpověděl včas.") }
+            // Recheck cancellation even when the child produces no data.
+            let result = poll(&descriptor, 1, 50)
+            if result > 0 {
+                guard descriptor.revents & descriptor.events != 0 else { throw disconnected }
+                return
+            }
+            if result < 0 && errno != EINTR { throw disconnected }
+        }
+    }
+
+    private func write(_ data: Data, until deadline: TimeInterval) throws {
+        guard let fd = input?.fileDescriptor else { throw disconnected }
+        try data.withUnsafeBytes { bytes in
+            var offset = 0
+            while offset < bytes.count {
+                try wait(fd, for: POLLOUT, until: deadline)
+                let count = Darwin.write(fd, bytes.baseAddress! + offset, bytes.count - offset)
+                if count < 0 && (errno == EAGAIN || errno == EINTR) { continue }
+                guard count > 0 else { throw disconnected }
+                offset += count
+            }
+        }
+    }
+
+    private func read<T: Decodable>(_ type: T.Type, until deadline: TimeInterval) throws -> T {
+        guard let output else { throw disconnected }
         var line = Data()
         while line.last != 10 {
-            guard let chunk = output?.availableData, !chunk.isEmpty else {
-                throw PreviewError("Spojení s Pythonem bylo přerušeno.")
-            }
+            try wait(output.fileDescriptor, for: POLLIN, until: deadline)
+            let chunk = output.availableData
+            guard !chunk.isEmpty else { throw disconnected }
             line.append(chunk)
         }
         return try JSONDecoder().decode(type, from: line)
@@ -73,8 +120,9 @@ actor PythonCore {
         do {
             var line = try JSONEncoder().encode(request)
             line.append(10)
-            try input?.write(contentsOf: line)
-            response = try read(Response.self)
+            let deadline = now + timeout
+            try write(line, until: deadline)
+            response = try read(Response.self, until: deadline)
         } catch {
             stop()
             throw error
@@ -85,7 +133,8 @@ actor PythonCore {
     }
 
     private func stop() {
-        if process?.isRunning == true { process?.terminate() }
+        // Discard both pipes too, so no late reply can satisfy the next request.
+        if let process, process.isRunning { kill(process.processIdentifier, SIGKILL) }
         process = nil
         input = nil
         output = nil

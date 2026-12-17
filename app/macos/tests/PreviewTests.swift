@@ -1,0 +1,79 @@
+import AppKit
+
+// Compile with the same Swift sources as the app. No test hooks in the bundle.
+@main @MainActor
+enum PreviewTests {
+    static func main() {
+        let application = NSApplication.shared
+        Task {
+            do {
+                let resources = URL(fileURLWithPath: CommandLine.arguments[1])
+                let fixtures = URL(fileURLWithPath: CommandLine.arguments[2])
+                for mode in ["start", "read", "write", "cancel"] {
+                    try await testRecovery(fixtures.appendingPathComponent(mode), mode: mode)
+                }
+                try await testPreview(resources)
+                exit(0)
+            } catch {
+                FileHandle.standardError.write(Data("Preview tests failed: \(error)\n".utf8))
+                exit(1)
+            }
+        }
+        application.run()
+    }
+
+    static func testRecovery(_ resources: URL, mode: String) async throws {
+        let cancel = mode == "cancel"
+        let core = PythonCore(resources: resources, timeout: cancel ? 10 : 1)
+        let text = mode == "write" ? String(repeating: "a", count: 2_000_000) : ""
+        let task = Task { try await core.send(Request(text: text)) }
+        var cancelledAt: TimeInterval?
+        if cancel {
+            // Cancel during the read, not before the actor receives the request.
+            let marker = resources.appendingPathComponent("started")
+            for _ in 0..<100 where !FileManager.default.fileExists(atPath: marker.path) {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            guard FileManager.default.fileExists(atPath: marker.path) else {
+                throw PreviewError("The test helper never received the request")
+            }
+            cancelledAt = ProcessInfo.processInfo.systemUptime
+            task.cancel()
+        }
+        do {
+            _ = try await task.value
+            throw PreviewError("Unexpected response from stalled helper")
+        } catch is CancellationError where cancel {
+        } catch let error as PreviewError where !cancel && error.message.contains("včas") {
+        }
+        let reply = try await core.send(Request(op: "info"))
+        guard reply.ok else { throw PreviewError("Failed to restart after \(mode)") }
+        if let cancelledAt, ProcessInfo.processInfo.systemUptime - cancelledAt > 3 {
+            throw PreviewError("Cancellation waited for the response deadline")
+        }
+        print("OK: recovery after \(mode)")
+    }
+
+    static func testPreview(_ resources: URL) async throws {
+        let preview = Preview()
+        let core = PythonCore(resources: resources)
+        let file = resources.appendingPathComponent("horonotace/examples/vezni-pocitadlo.yaml")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let broken = text.replacingOccurrences(of: "nazev: \"", with: "nazev: \"Test\\x01")
+        do {
+            _ = try await preview.render(Request(text: broken), using: core, measuring: true)
+            throw PreviewError("Benchmark accepted a broken image")
+        } catch let error as PreviewError where error.message.contains("WebKit") && error.message.contains("SVG") {
+            print("OK: WebKit rejected undecodable SVG")
+        }
+        await preview.update(Request(text: ""), using: core)
+        guard preview.problem != nil, preview.validation.contains("(root)") else {
+            throw PreviewError("Missing validation after a failed render")
+        }
+        await preview.update(Request(text: text), using: core)
+        guard preview.problem == nil, preview.validation.contains("jsonschema"), !preview.terse.isEmpty else {
+            throw PreviewError("Valid preview failed: \(preview.problem ?? preview.validation)")
+        }
+        print("OK: schema diagnostics and recovery in WebKit")
+    }
+}

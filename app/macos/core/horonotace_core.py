@@ -35,12 +35,13 @@ def find_root():
 
 ROOT = find_root()
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, HERE)
 
 # The protocol owns the real stdout; anything the tools print goes to stderr.
 PROTO = sys.stdout
 sys.stdout = sys.stderr
 
-import yaml  # noqa: E402
+from model_yaml import load_model  # noqa: E402
 import i18n  # noqa: E402
 import styly  # noqa: E402
 import render_svg  # noqa: E402
@@ -73,11 +74,11 @@ def render(text, layer, lang="cs", styl="web"):
     if layer == "overview":
         render_prehled.LANG = lang
         styly.use(styl, "C")
-        return styly.finish(render_prehled.render(yaml.safe_load(text)))
+        return styly.finish(render_prehled.render(load_model(text)))
     styly.use(styl, layer)
     if layer == "S":
         return styly.finish(symboly.sheet())
-    doc = yaml.safe_load(text)
+    doc = load_model(text)
     if layer == "C":
         return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc)), lang))
     if layer == "E":
@@ -94,11 +95,11 @@ def handle(req):
         return {"svg": render(text, req.get("layer", "C"), req.get("lang", "cs"), req.get("styl", "web"))}
     if op == "validate":
         v = validator()
-        errs = sorted(v.iter_errors(yaml.safe_load(text)), key=lambda e: list(e.absolute_path))
+        errs = sorted(v.iter_errors(load_model(text)), key=lambda e: list(e.absolute_path))
         return {"errors": [f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}" for e in errs],
                 "validator": _validator_name}
     if op == "terse":
-        return {"terse": terse.to_terse(yaml.safe_load(text), lines=True)}
+        return {"terse": terse.to_terse(load_model(text), lines=True)}
     if op == "info":
         return {"python": sys.version.split()[0], "executable": sys.executable, "root": ROOT,
                 "dont_write_bytecode": sys.dont_write_bytecode}
@@ -125,7 +126,12 @@ def main():
                 resp = {"ok": False, "error": f"{type(e).__name__}: {e}"}
         resp["id"] = req.get("id")
         resp["ms"] = round((time.perf_counter() - t) * 1000, 2)
-        PROTO.write(json.dumps(resp, ensure_ascii=False) + "\n")
+        try:
+            payload = json.dumps(resp, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        except (TypeError, ValueError, RecursionError):
+            payload = json.dumps({"ok": False, "error": "Invalid response data",
+                                  "id": resp["id"], "ms": resp["ms"]}).encode("ascii")
+        PROTO.buffer.write(payload + b"\n")
         PROTO.flush()
 
 

@@ -25,3 +25,6 @@ targets:
       - name: Embed Python and notation tools
         script: '"$SRCROOT/scripts/embed-python.sh"'
         basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/horonotace
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/python

@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -31,9 +32,33 @@ class BundleTests(unittest.TestCase):
         self.verify(BUNDLE)
         print(f"Verified the app and {len(binaries)} nested binaries")
 
+    def test_resources(self):
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse".split()
+        sources = {
+            "tools": [REPO / "tools" / (name + ".py") for name in tools],
+            "core": list((APP / "core").glob("*.py")),
+            "schema": [REPO / "schema/horonotace.schema.json"],
+            "examples": list((REPO / "examples").glob("*.yaml")),
+        }
+        for folder, files in sources.items():
+            target = ROOT / folder
+            actual = {f.name for f in target.iterdir() if f.name != "__pycache__"}
+            self.assertEqual(actual, {f.name for f in files})
+            for file in files:
+                self.assertEqual(file.read_bytes(), (target / file.name).read_bytes(), file.name)
+            for bytecode in target.rglob("*.pyc"):
+                self.assertIn(bytecode.name.split(".")[0] + ".py", actual)
+        for path in RES.rglob("*"):
+            required = 0o005 if path.is_dir() or path == PYTHON else 0o004
+            self.assertEqual(path.stat().st_mode & required, required, str(path))
+
     def test_protocol(self):
         with subprocess.Popen([PYTHON, "-IBu", ROOT / "core/horonotace_core.py"], cwd=self.workdir.name,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding="utf-8") as child:
+            # Bound the entire exchange, including the greeting and partial lines.
+            watchdog = threading.Timer(60, child.kill)
+            watchdog.start()
+            self.addCleanup(watchdog.cancel)
             self.assertTrue(json.loads(child.stdout.readline())["ready"])
 
             def request(op, success=True, **args):
@@ -50,13 +75,28 @@ class BundleTests(unittest.TestCase):
             self.assertTrue(request("validate", text="{}")["errors"])
             models = {}
             for file in sorted((REPO / "examples").glob("*.yaml")):
-                self.assertEqual(file.read_bytes(), (ROOT / "examples" / file.name).read_bytes())
                 text = file.read_text()
                 models[file.stem] = text
                 result = request("validate", text=text)
                 self.assertEqual(result["errors"], [], file.name)
                 self.assertIn("jsonschema", result["validator"])
             tower = models["vezni-pocitadlo"]
+            for text, message in (
+                (tower.replace("zuby: 96", "zuby: 96, zuby: 97", 1), "Duplicate key"),
+                (tower.replace('nazev: "', r'nazev: "\uD800', 1), "Invalid Unicode"),
+            ):
+                self.assertNotEqual(tower, text)
+                for op in ("render", "terse", "validate"):
+                    error = request(op, success=False, text=text)["error"]
+                    self.assertIn(message, error)
+                    request("info")
+            overview = models["ukazka-prehled"]
+            large = overview.replace("id: jici,", "id: jici, misto: [0, 1.0e+30],")
+            large = large.replace("id: biti,", "id: biti, misto: [1, 1.0e+30],")
+            self.assertEqual(large.count("1.0e+30"), 2)
+            self.assertFalse(request("validate", text=large)["errors"])
+            self.assertIn("<svg", request("render", layer="overview", text=large)["svg"])
+            request("render", layer="overview", text=large.replace("1.0e+30", "1.5"), success=False)
             self.assertTrue(request("terse", text=tower)["terse"])
             # This placeholder must never be treated as a measured dial.
             self.assertIn("není šablona číselníku", request("render", text=tower, layer="D")["svg"])

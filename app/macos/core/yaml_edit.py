@@ -7,7 +7,7 @@ import json
 import re
 from dataclasses import dataclass
 
-import yaml
+from model_yaml import load_model
 from ruamel.yaml import YAML
 from ruamel.yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
@@ -63,6 +63,7 @@ class Document:
     @classmethod
     def from_bytes(cls, data):
         source = data.decode("utf-8")
+        load_model(source)
         YAML(typ="rt").load(source)
         return cls(source)
 
@@ -72,7 +73,7 @@ class Document:
     def _target(self, path):
         tree = YAML(typ="rt").compose(self.source)
         _check(tree)
-        expected = yaml.safe_load(self.source)
+        expected = load_model(self.source)
         parent = expected
         for key in path:
             parent = parent[key]
@@ -80,7 +81,7 @@ class Document:
 
     def _splice(self, start, end, replacement, expected):
         result = self.source[:start] + replacement + self.source[end:]
-        if yaml.safe_load(result) != expected:
+        if load_model(result) != expected:
             raise ValueError("Edit would change other fields")
         return Document.from_bytes(result.encode("utf-8"))
 

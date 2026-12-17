@@ -16,7 +16,7 @@ enum Benchmark {
             let ready = (ProcessInfo.processInfo.systemUptime - boot) * 1000
             let first = Request(text: try Examples.text("vezni-pocitadlo"))
             _ = try await preview.render(first, using: core, measuring: true)
-            let loaded = (Date().timeIntervalSince1970 - start) * 1000
+            let decoded = (Date().timeIntervalSince1970 - start) * 1000
             let image = try await preview.view.takeSnapshot(configuration: nil)
             guard let tiff = image.tiffRepresentation,
                   let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
@@ -36,7 +36,7 @@ enum Benchmark {
                 }
             }
             let result: [String: Any] = ["revision": Examples.revision, "ready_ms": ready,
-                                         "loaded_ms": loaded, "layers": samples]
+                                         "decoded_ms": decoded, "layers": samples]
             try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys])
                 .write(to: target, options: .atomic)
             NSApp.terminate(nil)

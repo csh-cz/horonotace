@@ -15,12 +15,14 @@ def measure(executable, output):
     # Both files are unique to this run. A killed run cannot reuse an old result.
     subprocess.run([executable, "--benchmark", output, str(time.time())], check=True, timeout=30)
     run = json.loads(output.read_text())
-    if not output.with_suffix(".json.png").stat().st_size:
-        raise ValueError("Missing WebKit snapshot")
+    with output.with_suffix(".json.png").open("rb") as snapshot:
+        if snapshot.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("Invalid WebKit snapshot")
     layers = {(item["example"], item["layer"]): item["ms"] for item in run["layers"]}
     if set(layers) != LAYERS or len(run["layers"]) != len(LAYERS):
         raise ValueError("Unexpected benchmark coverage")
-    return {"start": run["loaded_ms"], "helper": run["ready_ms"],
+    # Older builds only timed the surrounding HTML document.
+    return {"start": run["decoded_ms"], "helper": run["ready_ms"],
             **{f"{name} {layer}": layers[name, layer] for name, layer in sorted(LAYERS)}}
 
 

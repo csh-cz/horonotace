@@ -29,4 +29,5 @@ rsync -a --exclude '__pycache__' --exclude 'site-packages/' --exclude 'config-*-
 assert platform.machine() == "arm64" and platform.python_version() == "3.12.11"'
 mkdir -p build/python
 rsync -a --delete "$out/" build/python/
+chmod 755 build/python
 du -sh build/python

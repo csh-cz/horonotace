@@ -10,6 +10,10 @@ struct PreviewView: NSViewRepresentable {
 @MainActor
 final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     let view: WKWebView
+    @Published private(set) var status = ""
+    @Published var problem: String?
+    @Published private(set) var validation = ""
+    @Published private(set) var terse = ""
     private var navigation: WKNavigation?
     private var pending: CheckedContinuation<Void, Error>?
     private var timeout: Task<Void, Never>?
@@ -22,6 +26,39 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         super.init()
         view.navigationDelegate = self
         view.allowsMagnification = true
+    }
+
+    func update(_ input: Request, using core: PythonCore) async {
+        status = "Vykresluji…"
+        problem = nil
+        validation = ""
+        terse = ""
+        do {
+            let time = try await render(input, using: core)
+            status = String(format: "Kreslení %.1f ms", time)
+        } catch {
+            guard !Task.isCancelled else { return }
+            status = "Náhled není aktuální"
+            problem = error.localizedDescription
+        }
+
+        // A renderer error can be less useful than the schema's field path.
+        do {
+            let schema = try await core.send(Request(op: "validate", text: input.text))
+            try Task.checkCancellation()
+            if let error = schema.errors?.first {
+                validation = error
+                return
+            }
+            validation = "Schéma v pořádku · \(schema.validator ?? "")"
+            guard problem == nil else { return }
+            let linear = try await core.send(Request(op: "terse", text: input.text))
+            try Task.checkCancellation()
+            terse = linear.terse ?? ""
+        } catch {
+            guard !Task.isCancelled else { return }
+            if problem == nil { problem = error.localizedDescription }
+        }
     }
 
     func render(_ request: Request, using core: PythonCore, measuring: Bool = false) async throws -> Double {
@@ -64,7 +101,22 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish item: WKNavigation!) {
         guard item === navigation else { return }
-        finish(.success(()))
+        // didFinish covers the HTML wrapper, including pages with a broken image.
+        // Run only this fixed check in the app's isolated world, under the same deadline.
+        Task {
+            guard item === navigation else { return }
+            let decoded = try? await webView.callAsyncJavaScript("""
+                const image = document.images[0];
+                await image.decode();
+                return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
+                """, contentWorld: .defaultClient)
+            guard item === navigation else { return }
+            if decoded as? Bool == true {
+                finish(.success(()))
+            } else {
+                finish(.failure(PreviewError("WebKit nedokázal zobrazit výkres SVG.")))
+            }
+        }
     }
 
     func webView(_ webView: WKWebView, didFail item: WKNavigation!, withError error: Error) {
