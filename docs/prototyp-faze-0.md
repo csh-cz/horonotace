@@ -1,6 +1,6 @@
 # Horonotace pro macOS – technický prototyp, fáze 0
 
-17. 12. 2026 · [Návrh aplikace](navrh-macos-aplikace.md) · [Zdrojové soubory](../app/macos/)
+18. 12. 2026 · [Návrh aplikace](navrh-macos-aplikace.md) · [Zdrojové soubory](../app/macos/)
 
 **Pro fázi 1 doporučujeme variantu A.** SwiftUI zobrazuje SVG ve WebKitu. Jeden přibalený
 proces Pythonu postupně obsluhuje kreslení, kontrolu schématu a lineární zápis. Po spuštění
@@ -10,12 +10,12 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Revizi `0b957ca` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
+Revizi `1287035` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
 Při každém z pěti spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému
 jsme nemazali. Od spuštění programu po dekódování prvního SVG ve WebKitu uplynulo
-**417 ms** (medián, rozpětí 414–756 ms). První běh po sestavení trval 756 ms.
-Od spuštění jádra do zprávy o připravenosti uplynulo 101 ms (medián).
-Všech pět snímků prvního náhledu se bajtově shodovalo se snímkem z revize `64dc2ae`.
+**409 ms** (medián, rozpětí 376–754 ms). První běh po sestavení trval 754 ms.
+Od spuštění jádra do zprávy o připravenosti uplynulo 96 ms (medián).
+Všech pět snímků prvního náhledu se bajtově shodovalo se snímkem z revize `0b957ca`.
 Balíček `.app` zabral **45,9 MiB** na disku, z toho Python 44,2 MiB.
 
 U každého pohledu čekáme na `image.decode()` a ověřujeme nenulové rozměry obrázku.
@@ -23,9 +23,9 @@ Samotná událost `didFinish` stránky HTML nastane i při poškozeném obrázku
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 4,98 ms | bez šablony | 5,14 ms |
-| `praga-orloj` | 7,38 ms | 6,82 ms | 6,87 ms |
-| `cech-1525` | 24,20 ms | 18,04 ms | 1 095,17 ms |
+| `vezni-pocitadlo` | 5,00 ms | bez šablony | 4,83 ms |
+| `praga-orloj` | 7,78 ms | 6,69 ms | 6,92 ms |
+| `cech-1525` | 24,34 ms | 18,35 ms | 1 101,64 ms |
 
 Tabulka uvádí mediány pěti požadavků na běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
@@ -71,19 +71,38 @@ Přednost má výslovná hodnota cílové mapy, jinak první zdroj, který klí�
 | `<<: [{zuby: 96}, {zuby: 97}]` | 96 zubů |
 | `<<: [{zuby: 97}, {zuby: 96}]` | 97 zubů |
 | `zuby: 98, <<: [{zuby: 96}, {zuby: 97}]` | 98 zubů bez ohledu na umístění přímého údaje |
-| `<<: {zuby: 96, zuby: 97}` | Chyba, klíč se opakuje uvnitř jedné mapy |
+| `<<: [{zuby: 96}, {zuby: 0}]` | 96 zubů |
+| `<<: [{zuby: 0}, {zuby: 96}]` | Chyba schématu, výsledkem je 0 zubů |
+| `<<: {zuby: 96, zuby: 0}` | Chyba YAML, klíč se opakuje uvnitř jedné mapy |
+| `<<: {zuby: !!int invalid}, zuby: 96` | Chyba YAML, hodnotu `invalid` nelze načíst jako celé číslo |
+
+Čtečka načte každou zdrojovou mapu včetně hodnot, které při sloučení přepíše jiný údaj.
+Odhalí tak opakované klíče, cyklické odkazy i neplatné hodnoty. Schéma hodin kontrolujeme
+až po sloučení. V posledních dvou případech tabulky `check.py` v revizi `6cec7a4` chybu
+přehlédl. Nyní v obou případech skončil s kódem 1 a označil řádek 33 v `vezni-pocitadlo.yaml`.
 
 Pro obě pořadí jsme porovnali SVG i lineární zápis s přímým zadáním počtu zubů.
-Kontrolu schématu jsme zkusili i s hodnotami 0 a 96. Chybu ohlásila jen při nule
-na prvním místě. Testy pokrývají také vnořená sloučení, aliasy a zachování původního
-textu. U webového editoru jsme ověřili vložený kód Pythonu s PyYAML 6.0.2 a 6.0.4
-v místním interpretu. Spuštění v prohlížeči jsme při této zkoušce neověřovali.
+U dalších 216 kombinací tří zdrojů, aliasů, vnořených map a přímých údajů se načtený
+model shodoval s výsledkem `ruamel.yaml` a uložení zachovalo původní text.
+
+### Webový editor a samostatné skripty
+
+V Chromu s Pyodide 0.26.4 jsme proti revizi `6cec7a4` porovnali 19 platných vstupů
+a nastavení včetně všech osmi nabízených příkladů, pohledů C, D a E, změny jazyka
+i tiskového stylu. SVG a lineární zápis se vždy shodovaly. U osmi chybných vstupů
+editor zobrazil chybu s číslem řádku a po opravě znovu vykreslil správný náhled.
+
+Skripty `terse.py` a `periody.py` najdou společnou čtečku i při spuštění s `-I`, `-P`
+nebo `PYTHONSAFEPATH=1`. Výstupy se shodovaly s běžným spuštěním v Pythonu 3.12.11
+(PyYAML 6.0.4) i 3.13.1 (PyYAML 6.0.2). Volby `--canon` a `--parse` skriptu `terse.py`
+fungují i bez PyYAML.
 
 ## Shoda s repozitářem a ukládání
 
 - Jádro v aplikaci vykreslilo všech **103 SVG bajtově shodně** s `render/`. Také `check.py`
   skončil s kódem 0. Všech 11 příkladů prošlo schématem. Dvě upozornění na periodu
   `h-stredni` v `ukazka-jednoduchy` a `vezni-pocitadlo` vydává i výchozí revize.
+  Samostatná kontrola `periody.py --check` kvůli nim nadále vrací kód 1.
 - Samotné načtení a nový zápis přes `ruamel.yaml` 0.19.1 změnily **11 z 11 souborů**.
   Knihovna upravila mezery a vypustila čtyři řádky komentářů v `cech-1525` a jeden
   ve `vezni-pocitadlo`. Úplný přepis proto nelze použít ani jako náhradní postup.
@@ -151,3 +170,8 @@ Test Swiftu a WebKitu (`test_preview.py`) i měření vyžadují přihlášenéh
 s grafickým prostředím. Test přírůstkového sestavení pracuje v dočasné kopii.
 Výsledky a snímky prvního náhledu zůstanou v `app/macos/build/benchmark-*/`.
 Při přerušení nebo chybě měření selže.
+
+Pro [regresní zkoušku webového editoru](../app/macos/tests/web_editor.html)
+zpřístupněte kořen repozitáře přes místní server HTTP a v prohlížeči otevřete
+`/app/macos/tests/web_editor.html`. Webový editor stahuje Pyodide ze sítě.
+Po kontrole chyb, obnovení náhledu a obou pořadí map se nad editorem objeví `PASS`.

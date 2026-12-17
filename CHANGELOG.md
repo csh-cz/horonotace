@@ -166,7 +166,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Slučování map YAML** – při zápisu `<<: [{zuby: 96}, {zuby: 97}]` se hlavní kolo
   vykreslí s 96 zuby. Pro každý klíč má přednost první zdroj, který jej obsahuje.
   Výslovný údaj v cílové mapě přepíše zděděnou hodnotu. Aplikace pro macOS, webový editor
-  i nástroje v příkazové řádce používají stejnou čtečku.
+  i nástroje v příkazové řádce používají stejnou čtečku. Ta odmítne opakované klíče
+  uvnitř jednoho zdroje, cyklické odkazy i neplatné hodnoty YAML překryté jiným údajem.
+  Schéma hodin se kontroluje až po sloučení.
+- **Samostatné skripty** – `terse.py` a `periody.py` opět najdou společnou čtečku YAML
+  i při spuštění s `-I`, `-P` nebo `PYTHONSAFEPATH=1`.
 - **Prototyp pro macOS** – po změně příkladů nebo modulů Xcode znovu podepíše aplikaci.
   Sestavení odstraní staré moduly, zámek instalátoru i spouštěč s neplatnou cestou.
   Přibalený Python funguje po přesunu a soubory v `Resources` smí měnit jen vlastník.
