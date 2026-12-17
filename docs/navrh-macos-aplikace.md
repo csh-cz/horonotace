@@ -112,7 +112,7 @@ K jádru tři poznámky:
 ### Rychlost
 
 Při [měření prototypu](prototyp-faze-0.md#měření) na Apple M3 Max trvalo vytvoření SVG
-Čechových hodin v běžícím jádře 25 ms pro elevaci, 19 ms pro číselník a **1,10 s pro
+Čechových hodin v běžícím jádře 24 ms pro elevaci, 18 ms pro číselník a **1,10 s pro
 čelní pohled** (mediány pěti běhů). Prototyp kreslí jen zobrazený pohled po pauze 220 ms
 v psaní. Novější změna zruší předchozí úlohu. Pokud Python právě počítá, aplikace
 ho ukončí a pro další požadavek spustí znovu. Zrychlení čelního pohledu by pomohlo
@@ -398,14 +398,16 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 
 - Varianta A v `app/macos/` funguje s přibaleným Pythonem včetně `jsonschema` a `rpds-py`.
   Podpis ad hoc prošel kontrolou po čistém i přírůstkovém sestavení a po přesunu aplikace
-  do jiné složky. Aplikace zabírá 45,8 MiB.
-- Od spuštění po dekódování prvního SVG uplynulo 419 ms (medián). Jádro vykreslilo
+  do jiné složky. Aplikace zabírá 45,9 MiB.
+- Od spuštění po dekódování prvního SVG uplynulo 417 ms (medián). Jádro vykreslilo
   všech 103 SVG shodně s repozitářem. Testy ověřily odmítnutí poškozeného obrázku
   i obnovení náhledu po zrušení úlohy nebo překročení časového limitu.
 - Při úplném přepisu přes `ruamel.yaml` se ztratilo pět řádků komentářů. Uchování původního
   textu umožnilo uložit všech 11 příkladů bez úprav bajtově shodně.
-- Při načítání YAML prototyp odhalí duplicitní klíče i ve slučovaných mapách.
-  Zděděnou hodnotu lze v cílové mapě výslovně přepsat.
+- Při načítání YAML prototyp odhalí duplicitní klíče i uvnitř slučovaných map.
+  Pokud stejný klíč obsahuje více zdrojů, [společná čtečka](../tools/yaml_merge.py)
+  převezme hodnotu z prvního z nich. Výslovný údaj v cílové mapě má vždy přednost.
+  Obě pořadí jsme ověřili v náhledu, lineárním zápisu i při kontrole schématu.
 
 **Zbývá ověřit**
 

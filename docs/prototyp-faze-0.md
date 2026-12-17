@@ -10,23 +10,22 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Revizi `64dc2ae` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
+Revizi `0b957ca` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
 Při každém z pěti spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému
 jsme nemazali. Od spuštění programu po dekódování prvního SVG ve WebKitu uplynulo
-**419 ms** (medián, rozpětí 402–588 ms). První běh po sestavení trval 588 ms.
-Od spuštění jádra do zprávy o připravenosti uplynulo 96 ms (medián).
-Všech pět snímků prvního náhledu bylo bajtově shodných.
-Balíček `.app` zabral **45,8 MiB** na disku, z toho Python 44,2 MiB.
+**417 ms** (medián, rozpětí 414–756 ms). První běh po sestavení trval 756 ms.
+Od spuštění jádra do zprávy o připravenosti uplynulo 101 ms (medián).
+Všech pět snímků prvního náhledu se bajtově shodovalo se snímkem z revize `64dc2ae`.
+Balíček `.app` zabral **45,9 MiB** na disku, z toho Python 44,2 MiB.
 
-Původní měření 417 ms končilo při události `didFinish` stránky HTML. Ta nastane i při
-poškozeném obrázku. Teď u každého pohledu čekáme na `image.decode()` a ověřujeme
-nenulové rozměry. Rozdíl mezi oběma mediány proto nelze přičíst změně rychlosti kreslení.
+U každého pohledu čekáme na `image.decode()` a ověřujeme nenulové rozměry obrázku.
+Samotná událost `didFinish` stránky HTML nastane i při poškozeném obrázku.
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 5,23 ms | bez šablony | 5,42 ms |
-| `praga-orloj` | 7,80 ms | 6,92 ms | 6,95 ms |
-| `cech-1525` | 24,75 ms | 18,77 ms | 1 102,79 ms |
+| `vezni-pocitadlo` | 4,98 ms | bez šablony | 5,14 ms |
+| `praga-orloj` | 7,38 ms | 6,82 ms | 6,87 ms |
+| `cech-1525` | 24,20 ms | 18,04 ms | 1 095,17 ms |
 
 Tabulka uvádí mediány pěti požadavků na běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
@@ -55,12 +54,30 @@ zastaralou úlohu a s novým kreslením počká 220 ms.
   Testy ověřily obnovu po chybějící úvodní zprávě, nedokončené odpovědi, zablokovaném
   zápisu i zrušení úlohy. Přehled ústrojí počítá polohy v celých číslech, takže se
   hledání volného řádku nezacyklí ani při souřadnici `1.0e+30`.
-- **Vstup a náhled.** Před sloučením pomocí `<<` kontrolujeme každou mapu zvlášť,
-  včetně map v seznamech. Například `<<: {zuby: 96, zuby: 97}` vyvolá chybu ve všech
-  operacích jádra i při načítání pro úpravy. Výslovné přepsání zděděné hodnoty
-  `{<<: {zuby: 96}, zuby: 97}` dá správně 97 zubů. Jádro odmítá cyklické odkazy
-  i neplatné znaky Unicode a po chybě přijme další požadavek. WebKit odmítl poškozené
-  SVG a při neúspěšném kreslení prázdného dokumentu se zobrazila chyba schématu.
+- **Vstup a náhled.** Jádro odmítá cyklické odkazy i neplatné znaky Unicode a po chybě
+  přijme další požadavek. WebKit odmítl poškozené SVG a při neúspěšném kreslení
+  prázdného dokumentu se zobrazila chyba schématu.
+
+### Pořadí slučovaných map YAML
+
+U hlavního kola v `vezni-pocitadlo` přibalený PyYAML 6.0.4 původně vybíral druhý počet
+zubů, zatímco `ruamel.yaml` četl první. Aplikace, nástroje v příkazové řádce i webový
+editor teď používají [společnou čtečku](../tools/yaml_merge.py). Pro každý klíč platí
+[pravidlo návrhu YAML 1.1 pro sloučení](https://yaml.org/type/merge.html).
+Přednost má výslovná hodnota cílové mapy, jinak první zdroj, který klíč obsahuje.
+
+| Zápis v mapě hlavního kola | Výsledek v prototypu |
+|---|---|
+| `<<: [{zuby: 96}, {zuby: 97}]` | 96 zubů |
+| `<<: [{zuby: 97}, {zuby: 96}]` | 97 zubů |
+| `zuby: 98, <<: [{zuby: 96}, {zuby: 97}]` | 98 zubů bez ohledu na umístění přímého údaje |
+| `<<: {zuby: 96, zuby: 97}` | Chyba, klíč se opakuje uvnitř jedné mapy |
+
+Pro obě pořadí jsme porovnali SVG i lineární zápis s přímým zadáním počtu zubů.
+Kontrolu schématu jsme zkusili i s hodnotami 0 a 96. Chybu ohlásila jen při nule
+na prvním místě. Testy pokrývají také vnořená sloučení, aliasy a zachování původního
+textu. U webového editoru jsme ověřili vložený kód Pythonu s PyYAML 6.0.2 a 6.0.4
+v místním interpretu. Spuštění v prohlížeči jsme při této zkoušce neověřovali.
 
 ## Shoda s repozitářem a ukládání
 
