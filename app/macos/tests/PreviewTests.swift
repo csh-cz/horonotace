@@ -70,6 +70,12 @@ enum PreviewTests {
         guard preview.problem != nil, preview.validation.contains("(root)") else {
             throw PreviewError("Missing validation after a failed render")
         }
+        let duplicate = text.replacingOccurrences(of: "zuby: 96", with: "<<: {zuby: 96, zuby: 97}")
+        await preview.update(Request(text: duplicate), using: core)
+        guard preview.problem?.contains("Duplicate key") == true, preview.validation.isEmpty else {
+            throw PreviewError("Ambiguous YAML merge was reported as valid")
+        }
+        print("OK: duplicate keys in a YAML merge are visible in the editor")
         await preview.update(Request(text: text), using: core)
         guard preview.problem == nil, preview.validation.contains("jsonschema"), !preview.terse.isEmpty else {
             throw PreviewError("Valid preview failed: \(preview.problem ?? preview.validation)")

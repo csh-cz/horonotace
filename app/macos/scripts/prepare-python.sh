@@ -23,11 +23,13 @@ rsync -a --exclude '__pycache__' --exclude 'site-packages/' --exclude 'config-*-
     "$src/$lib/" "$out/$lib/"
 "$UV" pip install --python "$out/bin/python3.12" --target "$out/$lib/site-packages" \
     --only-binary :all: --link-mode copy -r requirements.txt
+# Use the original interpreter while changing the staged library's install name.
+"$exe" -IB scripts/relocate-python.py "$out"
 # Compile once, with relative filenames. The signed bundle is read-only at runtime.
 "$out/bin/python3.12" -IB -m compileall -q -s "$out" --invalidation-mode checked-hash "$out/$lib"
 "$out/bin/python3.12" -IB -c 'import platform, rpds, yaml, ruamel.yaml, jsonschema
 assert platform.machine() == "arm64" and platform.python_version() == "3.12.11"'
 mkdir -p build/python
-rsync -a --delete "$out/" build/python/
-chmod 755 build/python
+rsync -a --delete --checksum "$out/" build/python/
+chmod -R a+rX,go-w build/python
 du -sh build/python

@@ -10,8 +10,9 @@ destination=${SCRIPT_OUTPUT_FILE_0:?missing notation output}
 runtime=${SCRIPT_OUTPUT_FILE_1:?missing runtime output}
 mkdir -p "$runtime" "$destination"
 rsync -a --delete --checksum build/python/ "$runtime/"
-# Also handle runtimes prepared with an earlier script (mktemp mode 0700).
-chmod -R a+rX "$runtime"
+# Also handle runtimes cached before relocation and permission cleanup.
+build/python/bin/python3.12 -IB scripts/relocate-python.py "$runtime"
+chmod -R a+rX,go-w "$runtime"
 
 # Stage only current files. Removed modules and their bytecode must disappear too.
 root=$(mktemp -d "$DERIVED_FILE_DIR/notation.XXXXXXXX")
@@ -27,7 +28,7 @@ cp ../../NOTICE ../../LICENSES/{EUPL-1.2,CC-BY-4.0}.txt "$root/"
 git rev-parse --short HEAD > "$root/revision.txt" 2>/dev/null || echo unknown > "$root/revision.txt"
 build/python/bin/python3.12 -IB -m compileall -q -s "$root" --invalidation-mode checked-hash "$root"
 rsync -a --delete --checksum "$root/" "$destination/"
-chmod -R a+rX "$destination"
+chmod -R a+rX,go-w "$destination"
 
 identity="${EXPANDED_CODE_SIGN_IDENTITY:--}"
 options=(--force --sign "$identity" --options runtime)

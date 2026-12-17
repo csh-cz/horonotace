@@ -3,8 +3,32 @@ import yaml
 
 
 class ModelLoader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        # Check explicit keys before PyYAML merges mappings or overwrites duplicates.
+    def construct_document(self, node):
+        # PyYAML flattens merge sources without calling construct_mapping on
+        # each one. Check the original graph before it can mutate any mapping.
+        active, checked = set(), set()
+
+        def visit(current):
+            if current in checked or isinstance(current, yaml.ScalarNode):
+                return
+            if current in active:
+                raise ValueError(f"Cyclic YAML alias on line {current.start_mark.line + 1}")
+            active.add(current)
+            if isinstance(current, yaml.MappingNode):
+                self._check_keys(current)
+                for _, value in current.value:
+                    visit(value)
+            else:
+                for value in current.value:
+                    visit(value)
+            active.remove(current)
+            checked.add(current)
+
+        visit(node)
+        return super().construct_document(node)
+
+    def _check_keys(self, node):
+        # An explicit key may override an inherited key, but cannot repeat locally.
         seen = set()
         merged = False
         for key_node, _ in node.value:
@@ -13,11 +37,12 @@ class ModelLoader(yaml.SafeLoader):
                     raise ValueError(f"Duplicate merge key on line {key_node.start_mark.line + 1}")
                 merged = True
                 continue
-            key = self.construct_object(key_node, deep=deep)
+            if not isinstance(key_node, yaml.ScalarNode):
+                raise ValueError(f"Expected a scalar key on line {key_node.start_mark.line + 1}")
+            key = self.construct_object(key_node)
             if key in seen:
                 raise ValueError(f"Duplicate key {key!r} on line {key_node.start_mark.line + 1}")
             seen.add(key)
-        return super().construct_mapping(node, deep=deep)
 
     def construct_scalar(self, node):
         value = super().construct_scalar(node)

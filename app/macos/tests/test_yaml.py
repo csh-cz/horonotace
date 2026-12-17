@@ -12,6 +12,7 @@ from ruamel.yaml import YAML
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "core"))
 from yaml_edit import Document
+from model_yaml import load_model
 
 EXAMPLES = APP.parents[1] / "examples"
 ORIGINALS = {"cech-1525", "italske-vezni", "orloj-astrolab", "praga-orloj-taborsky",
@@ -24,6 +25,25 @@ def comments(text):
 
 
 class SourceTests(unittest.TestCase):
+    def test_merge_sources(self):
+        for value in ("{zuby: 96, zuby: 97}", "[{zuby: 96, zuby: 97}]",
+                      "[{id: a}, {<<: {zuby: 96, zuby: 97}}]", "{<<: {}, <<: {}}"):
+            text = f"x: {{<<: {value}}}"
+            with self.subTest(value=value):
+                for parse in (load_model, lambda s: Document.from_bytes(s.encode())):
+                    with self.assertRaisesRegex(ValueError, "Duplicate"):
+                        parse(text)
+
+    def test_merge_overrides_and_aliases(self):
+        for source in ("x: {<<: {zuby: 96}, zuby: 97}",
+                       "a: &a {zuby: 96}\nx: {<<: [*a], zuby: 97}\ny: *a"):
+            with self.subTest(source=source):
+                self.assertEqual(load_model(source)["x"], {"zuby": 97})
+                self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
+        for source in ("x: &x {<<: *x}", "x: &x [*x]"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "Cyclic"):
+                Document.from_bytes(source.encode())
+
     def test_invalid_source(self):
         for text in ('x: {zuby: 96, zuby: 97}', 'x: {<<: {a: 1}, <<: {b: 2}}', r'x: "Test\uD800"'):
             with self.subTest(text=text), self.assertRaises(ValueError):

@@ -1,6 +1,7 @@
 """Integration tests against a built, signed .app, without a GUI session."""
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -49,8 +50,34 @@ class BundleTests(unittest.TestCase):
             for bytecode in target.rglob("*.pyc"):
                 self.assertIn(bytecode.name.split(".")[0] + ".py", actual)
         for path in RES.rglob("*"):
+            self.assertFalse(path.stat().st_mode & 0o022, f"Writable by group or others: {path}")
             required = 0o005 if path.is_dir() or path == PYTHON else 0o004
             self.assertEqual(path.stat().st_mode & required, required, str(path))
+
+    def test_relocatable_runtime(self):
+        runtime = RES / "python"
+        site = runtime / "lib/python3.12/site-packages"
+        self.assertFalse((site / ".lock").exists())
+        self.assertFalse((site / "bin/jsonschema").exists())
+        library = runtime / "lib/libpython3.12.dylib"
+        names = subprocess.check_output(["otool", "-D", library], text=True).splitlines()
+        self.assertEqual(names[1:], ["@rpath/libpython3.12.dylib"])
+        prefixes = {os.fsencode(p) + b"/" for p in (Path.home(), REPO, APP / "build")}
+        # Also catch the linker debug map with a canonicalized checkout path.
+        prefixes.update((b"/build/python.", b"/Build/Intermediates.noindex/"))
+        for path in BUNDLE.rglob("*"):
+            if path.is_file():
+                data = path.read_bytes()
+                self.assertFalse(any(prefix in data for prefix in prefixes), f"Build path in {path}")
+
+        # A second location must work even when its path contains spaces.
+        moved = Path(self.workdir.name) / "Moved Python"
+        shutil.copytree(runtime, moved)
+        code = ("import jsonschema, rpds, sysconfig, json; "
+                "print(json.dumps(sysconfig.get_config_vars('prefix', 'BINDIR', 'LIBDIR')))")
+        output = subprocess.check_output([moved / "bin/python3.12", "-IB", "-c", code], timeout=15)
+        paths = [Path(p).resolve() for p in json.loads(output)]
+        self.assertEqual(paths, [moved.resolve() / suffix for suffix in ("", "bin", "lib")])
 
     def test_protocol(self):
         with subprocess.Popen([PYTHON, "-IBu", ROOT / "core/horonotace_core.py"], cwd=self.workdir.name,
@@ -83,6 +110,9 @@ class BundleTests(unittest.TestCase):
             tower = models["vezni-pocitadlo"]
             for text, message in (
                 (tower.replace("zuby: 96", "zuby: 96, zuby: 97", 1), "Duplicate key"),
+                (tower.replace("zuby: 96", "<<: {zuby: 96, zuby: 97}", 1), "Duplicate key"),
+                (tower.replace("zuby: 96", "<<: [{zuby: 96, zuby: 97}]", 1), "Duplicate key"),
+                (tower.replace("zuby: 96", "<<: &self {<<: *self}", 1), "Cyclic"),
                 (tower.replace('nazev: "', r'nazev: "\uD800', 1), "Invalid Unicode"),
             ):
                 self.assertNotEqual(tower, text)
@@ -90,6 +120,10 @@ class BundleTests(unittest.TestCase):
                     error = request(op, success=False, text=text)["error"]
                     self.assertIn(message, error)
                     request("info")
+            override = tower.replace("zuby: 96", "<<: {zuby: 96}, zuby: 97", 1)
+            direct = tower.replace("zuby: 96", "zuby: 97", 1)
+            for op, key in (("render", "svg"), ("terse", "terse"), ("validate", "errors")):
+                self.assertEqual(request(op, text=override)[key], request(op, text=direct)[key])
             overview = models["ukazka-prehled"]
             large = overview.replace("id: jici,", "id: jici, misto: [0, 1.0e+30],")
             large = large.replace("id: biti,", "id: biti, misto: [1, 1.0e+30],")
