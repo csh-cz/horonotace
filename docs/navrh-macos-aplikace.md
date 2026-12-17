@@ -111,20 +111,21 @@ K jádru tři poznámky:
 
 ### Rychlost
 
-Na Macu s procesorem Apple se model Čechových hodin (nejsložitější příklad) vykreslí takto:
-elevace 14 ms, číselník 4 ms, lineární zápis pod 1 ms, **čelní pohled 2,1 s**. Elevace
-a číselník se tedy mohou překreslovat při každé změně, čelní pohled ne. Aplikace bude
-kreslit jen zobrazený pohled, až po krátké pauze v psaní, a rozpracovaný výpočet zruší,
-když přijde novější změna. Zrychlení čelního pohledu by pomohlo i webovému editoru.
+Při [měření prototypu](prototyp-faze-0.md#měření) na Apple M3 Max trvalo vytvoření SVG
+Čechových hodin v běžícím jádře 24 ms pro elevaci, 18 ms pro číselník a **1,11 s pro
+čelní pohled** (mediány pěti běhů). Prototyp kreslí jen zobrazený pohled po pauze 220 ms
+v psaní. Novější změna zruší předchozí úlohu. Pokud Python právě počítá, aplikace
+ho ukončí a pro další požadavek spustí znovu. Zrychlení čelního pohledu by pomohlo
+i webovému editoru.
 
 ### Soubory
 
 - Dokumentem je **obyčejný soubor `.yaml`**, stejný jako v `examples/`. Otevře ho
   kterýkoli textový editor i webový editor a naopak.
 - **Komentáře a úprava souboru se musí zachovat.** Příklady nesou v komentářích zdroje
-  a výhrady (Čechovy hodiny mají 199 řádků, z toho desítky komentářů). Běžné načtení
-  a zápis YAML komentáře zahodí. Aplikace proto potřebuje knihovnu, která je zachovává,
-  a zkoušku: otevřít a bez změny uložit všechny příklady musí dát bajtově stejné soubory.
+  a výhrady (Čechovy hodiny mají 199 řádků, z toho desítky komentářů). Prototyp uchovává
+  původní text a podle údajů z parseru nahrazuje jen upravovanou část. Při uložení
+  beze změn musí všechny příklady zůstat bajtově shodné.
 - Export: SVG (přímo z kreslení), PDF a PNG, vše ve zvoleném stylu a jazyce.
 
 ### Distribuce
@@ -331,7 +332,7 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 | Knihovna `jsonschema` vyžaduje zkompilovanou součást (`rpds-py`) | složitější přibalení a podpis | přibalení a místní podpis ověřeny ve fázi 0 |
 | Notace se změní (0.2 a dál) | formulář přestane odpovídat | pole odvozená ze schématu; `tools/` se přibalují, nepřepisují; aplikace ukazuje verzi notace |
 | Uložení poškodí ručně psaný soubor (komentáře, úprava) | ztráta zdrojů a výhrad zapsaných v komentářích | uchovat původní text, kontrolovat výsledek úprav a před vydáním ověřit všechny příklady |
-| Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | kreslit jen zobrazený pohled, s prodlevou a rušením starých výpočtů; zrychlit `render_front.py` |
+| Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | prodleva, rušení a obnova jádra ověřeny v prototypu, zbývá zrychlit `render_front.py` |
 | Web a aplikace se rozejdou | dva editory kreslí různě | společný modul `tools/api.py`; `check.py` zůstává měřítkem |
 | AI doplní „typické“ řešení, které v podkladech není | nedoložené údaje v modelu | pravidla z kapitoly 5; počty zubů z fotografií vždy s nejistotou; potvrzení po částech |
 | Model v systému není dostupný nebo neumí česky | AI nefunguje u části uživatelů | tři možnosti běhu modelu; aplikace je plně použitelná bez AI |
@@ -373,7 +374,8 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - `jsonschema` 4.26 závisí na zkompilované knihovně `rpds-py`;
 - živý editor nemá otevření souboru, uložení ani export;
 - `check.py`: 8 příkladů bez chyb schématu, 86 obrázků beze změny;
-- časy vykreslení příkladu `cech-1525` uvedené v kapitole 3;
+- tehdejší časy pro `cech-1525` byly 14 ms pro elevaci, 4 ms pro číselník, pod 1 ms
+  pro lineární zápis a 2,1 s pro čelní pohled (kapitola 3 už uvádí měření prototypu);
 - kreslení si jazyk a styl drží v globálních proměnných (`LANG`, `styly.use`);
 - vykreslené SVG nenese identifikátory prvků;
 - `terse.py` převádí lineární zápis na model (`--parse`) i zpět;
@@ -395,8 +397,10 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 **Ověřeno v [prototypu fáze 0](prototyp-faze-0.md) dne 17. 12. 2026**
 
 - Varianta A v `app/macos/` funguje s přibaleným Pythonem včetně `jsonschema` a `rpds-py`.
-  Podpis ad hoc prošel místní kontrolou. Aplikace na disku zabírá 46,0 MiB.
-- První náhled se načetl za 417 ms (medián). Jádro vykreslilo všech 103 SVG shodně s repozitářem.
+  Podpis ad hoc prošel kontrolou po čistém i přírůstkovém sestavení. Aplikace zabírá 46,0 MiB.
+- Od spuštění po dekódování prvního SVG uplynulo 430 ms (medián). Jádro vykreslilo
+  všech 103 SVG shodně s repozitářem. Testy ověřily odmítnutí poškozeného obrázku
+  i obnovení náhledu po zrušení úlohy nebo překročení časového limitu.
 - Při úplném přepisu přes `ruamel.yaml` se ztratilo pět řádků komentářů. Uchování původního
   textu umožnilo uložit všech 11 příkladů bez úprav bajtově shodně.
 

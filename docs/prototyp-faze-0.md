@@ -10,24 +10,47 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Apple M3 Max, macOS 26.5.2, Xcode 26.6, Release pro arm64, nástroje z revize `3b37d98`.
+Revizi `9c9f254` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
 Při každém z pěti spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému
-jsme nemazali. Od spuštění programu po dokončení načtení prvního náhledu ve WebKitu
-(`didFinish`) uplynulo **417 ms** (medián, rozpětí 398–431 ms). Od spuštění jádra
-do zprávy o připravenosti uplynulo 101 ms (medián). Následné snímky náhledu byly shodné.
+jsme nemazali. Od spuštění programu po dekódování prvního SVG ve WebKitu uplynulo
+**430 ms** (medián, rozpětí 406–608 ms). První běh po sestavení trval 608 ms.
+Od spuštění jádra do zprávy o připravenosti uplynulo 104 ms (medián).
+Všech pět snímků prvního náhledu bylo bajtově shodných.
 Balíček `.app` zabral **46,0 MiB** na disku, z toho Python 44,2 MiB.
+
+Původní měření 417 ms končilo při události `didFinish` stránky HTML. Ta nastane i při
+poškozeném obrázku. Teď u každého pohledu čekáme na `image.decode()` a ověřujeme
+nenulové rozměry. Rozdíl mezi oběma mediány proto nelze přičíst změně rychlosti kreslení.
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 4,82 ms | bez šablony | 4,88 ms |
-| `praga-orloj` | 7,56 ms | 6,46 ms | 6,78 ms |
-| `cech-1525` | 23,38 ms | 18,16 ms | 1 102,96 ms |
+| `vezni-pocitadlo` | 5,14 ms | bez šablony | 4,97 ms |
+| `praga-orloj` | 7,92 ms | 6,89 ms | 7,06 ms |
+| `cech-1525` | 23,93 ms | 18,36 ms | 1 107,96 ms |
 
 Tabulka uvádí mediány pěti požadavků na běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
-U věžního stroje by vrstva D zobrazila pouze zprávu o chybějící šabloně. Náhled po změně
-čeká 220 ms a zahodí zastaralou odpověď. Výpočet, který už Python zahájil, doběhne.
-Pro fázi 1 zbývá vyřešit rušení pomalého čelního pohledu.
+U věžního stroje by vrstva D zobrazila pouze zprávu o chybějící šabloně.
+Nejpomalejší zůstává čelní pohled Čechových hodin. Po změně textu aplikace zruší
+zastaralou úlohu a s novým kreslením počká 220 ms.
+
+## Regresní zkoušky po druhé revizi
+
+- **Podpis a obsah balíčku.** Po čistém sestavení jsme změnili jen komentář v YAML
+  a při dalším sestavení odebrali zkušební modul. Podpis prošel kontrolou po všech třech
+  sestaveních. Z balíčku zmizel zdroj i přeložený soubor `.pyc`. Adresář Pythonu má
+  oprávnění `0755`. Test kontroluje přístupová práva v celém adresáři `Resources`.
+  Spuštění pod jiným uživatelským účtem jsme nezkoušeli.
+- **Zotavení po chybě.** Swift má samostatný limit 10 s na úvodní zprávu Pythonu
+  a 10 s na zápis požadavku a odpověď. Při překročení limitu nebo zrušení
+  rozpracované výměny ukončí pomocný proces. Další požadavek spustí nový.
+  Testy ověřily obnovu po chybějící úvodní zprávě, nedokončené odpovědi, zablokovaném
+  zápisu i zrušení úlohy. Přehled ústrojí počítá polohy v celých číslech, takže se
+  hledání volného řádku nezacyklí ani při souřadnici `1.0e+30`.
+- **Vstup a náhled.** Kreslení, kontrola schématu, lineární zápis i pokusné úpravy
+  odmítají duplicitní klíče a neplatné znaky Unicode. Po chybě jádro přijme další
+  požadavek. WebKit při zkoušce odmítl poškozené SVG. I při neúspěšném kreslení
+  prázdného dokumentu se zobrazila chyba schématu.
 
 ## Shoda s repozitářem a ukládání
 
@@ -87,11 +110,15 @@ APP=build/DerivedData/Build/Products/Release/Horonotace.app
 PY="$APP/Contents/Resources/python/bin/python3.12"
 "$PY" -IB tests/test_yaml.py
 "$PY" -IB tests/test_bundle.py
+"$PY" -IB tests/test_preview.py
+"$PY" -IB tests/test_incremental.py
 PYTHONDONTWRITEBYTECODE=1 "$PY" ../../tools/check.py
 "$PY" -IB tests/benchmark.py --runs 5
-du -sk "$APP"
+du -sk "$APP" "$APP/Contents/Resources/python"
 open "$APP"
 ```
 
-Měření potřebuje přihlášeného uživatele s grafickým prostředím. Výsledky a snímky prvního
-náhledu zůstanou v `app/macos/build/benchmark-*/`. Při přerušení nebo chybě měření selže.
+Test Swiftu a WebKitu (`test_preview.py`) i měření vyžadují přihlášeného uživatele
+s grafickým prostředím. Test přírůstkového sestavení pracuje v dočasné kopii.
+Výsledky a snímky prvního náhledu zůstanou v `app/macos/build/benchmark-*/`.
+Při přerušení nebo chybě měření selže.

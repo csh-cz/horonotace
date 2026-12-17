@@ -163,6 +163,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Prototyp pro macOS** – po změně příkladů nebo modulů Xcode znovu podepíše aplikaci.
+  Sestavení odstraní staré moduly a nastaví přístupová práva přibaleného Pythonu.
+  Náhled se zotaví po zrušení výpočtu i při neodpovídajícím jádře. Kontrola vstupu
+  odhalí duplicitní klíče a neplatné znaky Unicode. Chyba schématu se zobrazí i při
+  selhání kreslení. [Nové měření](docs/prototyp-faze-0.md) ověřuje dekódování SVG ve WebKitu.
+- **Přehled ústrojí** – velmi velká celočíselná souřadnice zapsaná s exponentem už
+  nezpůsobí nekonečný cyklus při hledání volného řádku.
 - **Elevace planetových soukolí (soubory 0.3)** — hřídele na rameni stojí pohromadě a rám ramene
   už nezahrne cizí hřídele; samostatná soukolí dostanou vlastní řady, když by čára záběru vedla
   přes cizí kolo; rameno, vačka a páka ústrojí u ciferníku se kreslí na jeho straně desky,
