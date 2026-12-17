@@ -10,12 +10,14 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Revizi `1287035` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
-Při každém z pěti spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému
-jsme nemazali. Od spuštění programu po dekódování prvního SVG ve WebKitu uplynulo
-**409 ms** (medián, rozpětí 376–754 ms). První běh po sestavení trval 754 ms.
-Od spuštění jádra do zprávy o připravenosti uplynulo 96 ms (medián).
-Všech pět snímků prvního náhledu se bajtově shodovalo se snímkem z revize `0b957ca`.
+Revizi `6c1035d` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
+Při každém spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému jsme nemazali.
+V první sérii pěti spuštění uplynulo do dekódování prvního SVG ve WebKitu **431 ms**
+(medián, rozpětí 404–599 ms). První běh po sestavení trval 599 ms. Od spuštění jádra
+do zprávy o připravenosti uplynulo 98 ms (medián).
+Protože při první sérii dobíhaly další testy, zopakovali jsme pět spuštění samostatně.
+Medián do dekódování SVG byl **445 ms** (417–463 ms). Všech deset snímků prvního
+náhledu se bajtově shodovalo se snímkem z revize `1287035`.
 Balíček `.app` zabral **45,9 MiB** na disku, z toho Python 44,2 MiB.
 
 U každého pohledu čekáme na `image.decode()` a ověřujeme nenulové rozměry obrázku.
@@ -23,11 +25,11 @@ Samotná událost `didFinish` stránky HTML nastane i při poškozeném obrázku
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 5,00 ms | bez šablony | 4,83 ms |
-| `praga-orloj` | 7,78 ms | 6,69 ms | 6,92 ms |
-| `cech-1525` | 24,34 ms | 18,35 ms | 1 101,64 ms |
+| `vezni-pocitadlo` | 4,96 ms | bez šablony | 4,79 ms |
+| `praga-orloj` | 8,05 ms | 6,86 ms | 7,00 ms |
+| `cech-1525` | 24,22 ms | 18,36 ms | 1 109,29 ms |
 
-Tabulka uvádí mediány pěti požadavků na běžící jádro v češtině ve stylu `web`. Čas zahrnuje
+Tabulka uvádí mediány z první série pro běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
 U věžního stroje by vrstva D zobrazila pouze zprávu o chybějící šabloně.
 Nejpomalejší zůstává čelní pohled Čechových hodin. Po změně textu aplikace zruší
@@ -85,12 +87,29 @@ Pro obě pořadí jsme porovnali SVG i lineární zápis s přímým zadáním p
 U dalších 216 kombinací tří zdrojů, aliasů, vnořených map a přímých údajů se načtený
 model shodoval s výsledkem `ruamel.yaml` a uložení zachovalo původní text.
 
+### Explicitní typy YAML a klíč `=`
+
+Zápis `zuby: !!int 96` označuje celé číslo. U zápisu `zuby: !!int {=: 96, =: 0}`
+však PyYAML převzal první hodnotu z mapy a zbytek přeskočil. V revizi `4263fd3`
+tak náhled hlásil platný model a `check.py` potvrdil shodu všech 103 SVG, přestože
+načtení pro úpravy selhalo. Společná čtečka teď odmítne mapu i seznam označené
+jako skalár. Kontrola se vztahuje i na hodnoty překryté při sloučení.
+
+V běžné mapě jsou `=` a `"="` dva zápisy téhož klíče. Po přidání `=: 1` do
+`stroj.konstrukce` v příkladu s počitadlem prošlo všech 103 SVG beze změny.
+Při zápisu obou podob v téže mapě ohlásil `check.py` duplicitu na řádku 16.
+
 ### Webový editor a samostatné skripty
 
-V Chromu s Pyodide 0.26.4 jsme proti revizi `6cec7a4` porovnali 19 platných vstupů
-a nastavení včetně všech osmi nabízených příkladů, pohledů C, D a E, změny jazyka
-i tiskového stylu. SVG a lineární zápis se vždy shodovaly. U osmi chybných vstupů
-editor zobrazil chybu s číslem řádku a po opravě znovu vykreslil správný náhled.
+V Chromu s Pyodide 0.26.4 jsme porovnali 24 platných scénářů s revizemi `3b37d98`
+a `4263fd3`. Vyzkoušeli jsme všech osm nabízených příkladů, pohledy C, D a E, změnu jazyka
+i tiskového stylu. SVG a lineární zápis se vždy shodovaly. Regresní test editoru
+ověřil u 15 chybných vstupů číslo řádku a po opravě obnovení náhledu.
+
+U neplatných hodnot `!!int`, `!!float`, `!!bool` a `!!timestamp` čtečka uvede typ
+a řádek. Sedm nástrojů v příkazové řádce při chybě YAML označí také soubor
+a skončí s kódem 1 bez výpisu interních výjimek. U `check.py` a `periody.py`
+jsme ověřili i chybu v souboru, na který se model odkazuje.
 
 Skripty `terse.py` a `periody.py` najdou společnou čtečku i při spuštění s `-I`, `-P`
 nebo `PYTHONSAFEPATH=1`. Výstupy se shodovaly s běžným spuštěním v Pythonu 3.12.11
@@ -174,4 +193,5 @@ Při přerušení nebo chybě měření selže.
 Pro [regresní zkoušku webového editoru](../app/macos/tests/web_editor.html)
 zpřístupněte kořen repozitáře přes místní server HTTP a v prohlížeči otevřete
 `/app/macos/tests/web_editor.html`. Webový editor stahuje Pyodide ze sítě.
-Po kontrole chyb, obnovení náhledu a obou pořadí map se nad editorem objeví `PASS`.
+Po kontrole explicitních typů, klíče `=`, pořadí map a obnovení náhledu se nad editorem
+objeví `PASS`.
