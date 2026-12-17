@@ -949,11 +949,10 @@ def _signature(doc):
 def _read_model(path):
     # Keep --parse and --canon usable without PyYAML.
     if __package__:
-        from .yaml_merge import load_model
+        from .yaml_merge import load_model_file
     else:
-        from yaml_merge import load_model
-    with open(path, encoding="utf-8") as stream:
-        return load_model(stream)
+        from yaml_merge import load_model_file
+    return load_model_file(path, cli=__name__ == "__main__")
 
 
 def _check(paths):

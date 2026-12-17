@@ -84,6 +84,29 @@ enum PreviewTests {
             }
         }
         print("OK: invalid inherited values are visible before recovery")
+        for (fields, message) in [
+            ("zuby: !!int {=: 96, =: 0}", "Expected a scalar for !!int"),
+            ("<<: {zuby: !!int {=: 96, a: &r [*r]}}, zuby: 96", "Expected a scalar for !!int"),
+            ("<<: [{zuby: 96}, {zuby: !!int {=: 96, bad: !!int invalid}}]", "Expected a scalar for !!int"),
+            ("<<: {zuby: !!timestamp invalid}, zuby: 96", "Invalid !!timestamp"),
+            ("<<: {zuby: !!bool invalid}, zuby: 96", "Invalid !!bool"),
+            ("<<: {zuby: !!int \"\"}, zuby: 96", "Invalid !!int")
+        ] {
+            let invalid = text.replacingOccurrences(of: "zuby: 96", with: fields)
+            await preview.update(Request(text: invalid), using: core)
+            guard preview.problem?.contains("\(message) on line ") == true,
+                  preview.validation.isEmpty, preview.terse.isEmpty else {
+                throw PreviewError("Missing YAML diagnostic for \(fields)")
+            }
+        }
+        print("OK: malformed scalar tags report their type and line")
+        let annotated = text.replacingOccurrences(of: "typ: klecovy-ram", with: "typ: klecovy-ram, =: 1")
+        await preview.update(Request(text: annotated), using: core)
+        guard annotated != text, preview.problem == nil, preview.validation.contains("jsonschema"),
+              preview.terse.contains("96.hlavni/") else {
+            throw PreviewError("Valid equals key failed after a scalar error")
+        }
+        print("OK: plain equals key accepted after recovery")
         await preview.update(Request(text: text), using: core)
         guard preview.problem == nil, preview.validation.contains("jsonschema"), !preview.terse.isEmpty else {
             throw PreviewError("Valid preview failed: \(preview.problem ?? preview.validation)")

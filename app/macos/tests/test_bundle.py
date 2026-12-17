@@ -113,8 +113,16 @@ class BundleTests(unittest.TestCase):
                 (tower.replace("zuby: 96", "<<: {zuby: 96, zuby: 97}", 1), "Duplicate key"),
                 (tower.replace("zuby: 96", "<<: [{zuby: 96, zuby: 97}]", 1), "Duplicate key"),
                 (tower.replace("zuby: 96", "<<: &self {<<: *self}", 1), "Cyclic"),
-                (tower.replace("zuby: 96", "<<: {zuby: !!int invalid}, zuby: 96", 1), "invalid"),
-                (tower.replace("zuby: 96", "<<: [{zuby: 96}, {zuby: !!int invalid}]", 1), "invalid"),
+                (tower.replace("zuby: 96", "<<: {zuby: !!int invalid}, zuby: 96", 1), "Invalid !!int"),
+                (tower.replace("zuby: 96", "<<: [{zuby: 96}, {zuby: !!int invalid}]", 1), "Invalid !!int"),
+                (tower.replace("zuby: 96", "zuby: !!int {=: 96, =: 0}", 1), "Expected a scalar for !!int"),
+                (tower.replace("zuby: 96", "<<: {zuby: !!int {=: 96, a: &r [*r]}}, zuby: 96", 1),
+                 "Expected a scalar for !!int"),
+                (tower.replace("zuby: 96", "<<: [{zuby: 96}, {zuby: !!int {=: 96, bad: !!int invalid}}]", 1),
+                 "Expected a scalar for !!int"),
+                (tower.replace("zuby: 96", "<<: {zuby: !!timestamp invalid}, zuby: 96", 1), "Invalid !!timestamp"),
+                (tower.replace("zuby: 96", "<<: {zuby: !!bool invalid}, zuby: 96", 1), "Invalid !!bool"),
+                (tower.replace("zuby: 96", '<<: {zuby: !!int ""}, zuby: 96', 1), "Invalid !!int"),
                 (tower.replace("zuby: 96", r'<<: {zuby: "\uD800"}, zuby: 96', 1), "Invalid Unicode"),
                 (tower.replace("zuby: 96", "<<: [{zuby: 96}, {zuby: {<<: 14}}]", 1), "merge mapping"),
                 (tower.replace('nazev: "', r'nazev: "\uD800', 1), "Invalid Unicode"),
@@ -123,7 +131,12 @@ class BundleTests(unittest.TestCase):
                 for op in ("render", "terse", "validate"):
                     error = request(op, success=False, text=text)["error"]
                     self.assertIn(message, error)
+                    self.assertIn("on line ", error)
                     request("info")
+            annotated = tower.replace("typ: klecovy-ram", "typ: klecovy-ram, =: 1", 1)
+            self.assertNotEqual(annotated, tower)
+            for op, key in (("render", "svg"), ("terse", "terse"), ("validate", "errors")):
+                self.assertEqual(request(op, text=annotated)[key], request(op, text=tower)[key])
             for fields, teeth in (("<<: {zuby: 96}, zuby: 97", 97),
                                   ("<<: [{zuby: 96}, {zuby: 97}]", 96),
                                   ("<<: [{zuby: 97}, {zuby: 96}]", 97),

@@ -28,11 +28,10 @@ import sys
 import tempfile
 
 import jsonschema
-import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import periody
-from yaml_merge import load_model
+from yaml_merge import load_model_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = (("render_svg", ""), ("render_dial", "-cifernik"), ("render_front", "-front"),
@@ -60,17 +59,13 @@ def main():
     examples = sorted(glob.glob("examples/*.yaml"))
     bad = 0
     for f in examples:
-        try:
-            with open(f, encoding="utf-8") as stream:
-                model = load_model(stream)
-        except (yaml.YAMLError, ValueError) as error:
-            sys.exit(f"YAML {f}: {error}")
+        model = load_model_file(f, cli=True)
         errs = list(validator.iter_errors(model))
         bad += len(errs)
         if errs:
             print("SCHEMA", f, [e.message[:100] for e in errs[:4]])
     print(f"schema errors total: {bad} ({len(examples)} examples)")
-    warn = [f"{os.path.basename(f)}: {p}" for f in examples for p in periody.problems(f)]
+    warn = [f"{os.path.basename(f)}: {p}" for f in examples for p in periody.problems(f, cli=True)]
     for w in warn:
         print("WARNING", w)
     print(f"period and link warnings: {len(warn)}")

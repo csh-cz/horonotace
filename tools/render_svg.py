@@ -18,7 +18,7 @@ Usage:  python3 tools/render_svg.py examples/praga-orloj.yaml render/praga-orloj
 import sys, os, html, math, re
 from collections import deque, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from yaml_merge import load_model
+from yaml_merge import load_model_file
 import i18n
 import styly
 from symboly import spiral   # spirála péra — stejný glyf jako v listu symbolů
@@ -1343,7 +1343,7 @@ def render(B):
 
 
 def run(src, out):
-    B = build(load_model(open(src)))
+    B = build(load_model_file(src, cli=__name__ == "__main__"))
     svg = styly.finish(i18n.localize(render(B), LANG))
     d = os.path.dirname(out)
     if d:

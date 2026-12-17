@@ -10,7 +10,7 @@ Usage:  python3 tools/render_dial.py examples/praga-orloj.yaml render/praga-orlo
 """
 import sys, os, math, html, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from yaml_merge import load_model
+from yaml_merge import load_model_file
 import i18n
 import styly
 
@@ -604,7 +604,7 @@ def render(doc):
 
 
 def run(src, out):
-    doc = load_model(open(src))
+    doc = load_model_file(src, cli=__name__ == "__main__")
     svg = styly.finish(i18n.localize(render(doc), LANG))
     d = os.path.dirname(out)
     if d:

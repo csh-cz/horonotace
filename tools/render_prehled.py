@@ -18,7 +18,7 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from yaml_merge import load_model
+from yaml_merge import load_model_file
 import i18n
 import styly
 
@@ -323,8 +323,7 @@ def main(argv):
     if len(args) < 2:
         print(__doc__)
         return 0
-    with open(args[0], encoding="utf-8") as f:
-        doc = load_model(f)
+    doc = load_model_file(args[0], cli=__name__ == "__main__")
     svg = styly.finish(render(doc))
     if os.path.dirname(args[1]):
         os.makedirs(os.path.dirname(args[1]), exist_ok=True)

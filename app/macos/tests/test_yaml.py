@@ -16,6 +16,7 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "core"))
 from yaml_edit import Document
 from model_yaml import load_model
+from yaml_merge import load_model_file
 
 EXAMPLES = APP.parents[1] / "examples"
 ORIGINALS = {"cech-1525", "italske-vezni", "orloj-astrolab", "praga-orloj-taborsky",
@@ -28,6 +29,50 @@ def comments(text):
 
 
 class SourceTests(unittest.TestCase):
+    def test_scalar_tags_reject_collections(self):
+        for value in ("!!int {=: 96, =: 0}", "!!int {=: 96, bad: !!int invalid}",
+                      "!!int {=: 96, a: &r [*r]}", "!!str {=: text}", "!!int [96]"):
+            for fields in (f"zuby: {value}", f"<<: {{zuby: {value}}}, zuby: 96",
+                           f"<<: [{{zuby: 96}}, {{zuby: {value}}}]"):
+                source = f"wheel:\n  {{{fields}}}\n"
+                for parse in (load_model, lambda s: Document.from_bytes(s.encode())):
+                    with self.subTest(fields=fields, parser=parse.__name__):
+                        with self.assertRaisesRegex(ValueError, "Expected a scalar for !!.* on line 2"):
+                            parse(source)
+        self.assertEqual(load_model("zuby: !!int 96"), {"zuby": 96})
+
+    def test_tagged_scalar_diagnostics(self):
+        for tag, value in (("timestamp", "invalid"), ("timestamp", "2026-02-31"),
+                           ("bool", "invalid"), ("int", '""'), ("float", '""')):
+            source = f"wheel:\n  <<:\n    zuby: !!{tag} {value}\n  zuby: 96\n"
+            for parse in (load_model, lambda s: Document.from_bytes(s.encode())):
+                with self.subTest(tag=tag, value=value, parser=parse.__name__):
+                    with self.assertRaisesRegex(ValueError, f"Invalid !!{tag} on line 3"):
+                        parse(source)
+
+    def test_file_loader_preserves_exceptions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "model.yaml"
+            path.write_text("zuby: !!int {}\n")
+            with self.assertRaisesRegex(ValueError, "Expected a scalar for !!int on line 1"):
+                load_model_file(path)
+            path.write_text("incomplete: [\n")
+            with self.assertRaises(yaml.YAMLError):
+                load_model_file(path)
+
+    def test_equals_key(self):
+        for fields, expected in (("=: 1", 1), ('"=": 1', 1),
+                                 ('<<: [{=: 1}, {"=": 2}]', 1),
+                                 ('<<: {"=": 1}, =: 2', 2)):
+            source = f"x: {{{fields}}}\n"
+            with self.subTest(fields=fields):
+                self.assertEqual(load_model(source), {"x": {"=": expected}})
+                self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
+        self.assertEqual(load_model("&key =: 1\ncopy: *key"), {"=": 1, "copy": "="})
+        for fields in ('=: 1, "=": 2', '"=": 1, =: 2'):
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "Duplicate key '=' on line 1"):
+                load_model(f"x: {{{fields}}}")
+
     def test_merge_sources(self):
         for value in ("{zuby: 96, zuby: 97}", "[{zuby: 96, zuby: 97}]",
                       "[{id: a}, {<<: {zuby: 96, zuby: 97}}]", "{<<: {}, <<: {}}"):
@@ -108,7 +153,7 @@ z: {<<: *sources}
                     merged = render(f"<<: [{{zuby: {first}}}, {{zuby: {second}}}]")
                     self.assertEqual(merged, render(f"zuby: {first}"))
 
-    def test_invalid_merge_in_tools(self):
+    def test_yaml_diagnostics_in_tools(self):
         # Exercise the real check.py without editing the repository's examples.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -123,25 +168,55 @@ z: {<<: *sources}
                 return subprocess.run([sys.executable, "-IB", root / "tools" / tool, *args],
                                       cwd=root, capture_output=True, text=True, timeout=15)
 
-            for fields, reason in (("<<: {zuby: 96, zuby: 0}", "Duplicate"),
-                                   ("<<: [{zuby: 96, zuby: 0}]", "Duplicate"),
-                                   ("<<: {zuby: !!int invalid}, zuby: 96", "invalid"),
-                                   ("<<: &self {<<: *self}", "Cyclic"),
-                                   ("<<: [{zuby: 96}, {zuby: 0}]", None)):
-                src.write_text(tower.replace("zuby: 96", fields, 1))
-                for tool, args in (("check.py", ["--keep=out"]), ("terse.py", [src]),
-                                   ("render_svg.py", [src, root / "tower.svg"])):
+            def check_fields(target, fields, reason):
+                self.assertIn(target, tower)
+                src.write_text(tower.replace(target, fields, 1))
+                commands = [("check.py", ["--keep=out"]), ("terse.py", [src]),
+                            ("render_svg.py", [src, root / "tower.svg"])]
+                if reason:
+                    commands.append(("periody.py", [src]))
+                    for view in ("front", "dial", "prehled"):
+                        commands.append((f"render_{view}.py", [src, root / "tower.svg"]))
+                for tool, args in commands:
                     with self.subTest(fields=fields, tool=tool):
                         result = run(tool, *args)
                         if reason:
-                            self.assertNotEqual(result.returncode, 0)
-                            self.assertIn(reason, result.stderr + result.stdout)
-                            if tool == "check.py":
-                                self.assertIn(f"YAML examples/{src.name}:", result.stderr)
-                                self.assertIn("on line ", result.stderr)
-                                self.assertNotIn("Traceback", result.stderr)
+                            self.assertEqual(result.returncode, 1)
+                            path = src.relative_to(root) if tool == "check.py" else src
+                            line = tower[:tower.index(target)].count("\n") + 1
+                            self.assertTrue(result.stderr.startswith(f"YAML {path}: {reason}"), result.stderr)
+                            self.assertTrue(result.stderr.rstrip().endswith(f"on line {line}"), result.stderr)
+                            self.assertNotIn("Traceback", result.stderr)
                         else:
                             self.assertEqual(result.returncode, 0, result.stderr)
+
+            for fields, reason in (("<<: {zuby: 96, zuby: 0}", "Duplicate"),
+                                   ("<<: [{zuby: 96, zuby: 0}]", "Duplicate"),
+                                   ("<<: {zuby: !!int invalid}, zuby: 96", "Invalid !!int"),
+                                   ("<<: &self {<<: *self}", "Cyclic"),
+                                   ("zuby: !!int {=: 96, =: 0}", "Expected a scalar for !!int"),
+                                   ("<<: {zuby: !!int {=: 96, bad: !!int invalid}}, zuby: 96",
+                                    "Expected a scalar for !!int"),
+                                   ("<<: {zuby: !!timestamp invalid}, zuby: 96", "Invalid !!timestamp"),
+                                   ("<<: {zuby: !!bool invalid}, zuby: 96", "Invalid !!bool"),
+                                   ('<<: {zuby: !!int ""}, zuby: 96', "Invalid !!int"),
+                                   ("<<: [{zuby: 96}, {zuby: 0}]", None)):
+                check_fields("zuby: 96", fields, reason)
+            check_fields("typ: klecovy-ram", "typ: klecovy-ram, =: 1", None)
+            check_fields("typ: klecovy-ram", 'typ: klecovy-ram, =: 1, "=": 2', "Duplicate key '='")
+
+            # A linked file outside the examples glob must name its own line.
+            linked = src.parent / "part" / "ukazka-rozvod.yaml"
+            linked.parent.mkdir()
+            linked.write_text("stroj:\n  zuby: !!int invalid\n")
+            model = (EXAMPLES / "ukazka-planetova.yaml").read_text()
+            src.write_text(model.replace(linked.name, "part/" + linked.name))
+            for tool, args in (("check.py", ["--keep=out"]), ("periody.py", ["--check", src])):
+                with self.subTest(tool=tool, linked=linked.name):
+                    result = run(tool, *args)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn(f"{linked.name}: Invalid !!int on line 2", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
 
     def test_standalone_imports(self):
         example = EXAMPLES / "ukazka-planetova.yaml"
