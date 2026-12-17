@@ -81,5 +81,15 @@ enum PreviewTests {
             throw PreviewError("Valid preview failed: \(preview.problem ?? preview.validation)")
         }
         print("OK: schema diagnostics and recovery in WebKit")
+        for (first, second) in [(96, 97), (97, 96)] {
+            let fields = "<<: [{zuby: \(first)}, {zuby: \(second)}]"
+            let merged = text.replacingOccurrences(of: "zuby: 96", with: fields)
+            await preview.update(Request(text: merged), using: core)
+            guard preview.problem == nil, preview.validation.contains("jsonschema"),
+                  preview.terse.contains("\(first).hlavni/") else {
+                throw PreviewError("Wrong main wheel after merging \(fields)")
+            }
+        }
+        print("OK: first YAML merge source wins in both orders")
     }
 }

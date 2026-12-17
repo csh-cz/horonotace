@@ -23,25 +23,13 @@ import sys
 import time
 
 T0 = time.perf_counter()
-HERE = os.path.dirname(os.path.abspath(__file__))
-
-
-def find_root():
-    for cand in (os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..")):
-        if os.path.isfile(os.path.join(cand, "tools", "render_svg.py")):
-            return os.path.abspath(cand)
-    raise SystemExit("horonotace_core: tools/ not found")
-
-
-ROOT = find_root()
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # The protocol owns the real stdout; anything the tools print goes to stderr.
 PROTO = sys.stdout
 sys.stdout = sys.stderr
 
-from model_yaml import load_model  # noqa: E402
+from model_yaml import ROOT, load_model  # noqa: E402
 import i18n  # noqa: E402
 import styly  # noqa: E402
 import render_svg  # noqa: E402

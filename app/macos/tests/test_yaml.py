@@ -1,5 +1,6 @@
 """Run with the bundled interpreter. All writes go to a temporary directory."""
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,6 +34,59 @@ class SourceTests(unittest.TestCase):
                 for parse in (load_model, lambda s: Document.from_bytes(s.encode())):
                     with self.assertRaisesRegex(ValueError, "Duplicate"):
                         parse(text)
+
+    def test_merge_priority(self):
+        for first, second in ((96, 97), (97, 96)):
+            sources = f"[{{zuby: {first}, id: k}}, {{zuby: {second}, typ: kolo}}]"
+            for fields, teeth in ((f"<<: {sources}", first),
+                                  (f"zuby: 98, <<: {sources}", 98),
+                                  (f"<<: {sources}, zuby: 98", 98)):
+                source = f"x: {{{fields}}}\n"
+                with self.subTest(source=source):
+                    expected = {"id": "k", "typ": "kolo", "zuby": teeth}
+                    self.assertEqual(load_model(source)["x"], expected)
+                    self.assertEqual(YAML(typ="rt").load(source)["x"], expected)
+                    self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
+
+    def test_nested_merge_priority(self):
+        source = """\
+base: &base {zuby: 95, a: 0}
+wheel: &wheel {<<: *base, zuby: 96, a: 1}
+other: &other {zuby: 97, a: 2}
+x: {<<: [*wheel, *other]}
+y: {<<: [*other, *wheel]}
+"""
+        model = load_model(source)
+        self.assertEqual(model["x"], {"zuby": 96, "a": 1})
+        self.assertEqual(model["y"], {"zuby": 97, "a": 2})
+        self.assertEqual(model["base"], {"zuby": 95, "a": 0})
+        self.assertEqual(model, YAML(typ="rt").load(source))
+
+    def test_merge_input_types(self):
+        for source in ("x: {<<: 96}", "x: {<<: [{zuby: 96}, 97]}"):
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "merge mapping"):
+                load_model(source)
+        self.assertEqual(load_model('x: {"<<": 96}')["x"], {"<<": 96})
+
+    def test_merge_priority_in_tools(self):
+        tools = APP.parents[1] / "tools"
+        tower = (EXAMPLES / "vezni-pocitadlo.yaml").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            src, svg = Path(tmp) / "tower.yaml", Path(tmp) / "tower.svg"
+
+            def render(fields):
+                src.write_text(tower.replace("zuby: 96", fields, 1))
+                subprocess.run([sys.executable, "-B", tools / "render_svg.py", src, svg],
+                               check=True, capture_output=True, timeout=15)
+                terse = subprocess.check_output([sys.executable, "-B", tools / "terse.py", src], timeout=15)
+                data = svg.read_bytes()
+                svg.unlink()
+                return data, terse
+
+            for first, second in ((96, 97), (97, 96)):
+                with self.subTest(first=first):
+                    merged = render(f"<<: [{{zuby: {first}}}, {{zuby: {second}}}]")
+                    self.assertEqual(merged, render(f"zuby: {first}"))
 
     def test_merge_overrides_and_aliases(self):
         for source in ("x: {<<: {zuby: 96}, zuby: 97}",

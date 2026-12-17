@@ -34,7 +34,7 @@ class BundleTests(unittest.TestCase):
         print(f"Verified the app and {len(binaries)} nested binaries")
 
     def test_resources(self):
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse".split()
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),
@@ -120,10 +120,24 @@ class BundleTests(unittest.TestCase):
                     error = request(op, success=False, text=text)["error"]
                     self.assertIn(message, error)
                     request("info")
-            override = tower.replace("zuby: 96", "<<: {zuby: 96}, zuby: 97", 1)
-            direct = tower.replace("zuby: 96", "zuby: 97", 1)
-            for op, key in (("render", "svg"), ("terse", "terse"), ("validate", "errors")):
-                self.assertEqual(request(op, text=override)[key], request(op, text=direct)[key])
+            for fields, teeth in (("<<: {zuby: 96}, zuby: 97", 97),
+                                  ("<<: [{zuby: 96}, {zuby: 97}]", 96),
+                                  ("<<: [{zuby: 97}, {zuby: 96}]", 97),
+                                  ("zuby: 98, <<: [{zuby: 96}, {zuby: 97}]", 98)):
+                merged = tower.replace("zuby: 96", fields, 1)
+                direct = tower.replace("zuby: 96", f"zuby: {teeth}", 1)
+                for op, key in (("render", "svg"), ("terse", "terse"), ("validate", "errors")):
+                    with self.subTest(fields=fields, op=op):
+                        self.assertEqual(request(op, text=merged)[key], request(op, text=direct)[key])
+            # Two valid counts cannot reveal which map the validator chose.
+            for first, second in ((0, 96), (96, 0)):
+                fields = f"<<: [{{zuby: {first}}}, {{zuby: {second}}}]"
+                merged = tower.replace("zuby: 96", fields, 1)
+                with self.subTest(fields=fields):
+                    errors = request("validate", text=merged)["errors"]
+                    self.assertEqual(bool(errors), first == 0)
+                    if errors:
+                        self.assertIn("/zuby:", errors[0])
             overview = models["ukazka-prehled"]
             large = overview.replace("id: jici,", "id: jici, misto: [0, 1.0e+30],")
             large = large.replace("id: biti,", "id: biti, misto: [1, 1.0e+30],")

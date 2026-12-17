@@ -1,8 +1,25 @@
 """Use the renderers' SafeLoader, with explicit checks shared by preview and editing."""
+import os
+import sys
+
 import yaml
 
 
-class ModelLoader(yaml.SafeLoader):
+def find_root():
+    # Both the helper and the standalone editing experiment need the same tools.
+    here = os.path.dirname(os.path.abspath(__file__))
+    for root in (os.path.dirname(here), os.path.abspath(os.path.join(here, "../../.."))):
+        if os.path.isfile(os.path.join(root, "tools", "yaml_merge.py")):
+            return root
+    raise ImportError("Horonotace tools/ not found")
+
+
+ROOT = find_root()
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from yaml_merge import MERGE, MergeLoader  # noqa: E402
+
+
+class ModelLoader(MergeLoader):
     def construct_document(self, node):
         # PyYAML flattens merge sources without calling construct_mapping on
         # each one. Check the original graph before it can mutate any mapping.
@@ -32,7 +49,7 @@ class ModelLoader(yaml.SafeLoader):
         seen = set()
         merged = False
         for key_node, _ in node.value:
-            if key_node.tag == "tag:yaml.org,2002:merge":
+            if key_node.tag == MERGE:
                 if merged:
                     raise ValueError(f"Duplicate merge key on line {key_node.start_mark.line + 1}")
                 merged = True

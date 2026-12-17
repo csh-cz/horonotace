@@ -23,7 +23,10 @@ import re
 import sys
 from fractions import Fraction as F
 
-import yaml
+if __package__:
+    from .yaml_merge import load_model
+else:
+    from yaml_merge import load_model
 
 UNIT = {"s": F(1, 86400), "min": F(1, 1440), "h": F(1, 24), "d": F(1)}      # days
 SENSE = {"po-smeru": 1, "proti-smeru": -1}
@@ -207,7 +210,7 @@ def links(doc, path):
             continue
         if "prvek" not in ref:
             continue
-        other = Solver(yaml.safe_load(open(f, encoding="utf-8")))
+        other = Solver(load_model(open(f, encoding="utf-8")))
         if ref["prvek"] not in other.P:
             bad.append(f"{who}: {ref['soubor']} has no element {ref['prvek']}")
             continue
@@ -220,7 +223,7 @@ def links(doc, path):
 
 
 def report(path):
-    doc = yaml.safe_load(open(path, encoding="utf-8"))
+    doc = load_model(open(path, encoding="utf-8"))
     s, rows = Solver(doc), []
     for h in s.H:
         rel, st = s.relative(h), s.stated(h)
@@ -245,7 +248,7 @@ def report(path):
 
 
 def problems(path):
-    doc = yaml.safe_load(open(path, encoding="utf-8"))
+    doc = load_model(open(path, encoding="utf-8"))
     return Solver(doc).problems + links(doc, path)[1]
 
 

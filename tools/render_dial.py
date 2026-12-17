@@ -9,8 +9,8 @@ ručka s fází) a samostatné kalendárium. Polohy ručiček jsou ilustrativní
 Usage:  python3 tools/render_dial.py examples/praga-orloj.yaml render/praga-orloj-cifernik.svg
 """
 import sys, os, math, html, re
-import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from yaml_merge import load_model
 import i18n
 import styly
 
@@ -604,7 +604,7 @@ def render(doc):
 
 
 def run(src, out):
-    doc = yaml.safe_load(open(src))
+    doc = load_model(open(src))
     svg = styly.finish(i18n.localize(render(doc), LANG))
     d = os.path.dirname(out)
     if d:

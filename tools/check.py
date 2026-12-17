@@ -28,7 +28,7 @@ import sys
 import tempfile
 
 import jsonschema
-import yaml
+from yaml_merge import load_model
 
 import periody
 
@@ -58,7 +58,7 @@ def main():
     examples = sorted(glob.glob("examples/*.yaml"))
     bad = 0
     for f in examples:
-        errs = list(validator.iter_errors(yaml.safe_load(open(f))))
+        errs = list(validator.iter_errors(load_model(open(f))))
         bad += len(errs)
         if errs:
             print("SCHEMA", f, [e.message[:100] for e in errs[:4]])
