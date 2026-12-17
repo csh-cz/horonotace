@@ -10,13 +10,13 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Revizi `9c9f254` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
+Revizi `64dc2ae` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
 Při každém z pěti spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému
 jsme nemazali. Od spuštění programu po dekódování prvního SVG ve WebKitu uplynulo
-**430 ms** (medián, rozpětí 406–608 ms). První běh po sestavení trval 608 ms.
-Od spuštění jádra do zprávy o připravenosti uplynulo 104 ms (medián).
+**419 ms** (medián, rozpětí 402–588 ms). První běh po sestavení trval 588 ms.
+Od spuštění jádra do zprávy o připravenosti uplynulo 96 ms (medián).
 Všech pět snímků prvního náhledu bylo bajtově shodných.
-Balíček `.app` zabral **46,0 MiB** na disku, z toho Python 44,2 MiB.
+Balíček `.app` zabral **45,8 MiB** na disku, z toho Python 44,2 MiB.
 
 Původní měření 417 ms končilo při události `didFinish` stránky HTML. Ta nastane i při
 poškozeném obrázku. Teď u každého pohledu čekáme na `image.decode()` a ověřujeme
@@ -24,9 +24,9 @@ nenulové rozměry. Rozdíl mezi oběma mediány proto nelze přičíst změně 
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 5,14 ms | bez šablony | 4,97 ms |
-| `praga-orloj` | 7,92 ms | 6,89 ms | 7,06 ms |
-| `cech-1525` | 23,93 ms | 18,36 ms | 1 107,96 ms |
+| `vezni-pocitadlo` | 5,23 ms | bez šablony | 5,42 ms |
+| `praga-orloj` | 7,80 ms | 6,92 ms | 6,95 ms |
+| `cech-1525` | 24,75 ms | 18,77 ms | 1 102,79 ms |
 
 Tabulka uvádí mediány pěti požadavků na běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
@@ -34,23 +34,33 @@ U věžního stroje by vrstva D zobrazila pouze zprávu o chybějící šabloně
 Nejpomalejší zůstává čelní pohled Čechových hodin. Po změně textu aplikace zruší
 zastaralou úlohu a s novým kreslením počká 220 ms.
 
-## Regresní zkoušky po druhé revizi
+## Regresní zkoušky po závěrečné revizi
 
 - **Podpis a obsah balíčku.** Po čistém sestavení jsme změnili jen komentář v YAML
   a při dalším sestavení odebrali zkušební modul. Podpis prošel kontrolou po všech třech
-  sestaveních. Z balíčku zmizel zdroj i přeložený soubor `.pyc`. Adresář Pythonu má
-  oprávnění `0755`. Test kontroluje přístupová práva v celém adresáři `Resources`.
-  Spuštění pod jiným uživatelským účtem jsme nezkoušeli.
+  sestaveních. Z balíčku zmizel zdroj i přeložený soubor `.pyc`. I při použití starší
+  kopie Pythonu sestavení odstraní zámek instalátoru `.lock` a nepotřebný spouštěč
+  `bin/jsonschema`. Adresář Pythonu má oprávnění `0755`. V celém stromu `Resources`
+  test ověřuje čitelnost a vylučuje právo zápisu pro skupinu i ostatní uživatele.
+  Spuštění pod jiným účtem jsme nezkoušeli.
+- **Přenositelnost.** Knihovna `libpython` má relativní identifikátor a `sysconfig`
+  odvozuje cesty od aktuálního umístění interpretu. Xcode u sestavení Release uchovává
+  ladicí údaje v samostatném balíčku `.dSYM`. V aplikaci jsme nenašli cesty k domovskému
+  adresáři sestavitele, repozitáři ani dočasnému interpretu. Test přesunul samotný Python
+  a ověřil načtení knihoven i cesty. Také kopie celé aplikace ve složce s mezerami
+  a diakritikou měla platný podpis a vytvořila bajtově shodný snímek náhledu.
 - **Zotavení po chybě.** Swift má samostatný limit 10 s na úvodní zprávu Pythonu
   a 10 s na zápis požadavku a odpověď. Při překročení limitu nebo zrušení
   rozpracované výměny ukončí pomocný proces. Další požadavek spustí nový.
   Testy ověřily obnovu po chybějící úvodní zprávě, nedokončené odpovědi, zablokovaném
   zápisu i zrušení úlohy. Přehled ústrojí počítá polohy v celých číslech, takže se
   hledání volného řádku nezacyklí ani při souřadnici `1.0e+30`.
-- **Vstup a náhled.** Kreslení, kontrola schématu, lineární zápis i pokusné úpravy
-  odmítají duplicitní klíče a neplatné znaky Unicode. Po chybě jádro přijme další
-  požadavek. WebKit při zkoušce odmítl poškozené SVG. I při neúspěšném kreslení
-  prázdného dokumentu se zobrazila chyba schématu.
+- **Vstup a náhled.** Před sloučením pomocí `<<` kontrolujeme každou mapu zvlášť,
+  včetně map v seznamech. Například `<<: {zuby: 96, zuby: 97}` vyvolá chybu ve všech
+  operacích jádra i při načítání pro úpravy. Výslovné přepsání zděděné hodnoty
+  `{<<: {zuby: 96}, zuby: 97}` dá správně 97 zubů. Jádro odmítá cyklické odkazy
+  i neplatné znaky Unicode a po chybě přijme další požadavek. WebKit odmítl poškozené
+  SVG a při neúspěšném kreslení prázdného dokumentu se zobrazila chyba schématu.
 
 ## Shoda s repozitářem a ukládání
 
@@ -71,7 +81,7 @@ zastaralou úlohu a s novým kreslením počká 220 ms.
 
 Přibalený CPython 3.12.11 používá PyYAML 6.0.4 a `jsonschema` 4.26.0 včetně nativního
 `rpds-py` 2026.9.1. Náhrada validátoru není potřeba. Ověření podpisu prošlo u aplikace
-i všech pěti vnořených binárních souborů. Kopie v jiné složce se spustila s vlastním Pythonem.
+i všech pěti vnořených binárních souborů.
 Při podpisu ad hoc chybí společný identifikátor týmu (Team ID). Hardened Runtime proto vyžaduje pro načtení
 `libpython` místní výjimku `disable-library-validation` pouze u interpretu.
 Gatekeeper při zkoušce distribuce (`spctl`) tento místní podpis podle očekávání odmítl.
@@ -99,7 +109,9 @@ a [návodu pro vlastní sestavení](https://developer.apple.com/documentation/se
 
 Na Macu s procesorem Apple připravte Xcode a `uv` (vyzkoušeno s 0.7.13). První příprava
 stáhne Python a balíčky, pokud ještě nejsou v mezipaměti. XcodeGen je potřeba jen při
-změně `project.yml`. Z kořene repozitáře spusťte následující příkazy.
+změně `project.yml`. Při změně verze Pythonu zkontrolujte také
+[úpravu cest](../app/macos/scripts/relocate-python.py), která počítá s formátem
+konfigurace CPythonu 3.12.11 pro macOS. Z kořene repozitáře spusťte následující příkazy.
 
 ```sh
 cd app/macos
