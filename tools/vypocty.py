@@ -90,6 +90,7 @@ def calculate(doc, lang="cs"):
     def duration(speed):
         return periody.show(abs(1 / speed)) if speed else ("stojí" if cs else "fixed")
 
+    separator = " nebo " if cs else " or "
     periods, relative = [], []
     for h in solver.H:
         speeds = solver.absolute(h)
@@ -98,11 +99,11 @@ def calculate(doc, lang="cs"):
         elif not speeds:
             value = "šikmá osa" if cs else "tilted axis"
         else:
-            value = (" nebo " if cs else " or ").join(duration(n) for n in speeds)
+            value = separator.join(duration(n) for n in speeds)
         given = (" · zadáno" if cs else " · given") if h in solver.seeds else ""
-        local = solver.relative(h)
-        if solver.arm(h) and local is not None:
-            relative.append((h, duration(local[0]) + given))
+        local = solver.local_rates(h)
+        if solver.arm(h) and local:
+            relative.append((h, separator.join(duration(n) for n in local) + given))
         else:
             value += given
         periods.append((h, value))
@@ -111,8 +112,7 @@ def calculate(doc, lang="cs"):
     for name, part in solver.P.items():
         h = solver.on.get(name)
         # A drive's turns and escape teeth pass in its local frame.
-        motion = solver.relative(h) if h and not solver.rocks(h) else None
-        turns_per_hour = abs(motion[0]) / 24 if motion else None
+        turns_per_hour = [n / 24 for n in solver.local_rates(h)] if h and not solver.rocks(h) else []
         kind = part.get("typ")
         if kind in ("krokove-kolo", "korunove-kolo"):
             assembly = part.get("ustroji")
@@ -121,9 +121,9 @@ def calculate(doc, lang="cs"):
             supported = {"kotvovy", "grahamuv", "brocotuv", "vretenovy", "foliotovy"}
             if not kinds or not kinds <= supported:
                 value = "neznámý nebo nepodporovaný krok" if cs else "unknown or unsupported escapement"
-            elif turns_per_hour and part.get("zuby"):
-                beats = 2 * solver.count(name) * turns_per_hour
-                value = f"{beats} " + ("kyvů/h" if cs else "beats/h")
+            elif any(turns_per_hour) and part.get("zuby"):
+                unit = "kyvů/h" if cs else "beats/h"
+                value = separator.join(f"{2 * solver.count(name) * n} {unit}" for n in turns_per_hour)
             else:
                 value = "chybí zuby nebo perioda" if cs else "missing teeth or period"
             rates.append((name, value))
@@ -134,10 +134,11 @@ def calculate(doc, lang="cs"):
                 turns = part["zavity"]
             if not turns or turns <= 0:
                 value = "chybí počet otáček" if cs else "missing turn count"
-            elif not turns_per_hour:
+            elif not any(turns_per_hour):
                 value = "chybí doba otáčky" if cs else "missing revolution time"
             else:
-                value = f"{Fraction(str(turns)) / turns_per_hour} h"
+                value = separator.join(f"{Fraction(str(turns)) / n} h" if n else duration(n)
+                                       for n in turns_per_hour)
                 if groove:
                     value += " · při využití celé drážky" if cs else " · assuming the entire groove is used"
             runs.append((name, value))

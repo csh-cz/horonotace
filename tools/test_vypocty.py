@@ -1,4 +1,5 @@
 """Regression cases for the in-memory calculator and interactive renderers."""
+import itertools
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -12,6 +13,7 @@ import vypocty
 from yaml_merge import load_model_file
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def example(name):
@@ -43,6 +45,131 @@ def sections(model):
 
 
 class CalculationTests(unittest.TestCase):
+    def test_nested_arms_keep_the_outer_choice(self):
+        model = load_model_file(FIXTURES / "nested.yaml")
+        machine = model["stroj"]
+        _, outer, inner, wheel = machine["hridele"]
+        for order in itertools.permutations(machine["hridele"]):
+            machine["hridele"] = list(order)
+            for first, second in itertools.product(periody.SENSE, repeat=2):
+                inner["smysl"], wheel["smysl"] = first, second
+                expected = 12 * periody.SENSE[first] + 24 * periody.SENSE[second]
+                for direction, sign in periody.SENSE.items():
+                    outer["smysl"] = direction
+                    self.assertEqual(periody.Solver(model).absolute("h-b"), [expected + sign])
+                del outer["smysl"]
+                solver = periody.Solver(model)
+                self.assertFalse(solver.problems)
+                self.assertCountEqual(solver.absolute("h-b"), [expected + 1, expected - 1])
+
+    def test_nested_input_checks_the_actual_alternatives(self):
+        source = dict(id="input", typ="vstup", odkud=dict(soubor="nested.yaml", prvek="b"))
+        arbor = dict(id="h-input", nese=["input"])
+        model = dict(stroj=dict(prvky=[source], hridele=[arbor]))
+        for period in ("1440/37 min", "288/7 min", "24/13 h"):
+            arbor["perioda"] = period
+            errors = periody.links(model, FIXTURES / "input.yaml")[1]
+            self.assertEqual(bool(errors), period == "24/13 h", period)
+
+    def test_rolling_on_a_fixed_sun_uses_the_same_arm_sense_twice(self):
+        for reverse in (False, True):
+            model = load_model_file(FIXTURES / "rolling.yaml")
+            machine = model["stroj"]
+            _, arm, planet, _ = machine["hridele"]
+            if reverse:
+                machine["hridele"].reverse()
+                machine["vazby"].reverse()
+            for given in (True, False):
+                if not given:
+                    del planet["perioda"]
+                for sense in (None, "po-smeru", "proti-smeru"):
+                    for h in (arm, planet):
+                        arm.pop("smysl", None)
+                        planet.pop("smysl", None)
+                        if sense:
+                            h["smysl"] = sense
+                        solver = periody.Solver(model)
+                        self.assertFalse(solver.problems)
+                        self.assertEqual([abs(n) for n in solver.absolute("h-a")], [2])
+                        if sense:
+                            self.assertEqual(solver.absolute("h-a"), [2 * periody.SENSE[sense]])
+                        self.assertEqual(sections(model)["Revolution time in the fixed frame"]["h-a"], "12 h")
+
+    def test_moving_sun_preserves_local_rates_until_a_period_selects_one(self):
+        model = load_model_file(FIXTURES / "rolling.yaml")
+        machine = model["stroj"]
+        _, _, planet, sun = machine["hridele"]
+        del planet["perioda"], sun["pohyb"]
+        sun.update(perioda="12 h", smysl="po-smeru")
+        machine["prvky"].extend([
+            dict(id="drum", typ="buben", otacky=6, ustroji="poh"),
+            dict(id="escape", typ="krokove-kolo", zuby=24, ustroji="poh"),
+            dict(id="step", typ="krok", druh="kotvovy", ustroji="poh")])
+        planet["nese"].extend(["drum", "escape"])
+        report = sections(model)
+        self.assertEqual(report["Revolution time on the carrier"]["h-a"], "1 d or 8 h")
+        self.assertEqual(report["Running time"]["drum"], "144 h or 48 h")
+        self.assertEqual(report["Escapement"]["escape"], "2 beats/h or 6 beats/h")
+        for period, arm, speed in (("1 d", 1, 0), ("8 h", -1, -4)):
+            planet["perioda"] = period
+            solver = periody.Solver(model)
+            self.assertFalse(solver.problems)
+            self.assertEqual(solver.absolute("h-rameno"), [arm])
+            self.assertEqual(solver.absolute("h-a"), [speed])
+
+    def test_independent_arms_do_not_multiply_unrelated_choices(self):
+        arms = [dict(id=str(i), perioda="1 d", unasec="base") for i in range(16)]
+        model = dict(stroj=dict(hridele=[dict(id="base", perioda="1 d")] + arms))
+        self.assertFalse(periody.Solver(model).problems)
+        for parent, child in zip(arms, arms[1:]):
+            child["unasec"] = parent["id"]
+        with patch.object(periody, "MAX_VARIANTS", 8):
+            report = vypocty.calculate(model, "en")
+            self.assertFalse(report["sections"])
+            self.assertIn("Too many direction", report["warnings"][0])
+
+    def test_closing_mesh_checks_direction_without_teeth(self):
+        model = load_model_file(FIXTURES / "cycle.yaml")
+        machine = model["stroj"]
+        for order in itertools.permutations(machine["vazby"]):
+            machine["vazby"] = list(order)
+            self.assertIn("closed train", str(periody.Solver(model).problems))
+            self.assertTrue(vypocty.calculate(model)["warnings"])
+        # A separate ring on the same arbor makes the closing mesh internal.
+        machine["prvky"].append(dict(id="ring", typ="venec", ustroji="poh"))
+        machine["hridele"][2]["nese"].append("ring")
+        next(edge for edge in machine["vazby"] if edge["z"] == "b")["z"] = "ring"
+        self.assertFalse(periody.Solver(model).problems)
+
+    def test_locked_train_only_conflicts_when_driven(self):
+        model = load_model_file(FIXTURES / "cycle.yaml")
+        machine = model["stroj"]
+        for h in machine["hridele"][1:]:
+            del h["smysl"], h["perioda"]
+        machine["prvky"].extend(dict(id=k, typ="kolo", zuby=24, ustroji="poh") for k in ("in", "out"))
+        drive = dict(id="src", unasec="h-rameno", nese=["in"], pohyb="pevny")
+        machine["hridele"].append(drive)
+        machine["hridele"][1]["nese"].append("out")
+        machine["vazby"].append(dict(typ="zaber", z="in", do="out", uhel=90))
+        self.assertFalse(periody.Solver(model).problems)
+        del drive["pohyb"]
+        drive["perioda"] = "2 h"
+        self.assertIn("closed train", str(periody.Solver(model).problems))
+
+        # If the input can match the arm, only that resting solution survives.
+        del drive["unasec"]
+        drive.update(perioda="1 d", smysl="po-smeru")
+        arm = machine["hridele"][0]
+        del arm["smysl"], arm["perioda"]
+        machine["prvky"].extend(dict(id=k, typ="kolo", zuby=24, ustroji="poh") for k in ("x", "y"))
+        drive["nese"].append("x")
+        arm["nese"].append("y")
+        machine["vazby"].insert(0, dict(typ="zaber", z="x", do="y", uhel=90))
+        solver = periody.Solver(model)
+        self.assertFalse(solver.problems)
+        self.assertEqual(solver.local_rates("h-a"), [0])
+        self.assertEqual(solver.absolute("h-rameno"), [1])
+
     def test_unknown_carrier_sense_preserves_both_absolute_periods(self):
         model = load_model_file(Path(__file__).parent / "fixtures/carrier.yaml")
         machine = model["stroj"]

@@ -15,13 +15,14 @@ input must turn as fast as the element it comes from.  Exit code 0 = no contradi
 
 Limits: arbors that only rock (`pohyb: kyvavy`) and what hangs on them are not derived.  In a
 bevel or worm mesh the tooth counts do not give the sense of rotation; unless the model states
-it (`smysl`), the absolute period behind such a mesh has two possible values.
+it (`smysl`), the absolute period behind such a mesh can have multiple values.
 """
 import glob
 import os
 import re
 import sys
 from fractions import Fraction as F
+from operator import add, sub
 
 if __package__:
     from .gear_counts import positive_count
@@ -57,8 +58,57 @@ def show(p):
     return f"{v} {unit}" + (f" (= {float(v):.6g})" if v.denominator > 1 else "")
 
 
+# Each row pairs the directions chosen at ambiguous inputs with its signed rate.
+# Only combine choices relevant to this shaft, never all trains in the document.
+ZERO = [({}, F(0))]
+MAX_VARIANTS = 4096  # bound the Cartesian product for deeply nested ambiguous arms
+
+
+class TooManyVariants(Exception):
+    pass
+
+
+def joined(left, right):
+    """Match shared choices before adding, subtracting or comparing two speeds."""
+    common = left[0][0].keys() & right[0][0].keys()
+
+    def key(choices):
+        return tuple(choices[h] for h in common)
+
+    index = {}
+    for choices, value in right:
+        index.setdefault(key(choices), []).append((choices, value))
+    count = 0
+    for choices, value in left:
+        for other, second in index.get(key(choices), ()):
+            count += 1
+            if count > MAX_VARIANTS:
+                raise TooManyVariants
+            yield choices | other, value, second
+
+
+def combine(left, right, operation):
+    rows = [(choices, operation(a, b)) for choices, a, b in joined(left, right)]
+    # An offset can cancel all dependence on the carrier.
+    if all(value == rows[0][1] for _, value in rows):
+        return [({}, rows[0][1])]
+    return rows
+
+
+def orient(h, rows, sense=None):
+    """An input or angled mesh supplies a magnitude, not necessarily a direction."""
+    magnitudes = [abs(n) for _, n in rows]
+    if min(magnitudes) == max(magnitudes):
+        rows = [({}, magnitudes[0])]
+    if sense:
+        return [(choices, abs(n) * sense) for choices, n in rows]
+    if len(rows) * 2 > MAX_VARIANTS:
+        raise TooManyVariants
+    return [(choices | {h: sign}, abs(n) * sign) for choices, n in rows for sign in (1, -1)]
+
+
 class Solver:
-    """speed[h] = (turns per day with sign, is the sense certain?)"""
+    """Keep local and absolute rates in the same consistent frames."""
 
     def __init__(self, doc, lang="en"):
         self.cs = lang == "cs"
@@ -67,6 +117,7 @@ class Solver:
         self.H = {h["id"]: h for h in st.get("hridele") or []}
         self.on = {e: h["id"] for h in self.H.values() for e in h.get("nese", [])}
         self.speed, self.problems = {}, []
+        self.constraints = []
         self.local = {}            # speeds relative to the parent, including unanchored trains
         self.seeds = {}            # given local speeds, including those with an unknown frame
         self.edges = []            # (arbor a, arbor b, ratio n_b/n_a in the frame of the arm, angled?, edge)
@@ -103,7 +154,14 @@ class Solver:
                                      f"{h}: `unasec` points to a missing arbor or in a circle")
         self.valid_topology = not self.problems
         if self.valid_topology:
-            self.solve()
+            try:
+                self.solve()
+            except TooManyVariants:
+                self.valid_topology = False
+                self.speed.clear()
+                self.local.clear()
+                self.problems.append("Příliš mnoho kombinací směrů. Doplňte smysl otáčení." if self.cs else
+                                     "Too many direction combinations. Specify the sense of rotation.")
 
     def count(self, e):
         p = self.P.get(e, {})
@@ -130,15 +188,14 @@ class Solver:
     def frame(self, h):
         """Speed of the arm that carries arbor h; None when it is not known yet."""
         a = self.arm(h)
-        return self.speed.get(a) if a else (F(0), True)
+        return self.speed.get(a) if a else ZERO
 
     def stated(self, h):
-        """(speed relative to the arm, sense certain?) stated by the model itself."""
+        """Magnitude of the local speed stated by the model."""
         if self.H[h].get("pohyb") == "pevny":
-            return F(0), True
+            return F(0)
         p = period(self.H[h].get("perioda"))
-        s = SENSE.get(self.H[h].get("smysl"))
-        return (F(s or 1) / p, s is not None) if p else None
+        return 1 / p if p else None
 
     def train_senses(self):
         """A stated direction constrains both sides of each ordinary mesh in its frame."""
@@ -149,48 +206,58 @@ class Solver:
             adjacent[a].append((b, sign))
             adjacent[b].append((a, sign))
 
-        # One reference per connected train. Compare every other stated sense
-        # against it after solving, even when only a downstream wheel has a period.
-        senses = {}
-        for start in sorted(self.H):
-            sense = SENSE.get(self.H[start].get("smysl"))
-            if not sense or start in senses:
+        # Give each ordinary train a reference, preferring explicit senses.
+        # Check closing edges too, even if a missing count rules out a ratio.
+        senses, visited, conflicts = {}, {}, []
+        starts = sorted(self.H, key=lambda h: (self.H[h].get("smysl") not in SENSE, h))
+        for start in starts:
+            if start in visited:
                 continue
-            senses[start] = sense
+            sense = SENSE.get(self.H[start].get("smysl"))
+            visited[start] = sense or 1
             stack = [start]
+            component, closing = [], None
             while stack:
                 h = stack.pop()
+                component.append(h)
+                if sense:
+                    senses[h] = visited[h]
                 for other, sign in adjacent[h]:
-                    if other not in senses:
-                        senses[other] = sign * senses[h]
+                    expected = sign * visited[h]
+                    if other not in visited:
+                        visited[other] = expected
                         stack.append(other)
-        return senses
+                    elif h < other and visited[other] != expected:
+                        closing = (h, other)
+            if closing:
+                conflicts.append((component, closing))
+        return senses, conflicts
 
     def offset(self, h, carrier):
         """Speed of h's own frame relative to the frame of the mesh."""
         if self.arm(h) == carrier:
-            return F(0), True   # cancels even if the carrier's speed is unknown
+            return ZERO  # cancels even if the carrier's speed is unknown
         own = self.frame(h)
-        mesh = self.speed.get(carrier) if carrier else (F(0), True)
+        mesh = self.speed.get(carrier) if carrier else ZERO
         if own is None or mesh is None:
             return None
-        return own[0] - mesh[0], own[1] and mesh[1]
+        return combine(own, mesh, sub)
 
     def in_frame(self, h, carrier):
-        local = self.relative(h)
+        local = self.local.get(h)
         shift = self.offset(h, carrier)
         if local is None or shift is None:
             return None
-        return local[0] + shift[0], local[1] and shift[1]
+        return combine(local, shift, add)
 
     def spread(self):
         go = True
         while go:
             go = False
-            for h, (rel, certain) in self.local.items():
+            for h, rel in self.local.items():
                 frame = self.frame(h)
                 if h not in self.speed and frame is not None:
-                    self.speed[h] = (rel + frame[0], certain and frame[1])
+                    self.speed[h] = combine(frame, rel, add)
                     go = True
             for a, b, ratio, angled, _ in self.edges:
                 if self.rocks(a) or self.rocks(b):
@@ -203,16 +270,44 @@ class Solver:
                     shift = self.offset(y, carrier)
                     if source is None or shift is None:
                         continue
-                    rel = source[0] * r - shift[0]
-                    certain = source[1] and shift[1] and not angled
-                    if not certain and y in self.senses and not shift[0]:
-                        rel, certain = abs(rel) * self.senses[y], True
-                    self.local[y] = (rel, certain)
+                    motion = [(choices, n * r) for choices, n in source]
+                    if angled:
+                        motion = orient(y, motion, self.senses.get(y) if shift == ZERO else None)
+                    self.local[y] = combine(motion, shift, sub)
                     go = True
 
+    def require(self, checks):
+        """Keep compatible choices across the train, including upstream carriers."""
+        allowed = [(choices, True) for choices, ok in checks if ok]
+        if not allowed:
+            return False
+        if len(allowed) == len(checks):
+            return True
+        # Restrictions on unrelated inputs remain separate.
+        related = []
+        for constraint in self.constraints:
+            if allowed[0][0].keys() & constraint[0][0].keys():
+                allowed = [(c, True) for c, _, _ in joined(allowed, constraint)]
+                if not allowed:
+                    return False
+                related.append(constraint)
+        for constraint in related:
+            self.constraints.remove(constraint)
+        self.constraints.append(allowed)
+        return True
+
+    def rates(self, rows):
+        """Project the surviving solutions onto one arbor without losing signs."""
+        for constraint in self.constraints:
+            common = rows[0][0].keys() & constraint[0][0].keys()
+            if common:
+                allowed = {tuple(c[h] for h in common) for c, _ in constraint}
+                rows = [(c, n) for c, n in rows if tuple(c[h] for h in common) in allowed]
+        return list(dict.fromkeys(n for _, n in rows))
+
     def solve(self):
-        self.senses = self.train_senses()
-        self.local.update({h: (F(0), True) for h in self.H if self.H[h].get("pohyb") == "pevny"})
+        self.senses, conflicts = self.train_senses()
+        self.local.update({h: ZERO for h in self.H if self.H[h].get("pohyb") == "pevny"})
         self.spread()
         # Prefer inputs, then shallower frames and driving wheels. Use stable
         # IDs to break ties between conflicting periods regardless of YAML order.
@@ -229,8 +324,10 @@ class Solver:
             # Even without an absolute time base we can solve a whole local train.
             h = next((h for h in pending if self.frame(h) is not None), next(iter(pending)))
             self.seeds[h] = pending[h]
-            rate = abs(pending[h][0]) * self.senses.get(h, 1)
-            self.local[h] = (rate, h in self.senses or not self.arm(h))
+            sense = self.senses.get(h)
+            if not self.arm(h) and not sense:
+                sense = 1  # reference direction for a fixed-frame input
+            self.local[h] = orient(h, [({}, pending[h])], sense)
             self.spread()
             pending = {h: value for h, value in pending.items() if h not in self.local}
         for a, b, ratio, angled, v in self.edges:
@@ -240,46 +337,60 @@ class Solver:
             left, right = self.in_frame(a, carrier), self.in_frame(b, carrier)
             if left is None or right is None:
                 continue
-            want, have = left[0] * ratio, right[0]
-            sure = left[1] and right[1] and not angled
-            if not near(abs(want), abs(have)) or (sure and want * have < 0):
+            checks = [(c, near(abs(x * ratio), abs(y)) and (angled or x * ratio * y >= 0))
+                      for c, x, y in joined(left, right)]
+            if not self.require(checks):
                 problem = ("záběr neodpovídá rychlostem hřídelí" if self.cs else
                            "the mesh contradicts the speeds of its arbors")
                 self.problems.append(f"{v.get('z')} → {v.get('do')}: {problem}")
         for h in self.H:
-            rel, st = self.relative(h), self.stated(h)
             if self.rocks(h):
                 continue
-            if rel and st and not near(abs(rel[0]), abs(st[0])):
-                actual = text(abs(rel[0])) if rel[0] or self.cs else "fixed"
+            rel, st = self.local.get(h), self.stated(h)
+            if rel and st is not None and not self.require([(c, near(abs(n), st)) for c, n in rel]):
+                actual = " / ".join(text(abs(n)) if n or self.cs else "fixed" for n in self.local_rates(h))
                 given = self.H[h].get("perioda") or "pevny"
                 self.problems.append(f"{h}: výpočet dává {actual}, v modelu je {given}" if self.cs else
                                      f"{h}: computed {actual}, the model states {given}")
             sense = SENSE.get(self.H[h].get("smysl"))
-            direction = rel[0] if rel and rel[1] else self.senses.get(h)
-            if sense and direction and direction * sense < 0:
+            if not sense:
+                continue
+            directions = rel or [({}, self.senses[h])]
+            if not self.require([(c, n * sense >= 0) for c, n in directions]):
                 problem = "smysl otáčení neodpovídá údaji" if self.cs else "computed sense of rotation differs from"
                 self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
 
+        # A cycle that reverses its own direction can only be at rest.
+        # Wait for motion supplied from outside, e.g. through a bevel mesh.
+        for component, (a, b) in conflicts:
+            driven = any(h in self.senses or self.stated(h) for h in component)
+            if driven or not all(self.require([(c, n == 0) for c, n in self.local[h]])
+                                 for h in component if h in self.local):
+                problem = ("neslučitelné směry otáčení v uzavřeném soukolí" if self.cs else
+                           "inconsistent directions in a closed train")
+                self.problems.append(f"{a} → {b}: {problem}")
+
     def relative(self, h):
-        return self.local.get(h)
+        if h not in self.local:
+            return None
+        rates = self.rates(self.local[h])
+        return rates[0], len(rates) == 1
+
+    def local_rates(self, h):
+        if h not in self.local:
+            return []
+        return list(dict.fromkeys(abs(n) for n in self.rates(self.local[h])))
 
     def absolute(self, h):
-        """Possible absolute speeds: one value, two when the sense is open, none for a tilted axis on an arm."""
-        rel = self.relative(h)
-        if rel is None or h not in self.speed:
+        """One representative per period, or none for a tilted axis on an arm."""
+        if h not in self.speed:
             return None
-        if self.arm(h) and self.H[h].get("smer") == "rovnobezna" and rel[0]:
+        if self.arm(h) and self.H[h].get("smer") == "rovnobezna" and any(self.local_rates(h)):
             return []
-        frame, frame_known = self.frame(h)
-        local, local_known = rel
-        if not frame or not local or (frame_known and local_known):
-            return [self.speed[h][0]]
-        # A known local sense does not resolve an angled drive of the arm.
-        # If both are open, simultaneous reversal preserves both periods.
-        if local_known:
-            return [local + abs(frame), local - abs(frame)]
-        return [frame + abs(local), frame - abs(local)]
+        speeds = {}
+        for n in self.rates(self.speed[h]):
+            speeds.setdefault(abs(n), n)
+        return list(speeds.values())
 
 
 def near(a, b):
@@ -323,19 +434,26 @@ def report(path, *, cli=False):
     s, rows = Solver(doc), []
     if not s.valid_topology:
         return s.problems + links(doc, path, cli=cli)[1]
+
+    def motions(rates):
+        signs = {}
+        for n in rates:
+            sign = "+" if n > 0 else "−"
+            signs[abs(n)] = "±" if abs(n) in signs else sign
+        return " nebo ".join(text(n, sign) for n, sign in signs.items())
+
     for h in s.H:
-        rel, st = s.relative(h), s.stated(h)
-        if rel is None:
+        if h not in s.local:
             rows.append((h, s.arm(h) or "", "kývá" if s.rocks(h) else "–", "", ""))
             continue
-        sign = lambda n, ok: "" if not n else ("+" if n > 0 else "−") if ok else "±"
+        rel, st = s.rates(s.local[h]), s.stated(h)
         ab = s.absolute(h)
-        # If both senses are open, reversing both preserves each period.
-        signed = bool(ab) and (s.speed[h][1] or (len(ab) > 1 and (rel[1] or s.frame(h)[1])))
-        note = "zadáno" if h in s.seeds else "souhlasí" if st and near(abs(rel[0]), abs(st[0])) else "NESOUHLASÍ" if st else ""
-        rows.append((h, s.arm(h) or "", text(rel[0], sign(*rel)) if s.arm(h) else "",
+        note = "zadáno" if h in s.seeds else ""
+        if not note and st is not None:
+            note = "souhlasí" if any(near(abs(n), st) for n in rel) else "NESOUHLASÍ"
+        rows.append((h, s.arm(h) or "", motions(rel) if s.arm(h) else "",
                      "–" if ab is None else "nemá jednu hodnotu (šikmá osa)" if not ab else
-                     " nebo ".join(text(n, sign(n, signed)) for n in ab), note))
+                     motions(s.rates(s.speed[h])), note))
     if not rows:
         print(f"# {os.path.basename(path)}: žádné hřídele (přehled ústrojí)")
         return s.problems + links(doc, path, cli=cli)[1]

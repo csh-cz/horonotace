@@ -45,6 +45,25 @@ def build_simple():
 
 
 class FormTests(unittest.TestCase):
+    def test_carrier_variants_and_closing_mesh_in_inspection(self):
+        def calculations(name):
+            source = (APP.parents[1] / "tools/fixtures" / (name + ".yaml")).read_text()
+            result = inspect(source, "en")
+            self.assertEqual(result["issues"], [])
+            return result["calculations"]
+
+        def fixed_frame(name, arbor):
+            report = calculations(name)
+            self.assertFalse(report["warnings"])
+            return next(row["value"] for group in report["sections"]
+                        if group["title"] == "Revolution time in the fixed frame"
+                        for row in group["rows"] if row["label"] == arbor)
+
+        nested = fixed_frame("nested", "h-b")
+        self.assertCountEqual([v.split(" (")[0] for v in nested.split(" or ")], ["1440/37 min", "288/7 min"])
+        self.assertEqual(fixed_frame("rolling", "h-a"), "12 h")
+        self.assertIn("inconsistent directions in a closed train", calculations("cycle")["warnings"][0])
+
     def test_carrier_sense_in_an_edited_model(self):
         source = (APP.parents[1] / "tools/fixtures/carrier.yaml").read_text()
         original = inspect(source)

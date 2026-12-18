@@ -183,6 +183,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočty soukolí](docs/macos-faze-2.md#regrese-po-čtvrtém-review) zachovávají
+  možné rychlosti vnořených ramen a při odvalování po pevném kole už nenabízejí
+  chybné zastavení. V uzavřeném soukolí odhalí neslučitelné směry i při chybějícím
+  počtu zubů. Opravy platí pro macOS, webový editor a příkazovou řádku.
 - [Výpočet period](docs/macos-faze-2.md#regrese-po-třetím-review) zohledňuje
   oba možné směry ramena poháněného kuželovým převodem. Kontrola směru běžného
   záběru funguje i bez počtu zubů. V čelním pohledu na Macu lze samostatně

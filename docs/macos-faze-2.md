@@ -63,7 +63,8 @@ ale ze záběru nelze dopočítat převod ani chybějící periodu.
 Při výběru výchozí periody mají přednost vstupy,
 pak hřídele blíže pevnému rámu a hnací kola. Při shodě rozhodne pořadí ID.
 U šnekového a kuželového převodu nelze ze samotných počtů zubů určit směr.
-Pokud připadají v úvahu dvě doby otáčky vůči rámu, výpočty nabídnou obě.
+Pokud připadá v úvahu více dob otáčky, výpočty nabídnou všechny odlišné
+hodnoty. Platí to i pro dobu chodu a počet kyvů odvozené z místní rychlosti.
 Směr vůči ramenu lze upřesnit polem `smysl`.
 
 Směr ramena a směr kola vůči němu se zadávají samostatně. V [testovacím
@@ -72,6 +73,12 @@ Rameno se otočí jednou za den, ale neznáme směr. Kolo A se vůči ramenu ot�
 po směru hodinových ruček jednou za dvě hodiny. Vůči rámu tak vykoná
 12 + 1 nebo 12 − 1 otáček za den. Doba otáčky je tedy 24/13 nebo 24/11 hodiny.
 Zadáním směru na hřídeli `h-rameno` vyberete jednu z obou možností.
+
+Jakmile se tentýž pohyb promítne do více záběrů, musí mít v celé variantě
+stejný směr. Zadaná perioda nebo směr hnaného kola tak může určit i pohyb
+ramena. U složitých soukolí může počet kombinací rychle růst. Pokud by při
+jednom výpočtu bylo nutné spojit více než 4 096 variant, editor požádá
+o doplnění směru otáčení. Nesouvisející soukolí se posuzují odděleně.
 
 Kola v záběru musejí ležet na různých hřídelích. Při chybě se místo výsledků
 zobrazí identifikátory obou kol a společné hřídele. Po opravě se výpočty obnoví.
@@ -104,8 +111,8 @@ a vytvoření českého SVG ve stylu web.
 
 | Čelní pohled | Medián před úpravou | Medián po úpravě |
 |---|---:|---:|
-| `cech-1525` | 1 144,61 ms | 43,49 ms |
-| `vezni-pocitadlo` | 4,84 ms | 4,73 ms |
+| `cech-1525` | 1 197,02 ms | 42,89 ms |
+| `vezni-pocitadlo` | 4,73 ms | 4,98 ms |
 
 Nejvíc času zabíralo opakované měření vzdálenosti popisků od obrysů součástí.
 Kreslicí program teď předem vyřadí vzdálené mnohoúhelníky. Místa s odkazovou
@@ -114,9 +121,9 @@ preferovaných míst zůstalo stejné.
 
 V sestavení Release s místním podpisem zabírá aplikace na disku 47 MiB.
 Při pěti startech (`tests/benchmark.py --runs 5`) byl medián od spuštění procesu
-po dekódování první elevace `vezni-pocitadlo` ve WebKitu **347 ms**.
-V běžícím jádře trvaly u Čechových hodin elevace 24,39 ms, číselník 18,57 ms
-a čelní pohled 43,81 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
+po dekódování první elevace `vezni-pocitadlo` ve WebKitu **355 ms**.
+V běžícím jádře trvaly u Čechových hodin elevace 24,25 ms, číselník 18,53 ms
+a čelní pohled 43,99 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
 prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
 
 ## Ověření
@@ -173,6 +180,26 @@ prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
   kružnice po jednom stupni, celkem ve 4 320 bodech. V místě křížení obrysů
   různých os kontroluje pořadí souosých kol. Zvlášť ověřuje kliknutí na pravý
   okraj každé kružnice a na všech šest kolíků.
+
+### Regrese po čtvrtém review
+
+Tři společné modely ověřují výpočet v nástrojích, ve formuláři aplikace
+i ve webovém editoru s Pyodide.
+
+- U [vnořených ramen](../tools/fixtures/nested.yaml) vychází pro poslední
+  hřídel 24 + 12 ± 1, tedy 35 nebo 37 otáček za den. Kontrola odkazů přijme
+  obě odpovídající periody 288/7 a 1 440/37 minuty. Odmítne 24/13 hodiny,
+  což je možná perioda předchozí hřídele. Test střídá všech 24 pořadí hřídelí
+  i oba směry každého pohybu.
+- Při [odvalování po pevném kole](../tools/fixtures/rolling.yaml) se stejným
+  počtem zubů se kolo vůči ramenu otáčí stejnou rychlostí a stejným směrem
+  jako rameno vůči rámu. Za den se vůči rámu otočí dvakrát. Perioda je
+  vždy 12 hodin, i když směr ramena ani místní periodu kola nezadáme.
+- V [uzavřeném soukolí](../tools/fixtures/cycle.yaml) mají hřídele B a C
+  shodný směr. Vnější záběr mezi nimi je vyloučený i bez počtu zubů kola B.
+  Kontrola ohlásí rozpor ve všech šesti pořadích záběrů. S vnitřním záběrem
+  je směr správný. Další test odlišuje klid soukolí vůči ramenu od pohybu
+  přeneseného kuželovým převodem.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.
