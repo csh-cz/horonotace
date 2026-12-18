@@ -6,6 +6,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Samostatný úvod](index.html) v češtině a angličtině s návodem a odkazy na
+  konkrétní pohledy v [galerii](gallery.html) a na [živý editor](editor.html).
+- Stažení aktuálního diagramu z editoru jako vektorového SVG pro Word,
+  obrázku PNG nebo jednostránkového PDF pro tisk na A4.
+- [Regresní testy v GitHub Actions](.github/workflows/regressions.yml) pro pull requesty
+  do `main`. Samostatně ověřují nástroje, aplikaci pro macOS a web v Chromiu.
 - **Technický prototyp Horonotace pro macOS** – [výsledky fáze 0](docs/prototyp-faze-0.md).
   Okno SwiftUI s živým náhledem používá původní kreslicí programy v přibaleném Pythonu.
   Ověřili jsme místní podpis, shodu všech 103 SVG a uložení 11 neupravených příkladů

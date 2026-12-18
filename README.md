@@ -2,7 +2,11 @@
 
 *Čeština · [English](README.en.md)*
 
-🔭 **Živá galerie:** <https://csh-cz.github.io/horonotace/> · **živý editor** (YAML → SVG v prohlížeči): <https://csh-cz.github.io/horonotace/editor.html>
+[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html)
+
+Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
+má pro vložení do Wordu šířku nejvýše 155 mm. **PNG** má delší stranu 3508 pixelů.
+**PDF** obsahuje stejný rastrový obraz na jedné stránce A4. Změny v YAML se neukládají.
 
 Notace pro schématický popis celých hodinových strojů — pohonu, soukolí, kroku,
 oscilátoru, bicího ústrojí a ukazovacích (indikačních) prvků. Cílem je zápis, který
@@ -83,10 +87,44 @@ popisky navíc nekladou přes rameno lihýře, ramena kladiva ani šipky spoušt
 Pokrývá **věžní**, **stolní/nástěnné/skříňové** a **astronomické hodiny / orloje**.
 Záměrně zatím neřeší svět kapesních/náramkových strojků a caliber databází.
 
+## Regresní testy
+
+[GitHub Actions](.github/workflows/regressions.yml) spouští pro pull requesty do `main`
+tři nezávislé kontroly. Příkazy níže spouštějte z kořene repozitáře ve virtuálním prostředí
+s Pythonem 3.13.
+
+**Nástroje** ověřují schéma příkladů, shodu SVG po bajtech, lineární zápis a práci s YAML.
+U period jsou přípustné pouze dvě známé odchylky hřídele `h-stredni` v příkladech
+`ukazka-jednoduchy.yaml` a `vezni-pocitadlo.yaml`. Změna odchylky nebo porušený odkaz
+způsobí chybu. Po opravě příkladu odstraňte příslušnou položku z `KNOWN`.
+
+```sh
+python3 -m pip install -r app/macos/requirements.txt
+python3 tools/check.py
+python3 tools/terse.py --check
+python3 tools/test_periody.py
+python3 -IB app/macos/tests/test_yaml.py
+```
+
+**Aplikace pro macOS** se na Macu s čipem Apple sestaví v režimu Release s místním
+podpisem. [Postup pro macOS](docs/prototyp-faze-0.md#jak-zkoušku-zopakovat) zahrnuje
+testy přibaleného Pythonu, podpisů, Swiftu, WebKitu a přírůstkového sestavení.
+CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy bez limitu rychlosti.
+
+**Web** běží při testu na dočasném místním serveru. Chromium projde návod, galerii,
+editor a stažení všech tří formátů. Editor potřebuje připojení k síti pro Pyodide
+a pro knihovnu pdf-lib při prvním exportu PDF.
+
+```sh
+python3 -m pip install playwright==1.66.0
+python3 -m playwright install --only-shell chromium
+python3 app/macos/tests/run_web_editor.py
+```
+
 ## Licence
 
-- **Kód a schéma** (`tools/`, `schema/`): [EUPL-1.2](LICENSES/EUPL-1.2.txt)
-- **Dokumentace, příklady a vygenerovaná schémata** (`docs/`, `spec/`, `examples/`, `render/`, `README.md`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
+- **Kód a schéma** (`tools/`, `schema/`, `app/macos/`, `.github/workflows/`, `site.js`, `diagram-export.js`): [EUPL-1.2](LICENSES/EUPL-1.2.txt)
+- **Dokumentace, příklady a vygenerovaná schémata** (`docs/`, `spec/`, `examples/`, `render/`, `*.html`, `site.css`, `README.md`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
 
 © David Knespl / Český spolek horologický. Repozitář je [REUSE](https://reuse.software/)-kompatibilní
 (viz `REUSE.toml`). Autorství: SPDX hlavičky, resp. `REUSE.toml` pro binární/generované soubory.
