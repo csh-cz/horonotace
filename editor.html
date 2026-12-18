@@ -9,11 +9,11 @@
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background:var(--paper); color:var(--ink);
     font-family:Georgia,'Times New Roman',serif; }
-  header { padding:14px 18px 10px; border-bottom:1px solid var(--line); }
+  header { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; padding:14px 18px 10px; border-bottom:1px solid var(--line); }
   h1 { margin:0; font-size:20px; display:inline; }
   h1 a { color:inherit; text-decoration:none; }
-  .sub { color:var(--mut); font-size:12px; margin-left:8px; }
-  nav { float:right; font-size:12px; }
+  .sub { color:var(--mut); font-size:12px; }
+  nav { margin-left:auto; font-size:12px; }
   nav a { color:var(--accent); text-decoration:none; margin-left:14px; }
   .controls { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center;
     padding:10px 18px; background:var(--panel); border-bottom:1px solid var(--line); }
@@ -23,13 +23,21 @@
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
-  .seg span.on { background:#b0863a; color:#fff; }
+  .seg span.on { background:#795817; color:#fff; }
   .chip { font-size:12px; padding:3px 10px; border-radius:12px; }
   .chip.ok { background:#e3efe4; color:#2f6b4f; } .chip.err { background:#f2ddd8; color:#9a3b2e; } .chip.wait{ background:#efe7d2; color:#6b6253; }
   main { display:flex; height:calc(100% - 118px); }
   .pane { flex:1 1 50%; min-width:0; display:flex; flex-direction:column; }
   .pane.left { border-right:1px solid var(--line); }
   .phead { font-size:11px; color:var(--mut); padding:5px 12px; border-bottom:1px solid #eadfc8; background:var(--panel); }
+  .preview-head { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px; }
+  .export { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  #download { display:flex; align-items:center; gap:6px; font:inherit; font-size:14px; cursor:pointer;
+    padding:6px 12px; color:#fff; background:var(--accent); border:0; border-radius:4px; }
+  #download:hover { background:#762a20; }
+  #download:disabled { background:#786e5d; cursor:default; }
+  #download:focus-visible, #format:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  #exportError:not(:empty) { padding:8px 12px; color:var(--accent); font-size:14px; }
   textarea { flex:1; border:0; resize:none; padding:12px; font-family:ui-monospace,Menlo,Consolas,monospace;
     font-size:12.5px; line-height:1.5; color:#33302a; background:#fbf7ec; outline:none; white-space:pre; overflow:auto; }
   .bline { flex:none; max-height:7.5em; overflow:auto; padding:6px 12px; border-top:1px solid var(--line);
@@ -49,8 +57,8 @@
 </head>
 <body>
 <header>
-  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">živý editor — edituj YAML, schéma se překreslí</span>
-  <nav><a href="index.html" id="nGal">← galerie</a> <a href="https://github.com/csh-cz/horonotace" >GitHub</a></nav>
+  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">živý editor – po úpravě zápisu YAML se schéma překreslí</span>
+  <nav><a href="gallery.html" id="nGal">← galerie</a> <a href="https://github.com/csh-cz/horonotace" >GitHub</a></nav>
 </header>
 <div class="controls">
   <label class="lbl" for="ex" id="lex">Příklad:</label>
@@ -70,22 +78,42 @@
     <div class="bline"><a href="https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md" id="blab">B · lineární zápis</a><code id="bstr"></code></div>
   </div>
   <div class="pane">
-    <div class="phead" id="phR">náhled (SVG)</div>
+    <div class="phead preview-head">
+      <span id="phR">náhled (SVG)</span>
+      <div class="export">
+        <label for="format" id="formatLabel">Formát</label>
+        <select id="format">
+          <option value="svg">SVG · Word</option>
+          <option value="png">PNG · 3508 px</option>
+          <option value="pdf">PDF · A4</option>
+        </select>
+        <button id="download" disabled>
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M10 1v12m-5-5 5 5 5-5M2 12v5h16v-5"/>
+          </svg>
+          <span id="downloadLabel">Stáhnout</span>
+        </button>
+      </div>
+    </div>
+    <div id="exportError" role="alert"></div>
     <div class="stage" id="stage"></div>
   </div>
 </main>
 <div id="boot"><div class="sp"></div><div id="bmsg">Načítám Python v prohlížeči (Pyodide, ~10&nbsp;s)…</div></div>
 
+<script src="diagram-export.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const I = {
-  cs:{sub:"živý editor — edituj YAML, schéma se překreslí", ex:"Příklad:", gal:"← galerie",
+  cs:{sub:"živý editor – po úpravě zápisu YAML se schéma překreslí", ex:"Příklad:", gal:"← galerie",
       phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
+      format:"Formát", download:"Stáhnout", preparing:"Příprava…", exportError:"Soubor se nepodařilo připravit. Zkuste to znovu nebo zvolte jiný formát.",
       ok:"✓ vykresleno", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
       title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
   en:{sub:"live editor — edit the YAML and the diagram redraws", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
+      format:"Format", download:"Download", preparing:"Preparing…", exportError:"Could not create the file. Try again or choose a different format.",
       ok:"✓ rendered", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
       title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
       styl:"Style:", ST:{web:"web", tisk:"print (technical)", "tisk-barva":"print in colour", prezentace:"slides"}}
@@ -111,6 +139,33 @@ function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolen
   return l==="en"?"en":"cs";
 }
 let py, doRender, doTerse, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
+
+let loading=false, requestId=0, exporting=false;
+
+function updateDownload(){
+  $("#download").disabled=exporting || !$("#chip.ok") || !$("#stage svg");
+  $("#format").disabled=exporting;
+  $("#downloadLabel").textContent=exporting ? I[lang].preparing : I[lang].download;
+}
+
+async function download(){
+  const format=$("#format").value;
+  const name=[EX[exi].id, layer, lang, styl].join("-")+"."+format;
+  const svg=$("#stage svg");
+  if(!svg || $("#download").disabled) return;
+  exporting=true;
+  updateDownload();
+  $("#exportError").textContent="";
+  try{
+    saveFile(await diagramFile(svg, format), name);
+  }catch(error){
+    console.error(error);
+    $("#exportError").textContent=I[lang].exportError;
+  }finally{
+    exporting=false;
+    updateDownload();
+  }
+}
 
 async function boot(){
   try{
@@ -146,23 +201,47 @@ def do_render(text, layer, lang, styl='web'):
     doTerse = py.globals.get("do_terse");
     ready = true;
     $("#boot").style.display="none";
-    await loadExample(0);
+    await loadExample(+$("#ex").value);
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }
 }
 
 async function loadExample(i){
-  exi=i;
-  const t = await (await fetch("examples/"+EX[i].id+".yaml")).text();
-  $("#ed").value = t;
+  const id=++requestId;
+  clearTimeout(timer);
+  loading=true;
+  chip("wait", I[lang].waiting);
+  $("#ed").disabled=true;
+  try{
+    const response=await fetch("examples/"+EX[i].id+".yaml");
+    if(!response.ok) throw Error(response.statusText);
+    const text=await response.text();
+    if(id!==requestId) return;
+    exi=i;
+    $("#ed").value=text;
+  }catch(error){
+    if(id!==requestId) return;
+    $("#stage").textContent=I[lang].bootErr+error;
+    $("#bstr").textContent="—";
+    $("#ex").value=exi;
+    chip("err", I[lang].err);
+    return;
+  }finally{
+    if(id===requestId){
+      loading=false;
+      $("#ed").disabled=false;
+    }
+  }
   update();
 }
 function update(){
-  if(!ready) return;
+  if(!ready || loading) return;
+  $("#nGal").href="gallery.html?"+new URLSearchParams({lang, styl, layer, example:EX[exi].id});
+  clearTimeout(timer);
   chip("wait", I[lang].waiting);
   const text = $("#ed").value;
-  setTimeout(()=>{                       // setTimeout, ne rAF (běží i ve skryté záložce)
+  timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
       const svg = doRender(text, layer, lang, styl);
       $("#stage").innerHTML = svg;
@@ -178,14 +257,27 @@ function update(){
     try{ $("#bstr").textContent = doTerse(text); }catch(e){ $("#bstr").textContent = "—"; }
   }, 0);
 }
-function chip(cls,txt){ const c=$("#chip"); c.className="chip "+cls; c.textContent=txt; }
+function chip(cls,txt){
+  const c=$("#chip");
+  c.className="chip "+cls;
+  c.textContent=txt;
+  $("#exportError").textContent="";
+  updateDownload();
+}
 function esc(s){ return s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
-function debounce(){ clearTimeout(timer); timer=setTimeout(update, 450); }
+function debounce(){
+  clearTimeout(timer);
+  chip("wait", I[lang].waiting);
+  timer=setTimeout(update, 450);
+}
 function applyI18n(){
   const t=I[lang];
+  $("#formatLabel").textContent=t.format;
+  updateDownload();
   $("#sub").textContent=t.sub; $("#lex").textContent=t.ex; $("#nGal").textContent=t.gal;
   $("#phL").textContent=t.phL; $("#phR").textContent=t.phR; $("#blab").textContent=t.bl;
-  $("#blab").href=t.blHref; $("#nGal").href="index.html?lang="+lang; $("#bmsg").textContent=$("#bmsg").dataset.err?t.bootErr+$("#bmsg").dataset.err:t.boot;
+  $("#blab").href=t.blHref; $("#nGal").href="gallery.html?lang="+lang;
+  $("h1 a").href="index.html?lang="+lang; $("#bmsg").textContent=$("#bmsg").dataset.err?t.bootErr+$("#bmsg").dataset.err:t.boot;
   $("#lstyl").textContent=t.styl; [...$("#styl").options].forEach(o=>o.textContent=t.ST[o.value]);
   $("#tC").textContent=t.L.C; $("#tD").textContent=t.L.D; $("#tE").textContent=t.L.E;
   [...$("#ex").options].forEach((o,i)=>o.textContent=lang==="en"?EX[i].en:EX[i].cs);
@@ -196,7 +288,14 @@ function applyI18n(){
 function init(){
   const sel=$("#ex");
   EX.forEach((e,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=e.cs; sel.appendChild(o); });
+  const params=new URLSearchParams(location.search);
+  const requested=EX.findIndex(e=>e.id===params.get("example"));
+  if(requested>=0) sel.value=requested;
+  if(["C","D","E"].includes(params.get("layer"))) layer=params.get("layer");
+  document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("on",el.dataset.t===layer));
   sel.onchange=()=>loadExample(+sel.value);
+  $("#download").onclick=download;
+  $("#format").onchange=()=>{ $("#exportError").textContent=""; };
   document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{
     layer=el.dataset.t;
     document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===el));
