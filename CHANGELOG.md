@@ -167,6 +167,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   sloučení. Klíče `=` a `"="` opět čte shodně a jejich společný výskyt v jedné mapě
   hlásí jako duplicitu. Alias klíče `=` může sloužit jako hodnota a alias hodnoty `=`
   jako klíč. Oba směry fungují i při sloučení map.
+  Při opakování klíče přes alias uvádí hlášení řádek druhého výskytu klíče
+  i tehdy, když je kotva v jiné mapě.
   U chybných hodnot `!!int`, `!!float`, `!!bool` a `!!timestamp` čtečka uvede typ
   a řádek. Nástroje v příkazové řádce označí také soubor s chybou.
 - **Slučování map YAML** – při zápisu `<<: [{zuby: 96}, {zuby: 97}]` se hlavní kolo

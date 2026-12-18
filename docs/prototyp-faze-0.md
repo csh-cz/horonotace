@@ -10,20 +10,21 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Revizi `09f9ce4` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
+Revizi `0e407fa` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
 Při každém spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému jsme nemazali.
-Při prvním běhu uplynulo od spuštění aplikace po dekódování prvního SVG ve WebKitu 611 ms.
+Při prvním běhu uplynulo od spuštění aplikace po dekódování prvního SVG ve WebKitu 571 ms.
 Každá série zahrnuje pět spuštění s dočasným potlačením uspání při nečinnosti
 (`caffeinate -i`).
 
 | Série | Medián do dekódování SVG | Rozpětí | Medián do připravenosti Pythonu |
 |---|---:|---:|---:|
-| 1 | **436 ms** | 400–611 ms | 109 ms |
-| 2 | **406 ms** | 405–437 ms | 102 ms |
+| 1 | **443 ms** | 436–571 ms | 108 ms |
+| 2 | **432 ms** | 430–447 ms | 103 ms |
 
-U revize `9731d13` byly mediány za stejných podmínek 398 a 408 ms. Bez potlačení
-uspání jsme tehdy naměřili 1 488 a 1 309 ms a v jednom běhu nastala prodleva přes
-15 minut. Příčinu rozdílu jsme neurčili. Všech deset snímků nového sestavení i snímek
+Před opravou čísel řádků v YAML jsme u revize `09f9ce4` za stejných podmínek naměřili
+mediány 436 a 406 ms. U starší revize `9731d13` byly mediány při potlačeném uspání
+398 a 408 ms, bez něj 1 488 a 1 309 ms. V jednom běhu nastala prodleva přes 15 minut.
+Příčinu rozdílu jsme neurčili. Všech deset snímků nového sestavení i snímek
 po přesunu aplikace se bajtově shodovaly se snímkem z revize `9731d13`.
 Balíček `.app` zabral **45,9 MiB** na disku, z toho Python 44,2 MiB.
 
@@ -32,9 +33,9 @@ Samotná událost `didFinish` stránky HTML nastane i při poškozeném obrázku
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 4,90 ms | bez šablony | 4,91 ms |
-| `praga-orloj` | 7,64 ms | 6,75 ms | 6,89 ms |
-| `cech-1525` | 23,79 ms | 18,57 ms | 1 091,63 ms |
+| `vezni-pocitadlo` | 5,07 ms | bez šablony | 4,95 ms |
+| `praga-orloj` | 8,23 ms | 6,79 ms | 6,89 ms |
+| `cech-1525` | 24,11 ms | 18,71 ms | 1 119,72 ms |
 
 Tabulka uvádí mediány z první série pro běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
@@ -44,7 +45,7 @@ zastaralou úlohu a s novým kreslením počká 220 ms.
 
 ## Regresní zkoušky po závěrečné revizi
 
-Prošlo všech 23 testů YAML, čtyři testy balíčku, 15 scénářů ve Swiftu a WebKitu
+Prošlo všech 24 testů YAML, čtyři testy balíčku, 16 scénářů ve Swiftu a WebKitu
 i zkouška přírůstkového sestavení. V nativním náhledu jsme otevřeli všech 11 příkladů.
 
 - **Podpis a obsah balíčku.** Po čistém sestavení jsme změnili jen komentář v YAML
@@ -127,12 +128,35 @@ Uložení beze změn zachovalo všechny bajty. Po doplnění polí do `stroj.kon
 v kopii příkladu `vezni-pocitadlo` prošel `check.py` pro každou variantu se 103
 shodnými SVG. Dalších 54 kombinací ověřilo vnoření a přednost zdrojů i místních údajů.
 
+### Číslo řádku při opakování klíče přes alias
+
+V kopii `vezni-pocitadlo.yaml` jsme nahradili řádek 16 tímto blokem.
+
+```yaml
+  konstrukce:
+    typ: klecovy-ram
+    <<: {pozn: &k =}
+    "=": 1
+    *k : 2
+    material: "kované železo"
+```
+
+V revizi `eb85f67` hlášení odkazovalo na kotvu `&k` na řádku 18. Čtečka teď
+u každého aliasu v roli klíče zaznamená jeho pozici v mapě a číslo řádku.
+Aplikace, všech sedm nástrojů i webový editor shodně označily druhý výskyt
+klíče na řádku 20 v obou pořadích zápisů `"="` a `*k`. Po odstranění duplicity
+se náhled obnovil.
+
+V Pythonu 3.12 a 3.13 jsme navíc ověřili 216 víceřádkových variant s klíči
+`=` a `material`. Zkouška zahrnula i dva výskyty téhož aliasu, komentáře,
+hodnotu na dalším řádku, různé konce řádků a soubory s BOM i bez něj.
+
 ### Webový editor a samostatné skripty
 
 V Chromu s Pyodide 0.26.4 se SVG a lineární zápis ve všech 39 platných scénářích
-shodovaly s revizí `3b37d98`. Revize `8d8c84d` odmítla čtyři zápisy s aliasem
+shodovaly s revizemi `3b37d98` a `eb85f67`. Revize `8d8c84d` odmítla čtyři zápisy s aliasem
 hodnoty v roli klíče. Zkouška zahrnula všech osm nabízených příkladů, pohledy
-C, D a E, změnu jazyka i tiskového stylu. Regresní test editoru ověřil u 15
+C, D a E, změnu jazyka i tiskového stylu. Regresní test editoru ověřil u 17
 chybných vstupů číslo řádku a po opravě obnovení náhledu.
 
 V samostatné zkoušce jsme použili `*k` také v názvu hodin, aby byl výsledek
@@ -227,5 +251,5 @@ Při přerušení nebo chybě měření selže.
 Pro [regresní zkoušku webového editoru](../app/macos/tests/web_editor.html)
 zpřístupněte kořen repozitáře přes místní server HTTP a v prohlížeči otevřete
 `/app/macos/tests/web_editor.html`. Webový editor stahuje Pyodide ze sítě.
-Po kontrole explicitních typů, klíče `=` a jeho aliasů, pořadí map a obnovení náhledu
-se nad editorem objeví `PASS`.
+Po kontrole explicitních typů, klíče `=` a jeho aliasů, čísel řádků u duplicit,
+pořadí map a obnovení náhledu se nad editorem objeví `PASS`.

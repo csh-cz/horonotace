@@ -112,7 +112,7 @@ K jádru tři poznámky:
 ### Rychlost
 
 Při [měření prototypu](prototyp-faze-0.md#měření) na Apple M3 Max trvalo vytvoření SVG
-Čechových hodin v běžícím jádře 24 ms pro elevaci, 19 ms pro číselník a **1,09 s pro
+Čechových hodin v běžícím jádře 24 ms pro elevaci, 19 ms pro číselník a **1,12 s pro
 čelní pohled** (mediány pěti běhů). Prototyp kreslí jen zobrazený pohled po pauze 220 ms
 v psaní. Novější změna zruší předchozí úlohu. Pokud Python právě počítá, aplikace
 ho ukončí a pro další požadavek spustí znovu. Zrychlení čelního pohledu by pomohlo
@@ -399,7 +399,7 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - Varianta A v `app/macos/` funguje s přibaleným Pythonem včetně `jsonschema` a `rpds-py`.
   Podpis ad hoc prošel kontrolou po čistém i přírůstkovém sestavení a po přesunu aplikace
   do jiné složky. Aplikace zabírá 45,9 MiB.
-- Od spuštění po dekódování prvního SVG uplynulo při potlačeném uspání 436 ms a 406 ms
+- Od spuštění po dekódování prvního SVG uplynulo při potlačeném uspání 443 ms a 432 ms
   (mediány dvou sérií po pěti spuštěních). Jádro vykreslilo všech 103 SVG shodně s repozitářem.
   Testy ověřily odmítnutí poškozeného obrázku
   i obnovení náhledu po zrušení úlohy nebo překročení časového limitu.
@@ -413,6 +413,8 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   a řádek. V běžné mapě přijme klíč `=` i bez uvozovek a rozpozná jeho opakování.
   Alias klíče `=` lze použít jako hodnotu a alias hodnoty `=` jako klíč.
   Oba směry fungují i při sloučení jedné mapy nebo seznamu map.
+  Pokud se klíč opakuje přes alias, aplikace, nástroje i webový editor
+  označí řádek druhého výskytu klíče v dané mapě.
 - Skripty `terse.py` a `periody.py` fungují i v izolovaném režimu Pythonu 3.12 a 3.13.
 
 **Zbývá ověřit**
