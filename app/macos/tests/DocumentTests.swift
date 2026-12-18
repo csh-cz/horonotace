@@ -153,13 +153,17 @@ extension PreviewTests {
             }
         }
         let three = source.replacingOccurrences(of: "b: BETA", with: "b: BETA, c: GAMMA")
-        let trim = Change(path: "stroj/prvky/0/prstence/0", values: ["texty": "a = ALPHA"])
-        guard let edited = try await core.send(Request(op: "edit", text: three, change: trim)).text,
-              let svg = try await core.send(Request(text: edited, layer: "D")).svg,
-              svg.contains("nápisy: ALPHA"), !svg.contains("BETA"), !svg.contains("GAMMA") else {
-            throw PreviewError("Could not remove the last two inscriptions together")
+        let expected = source.replacingOccurrences(of: ", b: BETA", with: "")
+        for ending in ["", "\n", "\r\n"] {
+            let trim = Change(path: "stroj/prvky/0/prstence/0", values: ["texty": "a = ALPHA" + ending])
+            guard let edited = try await core.send(Request(op: "edit", text: three, change: trim)).text,
+                  edited.utf8.elementsEqual(expected.utf8),
+                  let svg = try await core.send(Request(text: edited, layer: "D")).svg,
+                  svg.contains("nápisy: ALPHA<"), !svg.contains("BETA"), !svg.contains("GAMMA") else {
+                throw PreviewError("Could not trim inscriptions with ending \(ending.debugDescription)")
+            }
         }
-        print("OK: dial legend and SVG export follow label order and multi-line deletions")
+        print("OK: dial legend and SVG export follow label order and deletions with or without LF or CRLF")
     }
 
     private static func testRingRemoval(_ core: PythonCore) async throws {

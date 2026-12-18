@@ -176,6 +176,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-pátém-review) umožní
+  potvrdit změnu v poli **Texty** i s odřádkováním za posledním nápisem.
 - [Editor pro macOS](docs/macos-faze-1.md#regrese-po-čtvrtém-review) upozorní
   na chybný typ prvku při zadávání i po otevření YAML. Selhání převodu na
   lineární zápis už neblokuje export platného výkresu.

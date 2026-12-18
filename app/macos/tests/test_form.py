@@ -318,6 +318,38 @@ class FormTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "YAML"):
             apply(numeric, path, {"texty": "1 = first\n2 = second"})
 
+    def test_final_inscription_line_ending(self):
+        path = "stroj/prvky/0/prstence/0"
+        dial = apply(BLANK, "stroj/prvky", {"typ": "cifernik", "sablona": "prstence"})
+        source = apply(dial, "stroj/prvky/0/prstence", {"druh": "napis", "vnejsi": "100", "vnitrni": "80",
+                                                       "texty": "a = ALPHA\nb = BETA\nc = GAMMA"})
+        shown = inspect(source)["records"][-1]["values"]["texty"]
+        # Delete from the start of the second line, leaving the first line's terminator.
+        kept = shown[:shown.index("b = BETA")]
+        self.assertEqual(kept, "a = ALPHA\n")
+        expected = apply(source, path, {"texty": "a = ALPHA"})
+        for nl in ("\n", "\r\n"):
+            with self.subTest(nl=nl):
+                result = apply(source, path, {"texty": kept.replace("\n", nl)})
+                self.assertEqual(result, expected)
+                self.assertIn("nápisy: ALPHA<", api.render(result, "D"))
+                self.assertEqual(apply(source, path, {"texty": shown.replace("\n", nl) + nl}), source)
+                quoted = '"a=b" = "  text  "' + nl + 'x = "line\\nbreak"' + nl
+                edited = apply(source, path, {"texty": quoted})
+                ring = load_model(edited)["stroj"]["prvky"][0]["prstence"][0]
+                self.assertEqual(ring["texty"], {"a=b": "  text  ", "x": "line\nbreak"})
+        cleared = apply(source, path, {"texty": ""})
+        self.assertNotIn("texty", load_model(cleared)["stroj"]["prvky"][0]["prstence"][0])
+
+    def test_inscription_terminator_does_not_hide_invalid_entries(self):
+        dial = apply(BLANK, "stroj/prvky", {"typ": "cifernik", "sablona": "prstence"})
+        for nl in ("\n", "\r\n"):
+            for entry in ("a = duplicate", "b", "= missing", ""):
+                with self.subTest(nl=nl, entry=entry):
+                    labels = nl.join(["a = ALPHA", entry, "c = GAMMA", ""])
+                    with self.assertRaisesRegex(ValueError, "texty"):
+                        apply(dial, "stroj/prvky/0/prstence", {"druh": "napis", "texty": labels})
+
     def test_free_inscription_order_matches_direct_yaml(self):
         path = "stroj/prvky/0/prstence/0"
         source = BLANK.replace("prvky: []", "prvky:\n    - id: dial\n      typ: cifernik\n"

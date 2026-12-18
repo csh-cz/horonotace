@@ -117,7 +117,9 @@ def inscription_part(value, *, key=False):
 
 def parse_inscriptions(text):
     result = {}
-    for line in text.split("\n"):
+    # Allow one final LF or CRLF (strip removes the CR). Other Unicode
+    # separators can occur inside labels, so do not use splitlines().
+    for line in text.removesuffix("\n").split("\n"):
         line = line.strip()
         if line.startswith('"'):
             key, end = json.JSONDecoder().raw_decode(line)

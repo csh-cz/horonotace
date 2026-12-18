@@ -440,6 +440,8 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Kontrola typu prvku a úprav nápisů](macos-faze-1.md#regrese-po-čtvrtém-review)
   ověřila hlášení chyby u pole a hromadné mazání nápisů. Při samostatném
   selhání převodu na lineární zápis lze platný výkres dál exportovat.
+- [Zkouška pole Texty](macos-faze-1.md#regrese-po-pátém-review) potvrdila, že
+  koncové odřádkování LF ani CRLF nemění uložené nápisy ani legendu číselníku.
 
 **Zbývá ověřit**
 

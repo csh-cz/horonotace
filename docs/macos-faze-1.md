@@ -69,6 +69,8 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
   notace, změňte ji nejprve v hlavičce. Při konfliktu se žádná část soukolí nevloží.
 - Chyby schématu a neplatné místní odkazy uvidíte u polí. U seznamů oddělte hodnoty
   čárkou. Do mapy nápisů zapište na každý řádek jednu dvojici `klíč = text`.
+  Za posledním nápisem můžete ponechat jedno odřádkování. Mezi nápisy
+  nevynechávejte řádky. Chcete-li odstranit všechny nápisy, vymažte celé pole **Texty**.
   Pořadí řádků určuje pořadí volných nápisů v legendě číselníku. Nový nápis
   můžete vložit i na začátek nebo mezi stávající řádky. Nápisy přiřazené
   znamením se nadále řadí podle zvěrokruhu.
@@ -213,6 +215,14 @@ u příkladů `ukazka-jednoduchy` a `vezni-pocitadlo`.
   všech klíčů, pořadí legendy, ochranu komentářů a zachování konců řádků.
   Samostatně jsme prošli 384 kombinací mazání a vkládání v blokovém zápisu
   i ve složených závorkách s koncovou čárkou a bez ní.
+
+### Regrese po pátém review
+
+V poli **Texty** jsme smazali vše od začátku druhého řádku. Změnu šlo potvrdit
+i s odřádkováním za prvním nápisem. Pro LF, CRLF i zápis bez závěrečného
+odřádkování se shodují bajty YAML a SVG i obraz v PDF a PNG. Testy kontrolují
+také zachování mezer a zalomení uvnitř uvozovek. Formulář dál odmítá
+duplicitní klíče, neúplné dvojice a prázdné řádky mezi nápisy.
 
 Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
 a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí
