@@ -69,7 +69,10 @@ async function test() {
   if (await edit('typ: klecovy-ram, =: 1, "=": 2', "typ: klecovy-ram", "Duplicate key") !== null) {
     throw Error("Accepted duplicate equals key");
   }
-  for (const fields of ["=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"]) {
+  for (const fields of [
+    "=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",
+    "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"
+  ]) {
     if (await edit("typ: klecovy-ram, " + fields, "typ: klecovy-ram") !== direct) {
       throw Error("Wrong preview for " + fields);
     }

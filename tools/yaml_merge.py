@@ -15,6 +15,15 @@ SCALAR_ERRORS = {
 
 
 class MergeLoader(yaml.SafeLoader):
+    def compose_mapping_node(self, anchor):
+        node = super().compose_mapping_node(anchor)
+        # An anchor and its aliases share one node. Normalize PyYAML's '='
+        # tag wherever that node is a key, before constructing any values.
+        for key, _ in node.value:
+            if isinstance(key, yaml.ScalarNode) and key.tag == TAG + "value":
+                key.tag = TAG + "str"
+        return node
+
     def construct_object(self, node, deep=False):
         # Resolve aliases to complete objects, not deferred, still-empty maps.
         # Horonotace models cannot contain recursive references.
@@ -53,14 +62,8 @@ class MergeLoader(yaml.SafeLoader):
             if key_node.tag == MERGE:
                 if inherited is not None:
                     raise ValueError(f"Duplicate merge key on line {line}")
-                # Later aliases can refer to a plain '=' key in this source.
-                # Resolve it in document order, then apply local overrides last.
                 inherited = self._merge_sources(value_node)
                 continue
-            # Keep PyYAML's treatment of a plain '=' key, including its aliases,
-            # without flattening the merge sources before checking them.
-            if key_node.tag == TAG + "value":
-                key_node.tag = TAG + "str"
             key = self.construct_object(key_node)
             if key in local:
                 raise ValueError(f"Duplicate key {key!r} on line {line}")

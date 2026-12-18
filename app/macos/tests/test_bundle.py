@@ -133,7 +133,8 @@ class BundleTests(unittest.TestCase):
                     self.assertIn(message, error)
                     self.assertIn("on line ", error)
                     request("info")
-            for fields in ("=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"):
+            for fields in ("=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",
+                           "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"):
                 annotated = tower.replace("typ: klecovy-ram", f"typ: klecovy-ram, {fields}", 1)
                 self.assertNotEqual(annotated, tower)
                 for op, key in (("render", "svg"), ("terse", "terse"), ("validate", "errors")):

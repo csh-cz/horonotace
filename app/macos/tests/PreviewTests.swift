@@ -100,7 +100,10 @@ enum PreviewTests {
             }
         }
         print("OK: malformed scalar tags report their type and line")
-        for fields in ["=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"] {
+        for fields in [
+            "=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",
+            "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"
+        ] {
             let annotated = text.replacingOccurrences(of: "typ: klecovy-ram", with: "typ: klecovy-ram, \(fields)")
             await preview.update(Request(text: annotated), using: core)
             guard annotated != text, preview.problem == nil, preview.validation.contains("jsonschema"),

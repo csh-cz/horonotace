@@ -82,6 +82,33 @@ class SourceTests(unittest.TestCase):
                 self.assertEqual(YAML(typ="rt").load(source), expected)
                 self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
 
+    def test_equals_value_alias_as_key(self):
+        for fields in ("pozn: &k =, *k : 1",
+                       "pozn: &k =, <<: {*k : 1}",
+                       "<<: {pozn: &k =}, *k : 1",
+                       "<<: [{pozn: &k =}], *k : 1",
+                       "<<: [{pozn: &k =}, {*k : 1}]",
+                       "<<: {<<: {pozn: &k =}}, *k : 1"):
+            source = f"x: {{{fields}}}\n"
+            with self.subTest(fields=fields):
+                self.assertEqual(load_model(source), {"x": {"pozn": "=", "=": 1}})
+                self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
+
+        # A later key can refer to an anchor outside the mapping being read.
+        source = "values: [&k =]\nx: {*k : 1}\n"
+        self.assertEqual(load_model(source), {"values": ["="], "x": {"=": 1}})
+
+    def test_equals_alias_scope(self):
+        for fields in ('*k : 1, "=": 2', '"=": 2, *k : 1'):
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "Duplicate key '='"):
+                load_model(f"x: {{<<: {{pozn: &k =}}, {fields}}}")
+
+        # An unrelated '=' used only as a value must keep its original tag.
+        for fields in ("pozn: =", "pozn: &v =, copy: *v"):
+            with self.subTest(fields=fields), self.assertRaises(yaml.YAMLError):
+                load_model(f"x: {{=: 1, {fields}}}")
+        self.assertEqual(load_model('pozn: "="'), {"pozn": "="})
+
     def test_merge_sources(self):
         for value in ("{zuby: 96, zuby: 97}", "[{zuby: 96, zuby: 97}]",
                       "[{id: a}, {<<: {zuby: 96, zuby: 97}}]", "{<<: {}, <<: {}}"):
@@ -211,7 +238,8 @@ z: {<<: *sources}
                                    ('<<: {zuby: !!int ""}, zuby: 96', "Invalid !!int"),
                                    ("<<: [{zuby: 96}, {zuby: 0}]", None)):
                 check_fields("zuby: 96", fields, reason)
-            for fields in ("=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"):
+            for fields in ("=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",
+                           "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"):
                 check_fields("typ: klecovy-ram", f"typ: klecovy-ram, {fields}", None)
             check_fields("typ: klecovy-ram", 'typ: klecovy-ram, =: 1, "=": 2', "Duplicate key '='")
 
