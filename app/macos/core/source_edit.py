@@ -41,6 +41,38 @@ class Transaction:
         self.text = source
         self.nl = "\r\n" if "\r\n" in source else "\n"
         self.changes = []
+        self.comments = set()
+
+    def scan(self):
+        # A hash in scalar data is not a comment. A block scalar's first
+        # line, however, may carry a comment after the | or > indicator.
+        cursor = 0
+        for token in yaml.scan(self.text):
+            if isinstance(token, (yaml.tokens.AnchorToken, yaml.tokens.AliasToken, yaml.tokens.TagToken)):
+                raise ValueError("Edit anchors, aliases and explicit tags in YAML")
+            if isinstance(token, yaml.tokens.ScalarToken):
+                start = token.start_mark.index
+                if token.style in ("|", ">"):
+                    start = self.after_line(start)
+                self.comments.update(i for i in range(cursor, start) if self.text[i] == "#")
+                cursor = token.end_mark.index
+        self.comments.update(i for i in range(cursor, len(self.text)) if self.text[i] == "#")
+
+    def has_comment(self, start, stop):
+        return any(start <= i < stop for i in self.comments)
+
+    def with_leading_comments(self, start, indent):
+        # Only attach a contiguous run of comments at the item's own indent.
+        while start > 0:
+            previous = self.text.rfind("\n", 0, start - 1) + 1
+            line = self.text[previous:start]
+            padding = len(line) - len(line.lstrip(" "))
+            if previous + padding not in self.comments:
+                break
+            if padding != indent:
+                raise ValueError("Move this ambiguously indented comment in YAML")
+            start = previous
+        return start
 
     def after_line(self, index):
         newline = self.text.find("\n", index)
@@ -53,11 +85,11 @@ class Transaction:
         after = self.nl if not before else ""
         self.changes.append((pos, pos, before + self.nl.join(lines) + after))
 
-    def append(self, node, values):
+    def append(self, node, values, *, quote_keys=False):
         if not values:
             return
         mapping = isinstance(node, yaml.MappingNode)
-        entries = ([f"{k if k.isidentifier() else inline(k)}: {inline(v)}" for k, v in values.items()] if mapping
+        entries = ([f"{inline(k) if quote_keys or not k.isidentifier() else k}: {inline(v)}" for k, v in values.items()] if mapping
                    else [inline(v) for v in values])
         if node.flow_style:
             pos = end(node) - 1
@@ -88,6 +120,7 @@ class Transaction:
         prefix = self.text[start:first.start_mark.index].strip(" \t\ufeff")
         if prefix != ("" if isinstance(node, yaml.MappingNode) else "-"):
             raise ValueError("This indentation needs a source edit")
+        start = self.with_leading_comments(start, node.start_mark.column)
         return start, stop if self.text[:stop].endswith("\n") else self.after_line(stop)
 
     def remove(self, node, index):
@@ -100,17 +133,8 @@ class Transaction:
             else:
                 start, stop = node.start_mark.index + 1, end(node) - 1
         # Keep comments outside removed values. Refuse ambiguous inline notes.
-        if "#" in self.text[start:stop]:
-            cursor = start
-            for token in yaml.scan(self.text):
-                if isinstance(token, yaml.tokens.ScalarToken) and token.end_mark.index > cursor:
-                    if "#" in self.text[cursor:min(stop, token.start_mark.index)]:
-                        break
-                    cursor = token.end_mark.index
-                    if cursor >= stop:
-                        break
-            if "#" in self.text[cursor:stop]:
-                raise ValueError("Move the comments in this entry to YAML before deleting it")
+        if self.has_comment(start, stop):
+            raise ValueError("Move the comments in this entry to YAML before deleting it")
         replacement = ""
         if len(node.value) == 1 and not node.flow_style:
             replacement = " " * node.start_mark.column
@@ -129,15 +153,20 @@ class Transaction:
                     self.remove(node, i)
                 else:
                     self.visit(child, old[name], new[name], (*path, name), operation)
-            self.append(node, {k: v for k, v in new.items() if k not in old})
+            self.append(node, {k: v for k, v in new.items() if k not in old},
+                        quote_keys=path[-1:] == ("texty",))
         elif isinstance(node, yaml.SequenceNode) and isinstance(new, list):
             if operation and path == operation[0]:
                 _, index, offset = operation
+                if node.flow_style and self.has_comment(node.start_mark.index, end(node)):
+                    raise ValueError("Edit this commented list in YAML")
                 if offset == 0:
                     self.remove(node, index)
                 else:
                     a, b = self.span(node, index)
                     c, d = self.span(node, index + offset)
+                    if self.has_comment(min(b, d), max(a, c)):
+                        raise ValueError("Move the intervening comments in YAML")
                     for x, y, value in ((a, b, self.text[c:d]), (c, d, self.text[a:b])):
                         if not node.flow_style:
                             value = value.rstrip("\r\n") + (self.nl if self.text[:y].endswith("\n") else "")
@@ -158,9 +187,7 @@ class Transaction:
     def apply(self, old, new, operation=None):
         if unchanged(old, new):
             return self.text
-        for token in yaml.scan(self.text):
-            if isinstance(token, (yaml.tokens.AnchorToken, yaml.tokens.AliasToken, yaml.tokens.TagToken)):
-                raise ValueError("Edit anchors, aliases and explicit tags in YAML")
+        self.scan()
         tree = yaml.compose(self.text, Loader=yaml.SafeLoader)
         self.visit(tree, old, new, (), operation)
         result = self.text

@@ -1,6 +1,25 @@
 import WebKit
 import UniformTypeIdentifiers
 
+/// Read the renderer's SVG attributes. Titles, comments and labels may
+/// contain the same words as a placeholder without being a missing dial.
+private final class SVGMetadata: NSObject, XMLParserDelegate {
+    var size: CGSize?
+    var isPlaceholder = false
+
+    func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?,
+                qualifiedName: String?, attributes: [String: String]) {
+        if name == "text" && attributes["data-placeholder"] == "dial" {
+            isPlaceholder = true
+        }
+        guard name == "svg", size == nil, let box = attributes["viewBox"] else { return }
+        let parts = box.split { $0.isWhitespace || $0 == "," }
+        guard parts.count == 4, let width = Double(parts[2]), let height = Double(parts[3]),
+              width > 0, width.isFinite, height > 0, height.isFinite else { return }
+        size = CGSize(width: width, height: height)
+    }
+}
+
 enum DiagramExport: String, CaseIterable, Identifiable {
     case svg, pdf, png
     var id: String { rawValue }
@@ -19,16 +38,24 @@ enum DiagramExport: String, CaseIterable, Identifiable {
         }
     }
 
+    static func drawingSize(_ svg: String) -> CGSize? {
+        let metadata = SVGMetadata()
+        let parser = XMLParser(data: Data(svg.utf8))
+        parser.shouldResolveExternalEntities = false
+        parser.delegate = metadata
+        guard parser.parse(), !metadata.isPlaceholder else { return nil }
+        return metadata.size
+    }
+
     @MainActor func data(_ svg: String) async throws -> Data {
-        guard !svg.contains("data-placeholder="),
-              let box = svg.components(separatedBy: "viewBox=\"").dropFirst().first?.split(separator: "\"").first,
-              let width = Double(box.split(separator: " ").dropFirst(2).first ?? ""), width.isFinite, width > 0,
-              let height = Double(box.split(separator: " ").dropFirst(3).first ?? ""), height.isFinite, height > 0
-        else { throw PreviewError("Invalid SVG dimensions or missing diagram.") }
+        guard let size = Self.drawingSize(svg) else {
+            throw PreviewError("Invalid SVG dimensions or missing diagram.")
+        }
         if self == .svg { return Data(svg.utf8) }
 
         // Export an independent snapshot, unaffected by window size or zoom.
         let canvas = Preview()
+        let (width, height) = (size.width, size.height)
         let landscape = width > height
         let paper = NSSize(width: landscape ? 842 : 595, height: landscape ? 595 : 842)
         let factor = 3508 / max(width, height)

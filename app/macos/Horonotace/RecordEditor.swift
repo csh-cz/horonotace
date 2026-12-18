@@ -126,6 +126,11 @@ extension Workspace {
                     .accessibilityLabel(cs ? "Možnosti pro \(label)" : "Options for \(label)")
                 }
             }
+            if field.type == "object" {
+                Text(cs ? "Jeden nápis na řádek. Uvozovky zachovají mezery i rovnítka v klíči. Nový řádek uvnitř uvozovek zapište jako \\n." :
+                        "One label per line. Double quotes preserve spaces and equals signs in keys. Use \\n inside quotes for a line break.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if let error = errors.first(where: { $0.path == key || $0.path.hasPrefix(key + "/") }) {
                 Text(error.message).font(.caption).foregroundStyle(.red)
             }

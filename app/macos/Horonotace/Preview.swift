@@ -16,6 +16,8 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     @Published private(set) var terse = ""
     @Published private(set) var rendered: Request?
     private(set) var svg: String?
+    private(set) var exportable = false
+    private var conversionComplete = false
     private var navigation: WKNavigation?
     private var pending: CheckedContinuation<Void, Error>?
     private var timeout: Task<Void, Never>?
@@ -30,9 +32,20 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         view.allowsMagnification = true
     }
 
+    func refresh(_ input: Request, using core: PythonCore) async {
+        // The image may already be visible when validation or conversion
+        // is cancelled. Only reuse the whole result after the final reply.
+        if rendered == input && conversionComplete && problem == nil { return }
+        try? await Task.sleep(for: .milliseconds(220))
+        guard !Task.isCancelled else { return }
+        await update(input, using: core)
+    }
+
     func update(_ input: Request, using core: PythonCore) async {
         rendered = nil
         svg = nil
+        exportable = false
+        conversionComplete = false
         status = "Vykresluji…"
         problem = nil
         validation = ""
@@ -59,6 +72,7 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
             let linear = try await core.send(Request(op: "terse", text: input.text))
             try Task.checkCancellation()
             terse = linear.terse ?? ""
+            conversionComplete = true
         } catch {
             guard !Task.isCancelled else { return }
             if problem == nil { problem = error.localizedDescription }
@@ -69,11 +83,11 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         let response = try await core.send(request)
         try Task.checkCancellation()
         guard let svg = response.svg else { throw PreviewError("Chybí výkres.") }
-        if measuring && svg.contains("není šablona číselníku") {
-            throw PreviewError("Příklad nemá šablonu číselníku.")
-        }
         try await show(svg)
+        let hasDiagram = DiagramExport.drawingSize(svg) != nil
+        if measuring && !hasDiagram { throw PreviewError("Příklad nemá platný výkres.") }
         self.svg = svg
+        exportable = hasDiagram
         rendered = request
         return response.ms
     }
@@ -81,9 +95,14 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     func show(_ svg: String, printing: Bool = false) async throws {
         // Isolate generated SVG as an image. No scripts or external resources.
         let html = """
+        <!doctype html>
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-        <style>body{margin:0;box-sizing:border-box;padding:\(printing ? "28px" : "0");background:\(printing ? "white" : "#f4eedd")}img{width:100%;height:100%;object-fit:contain}</style>
-        <img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())">
+        <style>
+        body { margin: 0; background: \(printing ? "white" : "#f4eedd") }
+        main { position: absolute; inset: \(printing ? "28px" : "0") }
+        img { display: block; width: 100%; height: 100%; object-fit: contain }
+        </style>
+        <main><img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())"></main>
         """
         finish(.failure(CancellationError()))
         try await withCheckedThrowingContinuation { continuation in

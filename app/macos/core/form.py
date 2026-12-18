@@ -105,11 +105,41 @@ def fields(lang):
     return result
 
 
+def inscription_part(value, *, key=False):
+    """Keep ordinary labels readable, quote ambiguous parts as JSON strings."""
+    text = str(value)
+    if (text != text.strip() or text.startswith('"') or "\n" in text or "\r" in text
+            or (key and (not text or "=" in text))):
+        return json.dumps(text, ensure_ascii=False)
+    return text
+
+
+def parse_inscriptions(text):
+    result = {}
+    for line in text.split("\n"):
+        line = line.strip()
+        if line.startswith('"'):
+            key, end = json.JSONDecoder().raw_decode(line)
+            tail = line[end:].lstrip()
+            sep, value = tail[:1], tail[1:]
+        else:
+            key, sep, value = line.partition("=")
+            key = key.strip()
+            if not key:
+                raise ValueError("Missing key")
+        if sep != "=" or key in result:
+            raise ValueError("Expected unique key = value pairs")
+        value = value.strip()
+        result[key] = json.loads(value) if value.startswith('"') else value
+    return result
+
+
 def display(value):
     if isinstance(value, list):
         return ", ".join(map(str, value))
     if isinstance(value, dict):
-        return "\n".join(f"{k} = {v}" for k, v in value.items())
+        return "\n".join(f"{inscription_part(k, key=True)} = {inscription_part(v)}"
+                         for k, v in value.items())
     if isinstance(value, bool):
         return str(value).lower()
     return str(value)
@@ -131,13 +161,7 @@ def parse_value(spec, text):
     if kind == "array":
         return [parse_value(resolve(spec["items"]), item.strip()) for item in text.split(",") if item.strip()]
     if kind == "object":
-        result = {}
-        for line in text.splitlines():
-            key, sep, value = line.partition("=")
-            if not sep or not key.strip() or key.strip() in result:
-                raise ValueError("Expected unique key = value pairs")
-            result[key.strip()] = value.strip()
-        return result
+        return parse_inscriptions(text)
     return text
 
 
@@ -245,17 +269,46 @@ def inspect(model, lang):
     return dict(records=result, issues=issues, fields=fields(lang))
 
 
-def append_linear(machine, line):
-    addition = api.from_linear(line)["stroj"]
+def append_linear(model, line, cs):
+    machine = model["stroj"]
+    parsed = api.from_linear(line)
+    addition = parsed["stroj"]
     if not addition.get("prvky"):
         raise ValueError("Expected a train with elements")
+    construction = addition.get("konstrukce", {}).get("typ")
+    if construction:
+        existing = machine.setdefault("konstrukce", {}).setdefault("typ", construction)
+        if existing != construction:
+            raise ValueError(f"Konstrukce {construction} se liší od zadané konstrukce {existing}." if cs else
+                             f"Construction {construction} conflicts with the existing {existing}.")
+    required = parsed["horonotace"]
+    current = model.get("horonotace")
+    if current is not None and (not isinstance(current, str) or not re.fullmatch(r"\d+\.\d+", current)):
+        raise ValueError("Opravte verzi notace v hlavičce." if cs else "Correct the notation version in the header.")
+    if current is None or tuple(map(int, current.split("."))) < tuple(map(int, required.split("."))):
+        if current is not None and any(machine.get(group) for group in GROUPS):
+            raise ValueError(f"V hlavičce nejprve nastavte verzi notace alespoň na {required}." if cs else
+                             f"First set the notation version in the header to at least {required}.")
+        model["horonotace"] = required
+
+    # Renderers group arbors by their axis label, falling back to the arbor ID.
+    # Reserve both namespaces, then map each incoming label once per insertion.
     used = set(identifiers(machine))
+    used.update(row["osa"] for row in machine.get("hridele", []) if row.get("osa"))
     renamed = {}
     for key in IDS:
         for row in addition.get(key, []):
             old = row["id"]
             renamed[old] = row["id"] = unique_id(old, used)
             used.add(row["id"])
+    axes = {}
+    for arbor in addition.get("hridele", []):
+        axis = arbor.get("osa")
+        if axis:
+            if axis not in axes:
+                axes[axis] = unique_id(axis, used)
+                used.add(axes[axis])
+            arbor["osa"] = axes[axis]
     for _, owner, key, _ in references(addition):
         value = ref_value(owner, key)
         if value in renamed:
@@ -298,7 +351,7 @@ def edit(source, model, change, lang):
     operation = None
     cs = lang == "cs"
     if action == "linear":
-        append_linear(machine, change["line"])
+        append_linear(new, change["line"], cs)
     else:
         if path in SINGLES:
             kind = SINGLES[path]
@@ -333,6 +386,12 @@ def edit(source, model, change, lang):
                 if "/" in key:
                     nested, key = key.split("/")
                     parent = row.setdefault(nested, {})
+                if spec["type"] == "object" and isinstance(parent.get(key), dict):
+                    if any(not isinstance(k, str) for k in parent[key]):
+                        message = ("Upravte netextové klíče v záložce YAML." if cs else
+                                   "Edit non-string keys in the YAML tab.")
+                        problems.append(dict(path=field_path, message=message))
+                        continue
                 if text == "":
                     parent.pop(key, None)
                     continue

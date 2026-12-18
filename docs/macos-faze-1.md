@@ -22,7 +22,9 @@ Verze k veřejnému stažení zatím není připravená.
    výkresu je nezávislý na jazyce aplikace. Kromě webového stylu jsou na výběr
    tisk, barevný tisk, prezentace a článek.
 5. **Export** uloží původní SVG, PDF na jedné stránce A4 nebo PNG s delší stranou
-   3508 pixelů. Velikost okna ani přiblížení výkresu export neovlivní. Pro číselník
+   3508 pixelů. PDF se přizpůsobí orientaci výkresu a ponechá na všech stranách
+   alespoň 28 bodů (přibližně 10 mm). Velikost okna ani přiblížení výkresu export
+   neovlivní. Pro číselník
    je zapotřebí jeho šablona, například v modelu `praga-orloj`. Při chybě modelu,
    chybějícím číselníku nebo neaktuálním náhledu je export vypnutý.
 
@@ -41,10 +43,19 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
   a zkontrolujte, na který prvek mají odkazy mířit.
 - Pro rychlé zadání použijte **Vložit soukolí** a vložte třeba
   `96/12-96/12-90/12-Kk30-Ko`. Převod přidá nové součásti, zachová původní model
-  a vyřeší kolize ID. Lineární zápis pod výkresem můžete kopírovat. Obsahuje jen
-  část údajů z YAML.
+  a vyřeší kolize ID. Značka `@1` spojí souosé hřídele v rámci jednoho vložení.
+  Při dalším vložení má stejná značka vlastní osu. Lineární zápis pod výkresem
+  můžete kopírovat. Obsahuje jen část údajů z YAML.
+- Zápis `[klecovy-ram] Sk1/30` doplní do prázdného modelu klecový rám a verzi 0.3.
+  Stávající konstrukci stejného typu ponechá i s jejími rozměry a materiálem.
+  Při odlišném typu nejprve zkontrolujte konstrukci nebo vynechte označení rámu
+  ve vkládaném zápisu. Pokud už stroj obsahuje součásti a potřebujete vyšší verzi
+  notace, změňte ji nejprve v hlavičce. Při konfliktu se žádná část soukolí nevloží.
 - Chyby schématu a neplatné místní odkazy uvidíte u polí. U seznamů oddělte hodnoty
   čárkou. Do mapy nápisů zapište na každý řádek jednu dvojici `klíč = text`.
+  Klíč s rovnítkem a text s krajními mezerami uzavřete do dvojitých uvozovek,
+  například `"x=y" = "  AB  "`. Uvnitř uvozovek platí zápis JSON, tedy
+  `"první\ndruhý"` je dvouřádkový nápis. Netextové klíče upravujte v YAML.
   Hodnoty notace, technické zprávy parseru a některé chyby jádra zůstávají
   ve svém původním jazyce.
 
@@ -62,7 +73,11 @@ na disku do ručního odstranění.
 
 Formulář nahrazuje jen dotčené části textu. Před potvrzením výsledek znovu načte
 a porovná s požadovaným modelem včetně typů hodnot. Při nejednoznačnosti úpravu
-odmítne. Pro dokumenty s kotvami, aliasy či výslovnými značkami typů, pro úpravy
+odmítne. Spolu s položkou seznamu se přesune také souvislá skupina komentářů
+těsně nad ní se stejným odsazením. U nejasného odsazení nebo komentářů mezi
+položkami v hranatých závorkách upravte pořadí přímo v YAML. Při odstraňování
+položky aplikace chrání i komentáře na řádku se značkou `|` nebo `>`.
+Pro dokumenty s kotvami, aliasy či výslovnými značkami typů, pro úpravy
 blokových skalárů a pro mazání položek s vloženým komentářem použijte záložku
 **YAML**. Otevření a uložení beze změny zachovává původní bajty.
 
@@ -117,6 +132,18 @@ popisky ve stylu barevného tisku. Testy formuláře postupně upravily všech
 82 údajů o počtu zubů v příkladech. U exportů ověřují testy původní bajty SVG,
 rozměry a viditelné čáry v PDF a PNG. `check.py` hlásí dvě známé odchylky period
 u příkladů `ukazka-jednoduchy` a `vezni-pocitadlo`.
+
+### Regrese po prvním review
+
+- Test formuláře vkládá každé z deseti soukolí z příkladů dvakrát a porovnává
+  seskupení hřídelí. Samostatně zkouší střet verzí a konstrukcí, přesun komentářů
+  oběma směry, bezpečné mazání a zachování nápisů při přidání dalšího řádku.
+- Test ve WebKitu přeruší převod na lineární zápis po zobrazení elevace. Po rychlém
+  návratu z číselníku se musí dokončit také převod. Název s textem `data-placeholder=1`
+  dovolí všechny tři exporty, skutečně chybějící číselník je dál zablokuje.
+- Test PDF ověřuje polohu všech čtyř stran rámečku na třech poměrech stran.
+  V šesti skutečných výkresech jsme vedle toho porovnali vykreslené stránky s PNG.
+  Elevace `ukazka-jednoduchy` i čelní pohled `orloj-astrolab` zachovaly spodní popisky.
 
 Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
 a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí

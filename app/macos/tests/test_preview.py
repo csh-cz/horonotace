@@ -29,15 +29,33 @@ else:
 """
 
 
+# Hold the first linear conversion until the host cancels it. After restart
+# the marker allows the same request to finish without relying on timing.
+LINEAR_HELPER = """
+import json, sys, time
+from pathlib import Path
+marker = Path(__file__).parents[2] / 'converting'
+print('{"ready":true}')
+for request in sys.stdin:
+    op = json.loads(request)["op"]
+    if op == "terse" and not marker.exists():
+        marker.touch()
+        time.sleep(60)
+    payload = {"render": {"svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'},
+               "validate": {"errors": []}, "terse": {"terse": "96/12"}}
+    print(json.dumps({"ok": True, "ms": 0, **payload[op]}))
+"""
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         fixtures = Path(tmp)
-        for mode in ("start", "read", "write", "cancel"):
+        for mode in ("start", "read", "write", "cancel", "linear"):
             directory = fixtures / mode
             core = directory / "horonotace/core"
             core.mkdir(parents=True)
             (directory / "python").symlink_to(RES / "python")
-            (core / "horonotace_core.py").write_text(HELPER)
+            (core / "horonotace_core.py").write_text(LINEAR_HELPER if mode == "linear" else HELPER)
         executable = fixtures / "PreviewTests"
         subprocess.run(["xcrun", "swiftc", "-parse-as-library", "Horonotace/PythonCore.swift",
                         "Horonotace/Preview.swift", "Horonotace/DiagramExport.swift",

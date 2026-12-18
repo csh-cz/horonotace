@@ -428,6 +428,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   Všech 103 SVG z jádra aplikace se shoduje s výkresy v repozitáři.
 - Testy ověřily přejmenování místních odkazů, vkládání soukolí bez přepisu
   existujících částí, export SVG, PDF a PNG a webový editor po přechodu na společné API.
+- [Regresní zkoušky po review](macos-faze-1.md#regrese-po-prvním-review) pokrývají
+  také oddělení os při opakovaném vložení, konstrukci a verzi modelu, komentáře
+  a nápisy v YAML, obnovu lineárního zápisu a okraje PDF v obou orientacích.
 
 **Zbývá ověřit**
 

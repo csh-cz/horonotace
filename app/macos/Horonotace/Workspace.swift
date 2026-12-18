@@ -56,7 +56,7 @@ struct Workspace: View {
     }
     var canExport: Bool {
         current && draft == nil && issues.isEmpty && !emptyMovement && !exporting &&
-        preview.svg?.contains("data-placeholder=") == false && preview.problem == nil
+        preview.exportable && preview.problem == nil
     }
 
     var body: some View {
@@ -96,13 +96,7 @@ struct Workspace: View {
             saveRecovery(document.text)
         }
         .task(id: transaction) { await refresh(transaction) }
-        .task(id: request) {
-            let input = request
-            if preview.rendered == input && preview.problem == nil { return }
-            try? await Task.sleep(for: .milliseconds(220))
-            guard !Task.isCancelled else { return }
-            await preview.update(input, using: core)
-        }
+        .task(id: request) { await preview.refresh(request, using: core) }
         .alert(cs ? "Export se nezdařil" : "Export failed", isPresented: Binding(
             get: { exportError != nil }, set: { if !$0 { exportError = nil } }
         )) { Button("OK") {} } message: { Text(exportError ?? "") }

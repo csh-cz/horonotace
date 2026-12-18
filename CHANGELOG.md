@@ -176,6 +176,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Aplikace pro macOS](docs/macos-faze-1.md) zachová v PDF celou legendu
+  a dolní popisky. Text v názvu výkresu už nezablokuje export. Po rychlém návratu
+  k předchozímu pohledu se dokončí i převod na lineární zápis.
+- Formulář chrání komentáře u víceřádkových hodnot a přesouvá poznámky spolu
+  s položkami seznamu. Přidání nápisu zachová rovnítka, mezery i nové řádky
+  v existujících nápisech číselníku.
+- Při vkládání soukolí se nespojí osy z nezávislých zápisů. Aplikace zohlední
+  konstrukci i verzi notace a při konfliktu nechá dokument beze změny.
 - Test přenositelnosti aplikace pro macOS rozlišuje cesty převzaté z balíčků
   `rpds-py` a `PyYAML` od cest přidaných při sestavení Horonotace. Shoda domovských
   adresářů v GitHub Actions tak už nezpůsobí falešné hlášení chyby.

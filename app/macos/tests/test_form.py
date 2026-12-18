@@ -1,4 +1,5 @@
 """Exercise the same form requests that the Swift document sends."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "core"))
 from model_yaml import load_model
 import api
+import render_svg
 from form import handle_form, rows, display
 
 EXAMPLES = APP.parents[1] / "examples"
@@ -177,6 +179,121 @@ class FormTests(unittest.TestCase):
         broken = BLANK.replace("prvky: []", "prvky: [{id: a, typ: kolo, zuby: 0}]")
         self.assertIn("Nejmenší", inspect(broken)["issues"][0]["message"])
         self.assertIn("minimum", inspect(broken, "en")["issues"][0]["message"])
+
+    def test_block_scalar_comment_on_removal(self):
+        for marker in ("|", ">-", "|2-", ">+"):
+            note = f"  pozn: {marker} # catalogue 123\n    See #2\n"
+            source = BLANK.replace("stroj:", note + "stroj:")
+            with self.subTest(marker=marker):
+                with self.assertRaisesRegex(ValueError, "comment"):
+                    apply(source, "hlavicka", {"pozn": ""})
+                plain = source.replace(" # catalogue 123", "")
+                self.assertEqual(apply(plain, "hlavicka", {"pozn": ""}), BLANK)
+        item = "  ustroji:\n    - id: a\n      typ: pohon\n      pozn: | # keep me\n        Text"
+        with self.assertRaisesRegex(ValueError, "comment"):
+            apply(BLANK.replace("  ustroji: []", item), "stroj/ustroji/0", action="remove")
+        with self.assertRaisesRegex(ValueError, "comment"):
+            apply(BLANK.replace('  nazev:', '  # keep me\n  nazev:'), "hlavicka", {"nazev": ""})
+        literal = BLANK + "reference:\n  - |\n    # actual data\n  - second\n"
+        self.assertEqual(load_model(apply(literal, "reference/0", action="down"))["reference"],
+                         ["second", "# actual data\n"])
+
+    def test_leading_comments_follow_both_directions(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        item = next(r for r in inspect(source)["records"] if r["values"].get("id") == "signal")
+        moved = apply(source, item["path"], action="up")
+        i = moved.index("# Jeden úder")
+        self.assertIn("id: signal,", moved[i:].splitlines()[1])
+        path = next(r["path"] for r in inspect(moved)["records"] if r["values"].get("id") == "signal")
+        self.assertEqual(apply(moved, path, action="down"), source)
+        a = "  # A1\r\n  # A2\r\n  - alpha # inline"
+        b = "  # B\r\n  - beta"
+        prefix = BLANK.replace("\n", "\r\n") + "reference:\r\n"
+        original = prefix + a + "\r\n" + b
+        swapped = prefix + b + "\r\n" + a
+        self.assertEqual(apply(original, "reference/0", action="down"), swapped)
+        self.assertEqual(apply(swapped, "reference/1", action="up"), original)
+        with self.assertRaisesRegex(ValueError, "comment"):
+            apply(original, "reference/1", action="remove")
+        with self.assertRaisesRegex(ValueError, "comment"):
+            apply(BLANK + "reference: [a, # ambiguous\n  b]\n", "reference/0", action="down")
+
+    def test_linear_axes_are_local_to_each_insertion(self):
+        line = "J: 96@1/12, 72@1/10"
+        source = apply(BLANK, "stroj/prvky", {"typ": "kolo", "id": "p"})
+        source = apply(source, "stroj/hridele", {"id": "os-1", "nese": "p"})
+        for i in (1, 2):
+            source = apply(source, "", action="linear", line=line)
+            columns = render_svg.build(load_model(source))["col_arbors"]
+            self.assertEqual(columns["os-1"], ["os-1"])
+            self.assertEqual(sorted(map(len, columns.values())), [1] * (1 + 2 * i) + [2] * i)
+        # A generated arbor ID must not bind to an existing axis either.
+        original = apply(BLANK, "stroj/prvky", {"typ": "kolo", "id": "p"})
+        original = apply(original, "stroj/hridele", {"id": "root", "osa": "h-1", "nese": "p"})
+        changed = apply(original, "", action="linear", line="96/12")
+        self.assertEqual(render_svg.build(load_model(changed))["col_arbors"]["h-1"], ["root"])
+
+    def test_linear_version_and_construction(self):
+        line = "[klecovy-ram] Sk1/30"
+        source = apply(BLANK, "", action="linear", line=line)
+        self.assertEqual(load_model(source)["horonotace"], "0.3")
+        self.assertEqual(load_model(source)["stroj"], api.from_linear(line)["stroj"])
+        source = apply(source, "stroj/konstrukce", {"material": "mosaz"})
+        for addition in (line, "96/12"):
+            result = load_model(apply(source, "", action="linear", line=addition))
+            self.assertEqual(result["horonotace"], "0.3")
+            self.assertEqual(result["stroj"]["konstrukce"], {"typ": "klecovy-ram", "material": "mosaz"})
+        with self.assertRaisesRegex(ValueError, "desky"):
+            apply(source, "", action="linear", line="[desky] 96/12")
+        older = apply(BLANK, "", action="linear", line="96/12")
+        with self.assertRaisesRegex(ValueError, "0.3"):
+            apply(older, "", action="linear", line=line)
+        planet = api.to_linear((EXAMPLES / "ukazka-planetova.yaml").read_text())
+        model = load_model(apply(BLANK, "", action="linear", line=planet))
+        self.assertEqual(model["stroj"], api.from_linear(planet)["stroj"])
+        self.assertEqual(model["horonotace"], "0.3")
+
+    def test_insert_each_example_train_twice(self):
+        def axis_sizes(machine):
+            counts = {}
+            for h in machine.get("hridele", []):
+                axis = h.get("osa", h["id"])
+                counts[axis] = counts.get(axis, 0) + 1
+            return sorted(counts.values())
+
+        for file in sorted(EXAMPLES.glob("*.yaml")):
+            with self.subTest(file=file.name):
+                line = api.to_linear(file.read_text())
+                original = api.from_linear(line)["stroj"]
+                if not original.get("prvky"):  # Overview with no train.
+                    continue
+                first = apply(BLANK, "", action="linear", line=line)
+                self.assertEqual(load_model(first)["stroj"], original)
+                second = apply(first, "", action="linear", line=line)
+                self.assertFalse(inspect(second)["issues"])
+                self.assertEqual(axis_sizes(load_model(second)["stroj"]), sorted(axis_sizes(original) * 2))
+
+    def test_existing_ring_inscriptions_survive_an_addition(self):
+        path = "stroj/prvky/0/prstence/0"
+        source = apply(BLANK, "stroj/prvky", {"typ": "cifernik", "sablona": "prstence"})
+        source = apply(source, path.rsplit("/", 1)[0], {"druh": "napis"})
+        labels = {"x=y": "AB", "y": "  CD  ", "a": "one\nb = two", " key ": '"A"',
+                  "q": "x=y", "empty": "", "line\nbreak": "a\\b", "u": "a\u2028b"}
+        source = source.replace("druh: napis", "druh: napis, texty: " + json.dumps(labels))
+        self.assertIn("texty:", source)
+        shown = inspect(source)["records"][-1]["values"]["texty"]
+        updated = apply(source, path, {"texty": shown + "\nthird = fgh"})
+        ring = load_model(updated)["stroj"]["prvky"][0]["prstence"][0]
+        self.assertEqual(ring["texty"], {**labels, "third": "fgh"})
+        with self.assertRaises(ValueError):
+            apply(source, path, {"texty": shown + "\na = duplicate"})
+        entered = '"a=b" = "  text  "\nname = "one\\nb = two"\n"on" = ano'
+        extra = apply(source, path, {"texty": shown + "\n" + entered})
+        result = load_model(extra)["stroj"]["prvky"][0]["prstence"][0]["texty"]
+        self.assertEqual(result, {**labels, "a=b": "  text  ", "name": "one\nb = two", "on": "ano"})
+        numeric = source.replace(json.dumps(labels), "{1: first}")
+        with self.assertRaisesRegex(ValueError, "YAML"):
+            apply(numeric, path, {"texty": "1 = first\n2 = second"})
 
 
 if __name__ == "__main__":

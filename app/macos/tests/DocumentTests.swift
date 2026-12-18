@@ -64,6 +64,66 @@ extension PreviewTests {
         print("OK: original SVG, visible A4 PDF and 3508 px PNG")
     }
 
+    static func testPDFMargins() async throws {
+        // A nonempty page can still clip the legend. Check the actual page
+        // pixels against a frame that touches all four edges of the source.
+        for (width, height) in [(500, 1000), (1250, 1000), (2000, 1000)] {
+            let svg = """
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 \(width) \(height)">
+            <rect width="100%" height="100%" fill="white" stroke="black" stroke-width="40"/>
+            </svg>
+            """
+            let pdf = try await DiagramExport.pdf.data(svg)
+            let paper = width > height ? CGSize(width: 842, height: 595) : CGSize(width: 595, height: 842)
+            guard let doc = PDFDocument(data: pdf), doc.pageCount == 1, let page = doc.page(at: 0),
+                  page.bounds(for: .mediaBox).size == paper,
+                  let bytes = page.thumbnail(of: paper, for: .mediaBox).tiffRepresentation,
+                  let rep = NSBitmapImageRep(data: bytes) else { throw PreviewError("Wrong A4 orientation") }
+            let scale = min((paper.width - 56) / CGFloat(width), (paper.height - 56) / CGFloat(height))
+            for horizontal in [false, true] {
+                let pixels = horizontal ? rep.pixelsWide : rep.pixelsHigh
+                let side = horizontal ? paper.width : paper.height
+                let margin = (side - CGFloat(horizontal ? width : height) * scale) / 2
+                let ink = (0..<pixels).filter { i in
+                    let x = horizontal ? i : rep.pixelsWide / 2
+                    let y = horizontal ? rep.pixelsHigh / 2 : i
+                    guard let c = rep.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                    return c.alphaComponent > 0.7 && c.brightnessComponent < 0.4
+                }
+                let pointsPerPixel = side / CGFloat(pixels)
+                guard let first = ink.first, let last = ink.last,
+                      abs(CGFloat(first) * pointsPerPixel - margin) < 3,
+                      abs(CGFloat(pixels - last - 1) * pointsPerPixel - margin) < 3 else {
+                    throw PreviewError("Clipped or off-centre PDF frame for \(width) × \(height)")
+                }
+            }
+        }
+        print("OK: all four PDF edges and margins in portrait and landscape")
+    }
+
+    static func testPlaceholder(_ resources: URL) async throws {
+        let core = PythonCore(resources: resources)
+        let file = resources.appendingPathComponent("horonotace/examples/ukazka-jednoduchy.yaml")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        let named = source.replacingOccurrences(of: "Ukázkový jicí stroj", with: "data-placeholder=1")
+        let preview = Preview()
+        await preview.update(Request(text: named), using: core)
+        guard preview.exportable, let svg = preview.svg, svg.contains("data-placeholder=1") else {
+            throw PreviewError("Valid title blocked the export menu")
+        }
+        await preview.update(Request(text: source, layer: "D"), using: core)
+        guard !preview.exportable, let missing = preview.svg,
+              missing.contains("data-placeholder=\"dial\"") else { throw PreviewError("Wrong placeholder fixture") }
+        for format in DiagramExport.allCases {
+            guard !(try await format.data(svg)).isEmpty else { throw PreviewError("False placeholder in title") }
+            do {
+                _ = try await format.data(missing)
+            } catch is PreviewError { continue }
+            throw PreviewError("Exported a missing dial as \(format.rawValue)")
+        }
+        print("OK: titles preserved and missing dials blocked for all formats")
+    }
+
     private static func checkInk(_ image: NSImage) throws {
         guard let bytes = image.tiffRepresentation, let rep = NSBitmapImageRep(data: bytes) else {
             throw PreviewError("Cannot read image")
