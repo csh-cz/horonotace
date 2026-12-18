@@ -463,11 +463,14 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Čtvrté ověření](macos-faze-2.md#regrese-po-čtvrtém-review) potvrdilo shodu
   aplikace, webu a nástrojů u vnořených ramen, odvalování po pevném kole
   i kontroly směru v uzavřeném soukolí s neznámým počtem zubů.
+- [Páté ověření](macos-faze-2.md#regrese-po-pátém-review) potvrdilo správnou
+  periodu při neznámém směru středového kola i zpětné odvození směru ramena
+  přes záběr bez známého počtu zubů.
 - Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
   původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
   se po bajtech shoduje s verzí před úpravou.
 - Zrychlení čelního pohledu jsme změřili na stejném přibaleném Pythonu před
-  úpravou i po ní. U Čechových hodin je vykreslení přibližně 28× rychlejší.
+  úpravou i po ní. U Čechových hodin je vykreslení přibližně 27× rychlejší.
 
 **Zbývá ověřit**
 

@@ -121,7 +121,7 @@ class Solver:
         self.local = {}            # speeds relative to the parent, including unanchored trains
         self.seeds = {}            # given local speeds, including those with an unknown frame
         self.edges = []            # (arbor a, arbor b, ratio n_b/n_a in the frame of the arm, angled?, edge)
-        self.sense_edges = []      # ordinary meshes constrain direction even without a tooth count
+        self.uncounted = []        # ordinary meshes with a known sign but no numeric ratio
         for v in st.get("vazby") or []:
             z, d = v.get("z"), v.get("do")
             a, b = self.on.get(z), self.on.get(d)
@@ -140,13 +140,12 @@ class Solver:
                 angled = bool(v.get("uhel")) or any(
                     p.get("ozubeni") in ("kuzelove", "snekove") or p.get("typ") == "sroub-bez-konce"
                     for p in pair)
-                if not angled:
-                    self.sense_edges.append((a, b, sign))
                 za, zb = self.count(z), self.count(d)
                 if za and zb:
                     self.edges.append((a, b, F(za, zb) * sign, angled, v))
+                elif not angled:
+                    self.uncounted.append((a, b, sign))
             elif v.get("typ") == "spojka":
-                self.sense_edges.append((a, b, 1))
                 self.edges.append((a, b, F(1), False, v))
         for h in self.H:
             if self.depth(h) is None:
@@ -197,11 +196,20 @@ class Solver:
         p = period(self.H[h].get("perioda"))
         return 1 / p if p else None
 
-    def train_senses(self):
+    def train_senses(self, order):
         """A stated direction constrains both sides of each ordinary mesh in its frame."""
         adjacent = {h: [] for h in self.H}
-        for a, b, sign in self.sense_edges:
-            if self.arm(a) != self.arm(b) or self.rocks(a) or self.rocks(b):
+        # A fixed-frame reference may be reversed freely only if it never
+        # contributes to a moving frame or to a mesh across frames.
+        moving = {self.arm(h) for h in self.H if self.arm(h)}
+        incomplete = {h for a, b, _ in self.uncounted for h in (a, b)}
+        meshes = [(a, b, None if angled else (1 if ratio > 0 else -1))
+                  for a, b, ratio, angled, _ in self.edges]
+        for a, b, sign in meshes + self.uncounted:
+            if self.arm(a) != self.arm(b):
+                moving.update((a, b))
+                continue
+            if not sign or self.rocks(a) or self.rocks(b):
                 continue
             adjacent[a].append((b, sign))
             adjacent[b].append((a, sign))
@@ -209,6 +217,8 @@ class Solver:
         # Give each ordinary train a reference, preferring explicit senses.
         # Check closing edges too, even if a missing count rules out a ratio.
         senses, visited, conflicts = {}, {}, []
+        rank = {h: i for i, h in enumerate(order)}
+        references, partial = set(), []
         starts = sorted(self.H, key=lambda h: (self.H[h].get("smysl") not in SENSE, h))
         for start in starts:
             if start in visited:
@@ -231,7 +241,16 @@ class Solver:
                         closing = (h, other)
             if closing:
                 conflicts.append((component, closing))
-        return senses, conflicts
+                continue
+            if incomplete.intersection(component) and len(component) > 1:
+                partial.append({h: visited[h] for h in component})
+            if not sense and not self.arm(start) and moving.isdisjoint(component):
+                # Preserve the CLI convention for an isolated train, once per
+                # component even if missing counts require multiple inputs.
+                inputs = [h for h in component if self.stated(h)]
+                if inputs:
+                    references.add(min(inputs, key=rank.get))
+        return senses, conflicts, references, partial
 
     def offset(self, h, carrier):
         """Speed of h's own frame relative to the frame of the mesh."""
@@ -305,15 +324,47 @@ class Solver:
                 rows = [(c, n) for c, n in rows if tuple(c[h] for h in common) in allowed]
         return list(dict.fromkeys(n for _, n in rows))
 
+    def check_directions(self, a, b, left, right, sign):
+        """A missing tooth count leaves the sign and joint standstill testable."""
+        if not self.require([(c, x * y * sign > 0 or x == y == 0) for c, x, y in joined(left, right)]):
+            problem = ("neslučitelný smysl otáčení" if self.cs else "incompatible sense of rotation")
+            self.problems.append(f"{a} → {b}: {problem}")
+
+    def check_uncounted(self, partial):
+        def direction(h, carrier):
+            rates = self.in_frame(h, carrier)
+            if rates is None and self.arm(h) == carrier and h in self.senses:
+                # Only a sign is known. It cannot be translated to another frame.
+                return [({}, self.senses[h])]
+            return rates
+
+        # Compare known rates to one reference per train. The parity of the
+        # path survives even when intervening wheels have no known speed.
+        for group in partial:
+            a = next((h for h in group if h in self.senses or h in self.local), None)
+            if a is None:
+                continue
+            left = direction(a, self.arm(a))
+            for b in group:
+                if b != a and b in self.local:
+                    self.check_directions(a, b, left, self.local[b], group[a] * group[b])
+        for a, b, sign in self.uncounted:
+            if self.arm(a) == self.arm(b) or self.rocks(a) or self.rocks(b):
+                continue
+            carrier = self.arm(max((a, b), key=self.depth))
+            left, right = direction(a, carrier), direction(b, carrier)
+            if left and right:
+                self.check_directions(a, b, left, right, sign)
+
     def solve(self):
-        self.senses, conflicts = self.train_senses()
-        self.local.update({h: ZERO for h in self.H if self.H[h].get("pohyb") == "pevny"})
-        self.spread()
         # Prefer inputs, then shallower frames and driving wheels. Use stable
         # IDs to break ties between conflicting periods regardless of YAML order.
         inputs = {self.on[e] for e, p in self.P.items() if p.get("typ") == "vstup" and e in self.on}
         driven = {b for _, b, _, _, edge in self.edges if edge["typ"] == "zaber"}
         order = sorted(self.H, key=lambda h: (h not in inputs, self.depth(h), h in driven, h))
+        self.senses, conflicts, references, partial = self.train_senses(order)
+        self.local.update({h: ZERO for h in self.H if self.H[h].get("pohyb") == "pevny"})
+        self.spread()
         pending = {}
         for h in order:
             if h not in self.local and not self.rocks(h):
@@ -324,9 +375,7 @@ class Solver:
             # Even without an absolute time base we can solve a whole local train.
             h = next((h for h in pending if self.frame(h) is not None), next(iter(pending)))
             self.seeds[h] = pending[h]
-            sense = self.senses.get(h)
-            if not self.arm(h) and not sense:
-                sense = 1  # reference direction for a fixed-frame input
+            sense = 1 if h in references else self.senses.get(h)
             self.local[h] = orient(h, [({}, pending[h])], sense)
             self.spread()
             pending = {h: value for h, value in pending.items() if h not in self.local}
@@ -359,6 +408,8 @@ class Solver:
             if not self.require([(c, n * sense >= 0) for c, n in directions]):
                 problem = "smysl otáčení neodpovídá údaji" if self.cs else "computed sense of rotation differs from"
                 self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
+
+        self.check_uncounted(partial)
 
         # A cycle that reverses its own direction can only be at rest.
         # Wait for motion supplied from outside, e.g. through a bevel mesh.

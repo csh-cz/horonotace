@@ -183,6 +183,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočet planetových soukolí](docs/macos-faze-2.md#regrese-po-pátém-review)
+  v aplikaci, na webu i v příkazové řádce připouští oba směry pohyblivého
+  středového kola, dokud je neurčí další údaje. Při kontrole směru ramena
+  zohledňuje i záběr kola s neznámým počtem zubů.
 - [Výpočty soukolí](docs/macos-faze-2.md#regrese-po-čtvrtém-review) zachovávají
   možné rychlosti vnořených ramen a při odvalování po pevném kole už nenabízejí
   chybné zastavení. V uzavřeném soukolí odhalí neslučitelné směry i při chybějícím

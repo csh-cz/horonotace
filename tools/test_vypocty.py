@@ -1,6 +1,7 @@
 """Regression cases for the in-memory calculator and interactive renderers."""
 import itertools
 import unittest
+from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
 
@@ -45,6 +46,123 @@ def sections(model):
 
 
 class CalculationTests(unittest.TestCase):
+    def test_fixed_frame_input_can_turn_either_way_relative_to_the_arm(self):
+        model = load_model_file(FIXTURES / "moving-sun.yaml")
+        machine = model["stroj"]
+        drive, arm, planet, sun = machine["hridele"]
+        gear = next(p for p in machine["prvky"] if p["id"] == "a")
+        for rate, solar, teeth in itertools.product((1, 2, 3), (1, 2, 3, 4), (12, 24, 48)):
+            drive["perioda"] = f"{24 // rate} h"
+            sun["perioda"] = f"{24 // solar} h"
+            gear["zuby"] = teeth
+            ratio = Fraction(24, teeth)
+            for direction, sign in periody.SENSE.items():
+                arm["smysl"] = direction
+                planet.pop("perioda", None)
+                expected = [sign * rate + ratio * (sign * rate - s) for s in (solar, -solar)]
+                solver = periody.Solver(model)
+                self.assertFalse(solver.problems)
+                self.assertCountEqual(solver.absolute("h-a"), expected)
+                planet["perioda"] = f"{24 / (ratio * (rate + solar))} h"
+                solver = periody.Solver(model)
+                self.assertFalse(solver.problems)
+                self.assertEqual(solver.absolute("h-sun"), [-sign * solar])
+                self.assertEqual(solver.absolute("h-a"), [sign * (rate + ratio * (rate + solar))])
+
+    def test_fixed_frame_arm_and_indirect_sun_drive_are_not_reference_directions(self):
+        model = load_model_file(FIXTURES / "moving-sun.yaml")
+        machine = model["stroj"]
+        _, arm, _, sun = machine["hridele"]
+        # Replace the bevel drive with two independent fixed-frame inputs.
+        del machine["vazby"][0], arm["smysl"]
+        arm["perioda"] = "1 d"
+        sun["smysl"] = "po-smeru"
+        solver = periody.Solver(model)
+        self.assertFalse(solver.problems)
+        self.assertEqual(solver.absolute("h-rameno"), [-1])
+        self.assertEqual(solver.absolute("h-a"), [-4])
+
+        # Drive the sun through a parallel gear pair with no stated direction.
+        del sun["smysl"], sun["perioda"]
+        arm["smysl"] = "proti-smeru"
+        machine["prvky"].extend(dict(id=k, typ="kolo", zuby=24, ustroji="poh") for k in ("input", "wheel"))
+        sun["nese"].append("wheel")
+        machine["hridele"].append(dict(id="h-input", nese=["input"], perioda="12 h"))
+        machine["vazby"].append(dict(typ="zaber", z="input", do="wheel"))
+        for order in itertools.permutations(machine["hridele"]):
+            machine["hridele"] = list(order)
+            solver = periody.Solver(model)
+            self.assertFalse(solver.problems)
+            self.assertEqual(solver.absolute("h-input"), [-2])
+            self.assertEqual(solver.absolute("h-a"), [-4])
+
+    def test_direction_through_an_uncounted_wheel_filters_the_carrier(self):
+        model = load_model_file(FIXTURES / "rolling-pair.yaml")
+        machine = model["stroj"]
+        _, arm, planet, _, driven = machine["hridele"]
+        for teeth, polarity in (("celni", -1), ("vnitrni", 1)):
+            machine["prvky"][-1]["ozubeni"] = teeth
+            for direction, sign in periody.SENSE.items():
+                driven["smysl"] = direction
+                for order in itertools.permutations(machine["vazby"]):
+                    machine["vazby"] = list(order)
+                    arm.pop("smysl", None)
+                    solver = periody.Solver(model)
+                    self.assertFalse(solver.problems)
+                    self.assertEqual(solver.absolute("h-rameno"), [sign * polarity])
+                    self.assertEqual(solver.absolute("h-b"), [sign * (2 + polarity)])
+                    arm["smysl"] = next(k for k, v in periody.SENSE.items() if v != sign * polarity)
+                    self.assertIn("sense of rotation", str(periody.Solver(model).problems))
+        # A direction without either local period is still informative.
+        del arm["smysl"], planet["perioda"], driven["perioda"]
+        driven["smysl"] = "proti-smeru"
+        machine["prvky"][-1]["ozubeni"] = "vnitrni"
+        solver = periody.Solver(model)
+        self.assertEqual(solver.absolute("h-rameno"), [-1])
+        self.assertIsNone(solver.absolute("h-b"))
+
+    def test_uncounted_mesh_correlates_two_computed_senses(self):
+        model = load_model_file(FIXTURES / "rolling-pair.yaml")
+        machine = model["stroj"]
+        del machine["hridele"][-1]["smysl"]
+        # Both senses are open, but B must turn opposite to A and thus the arm.
+        self.assertEqual(sections(model)["Revolution time in the fixed frame"]["h-b"], "1 d")
+        machine["prvky"][-1]["ozubeni"] = "vnitrni"
+        self.assertEqual(sections(model)["Revolution time in the fixed frame"]["h-b"], "8 h")
+
+    def test_missing_count_across_frames_uses_the_local_direction_only(self):
+        model = load_model_file(FIXTURES / "rolling.yaml")
+        machine = model["stroj"]
+        _, arm, planet, _ = machine["hridele"]
+        del machine["prvky"][-1]["zuby"], planet["perioda"]
+        planet["smysl"] = "proti-smeru"
+        solver = periody.Solver(model)
+        self.assertFalse(solver.problems)
+        self.assertEqual(solver.absolute("h-rameno"), [-1])
+        self.assertIsNone(solver.absolute("h-a"))
+        arm["smysl"] = "po-smeru"
+        self.assertIn("sense of rotation", str(periody.Solver(model).problems))
+
+    def test_isolated_train_has_one_reference_even_without_a_tooth_count(self):
+        model = carrier_pair()
+        machine = model["stroj"]
+        _, a, b = machine["hridele"]
+        del a["unasec"], b["unasec"], b["smysl"], machine["prvky"][2]["zuby"]
+        solver = periody.Solver(model)
+        self.assertFalse(solver.problems)
+        self.assertEqual(solver.absolute("h-a"), [12])
+        self.assertEqual(solver.absolute("h-b"), [-24])
+
+    def test_links_respect_directions_inferred_from_the_planet(self):
+        for name, part, good, bad in (("moving-sun", "a", "6 h", "1 d"),
+                                      ("rolling-pair", "b", "1 d", "8 h")):
+            source = dict(id="input", typ="vstup", odkud=dict(soubor=name + ".yaml", prvek=part))
+            arbor = dict(id="h-input", nese=["input"], perioda=good)
+            model = dict(stroj=dict(prvky=[source], hridele=[arbor]))
+            self.assertFalse(periody.links(model, FIXTURES / "input.yaml")[1])
+            arbor["perioda"] = bad
+            self.assertTrue(periody.links(model, FIXTURES / "input.yaml")[1])
+
     def test_nested_arms_keep_the_outer_choice(self):
         model = load_model_file(FIXTURES / "nested.yaml")
         machine = model["stroj"]

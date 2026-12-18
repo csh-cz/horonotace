@@ -1,0 +1,18 @@
+horonotace: '0.3'
+hlavicka: {nazev: Moving sun with an unspecified direction}
+stroj:
+  ustroji: [{id: poh, typ: pohon}]
+  prvky:
+    - {id: zdroj, typ: kolo, ozubeni: kuzelove, zuby: 24, ustroji: poh}
+    - {id: k, typ: kolo, ozubeni: kuzelove, zuby: 24, ustroji: poh}
+    - {id: rameno, typ: rameno, ustroji: poh}
+    - {id: a, typ: kolo, zuby: 24, ustroji: poh}
+    - {id: sun, typ: kolo, zuby: 24, ustroji: poh}
+  hridele:
+    - {id: h-zdroj, nese: [zdroj], smer: rovnobezna, perioda: "1 d", smysl: po-smeru}
+    - {id: h-rameno, nese: [k, rameno], smysl: po-smeru}
+    - {id: h-a, nese: [a], unasec: h-rameno, perioda: "8 h"}
+    - {id: h-sun, nese: [sun], perioda: "12 h"}
+  vazby:
+    - {typ: zaber, z: zdroj, do: k, uhel: 90}
+    - {typ: zaber, z: sun, do: a}

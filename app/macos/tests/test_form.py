@@ -62,7 +62,16 @@ class FormTests(unittest.TestCase):
         nested = fixed_frame("nested", "h-b")
         self.assertCountEqual([v.split(" (")[0] for v in nested.split(" or ")], ["1440/37 min", "288/7 min"])
         self.assertEqual(fixed_frame("rolling", "h-a"), "12 h")
+        self.assertEqual(fixed_frame("moving-sun", "h-a"), "6 h")
+        self.assertEqual(fixed_frame("rolling-pair", "h-b"), "1 d")
         self.assertIn("inconsistent directions in a closed train", calculations("cycle")["warnings"][0])
+
+    def test_arm_edit_conflicts_with_a_direction_inferred_without_teeth(self):
+        source = (APP.parents[1] / "tools/fixtures/rolling-pair.yaml").read_text()
+        conflict = apply(source, "stroj/hridele/1", {"smysl": "po-smeru"})
+        self.assertIn("smysl otáčení", inspect(conflict)["calculations"]["warnings"][0])
+        corrected = apply(conflict, "stroj/hridele/1", {"smysl": "proti-smeru"})
+        self.assertFalse(inspect(corrected)["calculations"]["warnings"])
 
     def test_carrier_sense_in_an_edited_model(self):
         source = (APP.parents[1] / "tools/fixtures/carrier.yaml").read_text()

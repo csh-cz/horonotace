@@ -111,8 +111,8 @@ a vytvoření českého SVG ve stylu web.
 
 | Čelní pohled | Medián před úpravou | Medián po úpravě |
 |---|---:|---:|
-| `cech-1525` | 1 197,02 ms | 42,89 ms |
-| `vezni-pocitadlo` | 4,73 ms | 4,98 ms |
+| `cech-1525` | 1 143,69 ms | 42,75 ms |
+| `vezni-pocitadlo` | 4,52 ms | 4,52 ms |
 
 Nejvíc času zabíralo opakované měření vzdálenosti popisků od obrysů součástí.
 Kreslicí program teď předem vyřadí vzdálené mnohoúhelníky. Místa s odkazovou
@@ -121,9 +121,9 @@ preferovaných míst zůstalo stejné.
 
 V sestavení Release s místním podpisem zabírá aplikace na disku 47 MiB.
 Při pěti startech (`tests/benchmark.py --runs 5`) byl medián od spuštění procesu
-po dekódování první elevace `vezni-pocitadlo` ve WebKitu **355 ms**.
-V běžícím jádře trvaly u Čechových hodin elevace 24,25 ms, číselník 18,53 ms
-a čelní pohled 43,99 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
+po dekódování první elevace `vezni-pocitadlo` ve WebKitu **353 ms**.
+V běžícím jádře trvaly u Čechových hodin elevace 24,31 ms, číselník 18,88 ms
+a čelní pohled 44,20 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
 prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
 
 ## Ověření
@@ -200,6 +200,28 @@ i ve webovém editoru s Pyodide.
   Kontrola ohlásí rozpor ve všech šesti pořadích záběrů. S vnitřním záběrem
   je směr správný. Další test odlišuje klid soukolí vůči ramenu od pohybu
   přeneseného kuželovým převodem.
+
+### Regrese po pátém review
+
+- V [modelu s pohyblivým středovým kolem](../tools/fixtures/moving-sun.yaml)
+  se rameno otočí jednou za den po směru hodinových ruček. Středové kolo
+  se otočí dvakrát za den, ale jeho směr neznáme. Při shodném počtu zubů
+  se tak kolo A vůči rámu buď neotáčí, nebo se otočí čtyřikrát za den.
+  Zadaná perioda 8 hodin vůči ramenu vyloučí první možnost. Zbývá **6 hodin**
+  vůči rámu. Výpočet prověřujeme pro oba směry ramena a 36 kombinací rychlostí
+  a počtů zubů. V samostatném soukolí bez unášeče zůstává jedna referenční
+  hřídel pro určení vzájemných směrů.
+- V [modelu s chybějícím počtem zubů](../tools/fixtures/rolling-pair.yaml)
+  pohání kolo A vnějším záběrem kolo B. Směr B určuje opačný směr A
+  a tím i směr ramena, protože se A odvaluje po pevném kole. Kolo B vykoná
+  vůči ramenu dvě otáčky za den a rameno jednu v opačném směru. Vůči rámu
+  tedy B vykoná **jednu otáčku za den**. Po zadání neslučitelného směru
+  ramena dostaneme upozornění i bez počtu zubů. Vnitřní záběr naopak směr
+  zachovává.
+
+Oba modely ověřují testy nástrojů, formuláře i webového editoru. Kontrola
+odkazů mezi soubory přijme jen přípustné periody. Výpisy period všech 11
+publikovaných příkladů se shodují s předchozí revizí `a5c8573`.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.
