@@ -37,10 +37,17 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
   hřídele a vazby. V oddílu **Celý stroj** jsou i položky bez přiřazeného ústrojí.
   U číselníku lze rozbalit prstence a jejich značky. Nabídka se třemi tečkami
   umožní záznam upravit, posunout nebo odstranit.
+- Po odebrání posledního prstence se z YAML odstraní i nepovinné pole `prstence`.
+  Pokud ponecháte šablonu `prstence`, můžete dál exportovat elevaci.
+  Pro export číselníku přidejte prstenec nebo vyberte jinou šablonu.
 - Identifikátor můžete ponechat prázdný. Při přejmenování jednoznačného ID se opraví
   místní odkazy. Položku, na niž se stále odkazuje, nelze smazat. Odkazy do jiných
   souborů aplikace nepřepisuje. Nejednoznačné ID opravte po jednotlivých záznamech
   a zkontrolujte, na který prvek mají odkazy mířit.
+- Hřídel bez vyplněného pole **Osa** používá jako štítek osy své ID. Když ho
+  sdílí s další hřídelí, při přejmenování se původní štítek zapíše do pole
+  **Osa**. Automatická ID hřídelí vynechají obsazené štítky. Pokud by ručně
+  zadané ID spojilo dvě osy, formulář požádá o jiné ID nebo o výslovnou volbu osy.
 - Pro rychlé zadání použijte **Vložit soukolí** a vložte třeba
   `96/12-96/12-90/12-Kk30-Ko`. Převod přidá nové součásti, zachová původní model
   a vyřeší kolize ID. Značka `@1` spojí souosé hřídele v rámci jednoho vložení.
@@ -77,6 +84,15 @@ odmítne. Spolu s položkou seznamu se přesune také souvislá skupina komentá
 těsně nad ní se stejným odsazením. U nejasného odsazení nebo komentářů mezi
 položkami v hranatých závorkách upravte pořadí přímo v YAML. Při odstraňování
 položky aplikace chrání i komentáře na řádku se značkou `|` nebo `>`.
+
+V polích **Nese** a **Funkce** můžete přehodit pořadí jedinečných hodnot.
+V blokovém seznamu se s nimi přesunou jejich poznámky. Při prvním vložení do
+prázdného seznamu zůstane poznámka k celému seznamu u jeho názvu. Jestliže
+současně měníte obsah i pořadí a komentáře nelze jednoznačně přiřadit,
+proveďte změnu v YAML.
+
+Při úpravě místní hodnoty zůstane zachovaná i výchozí mapa sloučená pomocí
+`<<`. Změny zděděných hodnot proveďte přímo ve zdrojovém textu.
 Pro dokumenty s kotvami, aliasy či výslovnými značkami typů, pro úpravy
 blokových skalárů a pro mazání položek s vloženým komentářem použijte záložku
 **YAML**. Otevření a uložení beze změny zachovává původní bajty.
@@ -144,6 +160,19 @@ u příkladů `ukazka-jednoduchy` a `vezni-pocitadlo`.
 - Test PDF ověřuje polohu všech čtyř stran rámečku na třech poměrech stran.
   V šesti skutečných výkresech jsme vedle toho porovnali vykreslené stránky s PNG.
   Elevace `ukazka-jednoduchy` i čelní pohled `orloj-astrolab` zachovaly spodní popisky.
+
+### Regrese po druhém review
+
+- Testy kontrolují ruční i automatická ID hřídelí, zachování společné osy při
+  přejmenování a záměrné spojení přes pole **Osa**.
+- Testy YAML rozlišují klíč sloučení `<<` a textový klíč `"<<"`. Ověřují
+  komentáře při změně pořadí, prvním vložení a mazání poslední položky.
+  U všech 449 sousedních dvojic v příkladech jsme navíc vyzkoušeli přesun
+  a návrat na původní pozici. Původní soubor se pokaždé obnovil bajtově.
+- Test Swiftu a WebKitu odebírá poslední prstenec a znovu ho vkládá. Po obou
+  změnách kontroluje platnost dokumentu i dostupnost exportu číselníku.
+  U osmi skutečných výkresů jsme porovnali původní SVG s exportem a vykreslené
+  stránky PDF s odpovídajícími PNG.
 
 Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
 a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí

@@ -295,6 +295,124 @@ class FormTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "YAML"):
             apply(numeric, path, {"texty": "1 = first\n2 = second"})
 
+    def test_manual_arbor_id_cannot_implicitly_join_an_axis(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        path = next(r["path"] for r in inspect(source)["records"] if r["values"].get("id") == "h-druhe")
+        for lang in ("cs", "en"):
+            result = handle_form(dict(op="edit", text=source, lang=lang, change=dict(
+                action="save", path=path, values={"id": "stred"})))
+            self.assertNotIn("text", result)
+            self.assertEqual(result["issues"][0]["path"], "id")
+            self.assertIn("stred", result["issues"][0]["message"])
+        # A deliberate choice in the axis field still groups these arbors.
+        joined = apply(source, path, {"id": "stred", "osa": "stred"})
+        self.assertEqual(len(render_svg.build(load_model(joined))["col_arbors"]["stred"]), 4)
+
+    def test_generated_id_and_rename_preserve_axis_groups(self):
+        source = apply(BLANK, "", action="linear", line="96/12")
+        source = apply(source, "stroj/hridele/1", {"osa": "h"})
+        source = apply(source, "stroj/prvky", {"typ": "kolo", "id": "extra"})
+        with self.assertRaisesRegex(ValueError, "id"):
+            apply(source, "stroj/hridele", {"id": "h", "nese": "extra"})
+        added = apply(source, "stroj/hridele", {"nese": "extra"})
+        columns = render_svg.build(load_model(added))["col_arbors"]
+        self.assertEqual(columns["h"], ["h-2"])
+        self.assertEqual(len(columns), 3)
+        # The second arbor's explicit label refers to the first implicit axis.
+        shared = apply(source, "stroj/hridele/1", {"osa": "h-1", "unasec": "h-1"})
+        renamed = apply(shared, "stroj/hridele/0", {"id": "new"})
+        model = load_model(renamed)
+        self.assertEqual(render_svg.build(model)["col_arbors"]["h-1"], ["new", "h-2"])
+        self.assertEqual(model["stroj"]["hridele"][1]["unasec"], "new")
+        separate = apply(shared, "stroj/hridele/0", {"id": "new", "osa": "other"})
+        self.assertEqual(len(render_svg.build(load_model(separate))["col_arbors"]), 2)
+        # A malformed label on a different arbor must not prevent a repair.
+        invalid = source.replace('osa: "h"', "osa: [h]").replace("id: h-1", "id: BAD")
+        repaired = apply(invalid, "stroj/hridele/0", {"id": "fixed"})
+        self.assertEqual([i["path"] for i in inspect(repaired)["issues"]], ["stroj/hridele/1/osa"])
+
+    def test_scalar_list_permutation_moves_comments_and_preserves_quotes(self):
+        items = ["    # striking\n    - 'bici' # hammer", "    - hodiny # hands", "    - budik"]
+        source = BLANK.replace('  nazev: ""', '  nazev: ""\n  funkce:\n' + "\n".join(items))
+        for nl in ("\n", "\r\n"):
+            text = source.replace("\n", nl)
+            moved = apply(text, "hlavicka", {"funkce": "hodiny, budik, bici"})
+            self.assertIn("\n".join(items[1:] + items[:1]).replace("\n", nl), moved)
+            self.assertEqual(apply(moved, "hlavicka", {"funkce": "bici, hodiny, budik"}), text)
+        for change in ("hodiny, bici, jine", "jine, bici, hodiny, budik"):
+            with self.assertRaisesRegex(ValueError, "YAML"):
+                apply(source, "hlavicka", {"funkce": change})
+
+    def test_commented_arbor_references_and_flow_lists(self):
+        source = BLANK.replace("prvky: []", "prvky: [{typ: kolo, id: k1}, {typ: kolo, id: k2}]")
+        base = source.replace("hridele: []", "hridele:\n    - id: shaft\n      nese:")
+        path = "stroj/hridele/0"
+        block = base.replace("nese:", "nese:\n        - k1 # wheel 1\n        - k2 # wheel 2")
+        moved = apply(block, path, {"nese": "k2, k1"})
+        self.assertIn("- k2 # wheel 2\n        - k1 # wheel 1", moved)
+        flow = base.replace("nese:", "nese: [k1, # wheel 1\n             k2]")
+        with self.assertRaisesRegex(ValueError, "YAML"):
+            apply(flow, path, {"nese": "k2, k1"})
+        for text in (block, flow):
+            renamed = apply(text, "stroj/prvky/0", {"id": "gear"})
+            self.assertIn('"gear"', next(line for line in renamed.splitlines() if "# wheel 1" in line))
+        plain = flow.replace(" # wheel 1", "")
+        self.assertEqual(load_model(apply(plain, path, {"nese": "k2, k1"}))["stroj"]["hridele"][0]["nese"],
+                         ["k2", "k1"])
+
+    def test_inline_merge_is_preserved_and_distinct_from_a_literal_key(self):
+        for merge in ("{nazev: Source}", "[{nazev: First}, {nazev: Second, autor: Author}]"):
+            source = BLANK.replace('  nazev: ""', f"  <<: {merge}\n  nazev: Copy")
+            edited = apply(source, "hlavicka", {"datace": "2026"})
+            self.assertEqual(edited, source.replace("stroj:", '  datace: "2026"\nstroj:'))
+            with self.assertRaisesRegex(ValueError, "YAML"):
+                apply(source, "hlavicka", {"nazev": ""})
+        # A quoted << in a ring is an ordinary editable label.
+        dial = apply(BLANK, "stroj/prvky", {"typ": "cifernik", "sablona": "prstence"})
+        ring = apply(dial, "stroj/prvky/0/prstence", {"druh": "napis"})
+        ring = ring.replace("druh: napis", 'druh: napis, texty: {"<<": "old"}')
+        edited = apply(ring, "stroj/prvky/0/prstence/0", {"texty": "<< = new"})
+        self.assertIn('"<<": "new"', edited)
+
+    def test_remove_final_ring_drops_optional_list_and_keeps_template(self):
+        dial = apply(BLANK, "stroj/prvky", {"typ": "cifernik", "sablona": "prstence"})
+        path = "stroj/prvky/0/prstence"
+        single = apply(dial, path, {"druh": "hodiny", "pocet": "12"})
+        pair = apply(single, path, {"druh": "minuty"})
+        self.assertEqual(load_model(apply(pair, path + "/1", action="remove")), load_model(single))
+        removed = apply(single, path + "/0", action="remove")
+        self.assertEqual(load_model(removed), load_model(dial))
+        self.assertFalse(inspect(removed)["issues"])
+        self.assertIn('data-placeholder="dial"', api.render(removed, "D"))
+        block = BLANK.replace("prvky: []", "prvky:\n    - id: dial\n      typ: cifernik\n"
+                              "      prstence:\n        - druh: hodiny")
+        self.assertNotIn("prstence", apply(block, path + "/0", action="remove"))
+        with self.assertRaisesRegex(ValueError, "comment"):
+            apply(block.replace("prstence:", "prstence: # source"), path + "/0", action="remove")
+        # A note before the closing brace must not migrate to the preceding field.
+        commented = single.replace("]}", "] # last ring\n      }")
+        self.assertIn("# last ring", commented)
+        with self.assertRaisesRegex(ValueError, "comment"):
+            apply(commented, path + "/0", action="remove")
+
+    def test_first_insert_keeps_comment_on_list_header(self):
+        source = BLANK.replace("prvky: []", "prvky: [] # inventory")
+        one = apply(source, "stroj/prvky", {"typ": "kolo"})
+        many = apply(source, "", action="linear", line="96/12")
+        for edited in (one, many, apply(many, "stroj/prvky/0", action="down")):
+            line = next(line for line in edited.splitlines() if "# inventory" in line)
+            self.assertEqual(line, "  prvky: # inventory")
+        for nl in ("\n", "\r\n"):
+            text = BLANK.replace("\n", nl) + "reference: []  # bibliography"
+            self.assertEqual(apply(text, "reference", {"reference": "archive"}),
+                             text.replace("reference: []", "reference:") + nl + '  - "archive"')
+        self.assertIn("prvky:\n    - ", apply(BLANK, "stroj/prvky", {"typ": "kolo"}))
+        # Inside a flow mapping a nested list must keep its brackets.
+        flow = 'horonotace: "0.1"\nstroj: {\n  prvky: [] # inventory\n}\n'
+        edited = apply(flow, "stroj/prvky", {"typ": "kolo"})
+        self.assertIn("] # inventory\n}", edited)
+        self.assertFalse(inspect(edited)["issues"])
+
 
 if __name__ == "__main__":
     unittest.main()

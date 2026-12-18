@@ -431,6 +431,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Regresní zkoušky po review](macos-faze-1.md#regrese-po-prvním-review) pokrývají
   také oddělení os při opakovaném vložení, konstrukci a verzi modelu, komentáře
   a nápisy v YAML, obnovu lineárního zápisu a okraje PDF v obou orientacích.
+- [Další zkoušky formuláře](macos-faze-1.md#regrese-po-druhém-review) ověřily
+  zachování skupin os při změně ID, slučovaných map a poznámek v seznamech.
+  Po odebrání i obnovení posledního prstence zůstává dokument platný.
 
 **Zbývá ověřit**
 

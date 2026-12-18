@@ -176,6 +176,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Formulář pro macOS](docs/macos-faze-1.md#regrese-po-druhém-review) při změně
+  ID hřídele zachová společnou osu a upozorní na nechtěné spojení os.
+  Po odebrání posledního prstence zůstane dokument platný.
+- Při úpravách YAML se zachovají překryté výchozí hodnoty ze slučované mapy
+  i poznámky k seznamům a jejich položkám při vkládání a změně pořadí.
 - [Aplikace pro macOS](docs/macos-faze-1.md) zachová v PDF celou legendu
   a dolní popisky. Text v názvu výkresu už nezablokuje export. Po rychlém návratu
   k předchozímu pohledu se dokončí i převod na lineární zápis.

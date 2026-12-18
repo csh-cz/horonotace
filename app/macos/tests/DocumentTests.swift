@@ -62,6 +62,37 @@ extension PreviewTests {
               let image = NSImage(data: png) else { throw PreviewError("Wrong PNG dimensions") }
         try checkInk(image)
         print("OK: original SVG, visible A4 PDF and 3508 px PNG")
+        try await testRingRemoval(core)
+    }
+
+    private static func testRingRemoval(_ core: PythonCore) async throws {
+        let source = """
+        horonotace: "0.3"
+        stroj:
+          prvky:
+            - id: dial
+              typ: cifernik
+              sablona: prstence
+              prstence: [{druh: hodiny, pocet: 12}]
+        """
+        let path = "stroj/prvky/0/prstence"
+        let remove = Change(action: "remove", path: path + "/0")
+        let add = Change(path: path, values: ["druh": "hodiny", "pocet": "12"])
+        let preview = Preview()
+        var text = source
+        for change in [remove, add] {
+            let edit = try await core.send(Request(op: "edit", text: text, change: change))
+            guard let updated = edit.text, edit.issues?.isEmpty == true,
+                  try await core.send(Request(op: "inspect", text: updated)).issues?.isEmpty == true else {
+                throw PreviewError("Ring edit left an invalid document")
+            }
+            text = updated
+            await preview.update(Request(text: text, layer: "D"), using: core)
+            guard preview.problem == nil, preview.svg != nil, preview.exportable == (change.action == "save") else {
+                throw PreviewError("Unexpected dial availability after \(change.action)")
+            }
+        }
+        print("OK: last ring removed and restored with valid schema and matching dial export")
     }
 
     static func testPDFMargins() async throws {

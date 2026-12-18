@@ -4,6 +4,7 @@ import json
 import yaml
 
 from model_yaml import load_model
+from yaml_merge import MERGE
 
 
 def unchanged(a, b):
@@ -85,7 +86,7 @@ class Transaction:
         after = self.nl if not before else ""
         self.changes.append((pos, pos, before + self.nl.join(lines) + after))
 
-    def append(self, node, values, *, quote_keys=False):
+    def append(self, node, values, *, quote_keys=False, expand_list=False):
         if not values:
             return
         mapping = isinstance(node, yaml.MappingNode)
@@ -93,15 +94,17 @@ class Transaction:
                    else [inline(v) for v in values])
         if node.flow_style:
             pos = end(node) - 1
-            if not mapping and not node.value:
-                # The empty lists of a new document become readable block lists.
+            if expand_list and not node.value:
+                # Keep any list-level note on the header when expanding [].
                 offset = node.start_mark.index
                 start = self.text.rfind("\n", 0, offset) + 1
                 header = self.text[start:offset]
-                if header.strip().rstrip(":").isidentifier() and header.endswith(": ") and self.text[offset:pos] == "[":
+                suffix = self.text[pos + 1:self.after_line(pos)].rstrip("\r\n")
+                if (header.strip().rstrip(":").isidentifier() and header.endswith(": ")
+                        and self.text[offset:pos] == "[" and (not suffix.strip() or suffix.lstrip().startswith("#"))):
                     indent = " " * (len(header) - len(header.lstrip()) + 2)
                     lines = "".join(self.nl + indent + "- " + value for value in entries)
-                    self.changes.append((offset - 1, pos + 1, lines))
+                    self.changes.append((offset - 1, pos + 1 + len(suffix), suffix + lines))
                     return
             comma = ", " if node.value and not self.text[:pos].rstrip().endswith(",") else ""
             self.changes.append((pos, pos, comma + ", ".join(entries)))
@@ -125,15 +128,20 @@ class Transaction:
 
     def remove(self, node, index):
         start, stop = self.span(node, index)
+        check_start, check_stop = start, stop
         if node.flow_style:
+            # The separators on either side can carry a note about this
+            # entry, including a trailing comment before the closing brace.
+            check_start = self.span(node, index - 1)[1] if index else node.start_mark.index + 1
+            check_stop = self.span(node, index + 1)[0] if index + 1 < len(node.value) else end(node) - 1
             if index < len(node.value) - 1:
-                stop = self.span(node, index + 1)[0]
+                stop = check_stop
             elif index:
-                start = self.span(node, index - 1)[1]
+                start = check_start
             else:
-                start, stop = node.start_mark.index + 1, end(node) - 1
+                start, stop = check_start, check_stop
         # Keep comments outside removed values. Refuse ambiguous inline notes.
-        if self.has_comment(start, stop):
+        if self.has_comment(check_start, check_stop):
             raise ValueError("Move the comments in this entry to YAML before deleting it")
         replacement = ""
         if len(node.value) == 1 and not node.flow_style:
@@ -143,16 +151,58 @@ class Transaction:
                 replacement += self.nl
         self.changes.append((start, stop, replacement))
 
-    def visit(self, node, old, new, path, operation):
+    def reorder(self, node, order, first=0):
+        """Move entire entries, including their notes, within a contiguous range."""
+        spans = [self.span(node, first + i) for i in range(len(order))]
+        for (_, stop), (start, _) in zip(spans, spans[1:]):
+            if self.has_comment(stop, start):
+                raise ValueError("Move the intervening comments in YAML")
+        for (start, stop), index in zip(spans, order):
+            a, b = spans[index]
+            value = self.text[a:b]
+            if not node.flow_style:
+                value = value.removesuffix("\n").removesuffix("\r")
+                if self.text[:stop].endswith("\n"):
+                    value += self.nl
+            self.changes.append((start, stop, value))
+
+    def reorder_labels(self, node, old, new):
+        """Recognize reordering in a comma-separated list of identifiers."""
+        if old == new[:len(old)] or not all(isinstance(v, str) for v in old + new):
+            return False
+        indices = {value: i for i, value in enumerate(old)}
+        if len(indices) == len(old) == len(new) and indices.keys() == set(new):
+            if node.flow_style and self.has_comment(node.start_mark.index, end(node)):
+                raise ValueError("Edit this commented list in YAML")
+            self.reorder(node, [indices[v] for v in new])
+            return True
+
+        # A reference rename keeps its position and its comments. Mixed edits
+        # and repeated names cannot reliably identify the owner of each note.
+        changes = {(a, b) for a, b in zip(old, new) if a != b}
+        if len(old) == len(new) and len(changes) == 1:
+            before, after = changes.pop()
+            if before not in new and after not in old:
+                return False
+        start = node.start_mark.index if node.flow_style else self.span(node, 0)[0]
+        if self.has_comment(start, node.end_mark.index):
+            raise ValueError("Edit this commented list in YAML")
+        return False
+
+    def visit(self, node, old, new, path, operation, *, in_flow=False):
         if unchanged(old, new):
             return
         if isinstance(node, yaml.MappingNode) and isinstance(new, dict):
             for i, (key, child) in enumerate(node.value):
+                # Merges disappear in the resolved model. Never interpret that
+                # as a deletion. A quoted "<<" is an ordinary string key.
+                if key.tag == MERGE:
+                    continue
                 name = key.value
                 if name not in new:
                     self.remove(node, i)
                 else:
-                    self.visit(child, old[name], new[name], (*path, name), operation)
+                    self.visit(child, old[name], new[name], (*path, name), operation, in_flow=node.flow_style)
             self.append(node, {k: v for k, v in new.items() if k not in old},
                         quote_keys=path[-1:] == ("texty",))
         elif isinstance(node, yaml.SequenceNode) and isinstance(new, list):
@@ -163,18 +213,13 @@ class Transaction:
                 if offset == 0:
                     self.remove(node, index)
                 else:
-                    a, b = self.span(node, index)
-                    c, d = self.span(node, index + offset)
-                    if self.has_comment(min(b, d), max(a, c)):
-                        raise ValueError("Move the intervening comments in YAML")
-                    for x, y, value in ((a, b, self.text[c:d]), (c, d, self.text[a:b])):
-                        if not node.flow_style:
-                            value = value.rstrip("\r\n") + (self.nl if self.text[:y].endswith("\n") else "")
-                        self.changes.append((x, y, value))
+                    self.reorder(node, [1, 0], first=min(index, index + offset))
             elif len(new) >= len(old):
+                if path[-1] in ("nese", "funkce") and self.reorder_labels(node, old, new):
+                    return
                 for i, child in enumerate(node.value):
-                    self.visit(child, old[i], new[i], (*path, i), operation)
-                self.append(node, new[len(old):])
+                    self.visit(child, old[i], new[i], (*path, i), operation, in_flow=node.flow_style)
+                self.append(node, new[len(old):], expand_list=not in_flow)
             else:
                 if "#" in self.text[node.start_mark.index:end(node)] or not node.flow_style:
                     raise ValueError("Edit this list in YAML to keep its formatting")

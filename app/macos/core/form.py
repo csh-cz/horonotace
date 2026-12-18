@@ -212,6 +212,10 @@ def identifiers(machine):
     return [entry["id"] for key in IDS for entry in machine.get(key, []) if entry.get("id")]
 
 
+def axis_labels(machine):
+    return {row["osa"] for row in machine.get("hridele", []) if isinstance(row.get("osa"), str)}
+
+
 def unique_id(seed, used):
     seed = re.sub("[^a-z0-9]+", "-", seed.lower()).strip("-") or "id"
     result = seed
@@ -293,8 +297,7 @@ def append_linear(model, line, cs):
 
     # Renderers group arbors by their axis label, falling back to the arbor ID.
     # Reserve both namespaces, then map each incoming label once per insertion.
-    used = set(identifiers(machine))
-    used.update(row["osa"] for row in machine.get("hridele", []) if row.get("osa"))
+    used = set(identifiers(machine)) | axis_labels(machine)
     renamed = {}
     for key in IDS:
         for row in addition.get(key, []):
@@ -373,6 +376,9 @@ def edit(source, model, change, lang):
                 if old_id and any(ref_value(o, k) == old_id for _, o, k, _ in references(machine)):
                     raise ValueError(("Položku stále používají odkazy" if cs else "Still referenced") + f" · {old_id}")
                 group.pop(index)
+                # The ring list is optional but must be nonempty when present.
+                if kind == "prstenec" and not group:
+                    del machine["prvky"][parts[2]]["prstence"]
             operation = (parts[:-1], index, offset)
         elif action == "save":
             problems = []
@@ -406,13 +412,25 @@ def edit(source, model, change, lang):
                 if row[key] == {} and any(x.startswith(key + "/") for x in values):
                     del row[key]
             if kind in ("prvek", "hridel", "ustroji"):
-                used = identifiers(model.get("stroj", {}))
+                original = model.get("stroj", {})
+                used = identifiers(original)
+                axes = axis_labels(original) if kind == "hridel" else set()
                 if not row.get("id"):
                     seed = "-".join(x for x in [row.get("role"), row.get("typ", "h")] if x)
-                    row["id"] = unique_id(seed, used)
+                    row["id"] = unique_id(seed, set(used) | axes)
                 if old_id != row["id"]:
                     if row["id"] in used:
                         return dict(issues=[dict(path="id", message="Duplicitní ID" if cs else "Duplicate ID")])
+                    # The renderer uses the arbor ID as its implicit axis. Keep
+                    # existing peers together without rewriting their labels.
+                    if kind == "hridel" and not row.get("osa"):
+                        if old_id in axes and "osa" not in values:
+                            row["osa"] = old_id
+                        elif row["id"] in axes:
+                            axis = row["id"]
+                            message = (f"ID {axis} by spojilo hřídele. Zvolte jiné ID nebo vyplňte pole Osa." if cs else
+                                       f"ID {axis} would group arbors. Choose a different ID or specify the axis.")
+                            return dict(issues=[dict(path="id", message=message)])
                     # A duplicate in the source is ambiguous. Keep its references
                     # pointing at the remaining record when repairing one ID.
                     if old_id and used.count(old_id) == 1:
