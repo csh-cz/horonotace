@@ -62,13 +62,13 @@
 </header>
 <div class="controls">
   <label class="lbl" for="ex" id="lex">Příklad:</label>
-  <select id="ex"></select>
+  <select id="ex" autocomplete="off"></select>
   <div class="tab on" data-t="C" id="tC">C · elevace</div>
   <div class="tab" data-t="D" id="tD">D · číselník</div>
   <div class="tab" data-t="E" id="tE">E · čelní</div>
   <span class="seg" id="lang"><span data-l="cs" class="on">CS</span><span data-l="en">EN</span></span>
   <label class="lbl" for="styl" id="lstyl">Styl:</label>
-  <select id="styl"><option value="web">web</option><option value="tisk">tisk</option><option value="tisk-barva">tisk-barva</option><option value="prezentace">prezentace</option></select>
+  <select id="styl" autocomplete="off"><option value="web">web</option><option value="tisk">tisk</option><option value="tisk-barva">tisk-barva</option><option value="prezentace">prezentace</option></select>
   <span class="chip wait" id="chip">…</span>
 </div>
 <main>
@@ -101,6 +101,7 @@
 </main>
 <div id="boot"><div class="sp"></div><div id="bmsg">Načítám Python v prohlížeči (Pyodide, ~10&nbsp;s)…</div></div>
 
+<script src="site.js"></script>
 <script src="diagram-export.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
@@ -201,7 +202,7 @@ def do_render(text, layer, lang, styl='web'):
     doTerse = py.globals.get("do_terse");
     ready = true;
     $("#boot").style.display="none";
-    await loadExample(+$("#ex").value);
+    await loadExample(exi);
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }
@@ -237,7 +238,9 @@ async function loadExample(i){
 }
 function update(){
   if(!ready || loading) return;
-  $("#nGal").href="gallery.html?"+new URLSearchParams({lang, styl, layer, example:EX[exi].id});
+  const view={lang, styl, layer, example:EX[exi].id};
+  rememberView(view);
+  $("#nGal").href="gallery.html?"+new URLSearchParams(view);
   clearTimeout(timer);
   chip("wait", I[lang].waiting);
   const text = $("#ed").value;
@@ -291,7 +294,8 @@ function init(){
   EX.forEach((e,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=e.cs; sel.appendChild(o); });
   const params=new URLSearchParams(location.search);
   const requested=EX.findIndex(e=>e.id===params.get("example"));
-  if(requested>=0) sel.value=requested;
+  if(requested>=0) exi=requested;
+  sel.value=exi;
   if(["C","D","E"].includes(params.get("layer"))) layer=params.get("layer");
   document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("on",el.dataset.t===layer));
   sel.onchange=()=>loadExample(+sel.value);

@@ -171,8 +171,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
-- Editor při chybějící šabloně číselníku označí pohled D jako nedostupný
-  a zabrání stažení hlášení ve všech třech formátech.
+- Po návratu tlačítkem **Zpět** galerie zachová zvolený příklad a pohled.
+  Editor zobrazí i stáhne diagram ve stejném stylu jako před odchodem ze stránky.
+- Pokud číselníku chybí šablona nebo šablona `prstence` nemá žádné prstence,
+  editor označí pohled D jako nedostupný a zablokuje stažení ve všech třech
+  formátech. Po doplnění prstence lze diagram opět stáhnout.
 - Odkaz **Živý editor** v galerii zachová právě zobrazený styl. Pokud ukázka
   požadovaného stylu chybí, lze jej otevřít odkazem pod obrázkem.
 - **Načítání YAML** – čtečka odmítne mapu či seznam označené jako skalár i uvnitř

@@ -9,11 +9,16 @@ má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším slo
 ho Word může zmenšit. **PNG** má delší stranu 3508 pixelů.
 **PDF** obsahuje stejný rastrový obraz na jedné stránce A4. Změny v YAML se neukládají.
 Pokud pro číselník (D) chybí šablona, tlačítko **Stáhnout** je neaktivní.
-Zvolte elevaci (C), čelní pohled (E) nebo příklad s číselníkem.
+U šablony `sablona: prstence` doplňte do seznamu `prstence` alespoň jeden
+prstenec. Můžete také zvolit elevaci (C) nebo čelní pohled (E).
 
 Odkaz **Živý editor** v galerii otevře zobrazený styl. Pokud pro vybraný styl
 chybí ukázka, galerie zobrazí webovou verzi. Odkaz pod obrázkem otevře
 v editoru původně požadovaný styl.
+
+Galerie i editor průběžně zapisují do adresy příklad, vrstvu, jazyk a styl.
+Po otevření obrázku nebo přechodu mezi stránkami vás tlačítko **Zpět**
+vrátí ke zvolenému pohledu. Sdílený odkaz otevře původní příklad bez vašich úprav YAML.
 
 Notace pro schématický popis celých hodinových strojů — pohonu, soukolí, kroku,
 oscilátoru, bicího ústrojí a ukazovacích (indikačních) prvků. Cílem je zápis, který
@@ -120,10 +125,11 @@ CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy 
 
 **Web** běží při testu na dočasném místním serveru. Chromium projde návod,
 načte a dekóduje všechny obrázky galerie v obou jazycích a ověří odkazy do editoru.
+Po návratu přes **Zpět** test porovná zvolený pohled, náhled a stažené SVG.
 Po změně počtu zubů test zkontroluje nový údaj v SVG, porovná PNG s náhledem
 a ověří obrázek i jeho umístění na jediné stránce A4 v PDF. Kontroluje také,
-že editor při chybě zápisu nebo chybějící šabloně stažení zakáže a po opravě
-ho znovu povolí. Knihovny Pillow a pypdfium2 používá pouze test. Editor
+že editor při chybě zápisu, chybějící šabloně nebo prázdném seznamu prstenců
+stažení zakáže a po opravě ho znovu povolí. Knihovny Pillow a pypdfium2 používá pouze test. Editor
 potřebuje připojení k síti pro Pyodide a při prvním exportu PDF pro pdf-lib.
 
 ```sh

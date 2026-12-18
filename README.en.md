@@ -8,12 +8,17 @@ Choose a format above the preview and select **Download**. Vector **SVG** is up 
 155 mm wide. Insert it as a picture in Word. Word may scale it down to fit a narrower
 column. **PNG** measures 3508 pixels on its longer side.
 **PDF** places the same raster image on one A4 page. YAML edits are not saved.
-If a dial (D) has no template, **Download** is disabled. Choose the elevation (C),
-the front view (E) or an example with a dial.
+If a dial (D) has no template, **Download** is disabled. For `sablona: prstence`,
+add at least one ring to the `prstence` list. You can also choose the elevation (C)
+or the front view (E).
 
 The gallery’s **Live editor** link opens the style on display. If the requested style
 has no sample, the gallery shows the web version. The link under the diagram
 opens the originally requested style in the editor.
+
+The gallery and editor keep the example, layer, language and style in the URL.
+After opening an image or switching pages, use **Back** to return to the selected
+view. A shared link opens the original example without your YAML edits.
 
 A notation for the schematic description of complete mechanical clock movements — drive,
 gear trains, escapement, oscillator, striking work, and indication (display) elements.
@@ -122,11 +127,12 @@ Python, signatures, Swift, WebKit and incremental builds. CI launches the app on
 checking the preview snapshot and rendered layers without a performance threshold.
 
 **The web test** starts a temporary local server. Chromium follows the guide, decodes
-every gallery image in both languages and checks the links to the editor. After a
-tooth count edit, the test checks the new value in the SVG, compares the PNG with
+every gallery image in both languages and checks the links to the editor. After
+navigating **Back**, the test compares the selected view, preview and downloaded SVG.
+After a tooth count edit, it checks the new value in the SVG, compares the PNG with
 the preview and verifies the bitmap and its placement on a single A4 page in the PDF.
-It also checks that invalid input and missing dial templates disable downloads
-until the issue is resolved. Pillow and pypdfium2 are test dependencies only.
+It also checks that invalid input, missing dial templates and empty ring lists disable
+downloads until the issue is resolved. Pillow and pypdfium2 are test dependencies only.
 The editor needs internet access for Pyodide and for pdf-lib on the first PDF export.
 
 ```sh

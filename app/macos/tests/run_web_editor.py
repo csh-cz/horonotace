@@ -82,25 +82,26 @@ def check_pdf(data, png):
             raise RuntimeError("The PDF must visibly center the diagram within 10 mm margins")
 
 
+def download(page, stem, extension):
+    page.locator("#format").select_option(extension)
+    with page.expect_download(timeout=60_000) as event:
+        page.locator("#download").click()
+    file = event.value
+    if file.suggested_filename != f"{stem}.{extension}":
+        raise RuntimeError(f"Unexpected download name: {file.suggested_filename}")
+    return file.path().read_bytes()
+
+
 def check_downloads(page):
     button = page.get_by_role("button", name="Download")
-
-    def download(extension):
-        page.locator("#format").select_option(extension)
-        with page.expect_download(timeout=60_000) as event:
-            button.click()
-        file = event.value
-        if file.suggested_filename != f"vezni-jici-bici-C-en-web.{extension}":
-            raise RuntimeError(f"Unexpected download name: {file.suggested_filename}")
-        return file.path().read_bytes()
-
-    svg = ET.fromstring(download("svg"))
+    stem = "vezni-jici-bici-C-en-web"
+    svg = ET.fromstring(download(page, stem, "svg"))
     if (svg.tag != "{http://www.w3.org/2000/svg}svg" or svg.get("width") != "155.000mm"
             or "97" not in list(svg.itertext())):
         raise RuntimeError("The SVG must preserve the edited tooth count and physical size")
     expected = preview_pixels(page)
-    png = check_png(download("png"), expected)
-    check_pdf(download("pdf"), png)
+    png = check_png(download(page, stem, "png"), expected)
+    check_pdf(download(page, stem, "pdf"), png)
 
     model = page.locator("#ed")
     valid = model.input_value()
@@ -127,6 +128,23 @@ def check_dial_availability(page):
             for fmt in ("svg", "png", "pdf"):
                 page.locator("#format").select_option(fmt)
                 expect(button).to_be_disabled()
+
+    # A template name alone is insufficient. Verify both transitions on layer D.
+    rings = tower.replace('horonotace: "0.1"', 'horonotace: "0.2"').replace(
+        "typ: cifernik,", "typ: cifernik, sablona: prstence,", 1)
+    for fields in ("", " prstence: [],"):
+        model.fill(rings.replace("sablona: prstence,", "sablona: prstence," + fields))
+        expect(page.locator("#chip.unavailable")).to_be_visible()
+        expect(page.locator("#stage")).to_contain_text("at least one ring")
+        for fmt in ("svg", "png", "pdf"):
+            page.locator("#format").select_option(fmt)
+            expect(button).to_be_disabled()
+        model.fill(rings.replace("sablona: prstence,",
+                                 "sablona: prstence, prstence: [{druh: hodiny, vnejsi: 240, pocet: 12}],"))
+        expect(button).to_be_enabled()
+        svg = ET.fromstring(download(page, "vezni-jici-bici-D-en-web", "svg"))
+        if svg.find(".//{*}circle") is None or svg.find(".//*[@data-placeholder]") is not None:
+            raise RuntimeError("A completed ring model must export the dial")
 
     # Changing the model can provide or remove a template without changing layers.
     model.fill(tower.replace("typ: cifernik,", "typ: cifernik, sablona: koncentricky,", 1))
@@ -183,6 +201,56 @@ def check_style_fallback(page):
         if not link.path.endswith("/editor.html") or parse_qs(link.query) != expected:
             raise RuntimeError(f"Wrong editor link for {selector}: {link.geturl()}")
     print("PASS: gallery links to the displayed style and the requested alternative")
+
+
+def check_history(page, base):
+    page.goto(base + "gallery.html?lang=cs")
+    clock = "Stolní hodiny Jakuba Čecha (1525)"
+    page.locator("#ex").select_option(label=clock)
+    page.get_by_role("button", name="D · číselník").click()
+    image = "render/cech-1525-cifernik.svg"
+
+    def check_gallery_view():
+        expect(page.locator("#ex option:checked")).to_have_text(clock)
+        expect(page.locator("#tabs .on")).to_have_text("D · číselník")
+        expect(page.locator("#styl .on")).to_have_attribute("data-s", "web")
+        expect(page.locator("#cap")).to_contain_text(clock)
+        expect(page.locator("#view")).to_have_attribute("src", image)
+        page.locator("#view").evaluate("img => img.decode()")
+        expect(page.locator(".stage")).to_have_js_property("href", base + image)
+        query = parse_qs(urlsplit(page.locator("#nEd").get_attribute("href")).query)
+        if query != {"example": ["cech-1525"], "layer": ["D"], "lang": ["cs"], "styl": ["web"]}:
+            raise RuntimeError(f"Gallery restored a different editor link: {query}")
+
+    page.locator(".stage").click()
+    page.wait_for_url(base + image)
+    page.go_back()
+    check_gallery_view()
+
+    # Start with an explicit web style. Returning must not silently revert to it.
+    page.locator("#nEd").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    page.locator("#styl").select_option("tisk")
+    page.locator('#lang [data-l="en"]').click()
+    expect(page.locator("#chip.ok")).to_be_visible()
+    preview = page.locator("#stage svg").inner_html()
+    before = download(page, "cech-1525-D-en-tisk", "svg")
+    page.locator("#nGal").click()
+    expect(page.locator("#view")).to_have_attribute("src", "render/styly/tisk/cech-1525-cifernik-en.svg")
+    page.go_back()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#styl")).to_have_value("tisk")
+    expect(page.locator("#ex option:checked")).to_have_text("Table clock by Jakub Čech (1525)")
+    expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
+    query = parse_qs(urlsplit(page.locator("#nGal").get_attribute("href")).query)
+    if query != {"example": ["cech-1525"], "layer": ["D"], "lang": ["en"], "styl": ["tisk"]}:
+        raise RuntimeError(f"Editor restored a different gallery link: {query}")
+    after = download(page, "cech-1525-D-en-tisk", "svg")
+    if before != after or preview != page.locator("#stage svg").inner_html():
+        raise RuntimeError("The restored preview or downloaded SVG changed")
+    page.go_back()
+    check_gallery_view()
+    print("PASS: Back from SVG, gallery and editor restores matching views and exports")
 
 
 def check_site(page, base):
@@ -261,6 +329,7 @@ def main():
             page.on("requestfailed", lambda request: print(request.url, request.failure))
             check_gallery(page, base)
             check_site(page, base)
+            check_history(page, base)
             check_editor(page, base)
             if errors:
                 raise RuntimeError("\n".join(errors))

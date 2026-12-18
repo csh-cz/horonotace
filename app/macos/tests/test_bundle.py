@@ -181,6 +181,24 @@ class BundleTests(unittest.TestCase):
                 self.assertNotIn("není šablona číselníku", dial)
                 self.assertNotIn("data-placeholder", dial)
 
+            # An explicit ring template can pass schema validation without any rings.
+            ring_model = models["vezni-jici-bici"].replace('horonotace: "0.1"', 'horonotace: "0.2"')
+            ring_model = ring_model.replace("typ: cifernik,", "typ: cifernik, sablona: prstence,", 1)
+            self.assertFalse(request("validate", text=ring_model)["errors"])
+            for fields in ("", " prstence: [],"):
+                text = ring_model.replace("sablona: prstence,", "sablona: prstence," + fields)
+                for lang, hint in (("cs", "alespoň jeden prstenec"), ("en", "at least one ring")):
+                    with self.subTest(fields=fields, lang=lang):
+                        svg = request("render", text=text, layer="D", lang=lang)["svg"]
+                        self.assertIn('data-placeholder="dial"', svg)
+                        self.assertIn(hint, svg)
+            filled = ring_model.replace("sablona: prstence,",
+                                        "sablona: prstence, prstence: [{druh: hodiny, vnejsi: 240, pocet: 12}],")
+            self.assertFalse(request("validate", text=filled)["errors"])
+            dial = request("render", text=filled, layer="D")["svg"]
+            self.assertNotIn("data-placeholder", dial)
+            self.assertIn("<circle", dial)
+
             # Reuse a single helper across style/language changes to catch leaked globals.
             cases = {"symboly": ("S", "")}
             for name, text in models.items():

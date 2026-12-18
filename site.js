@@ -1,3 +1,19 @@
+// Keep Back/Forward and shared links in sync without adding a step for every click.
+// Only view settings belong in the URL, never the editable model.
+function rememberView({lang, styl, layer, example}) {
+  const url = new URL(location.href);
+  for (const [key, value] of Object.entries({lang, styl, layer, example})) {
+    url.searchParams.set(key, value);
+  }
+  if (url.href === location.href) return;
+  try {
+    history.replaceState(history.state, "", url);
+  } catch (error) {
+    // Local file previews and browsers that rate-limit history updates can deny this.
+    if (error.name !== "SecurityError") throw error;
+  }
+}
+
 // The static Czech markup is also the fallback when JavaScript is unavailable.
 function setupLanguage(english, update) {
   const labels = [...document.querySelectorAll("[data-i18n]")];
