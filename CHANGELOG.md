@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- **Technický prototyp Horonotace pro macOS** – [výsledky fáze 0](docs/prototyp-faze-0.md).
+  Okno SwiftUI s živým náhledem používá původní kreslicí programy v přibaleném Pythonu.
+  Ověřili jsme místní podpis, shodu všech 103 SVG a uložení 11 neupravených příkladů
+  bez změny jediného bajtu. Zpráva obsahuje měření a postup pro budoucí notarizaci.
 - **Notace 0.3 (návrh)** — jen přidávací rozšíření, soubory 0.1 a 0.2 platí beze změny.
   Planetová soukolí (`hridel.unasec`, `pohyb`, `smysl`), šroub bez konce (`sroub-bez-konce`
   s polem `chody`), ozubení `snekove`, `kuzelove` a `vnitrni`, nové typy `rameno`, `segment`
@@ -37,8 +41,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Návrh aplikace pro macOS** — [docs/navrh-macos-aplikace.md](docs/navrh-macos-aplikace.md):
   nativní aplikace (SwiftUI s přibaleným Pythonem nad stávajícími `tools/`) s formulářovým
   editorem modelu, živým náhledem vrstev C–E a lokální AI pro první návrh modelu. Uživatelé
-  a postupy, architektura, rozsah první verze, fáze, rizika a otevřené otázky; zatím jen
-  návrh k diskusi, nic se neimplementuje. Kapitola o AI obsahuje zkoušku tří otevřených
+  a postupy, architektura, rozsah první verze, fáze, rizika a otevřené otázky; návrh
+  k diskusi doplňují výsledky fáze 0. Kapitola o AI obsahuje zkoušku tří otevřených
   modelů (Qwen 3.5 9B, Qwen 3.8 27B, Qwen4 35B-A3B) na sedmi příkladech: převod slovního
   popisu na model, nutnost přísnějšího generovacího schématu a dělení dlouhých popisů.
 - **Článek: kinematické schéma podle ISO 3952 podrobněji** — co norma obsahuje a jak se
@@ -159,6 +163,32 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Načítání YAML** – čtečka odmítne mapu či seznam označené jako skalár i uvnitř
+  sloučení. Klíče `=` a `"="` opět čte shodně a jejich společný výskyt v jedné mapě
+  hlásí jako duplicitu. Alias klíče `=` může sloužit jako hodnota a alias hodnoty `=`
+  jako klíč. Oba směry fungují i při sloučení map.
+  Při opakování klíče přes alias uvádí hlášení řádek druhého výskytu klíče
+  i tehdy, když je kotva v jiné mapě.
+  U chybných hodnot `!!int`, `!!float`, `!!bool` a `!!timestamp` čtečka uvede typ
+  a řádek. Nástroje v příkazové řádce označí také soubor s chybou.
+- **Slučování map YAML** – při zápisu `<<: [{zuby: 96}, {zuby: 97}]` se hlavní kolo
+  vykreslí s 96 zuby. Pro každý klíč má přednost první zdroj, který jej obsahuje.
+  Výslovný údaj v cílové mapě přepíše zděděnou hodnotu. Aplikace pro macOS, webový editor
+  i nástroje v příkazové řádce používají stejnou čtečku. Ta odmítne opakované klíče
+  uvnitř jednoho zdroje, cyklické odkazy i neplatné hodnoty YAML překryté jiným údajem.
+  Schéma hodin se kontroluje až po sloučení.
+- **Samostatné skripty** – `terse.py` a `periody.py` opět najdou společnou čtečku YAML
+  i při spuštění s `-I`, `-P` nebo `PYTHONSAFEPATH=1`.
+- **Prototyp pro macOS** – po změně příkladů nebo modulů Xcode znovu podepíše aplikaci.
+  Sestavení odstraní staré moduly, zámek instalátoru i spouštěč s neplatnou cestou.
+  Přibalený Python funguje po přesunu a soubory v `Resources` smí měnit jen vlastník.
+  Sestavení Release ponechává ladicí údaje mimo aplikaci.
+  Náhled se zotaví po zrušení výpočtu i při neodpovídajícím jádře. Kontrola vstupu
+  odhalí duplicitní klíče i uvnitř sloučení přes `<<`, cyklické odkazy a neplatné znaky
+  Unicode. Chyba schématu se zobrazí i při selhání kreslení.
+  [Nové měření](docs/prototyp-faze-0.md) ověřuje dekódování SVG ve WebKitu.
+- **Přehled ústrojí** – velmi velká celočíselná souřadnice zapsaná s exponentem už
+  nezpůsobí nekonečný cyklus při hledání volného řádku.
 - **Elevace planetových soukolí (soubory 0.3)** — hřídele na rameni stojí pohromadě a rám ramene
   už nezahrne cizí hřídele; samostatná soukolí dostanou vlastní řady, když by čára záběru vedla
   přes cizí kolo; rameno, vačka a páka ústrojí u ciferníku se kreslí na jeho straně desky,

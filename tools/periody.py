@@ -23,7 +23,12 @@ import re
 import sys
 from fractions import Fraction as F
 
-import yaml
+if __package__:
+    from .yaml_merge import load_model_file
+else:
+    if __name__ == "__main__":
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    from yaml_merge import load_model_file
 
 UNIT = {"s": F(1, 86400), "min": F(1, 1440), "h": F(1, 24), "d": F(1)}      # days
 SENSE = {"po-smeru": 1, "proti-smeru": -1}
@@ -193,7 +198,7 @@ def text(n, sign=""):
     return "stojí" if n == 0 else sign + show(abs(1 / n))
 
 
-def links(doc, path):
+def links(doc, path, *, cli=False):
     """[(where, {soubor, prvek} or {soubor}, element or None)] — references to other files, and problems."""
     st, base, bad = doc.get("stroj") or {}, os.path.dirname(os.path.abspath(path)), []
     refs = [(u["id"], {"soubor": u["soubor"]}, None) for u in st.get("ustroji") or [] if u.get("soubor")]
@@ -207,7 +212,7 @@ def links(doc, path):
             continue
         if "prvek" not in ref:
             continue
-        other = Solver(yaml.safe_load(open(f, encoding="utf-8")))
+        other = Solver(load_model_file(f, cli=cli))
         if ref["prvek"] not in other.P:
             bad.append(f"{who}: {ref['soubor']} has no element {ref['prvek']}")
             continue
@@ -219,8 +224,8 @@ def links(doc, path):
     return refs, bad
 
 
-def report(path):
-    doc = yaml.safe_load(open(path, encoding="utf-8"))
+def report(path, *, cli=False):
+    doc = load_model_file(path, cli=cli)
     s, rows = Solver(doc), []
     for h in s.H:
         rel, st = s.relative(h), s.stated(h)
@@ -235,18 +240,18 @@ def report(path):
                      " nebo ".join(text(n, sign(n, len(ab) > 1 or rel[1])) for n in ab), note))
     if not rows:
         print(f"# {os.path.basename(path)}: žádné hřídele (přehled ústrojí)")
-        return s.problems + links(doc, path)[1]
+        return s.problems + links(doc, path, cli=cli)[1]
     head = ("hřídel", "unášeč", "vůči ramenu", "absolutně", "model")
     w = [max(len(r[i]) for r in rows + [head]) for i in range(5)]
     print(f"# {os.path.basename(path)}   (+ po směru, − proti směru, ± smysl neznámý)")
     for r in [head] + rows:
         print("  " + "  ".join(c.ljust(w[i]) for i, c in enumerate(r)).rstrip())
-    return s.problems + links(doc, path)[1]
+    return s.problems + links(doc, path, cli=cli)[1]
 
 
-def problems(path):
-    doc = yaml.safe_load(open(path, encoding="utf-8"))
-    return Solver(doc).problems + links(doc, path)[1]
+def problems(path, *, cli=False):
+    doc = load_model_file(path, cli=cli)
+    return Solver(doc).problems + links(doc, path, cli=cli)[1]
 
 
 def main(argv):
@@ -257,8 +262,9 @@ def main(argv):
         print(__doc__)
         return 0
     total = 0
+    inspect_file = problems if "--check" in argv else report
     for f in files:
-        bad = problems(f) if "--check" in argv else report(f)
+        bad = inspect_file(f, cli=True)
         total += len(bad)
         for b in bad:
             print(f"PROBLEM {os.path.basename(f)}: {b}")

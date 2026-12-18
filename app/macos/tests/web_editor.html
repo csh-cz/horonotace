@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Horonotace web editor regression test</title>
+<pre id="result">Loading editor…</pre>
+<iframe title="Editor" width="1100" height="700"></iframe>
+<script>
+const frame = document.querySelector("iframe");
+const result = document.querySelector("#result");
+const get = selector => frame.contentDocument.querySelector(selector);
+
+async function waitFor(condition) {
+  const deadline = Date.now() + 60000;
+  while (!condition()) {
+    if (get("#bmsg")?.dataset.err) throw Error(get("#bmsg").textContent);
+    if (Date.now() > deadline) throw Error("Editor timeout");
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}
+
+async function test() {
+  await waitFor(() => get("#chip.ok") && get("#stage svg"));
+  const tower = await (await fetch("../../../examples/vezni-pocitadlo.yaml")).text();
+  async function edit(fields, target = "zuby: 96", expectedError = "", lineOffset = 0) {
+    if (!tower.includes(target)) throw Error("Missing tower fixture " + target);
+    result.textContent = "Testing " + fields;
+    const stage = get("#stage");
+    const previous = stage.firstElementChild;
+    const input = get("#ed");
+    input.value = tower.replace(target, fields);
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+    // Wait for this change to pass through the editor's debounce timer.
+    await waitFor(() => stage.firstElementChild !== previous);
+    const terse = get("#bstr").textContent;
+    if (get("#chip.err") && get("#stage .err") && terse === "—") {
+      const line = tower.slice(0, tower.indexOf(target)).split("\n").length + lineOffset;
+      if (!stage.textContent.startsWith("ValueError: " + expectedError) ||
+          !stage.textContent.endsWith("on line " + line)) {
+        throw Error("Expected YAML diagnostic on line " + line + " for " + fields + ", got " + stage.textContent);
+      }
+      return null;
+    }
+    if (!get("#chip.ok") || !get("#stage svg") || !terse || terse === "—") {
+      throw Error("Inconsistent preview for " + fields);
+    }
+    return stage.innerHTML + terse;
+  }
+
+  const direct = await edit("zuby: 96");
+  const other = await edit("zuby: 97");
+  if (!direct || !other || direct === other) throw Error("Missing reference previews");
+  for (const fields of [
+    "<<: {zuby: 96, zuby: 0}", "<<: [{zuby: 96, zuby: 0}]",
+    "<<: {zuby: 96}, <<: {zuby: 97}", "<<: &self {<<: *self}",
+    "<<: {zuby: !!int invalid}, zuby: 96", "<<: [{zuby: 96}, {zuby: !!int invalid}]",
+    '<<: {zuby: "\\uD800"}, zuby: 96', "<<: [{zuby: 96}, {zuby: {<<: 14}}]"
+  ]) {
+    if (await edit(fields) !== null) throw Error("Accepted " + fields);
+  }
+  for (const [fields, message] of [
+    ["zuby: !!int {=: 96, =: 0}", "Expected a scalar for !!int"],
+    ["<<: {zuby: !!int {=: 96, a: &r [*r]}}, zuby: 96", "Expected a scalar for !!int"],
+    ["<<: [{zuby: 96}, {zuby: !!int {=: 96, bad: !!int invalid}}]", "Expected a scalar for !!int"],
+    ["<<: {zuby: !!timestamp invalid}, zuby: 96", "Invalid !!timestamp"],
+    ["<<: {zuby: !!bool invalid}, zuby: 96", "Invalid !!bool"],
+    ['<<: {zuby: !!int ""}, zuby: 96', "Invalid !!int"]
+  ]) {
+    if (await edit(fields, "zuby: 96", message) !== null) throw Error("Accepted " + fields);
+  }
+  if (await edit('typ: klecovy-ram, =: 1, "=": 2', "typ: klecovy-ram", "Duplicate key") !== null) {
+    throw Error("Accepted duplicate equals key");
+  }
+  for (const keys of ['"=": 1,\n    *k : 2', '*k : 1,\n    "=": 2']) {
+    const fields = "typ: klecovy-ram,\n    <<: {pozn: &k =},\n    " + keys;
+    if (await edit(fields, "typ: klecovy-ram", "Duplicate key '='", 3) !== null) {
+      throw Error("Accepted duplicate key via alias");
+    }
+  }
+  for (const fields of [
+    "=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",
+    "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"
+  ]) {
+    if (await edit("typ: klecovy-ram, " + fields, "typ: klecovy-ram") !== direct) {
+      throw Error("Wrong preview for " + fields);
+    }
+  }
+  for (const [fields, expected] of [
+    ["zuby: !!int 96", direct],
+    ["<<: [{zuby: 96}, {zuby: 97}]", direct], ["<<: [{zuby: 97}, {zuby: 96}]", other],
+    ["<<: [{zuby: 96}, {zuby: 0}]", direct], ["zuby: 97, <<: {zuby: 96}", other]
+  ]) {
+    if (await edit(fields) !== expected) throw Error("Wrong preview for " + fields);
+  }
+}
+
+frame.onload = () => test().then(
+  () => { result.textContent = "PASS"; },
+  error => { result.textContent = "FAIL " + error; }
+);
+frame.src = "../../../editor.html?lang=cs&styl=web";
+</script>

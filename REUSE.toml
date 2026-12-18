@@ -1,7 +1,7 @@
 version = 1
 
 [[annotations]]
-path = ["tools/**", "schema/**"]
+path = ["tools/**", "schema/**", "app/macos/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 David Knespl / Český spolek horologický"
 SPDX-License-Identifier = "EUPL-1.2"

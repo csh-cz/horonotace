@@ -17,9 +17,8 @@ import re
 import sys
 from collections import defaultdict
 
-import yaml
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from yaml_merge import load_model_file
 import i18n
 import styly
 
@@ -108,7 +107,14 @@ def places(us, es):
     place, used = {}, set()
     for u in us:
         if u.get("misto"):
-            place[u["id"]] = tuple(u["misto"])
+            # JSON Schema also accepts integral floats. Incrementing a large
+            # float may leave it unchanged, so search for free rows in integers.
+            coords = u["misto"]
+            if not isinstance(coords, list) or len(coords) != 2 or not all(
+                (type(n) is int or type(n) is float and n.is_integer()) and n >= 0 for n in coords
+            ):
+                raise ValueError("Expected two non-negative integer coordinates in misto")
+            place[u["id"]] = tuple(map(int, coords))
             used.add(place[u["id"]])
     for i in sorted((i for i in ids if i not in place), key=lambda i: (col[i], ids.index(i))):
         src = [place[e["z"]][1] for e in es if e["do"] == i and e["z"] in place]
@@ -317,8 +323,7 @@ def main(argv):
     if len(args) < 2:
         print(__doc__)
         return 0
-    with open(args[0], encoding="utf-8") as f:
-        doc = yaml.safe_load(f)
+    doc = load_model_file(args[0], cli=__name__ == "__main__")
     svg = styly.finish(render(doc))
     if os.path.dirname(args[1]):
         os.makedirs(os.path.dirname(args[1]), exist_ok=True)

@@ -946,8 +946,16 @@ def _signature(doc):
     return els, edges, blocky, arbors, arms
 
 
+def _read_model(path):
+    # Keep --parse and --canon usable without PyYAML.
+    if __package__:
+        from .yaml_merge import load_model_file
+    else:
+        from yaml_merge import load_model_file
+    return load_model_file(path, cli=__name__ == "__main__")
+
+
 def _check(paths):
-    import yaml
     try:
         import jsonschema
         schema = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -956,7 +964,7 @@ def _check(paths):
         jsonschema = schema = None
     bad = 0
     for path in paths:
-        doc = yaml.safe_load(open(path, encoding="utf-8"))
+        doc = _read_model(path)
         name, problems = os.path.basename(path), []
         for short in (False, True):
             s = to_terse(doc, short)
@@ -1005,9 +1013,8 @@ def main(argv):
             print(to_yaml(doc, f"Generated from layer B ({VERSION}) by tools/terse.py\n"
                                + to_terse(doc)), end="")
         return 0
-    import yaml
     for path in (examples if "--all" in flags else args):
-        c = _Canon(yaml.safe_load(open(path, encoding="utf-8")), short)
+        c = _Canon(_read_model(path), short)
         s = c.run()
         if "--all" in flags:
             print("# " + os.path.basename(path))
@@ -1020,4 +1027,6 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    if not __package__:
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     sys.exit(main(sys.argv[1:]))

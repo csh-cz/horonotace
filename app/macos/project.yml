@@ -1,0 +1,35 @@
+name: Horonotace
+options:
+  deploymentTarget:
+    macOS: "15.0"
+  developmentLanguage: cs
+targets:
+  Horonotace:
+    type: application
+    platform: macOS
+    sources: [Horonotace]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.csh-cz.horonotace
+        ARCHS: arm64
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: 0.0.1
+        CURRENT_PROJECT_VERSION: 1
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+      configs:
+        Release:
+          DEPLOYMENT_POSTPROCESSING: YES
+          STRIP_INSTALLED_PRODUCT: YES
+          STRIP_STYLE: debugging
+    postBuildScripts:
+      - name: Embed Python and notation tools
+        script: '"$SRCROOT/scripts/embed-python.sh"'
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/horonotace
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/python

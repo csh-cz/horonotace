@@ -1,6 +1,7 @@
 # Návrh: aplikace Horonotace pro macOS
 
-**Stav:** návrh k diskusi, 14. 12. 2026. Nic z toho zatím není naprogramováno.
+**Stav:** návrh k diskusi z 14. 12. 2026. Dne 17. 12. 2026 jsme dokončili
+[technický prototyp fáze 0](prototyp-faze-0.md). Formulář patří do fáze 1.
 
 Nativní aplikace pro Mac, ve které se popis hodinového stroje zadává formulářem a schémata
 se kreslí hned vedle. Pracuje bez připojení k internetu, ukládá stejné soubory YAML, jaké
@@ -57,7 +58,7 @@ verzi neřeší. Uložený soubor YAML je k tomu dostatečný.
 
 ## 3. Architektura
 
-### Z čeho se vychází
+### Výchozí stav k 14. 12. 2026
 
 - Jádro notace je dnes v Pythonu: `tools/` má zhruba 5 250 řádků, z toho kreslení
   (`render_svg.py`, `render_front.py`, `render_dial.py`, `symboly.py`, `styly.py`) asi
@@ -81,9 +82,9 @@ Druhá implementace by se při každé změně notace rozešla s první.
 
 ### Doporučení
 
-**Varianta A**, s variantou B jako záložní. O volbě mezi nimi rozhodne krátký technický
-prototyp (fáze 0), protože jediná vážná nejistota varianty A je podepsání a notarizace
-aplikace s přibaleným Pythonem. Přepis do Swiftu (D) má smysl až po ustálení notace,
+**Varianta A**, s variantou B jako záložní. [Prototyp](prototyp-faze-0.md) ověřil
+přibalení Pythonu a místní podpis. Distribuční podpis a notarizace závisejí na vývojářském
+účtu Apple. Přepis do Swiftu (D) má smysl až po ustálení notace,
 nejdřív s verzí 1.0. Tauri (C) nesplňuje zadání nativní aplikace.
 
 ### Stavba aplikace
@@ -110,20 +111,21 @@ K jádru tři poznámky:
 
 ### Rychlost
 
-Na Macu s procesorem Apple se model Čechových hodin (nejsložitější příklad) vykreslí takto:
-elevace 14 ms, číselník 4 ms, lineární zápis pod 1 ms, **čelní pohled 2,1 s**. Elevace
-a číselník se tedy mohou překreslovat při každé změně, čelní pohled ne. Aplikace bude
-kreslit jen zobrazený pohled, až po krátké pauze v psaní, a rozpracovaný výpočet zruší,
-když přijde novější změna. Zrychlení čelního pohledu by pomohlo i webovému editoru.
+Při [měření prototypu](prototyp-faze-0.md#měření) na Apple M3 Max trvalo vytvoření SVG
+Čechových hodin v běžícím jádře 24 ms pro elevaci, 19 ms pro číselník a **1,12 s pro
+čelní pohled** (mediány pěti běhů). Prototyp kreslí jen zobrazený pohled po pauze 220 ms
+v psaní. Novější změna zruší předchozí úlohu. Pokud Python právě počítá, aplikace
+ho ukončí a pro další požadavek spustí znovu. Zrychlení čelního pohledu by pomohlo
+i webovému editoru.
 
 ### Soubory
 
 - Dokumentem je **obyčejný soubor `.yaml`**, stejný jako v `examples/`. Otevře ho
   kterýkoli textový editor i webový editor a naopak.
 - **Komentáře a úprava souboru se musí zachovat.** Příklady nesou v komentářích zdroje
-  a výhrady (Čechovy hodiny mají 199 řádků, z toho desítky komentářů). Běžné načtení
-  a zápis YAML komentáře zahodí. Aplikace proto potřebuje knihovnu, která je zachovává,
-  a zkoušku: otevřít a bez změny uložit všech osm příkladů musí dát bajtově stejné soubory.
+  a výhrady (Čechovy hodiny mají 199 řádků, z toho desítky komentářů). Prototyp uchovává
+  původní text a podle údajů z parseru nahrazuje jen upravovanou část. Při uložení
+  beze změn musí všechny příklady zůstat bajtově shodné.
 - Export: SVG (přímo z kreslení), PDF a PNG, vše ve zvoleném stylu a jazyce.
 
 ### Distribuce
@@ -172,7 +174,7 @@ a změna v něm se promítne do formuláře.
   (`zuby_nejistota`) a zdroj údaje. Zásada notace, že se zapisuje jen doložené, má být
   ve formuláři pohodlnější než její porušení.
 - **Šablony.** Nový dokument se zakládá z prázdné kostry podle druhu hodin nebo z některého
-  z osmi příkladů.
+  z přibalených příkladů.
 
 ### Co přijde až po první verzi
 
@@ -293,7 +295,7 @@ nebo sken z literatury bude těžší. Tabulky ze skenů a fotografie zkoušeny 
 - lineární zápis pod náhledem;
 - záložku se zdrojovým textem YAML;
 - export SVG a PDF;
-- osm příkladů jako šablony;
+- příklady z `examples/` jako šablony;
 - rozhraní česky a anglicky.
 
 **Neobsahuje:** AI, grafový editor, výpočty převodů, propojení náhledu s formulářem,
@@ -301,7 +303,7 @@ odesílání do společné sbírky, verzi pro iPad, Windows a Linux.
 
 **Kdy je první verze hotová:**
 
-1. Všech osm příkladů jde otevřít a bez změny uložit bajtově stejně.
+1. Všechny příklady z `examples/` jde otevřít a bez změny uložit bajtově stejně.
 2. Vykreslení každého příkladu v aplikaci se bajtově shoduje se souborem v `render/`.
 3. Model `ukazka-jednoduchy` jde zadat od prázdného dokumentu jen formulářem, bez psaní
    YAML, a výsledek projde `check.py`.
@@ -313,7 +315,7 @@ Odhady jsou hrubé a počítají s jedním vývojářem, který má k ruce AI as
 
 | Fáze | Obsah | Výsledek | Odhad |
 |---|---|---|---|
-| **0 – technický prototyp** | okno s náhledem jednoho příkladu; přibalený Python; podpis a notarizace; zkouška zachování komentářů | rozhodnutí mezi variantou A a B, změřený start a velikost | dny |
+| **0 – technický prototyp** | okno s náhledem příkladů, přibalený Python, místní podpis a zkouška zachování komentářů | [varianta A, měření a podmínky notarizace](prototyp-faze-0.md) | dny |
 | **1 – první verze** | rozsah z kapitoly 6; modul `tools/api.py` | aplikace ke stažení | 4–6 týdnů |
 | **2 – pohodlí** | výpočty převodů a doby chodu v `tools/`; propojení náhledu s formulářem; zrychlení čelního pohledu | rychlejší práce u stroje | 2–3 týdny |
 | **3 – AI** | návrh ze slovního popisu, potom z tabulky, nakonec z fotografie | první verze modelu z podkladů | 3–4 týdny |
@@ -326,11 +328,11 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 
 | Riziko | Dopad | Opatření |
 |---|---|---|
-| Podpis a notarizace aplikace s přibaleným Pythonem se zadrhnou | zdržení první verze | fáze 0 to ověří jako první; záložní varianta B |
-| Knihovna `jsonschema` vyžaduje zkompilovanou součást (`rpds-py`) | složitější přibalení a podpis | ve fázi 0 vyzkoušet; případně jiná knihovna pro kontrolu schématu, která je čistě v Pythonu |
+| Podpis a notarizace aplikace s přibaleným Pythonem se zadrhnou | zdržení první verze | místní podpis ověřen, distribuční podpis a notarizaci vyzkoušet po volbě držitele účtu |
+| Knihovna `jsonschema` vyžaduje zkompilovanou součást (`rpds-py`) | složitější přibalení a podpis | přibalení a místní podpis ověřeny ve fázi 0 |
 | Notace se změní (0.2 a dál) | formulář přestane odpovídat | pole odvozená ze schématu; `tools/` se přibalují, nepřepisují; aplikace ukazuje verzi notace |
-| Uložení poškodí ručně psaný soubor (komentáře, úprava) | ztráta zdrojů a výhrad zapsaných v komentářích | knihovna zachovávající komentáře; zkouška na všech příkladech jako podmínka vydání |
-| Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | kreslit jen zobrazený pohled, s prodlevou a rušením starých výpočtů; zrychlit `render_front.py` |
+| Uložení poškodí ručně psaný soubor (komentáře, úprava) | ztráta zdrojů a výhrad zapsaných v komentářích | uchovat původní text, kontrolovat výsledek úprav a před vydáním ověřit všechny příklady |
+| Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | prodleva, rušení a obnova jádra ověřeny v prototypu, zbývá zrychlit `render_front.py` |
 | Web a aplikace se rozejdou | dva editory kreslí různě | společný modul `tools/api.py`; `check.py` zůstává měřítkem |
 | AI doplní „typické“ řešení, které v podkladech není | nedoložené údaje v modelu | pravidla z kapitoly 5; počty zubů z fotografií vždy s nejistotou; potvrzení po částech |
 | Model v systému není dostupný nebo neumí česky | AI nefunguje u části uživatelů | tři možnosti běhu modelu; aplikace je plně použitelná bez AI |
@@ -372,7 +374,8 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - `jsonschema` 4.26 závisí na zkompilované knihovně `rpds-py`;
 - živý editor nemá otevření souboru, uložení ani export;
 - `check.py`: 8 příkladů bez chyb schématu, 86 obrázků beze změny;
-- časy vykreslení příkladu `cech-1525` uvedené v kapitole 3;
+- tehdejší časy pro `cech-1525` byly 14 ms pro elevaci, 4 ms pro číselník, pod 1 ms
+  pro lineární zápis a 2,1 s pro čelní pohled (kapitola 3 už uvádí měření prototypu);
 - kreslení si jazyk a styl drží v globálních proměnných (`LANG`, `styly.use`);
 - vykreslené SVG nenese identifikátory prvků;
 - `terse.py` převádí lineární zápis na model (`--parse`) i zpět;
@@ -391,11 +394,33 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - nutnost přísnějšího schématu pro generování;
 - zacyklení u dlouhých popisů a rychlost na Macu s 36 GB.
 
-**Neověřeno, k vyzkoušení ve fázi 0 nebo 3:**
+**Ověřeno v [prototypu fáze 0](prototyp-faze-0.md) dne 18. 12. 2026**
 
-- podpis a notarizace aplikace s přibaleným Pythonem a její výsledná velikost;
-- čím nahradit `jsonschema`, pokud se její zkompilovaná součást nepodaří přibalit;
-- která knihovna zachová komentáře v YAML tak, aby se příklady ukládaly beze změny;
+- Varianta A v `app/macos/` funguje s přibaleným Pythonem včetně `jsonschema` a `rpds-py`.
+  Podpis ad hoc prošel kontrolou po čistém i přírůstkovém sestavení a po přesunu aplikace
+  do jiné složky. Aplikace zabírá 45,9 MiB.
+- Od spuštění po dekódování prvního SVG uplynulo při potlačeném uspání 443 ms a 432 ms
+  (mediány dvou sérií po pěti spuštěních). Jádro vykreslilo všech 103 SVG shodně s repozitářem.
+  Testy ověřily odmítnutí poškozeného obrázku
+  i obnovení náhledu po zrušení úlohy nebo překročení časového limitu.
+- Při úplném přepisu přes `ruamel.yaml` se ztratilo pět řádků komentářů. Uchování původního
+  textu umožnilo uložit všech 11 příkladů bez úprav bajtově shodně.
+- [Společná čtečka YAML](../tools/yaml_merge.py) odhalí opakované klíče, cyklické odkazy
+  i chyby v hodnotách, které jiná mapa přepíše. Přednost má výslovný údaj v cílové mapě,
+  jinak první zdroj s daným klíčem. Schéma hodin se uplatní až na výsledný model.
+  Obě pořadí zdrojů jsme ověřili v aplikaci, v nástrojích i ve webovém editoru v Chromu.
+- Čtečka odmítne mapu či seznam označené jako skalár a u chybného údaje uvede typ
+  a řádek. V běžné mapě přijme klíč `=` i bez uvozovek a rozpozná jeho opakování.
+  Alias klíče `=` lze použít jako hodnotu a alias hodnoty `=` jako klíč.
+  Oba směry fungují i při sloučení jedné mapy nebo seznamu map.
+  Pokud se klíč opakuje přes alias, aplikace, nástroje i webový editor
+  označí řádek druhého výskytu klíče v dané mapě.
+- Skripty `terse.py` a `periody.py` fungují i v izolovaném režimu Pythonu 3.12 a 3.13.
+
+**Zbývá ověřit**
+
+- podpis Developer ID, notarizaci a první spuštění stažené aplikace na jiném Macu;
+- bezpečné ukládání všech druhů změn z formuláře ve fázi 1;
 - start a rychlost varianty B (Pyodide z přibalených souborů);
 - podpora češtiny a obrázků v modelu, který je součástí macOS;
 - kvalita rozpoznání tabulek zubů ze skenů a rukopisů;

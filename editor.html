@@ -117,22 +117,23 @@ async function boot(){
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     await py.loadPackage("pyyaml");
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","render_svg","render_dial","render_front","symboly","terse"]){
+    for(const f of ["i18n","styly","render_svg","render_dial","render_front","symboly","terse","yaml_merge"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
     py.runPython(`
 import sys
 sys.path.insert(0, '/tools')
-import yaml, i18n, styly, render_svg, render_front, render_dial, symboly, terse
+import i18n, styly, render_svg, render_front, render_dial, symboly, terse
+from yaml_merge import load_model
 def do_terse(text):
-    return terse.to_terse(yaml.safe_load(text), lines=True)
+    return terse.to_terse(load_model(text), lines=True)
 def do_render(text, layer, lang, styl='web'):
     render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
     styly.use(styl, layer)                   # tentýž přepínač jako --styl=… v příkazové řádce
     if layer == 'S':
         return styly.finish(symboly.sheet())
-    doc = yaml.safe_load(text)
+    doc = load_model(text)
     if layer == 'C':
         return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc)), lang))
     if layer == 'E':
@@ -168,7 +169,9 @@ function update(){
       chip("ok", I[lang].ok);
     }catch(e){
       const m = String(e.message||e);
-      const line = m.split("\n").filter(x=>x.trim()).slice(-2).join("\n");
+      const lines = m.split("\n").filter(x=>x.trim());
+      const last = lines[lines.length-1] || "";
+      const line = last.startsWith("ValueError: ") ? last : lines.slice(-2).join("\n");
       $("#stage").innerHTML = '<div class="err">'+esc(line)+'</div>';
       chip("err", I[lang].err);
     }

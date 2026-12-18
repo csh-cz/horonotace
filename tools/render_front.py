@@ -16,9 +16,9 @@ Použití: python3 tools/render_front.py examples/x.yaml render/x-front.svg
 """
 import os, sys, math, html, re
 from collections import defaultdict, deque
-import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from yaml_merge import load_model_file  # noqa: E402
 from render_svg import build, esc, newer  # noqa: E402
 import i18n  # noqa: E402
 import styly  # noqa: E402
@@ -1100,8 +1100,7 @@ def main():
     dst = args[1] if len(args) > 1 else src.rsplit("/", 1)[-1].replace(".yaml", "-front.svg")
     if "/" not in dst:
         dst = "render/" + dst
-    with open(src, encoding="utf-8") as f:
-        doc = yaml.safe_load(f)
+    doc = load_model_file(src, cli=__name__ == "__main__")
     B = build(doc)
     svg = styly.finish(i18n.localize(front(B), LANG))
     d = os.path.dirname(dst)
