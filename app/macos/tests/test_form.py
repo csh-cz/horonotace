@@ -67,6 +67,18 @@ class FormTests(unittest.TestCase):
         self.assertEqual(fixed_frame("idler", "h-b"), "1 d")
         self.assertIn("inconsistent directions in a closed train", calculations("cycle")["warnings"][0])
 
+    def test_drum_period_edit_on_a_nested_carrier(self):
+        source = (APP.parents[1] / "tools/fixtures/nested-drum.yaml").read_text()
+        for period in (None, "4 h", "1 h"):
+            if period:
+                source = apply(source, "stroj/hridele/3", {"perioda": period})
+            result = inspect(source, "en")
+            self.assertFalse(result["issues"])
+            report = result["calculations"]
+            self.assertEqual(bool(report["warnings"]), period == "4 h")
+            runs = next(s for s in report["sections"] if s["title"] == "Running time")
+            self.assertEqual(runs["rows"], [dict(label="drum", value="6 h")])
+
     def test_arm_edit_conflicts_with_a_direction_inferred_without_teeth(self):
         source = (APP.parents[1] / "tools/fixtures/rolling-pair.yaml").read_text()
         conflict = apply(source, "stroj/hridele/1", {"smysl": "po-smeru"})

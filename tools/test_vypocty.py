@@ -235,6 +235,46 @@ class CalculationTests(unittest.TestCase):
                 self.assertFalse(solver.problems)
                 self.assertCountEqual(solver.absolute("h-b"), [expected + 1, expected - 1])
 
+    def test_nested_drum_uses_only_the_motion_below_the_common_arm(self):
+        for known, reverse, direction in itertools.product((False, True), (False, True), periody.SENSE):
+            model = load_model_file(FIXTURES / "nested-drum.yaml")
+            machine = model["stroj"]
+            outer, inner, _, wheel = machine["hridele"]
+            if known:
+                outer.update(perioda="1 d", smysl="po-smeru")
+            if reverse:
+                machine["vazby"][0].update(z="b", do="sun")
+            inner["smysl"] = direction
+            for order in itertools.permutations(machine["hridele"]):
+                machine["hridele"] = list(order)
+                solver = periody.Solver(model)
+                self.assertFalse(solver.problems)
+                sign = periody.SENSE[direction]
+                self.assertEqual(solver.relative("h-b"), (24 * sign, True))
+                self.assertEqual(solver.absolute("h-b"), [1 + 36 * sign] if known else None)
+            self.assertEqual(sections(model)["Running time"]["drum"], "6 h")
+            wheel["perioda"] = "4 h"
+            self.assertIn("computed 1 h", str(periody.Solver(model).problems))
+            self.assertEqual(sections(model)["Running time"]["drum"], "6 h")
+
+    def test_nested_drum_preserves_shared_direction_choices(self):
+        model = load_model_file(FIXTURES / "nested-drum.yaml")
+        wheel = model["stroj"]["hridele"][-1]
+        wheel["smysl"] = "proti-smeru"
+        self.assertEqual(periody.Solver(model).relative("h-inner"), (-12, True))
+        del model["stroj"]["prvky"][2]["zuby"]
+        solver = periody.Solver(model)
+        self.assertEqual(solver.relative("h-inner"), (-12, True))
+        self.assertIsNone(solver.relative("h-b"))
+
+    def test_sun_on_the_outer_arbor_does_not_need_its_absolute_speed(self):
+        model = load_model_file(FIXTURES / "nested-drum.yaml")
+        arbors = model["stroj"]["hridele"]
+        arbors[0]["nese"].extend(arbors.pop(2)["nese"])
+        self.assertEqual(sections(model)["Running time"]["drum"], "6 h")
+        del arbors[1]["perioda"]
+        self.assertIsNone(periody.Solver(model).relative("h-b"))
+
     def test_nested_input_checks_the_actual_alternatives(self):
         source = dict(id="input", typ="vstup", odkud=dict(soubor="nested.yaml", prvek="b"))
         arbor = dict(id="h-input", nese=["input"])
@@ -269,6 +309,32 @@ class CalculationTests(unittest.TestCase):
                 second["odkud"]["soubor"] = "independent.yaml"
                 self.assertFalse(periody.links(model, path)[1])
                 second["odkud"] = dict(soubor="./nested.yaml", prvek="b")
+
+    def test_linked_inputs_follow_file_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "target.yaml"
+            source = path.with_name("nested.yaml")
+            source.write_bytes((FIXTURES / source.name).read_bytes())
+            path.with_name("hard.yaml").hardlink_to(source)
+            path.with_name("soft.yaml").symlink_to(source.name)
+            path.with_name("copy.yaml").write_bytes(source.read_bytes())
+            upper = path.with_name("NESTED.yaml")
+            if not upper.exists():
+                upper.write_bytes(source.read_bytes())  # distinct on case-sensitive volumes
+            for name in ("hard.yaml", "soft.yaml", "copy.yaml", upper.name):
+                shared = source.samefile(path.with_name(name))
+                first = dict(id="x", typ="vstup", odkud=dict(soubor=source.name, prvek="a"))
+                second = dict(id="y", typ="vstup", odkud=dict(soubor=name, prvek="b"))
+                x = dict(id="h-x", nese=["x"], perioda="24/13 h")
+                y = dict(id="h-y", nese=["y"])
+                for order in ([first, second], [second, first]):
+                    model = dict(stroj=dict(prvky=order, hridele=[x, y]))
+                    for part, period, compatible in (("b", "288/7 min", False), ("a", "24/11 h", False),
+                                                      ("b", "1440/37 min", True), ("a", "24/13 h", True)):
+                        second["odkud"]["prvek"], y["perioda"] = part, period
+                        with self.subTest(name=name, period=period, first=order[0]["id"]):
+                            errors = periody.links(model, path)[1]
+                            self.assertEqual(bool(errors), shared and not compatible, errors)
 
     def test_inputs_share_one_solution_in_target(self):
         model = load_model_file(FIXTURES / "nested.yaml")

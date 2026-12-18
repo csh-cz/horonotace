@@ -446,7 +446,7 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   že koncové odřádkování v identifikátoru nezpůsobí záměnu prvků na hřídeli.
   Blokové seznamy **Nese** a **Funkce** lze zkrátit se zachováním poznámek.
 
-**Ověřeno v [místním sestavení fáze 2](macos-faze-2.md) dne 18. 12. 2026**
+**Ověřeno v [místním sestavení fáze 2](macos-faze-2.md) dne 19. 12. 2026**
 
 - Výpočty fungují v obou jazycích, při úpravě formuláře i ve webovém editoru.
   Čechovy hodiny mají podle soukolí 2 352 kyvů za hodinu. U příkladu
@@ -470,6 +470,10 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   směru přes mezikolo bez zadané periody a počtu zubů. Příkaz `periody.py --check`
   ověřuje, že všechny přímé vstupy lze splnit současně. Aplikace a webový
   editor nadále počítají jen s otevřeným modelem.
+- [Sedmé ověření](macos-faze-2.md#regrese-po-sedmém-review) potvrdilo správnou
+  dobu chodu bubnu na vnořeném ramenu i bez znalosti rychlosti vnějšího
+  ramena. Kontrola vstupů v příkazové řádce pozná jeden soubor i pod
+  různými jmény.
 - Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
   původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
   se po bajtech shoduje s verzí před úpravou.

@@ -288,22 +288,33 @@ class Solver(DirectionChoices):
                     references.add(min(inputs, key=rank.get))
         return senses, conflicts, references, partial
 
-    def offset(self, h, carrier):
-        """Speed of h's own frame relative to the frame of the mesh."""
-        if self.arm(h) == carrier:
-            return ZERO  # cancels even if the carrier's speed is unknown
-        own = self.frame(h)
-        mesh = self.speed.get(carrier) if carrier else ZERO
-        if own is None or mesh is None:
-            return None
-        return combine(own, mesh, sub)
-
     def in_frame(self, h, carrier):
-        local = self.local.get(h)
-        shift = self.offset(h, carrier)
-        if local is None or shift is None:
+        """Signed speed of h relative to the mesh carrier. None denotes the fixed frame."""
+        if h == carrier:
+            return ZERO
+        if h and self.arm(h) == carrier:
+            return self.local.get(h)
+
+        def ancestry(arm):
+            path = []
+            while arm:
+                path.append(arm)
+                arm = self.arm(arm)
+            return path
+
+        # A shared outer motion cancels even when its speed is unknown.
+        # Retain the signed choices on both paths below the common frame.
+        own, mesh = ancestry(h), ancestry(carrier)
+        while own and mesh and own[-1] == mesh[-1]:
+            own.pop()
+            mesh.pop()
+        if any(arm not in self.local for arm in own + mesh):
             return None
-        return combine(local, shift, add)
+        shift = ZERO
+        for path, operation in ((own, add), (mesh, sub)):
+            for arm in reversed(path):
+                shift = combine(shift, self.local[arm], operation)
+        return shift
 
     def spread(self):
         go = True
@@ -319,10 +330,10 @@ class Solver(DirectionChoices):
                     continue
                 carrier = self.arm(max((a, b), key=self.depth))
                 for x, y, r in ((a, b, ratio), (b, a, 1 / ratio)):
-                    if x not in self.local or y in self.local:
+                    if y in self.local:
                         continue
                     source = self.in_frame(x, carrier)
-                    shift = self.offset(y, carrier)
+                    shift = self.in_frame(self.arm(y), carrier)
                     if source is None or shift is None:
                         continue
                     motion = [(choices, n * r) for choices, n in source]
@@ -485,22 +496,33 @@ def links(doc, path, *, cli=False):
     def scoped(model, rows):
         return [({(model, h): sign for h, sign in choices.items()}, n) for choices, n in rows]
 
-    def register(filename, model):
-        models[os.path.realpath(filename)] = model
+    def file_key(filename):
+        # Follow symbolic links and recognize hard links and case aliases
+        # without conflating distinct names on case-sensitive volumes.
+        try:
+            info = os.stat(filename)
+        except OSError:
+            return None
+        return info.st_dev, info.st_ino
+
+    def register(key, model):
+        if key is not None:  # The current document may still be unsaved.
+            models[key] = model
         joint.constraints.extend(scoped(model, rows) for rows in model.constraints)
         return model
 
-    mine = register(path, Solver(doc))
+    mine = register(file_key(path), Solver(doc))
     for who, ref, entry in refs:
         f = os.path.join(base, ref["soubor"])
-        if not os.path.exists(f):
+        key = file_key(f)
+        if key is None:
             bad.append(f"{who}: file {ref['soubor']} not found")
             continue
         if "prvek" not in ref:
             continue
-        other = models.get(os.path.realpath(f))
+        other = models.get(key)
         if other is None:
-            other = register(f, Solver(load_model_file(f, cli=cli)))
+            other = register(key, Solver(load_model_file(f, cli=cli)))
         if ref["prvek"] not in other.P:
             bad.append(f"{who}: {ref['soubor']} has no element {ref['prvek']}")
             continue

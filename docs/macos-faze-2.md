@@ -1,6 +1,6 @@
 # Horonotace pro macOS · fáze 2
 
-18. 12. 2026 · [Návrh](navrh-macos-aplikace.md) · [Sestavení a kontrola](macos-faze-1.md#sestavení-a-kontrola)
+19. 12. 2026 · [Návrh](navrh-macos-aplikace.md) · [Sestavení a kontrola](macos-faze-1.md#sestavení-a-kontrola)
 
 ## Vyzkoušení u stroje
 
@@ -56,6 +56,10 @@ se otočí za hodinu. Šest otáček bubnu na hnané hřídeli tedy znamená še
 chodu. I bez údaje o rychlosti ramena lze zkontrolovat, jestli zadané periody
 obou hřídelí souhlasí s počty zubů.
 
+U vnořených ramen se při výpočtu relativní rychlosti společný pohyb vyruší.
+Stačí znát pohyby obou kol vůči jejich nejbližšímu společnému unášeči.
+Bez rychlosti tohoto unášeče vůči rámu zůstanou absolutní periody neznámé.
+
 Směr otáčení stačí zadat na kterékoli hřídeli propojené běžnými záběry na
 společném ramenu. Vnější záběr směr obrací, vnitřní ho zachovává. To platí
 i bez údaje o počtu zubů. V takovém případě lze odhalit neslučitelné směry,
@@ -108,7 +112,8 @@ python3 tools/test_vypocty.py
 Příkaz `periody.py --check` kontroluje také odkazy mezi soubory.
 Všechny vstupy `odkud` v kontrolovaném modelu musejí současně vyhovět
 jedné volbě směrů v každém ze zúčastněných souborů. Stejné ID hřídele
-v různých souborech neznamená společný směr. Kontrola se omezuje na přímé
+v různých souborech neznamená společný směr. O tom, zda dvě cesty označují
+tentýž soubor, rozhoduje souborový systém. Kontrola se omezuje na přímé
 odkazy a při překročení hranice 4 096 kombinací požádá o upřesnění směru.
 Při spuštění nad všemi příklady vrátí kvůli dvěma výše uvedeným nesouladům
 návratový kód 1.
@@ -252,6 +257,23 @@ publikovaných příkladů se shodují s předchozí revizí `a5c8573`.
   i dva nezávislé soubory a ověřují také společný směr v cílovém souboru.
 
 Výpisy period všech 11 publikovaných příkladů se shodují s revizí `3d08127`.
+
+### Regrese po sedmém review
+
+- V [modelu bubnu na vnořeném ramenu](../tools/fixtures/nested-drum.yaml)
+  stojí středové kolo s 24 zuby vůči vnějšímu ramenu. Vnitřní rameno se
+  vůči vnějšímu otočí jednou za dvě hodiny. Kolo s 12 zuby na hřídeli
+  bubnu proto vykoná vůči vnitřnímu ramenu jednu otáčku za hodinu.
+  Šest otáček dá **6 hodin chodu**. Zadání periody 4 hodiny vyvolá upozornění
+  i při neznámé rychlosti vnějšího ramena. Příkaz `periody.py --check`
+  v takovém případě vrátí 1. Samostatná zkouška původního modelu z review
+  potvrdila výsledek ve čtyřech variantách po 240 pořadích hřídelí a záběrů.
+- Kontrola vstupů `odkud` rozpozná tentýž soubor přes pevný i symbolický
+  odkaz. Na svazku, který nerozlišuje velikost písmen, musejí také vstupy
+  z `nested.yaml` a `NESTED.yaml` vyhovovat stejné volbě směrů. Dvě samostatné
+  kopie mohou pracovat s různými směry, i když mají stejný obsah.
+
+Výpisy period všech 11 publikovaných příkladů se shodují s revizí `d64c631`.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

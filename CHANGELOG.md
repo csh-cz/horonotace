@@ -183,6 +183,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočet doby chodu u vnořených ramen](docs/macos-faze-2.md#regrese-po-sedmém-review)
+  v aplikaci, na webu i v příkazové řádce funguje i při neznámé rychlosti
+  společného unášeče. Kontrola `periody.py --check` odhalí neslučitelné vstupy
+  i tehdy, když na stejný soubor vedou různé cesty.
 - [Výpočet směru přes mezikolo](docs/macos-faze-2.md#regrese-po-šestém-review)
   v aplikaci, na webu i v příkazové řádce vyloučí nemožné periody i bez počtu
   zubů a rychlosti mezikola. Kontrola `periody.py --check` odmítne také
