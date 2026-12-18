@@ -171,6 +171,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Test přenositelnosti aplikace pro macOS rozlišuje cesty převzaté z balíčků
+  `rpds-py` a `PyYAML` od cest přidaných při sestavení Horonotace. Shoda domovských
+  adresářů v GitHub Actions tak už nezpůsobí falešné hlášení chyby.
 - Po návratu tlačítkem **Zpět** galerie zachová zvolený příklad a pohled.
   Editor zobrazí i stáhne diagram ve stejném stylu jako před odchodem ze stránky.
 - Pokud číselníku chybí šablona nebo šablona `prstence` nemá žádné prstence,
