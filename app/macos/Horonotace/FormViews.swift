@@ -48,7 +48,10 @@ extension Workspace {
 
     var outline: some View {
         VStack(spacing: 0) {
-            List(selection: $selection) {
+            List(selection: Binding(get: { selection }, set: {
+                selection = $0
+                selectedPart = nil
+            })) {
                 Section(cs ? "Dokument" : "Document") {
                     sidebarItem("hlavicka", title("hlavicka"), "doc.text")
                     sidebarItem("stroj/konstrukce", title("konstrukce"), "square.stack.3d.up")
@@ -82,6 +85,16 @@ extension Workspace {
     }
 
     var formList: some View {
+        ScrollViewReader { reader in
+            formRows.onChange(of: scrollRequest, initial: true) {
+                if let id = selectedPart, let part = Record.element(id, in: records) {
+                    reader.scrollTo(part.path, anchor: .center)
+                }
+            }
+        }.id(selection)
+    }
+
+    private var formRows: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let selected = records.first(where: { $0.path == selection }) {
@@ -126,7 +139,7 @@ extension Workspace {
                     }
                 }
             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        }.id(selection)
+        }
     }
 
     @ViewBuilder private func assembly(_ item: Record) -> some View {
@@ -181,6 +194,7 @@ extension Workspace {
     }
 
     private func begin(_ item: Record, _ change: Change? = nil) {
+        if item.kind == "prvek" { selectedPart = item.values["id"] }
         draft = Draft(document.text, record: item, change: change ?? Change(path: item.path))
     }
 
@@ -191,19 +205,30 @@ extension Workspace {
             .filter { $0 != heading }.joined(separator: " · ")
         let up = item.move("up", in: visible)
         let down = item.move("down", in: visible)
+        let selectable = item.kind == "prvek" && Record.element(item["id"], in: records) != nil
+        let chosen = selectable && selectedPart == item["id"]
         return HStack {
-            Button { begin(item) } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(heading.isEmpty ? title(item.kind) : heading).fontWeight(.medium).lineLimit(2)
-                    if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
-                    if let issue = issues.first(where: { $0.path.hasPrefix(item.path + "/") }) {
-                        Text(issue.message).foregroundStyle(.red).font(.caption)
+            Button {
+                if selectable { selectedPart = item["id"] } else { begin(item) }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(heading.isEmpty ? title(item.kind) : heading).fontWeight(.medium).lineLimit(2)
+                        if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                        if let issue = issues.first(where: { $0.path.hasPrefix(item.path + "/") }) {
+                            Text(issue.message).foregroundStyle(.red).font(.caption)
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    if let count = v["zuby"] {
+                        Text(count + (v["zuby_nejistota"].map { " ± " + $0 } ?? ""))
+                            .monospacedDigit().foregroundStyle(Color.accentColor)
                     }
-                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain)
-            if let count = v["zuby"] {
-                Text(count + (v["zuby_nejistota"].map { " ± " + $0 } ?? ""))
-                    .monospacedDigit().foregroundStyle(Color.accentColor)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityAddTraits(chosen ? .isSelected : [])
+            if selectable {
+                Button { begin(item) } label: {
+                    Label(cs ? "Upravit" : "Edit", systemImage: "pencil").labelStyle(.iconOnly)
+                }.buttonStyle(.borderless).help(cs ? "Upravit prvek" : "Edit element")
             }
             Menu {
                 Button(cs ? "Upravit" : "Edit") { begin(item) }
@@ -217,5 +242,8 @@ extension Workspace {
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         }
         .padding(10).background(.quaternary.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
+        .background(chosen ? Color.accentColor.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(chosen ? Color.accentColor : .clear, lineWidth: 1.5))
+        .id(item.path)
     }
 }

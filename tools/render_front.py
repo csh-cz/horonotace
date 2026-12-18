@@ -58,6 +58,7 @@ class Sheet:
         self.g, self.t, self.boxes, self.segs, self.discs, self.W = [], [], [], [], [], None
         self.parts = []                          # (cx, cy, r, filled, poly): drawn parts a label may belong to
         self.leaders = []
+        self.poly_bounds = {}
 
     def draw(self, x): self.g.append(x)
 
@@ -71,6 +72,10 @@ class Sheet:
         A label must not end up nearer to another part than to its own, or the reader pairs
         it with the wrong one."""
         self.parts.append((cx, cy, r, filled, poly))
+        # Side views can extend beyond r. Bound the actual polygon, not its nominal disc.
+        if poly:
+            xs, ys = zip(*poly)
+            self.poly_bounds[id(poly)] = min(xs), min(ys), max(xs), max(ys)
         return self.parts[-1]
 
     def area(self, cx, cy, r, clr=None, op=0.0, poly=None):
@@ -136,10 +141,20 @@ class Sheet:
             return min(math.hypot(x - min(max(x, b[0]), b[2]), y - min(max(y, b[1]), b[3]))
                        for x, y in cls._edge_pts(poly))
         dmin = math.hypot(cx - min(max(cx, b[0]), b[2]), cy - min(max(cy, b[1]), b[3]))
-        dmax = max(math.hypot(x - cx, y - cy) for x in (b[0], b[2]) for y in (b[1], b[3]))
         if dmin > r: return dmin - r
-        if dmax >= r or filled: return 0.0
+        if filled: return 0.0
+        dmax = math.hypot(max(abs(b[0] - cx), abs(b[2] - cx)), max(abs(b[1] - cy), abs(b[3] - cy)))
+        if dmax >= r: return 0.0
         return r - dmax
+
+    def closer(self, b, part, gap):
+        """Skip sampling the outline when even its bounding box is too far away."""
+        poly = part[4]
+        if poly:
+            left, top, right, bottom = self.poly_bounds[id(poly)]
+            if b[2] + gap < left or b[3] + gap < top or b[0] - gap > right or b[1] - gap > bottom:
+                return False
+        return self.ring_dist(b, part) < gap
 
     @classmethod
     def outline_pt(cls, part, b):
@@ -160,8 +175,8 @@ class Sheet:
         d = self.ring_dist(b, owner)
         if d > max(0.5 * owner[2], 6) + styly.F(size):
             return False
-        return all(self.ring_dist(b, q) >= d for q in self.parts
-                   if math.hypot(q[0] - owner[0], q[1] - owner[1]) > 1 and not self.beneath(q, owner))
+        return d == 0 or not any(self.closer(b, q, d) and not self.beneath(q, owner) for q in self.parts
+                                 if math.hypot(q[0] - owner[0], q[1] - owner[1]) > 1)
 
     def beneath(self, q, owner):
         """Part q is a larger filled part the owner lies on (the verge on a crown wheel seen
@@ -223,25 +238,39 @@ class Sheet:
                        for o in self.boxes)
         ok = [i for i, b in enumerate(bs) if self.W is None or (b[0] >= 4 and b[2] <= self.W - 4)] \
             or list(range(len(bs)))               # popisek nesmí přetéct plátno
-        near = {i: self.near(bs[i], owner, size) for i in ok}
         direct = [i for i in ok if i < n0]
-        org = {i: self.outline_pt(owner, bs[i]) for i in ok if i >= n0} if owner else {}
-        # the label touches no other filled part; fewest other outlines touched, then shortest leader
-        led = sorted((i for i in org if not self.touching(bs[i], owner, True)),
-                     key=lambda i: (len(self.touching(bs[i], owner)),
-                                    math.dist(org[i], self.lead_end(bs[i], org[i]))))
+        # Most labels fit without a leader. Keep the priority order but postpone
+        # evaluating the many more distant spots until both direct tiers fail.
+        near = {i: self.near(bs[i], owner, size) for i in direct}
+        org = {}
+        def leaders():
+            if not owner:
+                return []
+            scores = []
+            for i in ok:
+                if i < n0 or not self.free(bs[i]) or self.crossed(bs[i]):
+                    continue
+                touched = self.touching(bs[i], owner)
+                if any(q[3] for q in touched):
+                    continue
+                org[i] = self.outline_pt(owner, bs[i])
+                scores.append((len(touched), math.dist(org[i], self.lead_end(bs[i], org[i])), i))
+            return [i for _, _, i in sorted(scores)]
         tiers = [
             (direct, lambda b, i: self.free(b) and not self.crossed(b) and not self.ondisc(b) and near[i]),
             (direct, lambda b, i: self.free(b) and not self.crossed(b) and near[i]),
-            (led, lambda b, i: self.free(b) and not self.crossed(b) and not self.ondisc(b)
-                 and self.clear(b, org[i], owner)),
-            (led, lambda b, i: self.free(b) and not self.crossed(b) and self.clear(b, org[i], owner)),
+            (None, lambda b, i: not self.ondisc(b) and self.clear(b, org[i], owner)),
+            (None, lambda b, i: self.clear(b, org[i], owner)),
             (direct, lambda b, i: self.free(b) and near[i]),
             (direct, lambda b, i: self.free(b) and not self.crossed(b)),
             (direct, lambda b, i: self.free(b)),
         ]
-        i = None
+        i = led = None
         for pool, good in tiers:
+            if pool is None:
+                if led is None:
+                    led = leaders()
+                pool = led
             i = next((i for i in pool if good(bs[i], i)), None)
             if i is not None: break
         if i is None:
@@ -258,7 +287,7 @@ class Sheet:
     def touching(self, b, owner, filled_only=False, gap=2.5):
         """Parts other than the owner (and those on its arbor) that box b touches."""
         return [q for q in self.parts if math.hypot(q[0] - owner[0], q[1] - owner[1]) > 1
-                and (q[3] or not filled_only) and self.ring_dist(b, q) < gap]
+                and (q[3] or not filled_only) and self.closer(b, q, gap)]
 
     @staticmethod
     def _cross(a, b, c, d):
@@ -287,7 +316,7 @@ class Sheet:
             if q is owner or not q[3] or math.hypot(q[0] - owner[0], q[1] - owner[1]) < 1: continue
             if self.beneath(q, owner):
                 continue                         # the owner lies on this part: the leader must cross it
-            if min(self.ring_dist((x, y, x, y), q) for x, y in pts) < 1.0:
+            if any(self.closer((x, y, x, y), q, 1.0) for x, y in pts):
                 return False
         return True
 
@@ -346,7 +375,7 @@ def is_faithful(B):
     return bool(gear_h) and len(have) == len(gear_h)
 
 
-def plan(B):
+def plan(B, regions=None):
     """Věrný čelní pohled: skutečné polohy hřídelí a průměry kol (mm), patra v samostatných panelech."""
     doc, P, vazby = B["doc"], B["P"], B["vazby"]
     st = doc["stroj"]
@@ -543,9 +572,14 @@ def plan(B):
             elif z:
                 labels.append((lv, ctr, half * k, str(z), clr, 10))
             sh.area(*P2(lv, ctr), half * k, clr, 0.18 if p.get("typ") == "pastorek" else 0.05, pts)
+            if regions is not None:
+                x, y = P2(lv, ctr)
+                regions.append(dict(id=e, x=x, y=y, rx=th * k, ry=half * k, angle=-h.get("azimut", 0)))
             continue
         c = P2(lv, pos(e)); rr = rdraw(e) * k
         cxs, cys = round(c[0], 1), round(c[1], 1)
+        if regions is not None and kd in ("gear", "ratchet", "star", "barrel", "fusee"):
+            regions.append(dict(id=e, x=cxs, y=cys, rx=round(rr, 1)))
         if kd == "gear":
             key = (lv, round(c[0]), round(c[1]), round(rr))
             if key in drawn_r:                   # druhé kolo téhož průměru na téže ose: popisek se spojí
@@ -857,9 +891,9 @@ def plan(B):
     return sh.svg(W, H, name)
 
 
-def front(B):
+def front(B, regions=None):
     if is_faithful(B):
-        return plan(B)
+        return plan(B, regions)
     doc = B["doc"]
     P, meshes, col_of = B["P"], B["meshes"], B["col_of"]
     corder, col_gears = B.get("corder0", B["corder"]), B["col_gears"]
@@ -1015,11 +1049,16 @@ def front(B):
         cx, cy = pt(c)
         for e in sorted(col_gears[c], key=lambda e: -rad(e)):
             r = rad(e); typ = P[e].get("typ"); clr = color(e); z = P[e].get("zuby")
+            if regions is not None and typ != "segment":
+                size = dict(rx=5, ry=11) if typ == "sroub-bez-konce" else dict(rx=round(r, 1))
+                regions.append(dict(id=e, x=cx, y=cy, **size))
             if typ == "segment":                       # ozubený segment: jen výseč na straně záběru
                 mate = next((col_of(b if a == e else a) for a, b in meshes if e in (a, b)), None)
                 mx, my = pt(mate) if mate in center else (cx + 1, cy)
                 mid = math.atan2(my - cy, mx - cx)
                 half = math.pi * min(1.0, P[e].get("zuby_segmentu", (z or 6) / 6) / (z or 6))
+                if regions is not None:
+                    regions.append(dict(id=e, x=cx, y=cy, rx=r, angle=math.degrees(mid), arc=math.degrees(half)))
                 (xa, ya), (xb, yb) = ((cx + r * math.cos(mid + q), cy + r * math.sin(mid + q)) for q in (-half, half))
                 A(f'<path d="M{cx},{cy} L{xa:.1f},{ya:.1f} A{r:.1f},{r:.1f} 0 {int(half > math.pi / 2)} 1 {xb:.1f},{yb:.1f} z" '
                   f'fill="{clr}" fill-opacity="0.08" stroke="{clr}" stroke-width="1.4"/>')

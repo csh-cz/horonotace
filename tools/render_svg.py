@@ -333,7 +333,7 @@ def build(doc, own_rows=False):
                 row=row, is_gear=is_gear, split_of=split_of, corder0=corder0)
 
 
-def render(B):
+def render(B, regions=None):
     P, row, vazby = B["P"], B["row"], B["vazby"]
     corder, col_gears, col_arbors = B["corder"], B["col_gears"], B["col_arbors"]
     split_of = B.get("split_of", {})
@@ -738,6 +738,8 @@ def render(B):
     # --- kola: úsečka = roztečný průměr (délka ∝ z), koncové čepy, náboj ---
     def gear(x, y, p, clr, escape=None):
         z = p.get("zuby"); r = rad(z)
+        if regions is not None:
+            regions.append(dict(id=p["id"], x=x, y=y, rx=max(7, r), ry=8))
         L(f'<line x1="{x-r}" y1="{y}" x2="{x+r}" y2="{y}" stroke="{clr}" stroke-width="1.9"/>')   # rozteč. úsečka
         for ex, sgn in ((x - r, 1), (x + r, -1)):                                                  # konce: čep / krokový zub / kolík
             if escape in ("pin", "pinend"):                                                        # kolíčkové kolo (Amant/Robert) / kolíky
@@ -761,11 +763,17 @@ def render(B):
             if p.get("jistota") == "predpoklad": z = f"({z})"          # jen domněnka autora zápisu
             L(f'<text x="{x}" y="{ny}" font-size="12.5" font-style="italic" fill="{INK}" text-anchor="middle">{z}</text>')
             boxes.append(tbox(x, ny, z, 12.5, "middle"))
+            if regions is not None:
+                left, top, right, bottom = boxes[-1]
+                regions.append(dict(id=p["id"], x=x, y=(top + bottom) / 2,
+                                    rx=(right - left) / 2, ry=(bottom - top) / 2))
         else:
             L(f'<text x="{x+8}" y="{y+4}" font-size="11" font-style="italic" fill="{THIN}">?</text>')
 
     def sector(x, y, p, clr, side_):             # ozubený segment: jen rameno na straně záběru, zbytek kruhu tečkovaně
         r = rad(p.get("zuby"))
+        if regions is not None:
+            regions.append(dict(id=p["id"], x=x + side_ * r / 2, y=y, rx=r / 2, ry=8))
         L(f'<line x1="{x}" y1="{y}" x2="{x+side_*r}" y2="{y}" stroke="{clr}" stroke-width="1.9"/>')
         L(f'<line x1="{x}" y1="{y}" x2="{x-side_*r}" y2="{y}" stroke="{clr}" stroke-width="0.8" stroke-dasharray="1 4"/>')
         L(f'<line x1="{x+side_*r}" y1="{y-7}" x2="{x+side_*r}" y2="{y+7}" stroke="{clr}" stroke-width="1.8"/>')
@@ -778,6 +786,8 @@ def render(B):
         t = p.get("typ")
         gO(x, y)
         if t == "sroub-bez-konce":
+            if regions is not None:
+                regions.append(dict(id=p["id"], x=x, y=y, rx=5 * G, ry=11 * G))
             L(f'<rect x="{x-5}" y="{y-11}" width="10" height="22" fill="{PAPER}" stroke="{clr}" stroke-width="1.3"/>')
             for q in range(-9, 8, 4):
                 L(f'<line x1="{x-5}" y1="{y+q}" x2="{x+5}" y2="{y+q+3}" stroke="{clr}" stroke-width="1"/>')

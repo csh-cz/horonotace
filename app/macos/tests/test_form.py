@@ -45,6 +45,23 @@ def build_simple():
 
 
 class FormTests(unittest.TestCase):
+    def test_candidate_calculations(self):
+        source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
+        original = inspect(source, "en")
+        self.assertIn("3600 beats/h", str(original["calculations"]))
+        wheel = next(r for r in original["records"] if r["values"].get("id") == "hlavni-kolo-j")
+        change = dict(action="save", path=wheel["path"], values={"zuby": "97"})
+        proposed = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertEqual(proposed["issues"], [])
+        self.assertIn("7275/2 beats/h", str(proposed["calculations"]))
+        self.assertEqual(proposed["calculations"], inspect(proposed["text"], "en")["calculations"])
+        self.assertTrue(proposed["calculations"]["warnings"])
+        change["values"]["zuby"] = "0"
+        invalid = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertTrue(invalid["issues"])
+        self.assertIsNone(invalid.get("calculations"))
+        self.assertIsNone(inspect(source.replace("zuby: 96", "zuby: 0"))["calculations"])
+
     def test_from_blank(self):
         source = build_simple()
         expected = (EXAMPLES / "ukazka-jednoduchy.yaml").read_text()

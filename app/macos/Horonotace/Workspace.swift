@@ -28,6 +28,9 @@ struct Workspace: View {
     let fileURL: URL?
     @AppStorage("uiLanguage") var language = "cs"
     @State var selection = "hlavicka"
+    @State var selectedPart: String?
+    @State var scrollRequest = UUID()
+    @State private var showCalculations = false
     @State var sourceMode = false
     @State var form: Response?
     @State var inspected: Request?
@@ -56,6 +59,29 @@ struct Workspace: View {
     }
     var current: Bool {
         (draft == nil ? inspected == inspection : candidate != nil) && preview.rendered == request
+    }
+    var calculations: Calculations? {
+        if draft != nil { return candidate == nil ? nil : proposal?.calculations }
+        return inspected == inspection ? form?.calculations : nil
+    }
+
+    private var highlighted: String? {
+        guard current else { return nil }
+        if let draft, draft.kind == "prvek" {
+            if draft.change.action == "remove" { return nil }
+            return draft.change.values["id"] ?? draft.original["id"]
+        }
+        return selectedPart
+    }
+
+    private func pick(_ id: String) {
+        guard current, draft == nil, !emptyMovement,
+              let part = Record.element(id, in: records) else { return }
+        sourceMode = false
+        let assembly = records.first { $0.kind == "ustroji" && $0["id"] == part["ustroji"] }
+        if selection != "stroj/prvky" { selection = assembly?.path ?? "stroj/prvky" }
+        selectedPart = id
+        scrollRequest = UUID()
     }
     private var emptyMovement: Bool {
         inspected == inspection && issues.isEmpty && candidate == nil &&
@@ -104,6 +130,7 @@ struct Workspace: View {
         }
         .task(id: transaction) { await refresh(transaction) }
         .task(id: request) { await preview.refresh(request, using: core) }
+        .onReceive(preview.selection.picks) { pick($0) }
         .alert(cs ? "Export se nezdařil" : "Export failed", isPresented: Binding(
             get: { exportError != nil }, set: { if !$0 { exportError = nil } }
         )) { Button("OK") {} } message: { Text(exportError ?? "") }
@@ -123,6 +150,7 @@ struct Workspace: View {
                 guard inspection == query else { return }
                 form = response
                 inspected = query
+                if let id = selectedPart, Record.element(id, in: records) == nil { selectedPart = nil }
             } else {
                 try await Task.sleep(for: .milliseconds(165))
                 let response = try await core.send(input)
@@ -152,6 +180,9 @@ struct Workspace: View {
 
     func applyDraft() {
         guard let draft, let candidate, document.text.utf8.elementsEqual(draft.source.utf8) else { return }
+        if draft.kind == "prvek" {
+            selectedPart = draft.change.action == "remove" ? nil : draft.change.values["id"] ?? draft.original["id"]
+        }
         if draft.kind == "ustroji" {
             if draft.change.action == "remove" { selection = "stroj/ustroji" }
             else { selection = draft.change.neighbor ?? proposal?.path ?? "stroj/ustroji" }
@@ -208,7 +239,8 @@ struct Workspace: View {
             }.padding(12)
             Divider()
             ZStack {
-                PreviewView(preview: preview).opacity(emptyMovement ? 0 : (current ? 1 : 0.18))
+                PreviewView(preview: preview, selected: highlighted, interactive: current && draft == nil && !emptyMovement)
+                    .opacity(emptyMovement ? 0 : (current ? 1 : 0.18))
                 if emptyMovement && draft == nil {
                     ContentUnavailableView {
                         Label(cs ? "Prázdný stroj" : "Empty movement", systemImage: "gearshape.2")
@@ -234,28 +266,75 @@ struct Workspace: View {
             Divider()
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(cs ? "Lineární zápis" : "Linear notation").font(.headline)
+                    Picker("", selection: $showCalculations) {
+                        Text(cs ? "Lineární zápis" : "Linear notation").tag(false)
+                        Text(cs ? "Výpočty" : "Calculations").tag(true)
+                    }.labelsHidden().pickerStyle(.segmented).fixedSize()
                     Spacer()
-                    Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(preview.terse, forType: .string)
-                    } label: { Label(cs ? "Kopírovat" : "Copy", systemImage: "doc.on.doc") }
-                    .disabled(preview.terse.isEmpty || !current)
-                }
-                ScrollView {
-                    if current, let error = preview.linearProblem {
-                        Text(cs ? "Lineární zápis se nepodařilo vytvořit. \(error)" :
-                                "Could not generate linear notation. \(error)")
-                            .foregroundStyle(.orange).textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        Text(!current || preview.terse.isEmpty ? "—" : preview.terse)
-                            .font(.system(.callout, design: .monospaced)).textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    if let warnings = calculations?.warnings, !warnings.isEmpty {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange).help(warnings.joined(separator: "\n"))
                     }
-                }.frame(minHeight: 45, maxHeight: 100)
+                    if !showCalculations {
+                        Button {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(preview.terse, forType: .string)
+                        } label: { Label(cs ? "Kopírovat" : "Copy", systemImage: "doc.on.doc") }
+                        .disabled(preview.terse.isEmpty || !current)
+                    }
+                }
+                if showCalculations {
+                    calculationPanel
+                } else {
+                    linearPanel
+                }
             }.padding(12)
         }
+    }
+
+    private var calculationPanel: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                if let report = calculations, !report.sections.isEmpty || !report.warnings.isEmpty {
+                    ForEach(report.warnings.indices, id: \.self) { i in
+                        Label(report.warnings[i], systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                    }
+                    ForEach(report.sections.indices, id: \.self) { i in
+                        let group = report.sections[i]
+                        Text(group.title).font(.headline)
+                        ForEach(group.rows.indices, id: \.self) { j in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(group.rows[j].label).foregroundStyle(.secondary)
+                                Spacer()
+                                Text(group.rows[j].value).monospacedDigit().multilineTextAlignment(.trailing)
+                            }
+                        }
+                        Divider()
+                    }
+                } else if (draft == nil && inspected != inspection && problem == nil) ||
+                          (draft != nil && checked != transaction && problem == nil) {
+                    Text(cs ? "Počítám…" : "Calculating…")
+                } else {
+                    Text(cs ? "Pro výpočet doplňte údaje soukolí a opravte případné chyby." :
+                        "Complete the train data and correct any errors to see calculations.")
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled).padding(.trailing, 8)
+        }.frame(height: 152)
+    }
+
+    private var linearPanel: some View {
+        ScrollView {
+            if current, let error = preview.linearProblem {
+                Text(cs ? "Lineární zápis se nepodařilo vytvořit. \(error)" :
+                        "Could not generate linear notation. \(error)")
+                    .foregroundStyle(.orange).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Text(!current || preview.terse.isEmpty ? "—" : preview.terse)
+                    .font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }.frame(minHeight: 45, maxHeight: 100)
     }
 
     private var status: some View {

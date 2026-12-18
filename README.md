@@ -44,6 +44,11 @@ upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte př
 **Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
 s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
 
+Ve [fázi 2](docs/macos-faze-2.md) můžete vybrat kolo přímo v elevaci nebo čelním
+pohledu. V záložce **Výpočty** pod náhledem uvidíte převody, doby otáček, počet
+kyvů za hodinu a dobu chodu. Stejné výsledky nabízí webový editor pod textem
+YAML a příkaz `python3 tools/vypocty.py examples/vezni-jici-bici.yaml`.
+
 ## Proč to vzniká
 
 Důkladná rešerše ([docs/reserse-prior-art.md](docs/reserse-prior-art.md)) ukázala, že
@@ -122,6 +127,7 @@ python3 -m pip install -r app/macos/requirements.txt
 python3 tools/check.py
 python3 tools/terse.py --check
 python3 tools/test_periody.py
+python3 tools/test_vypocty.py
 python3 -IB app/macos/tests/test_yaml.py
 python3 -IB app/macos/tests/test_form.py
 ```

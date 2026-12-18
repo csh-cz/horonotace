@@ -58,7 +58,8 @@ def show(p):
 class Solver:
     """speed[h] = (turns per day with sign, is the sense certain?)"""
 
-    def __init__(self, doc):
+    def __init__(self, doc, lang="en"):
+        self.cs = lang == "cs"
         st = doc.get("stroj") or {}
         self.P = {p["id"]: p for p in st.get("prvky") or []}
         self.H = {h["id"]: h for h in st.get("hridele") or []}
@@ -80,7 +81,8 @@ class Solver:
         self.speed, self.problems, self.seeds = {}, [], []
         for h in self.H:
             if self.depth(h) is None:
-                self.problems.append(f"{h}: `unasec` points to a missing arbor or in a circle")
+                self.problems.append(f"{h}: neznámý unášeč nebo cyklus mezi unášeči" if self.cs else
+                                     f"{h}: `unasec` points to a missing arbor or in a circle")
         if not self.problems:
             self.solve()
 
@@ -163,15 +165,21 @@ class Solver:
             want, have = (self.speed[a][0] - f[0]) * ratio, self.speed[b][0] - f[0]
             sure = self.speed[a][1] and self.speed[b][1] and f[1] and not angled
             if not near(abs(want), abs(have)) or (sure and want * have < 0):
-                self.problems.append(f"{v.get('z')} → {v.get('do')}: the mesh contradicts the speeds of its arbors")
+                problem = ("záběr neodpovídá rychlostem hřídelí" if self.cs else
+                           "the mesh contradicts the speeds of its arbors")
+                self.problems.append(f"{v.get('z')} → {v.get('do')}: {problem}")
         for h in self.H:
             rel, st = self.relative(h), self.stated(h)
             if rel is None or st is None:
                 continue
             if not near(abs(rel[0]), abs(st[0])):
-                self.problems.append(f"{h}: computed {text(abs(rel[0]))}, the model states {self.H[h].get('perioda') or 'pevny'}")
+                actual = text(abs(rel[0])) if rel[0] or self.cs else "fixed"
+                given = self.H[h].get("perioda") or "pevny"
+                self.problems.append(f"{h}: výpočet dává {actual}, v modelu je {given}" if self.cs else
+                                     f"{h}: computed {actual}, the model states {given}")
             elif rel[1] and st[1] and rel[0] * st[0] < 0:
-                self.problems.append(f"{h}: computed sense of rotation differs from `smysl: {self.H[h]['smysl']}`")
+                problem = "smysl otáčení neodpovídá údaji" if self.cs else "computed sense of rotation differs from"
+                self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
 
     def relative(self, h):
         f = self.frame(h)

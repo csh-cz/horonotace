@@ -6,6 +6,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Fáze 2 aplikace pro macOS](docs/macos-faze-2.md) propojuje výběr kol a pastorků
+  v elevaci a čelním pohledu s řádky formuláře. Zvýraznění zůstává mimo export.
+- [Výpočty soukolí](tools/vypocty.py) pro Mac, webový editor a příkazovou řádku.
+  Ukazují převody, doby otáček hřídelí, počet kyvů za hodinu, dobu chodu
+  a rozdíly proti zadaným periodám. Výsledky se do YAML nezapisují.
 - [Editor pro macOS ve fázi 1](docs/macos-faze-1.md) s místním podpisem.
   Otevírá a ukládá YAML, vytváří zálohy a šablony, nabízí formulář podle schématu,
   vkládání soukolí z řádku, živý náhled a export SVG, PDF a PNG.
@@ -113,6 +118,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- Rychlejší rozmístění popisků v čelním pohledu. U Čechových hodin klesl
+  medián z 1,10 s na 43 ms při zachování shodného SVG.
 - **„Jicí soukolí“ v celém repozitáři** — „jdoucí soukolí“ nahrazeno termínem „jicí soukolí“
   ve specifikaci, slovníku typů, rešerši, příkladech a ve dvou renderech věžního stroje
   s počitadlem. Identifikátor typu `soukoli-jdouci` se nemění, stávající zápisy platí dál.

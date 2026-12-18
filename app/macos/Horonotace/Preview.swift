@@ -1,15 +1,39 @@
+import Combine
 import SwiftUI
 import WebKit
 
 struct PreviewView: NSViewRepresentable {
     let preview: Preview
+    var selected: String?
+    var interactive = false
     func makeNSView(context: Context) -> WKWebView { preview.view }
-    func updateNSView(_ nsView: WKWebView, context: Context) {}
+    func updateNSView(_ nsView: WKWebView, context: Context) {
+        preview.highlight(selected, interactive: interactive)
+    }
+}
+
+// WebKit retains its message handler. Keep it independent of the view and
+// reject messages queued by the previous document or a disabled overlay.
+@MainActor
+final class DiagramSelection: NSObject, WKScriptMessageHandler {
+    let picks = PassthroughSubject<String, Never>()
+    fileprivate var token = UUID().uuidString
+    fileprivate var regions = [DiagramRegion]()
+    fileprivate var enabled = false
+    fileprivate var selected: String?
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard enabled, message.frameInfo.isMainFrame, let info = message.body as? [String: Any],
+              info["token"] as? String == token, let index = info["index"] as? Int,
+              regions.indices.contains(index) else { return }
+        picks.send(regions[index].id)
+    }
 }
 
 @MainActor
 final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     let view: WKWebView
+    let selection = DiagramSelection()
     @Published private(set) var status = ""
     @Published var problem: String?
     @Published private(set) var validation = ""
@@ -27,6 +51,7 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.defaultWebpagePreferences.allowsContentJavaScript = false
+        config.userContentController.add(selection, contentWorld: .defaultClient, name: "pick")
         view = WKWebView(frame: .zero, configuration: config)
         super.init()
         view.navigationDelegate = self
@@ -93,8 +118,9 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         let response = try await core.send(request)
         try Task.checkCancellation()
         guard let svg = response.svg else { throw PreviewError("Chybí výkres.") }
-        try await show(svg)
-        let hasDiagram = DiagramExport.drawingSize(svg) != nil
+        let size = DiagramExport.drawingSize(svg)
+        try await show(svg, regions: response.regions ?? [], size: size)
+        let hasDiagram = size != nil
         if measuring && !hasDiagram { throw PreviewError("Příklad nemá platný výkres.") }
         self.svg = svg
         exportable = hasDiagram
@@ -102,8 +128,35 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         return response.ms
     }
 
-    func show(_ svg: String, printing: Bool = false) async throws {
+    func highlight(_ id: String?, interactive: Bool) {
+        guard !selection.regions.isEmpty, id != selection.selected || interactive != selection.enabled else { return }
+        selection.selected = id
+        selection.enabled = interactive
+        view.callAsyncJavaScript("""
+            if (window.diagramToken !== token) return;
+            const overlay = document.querySelector('main > svg');
+            overlay.classList.toggle('enabled', enabled);
+            const focusable = new Set();
+            for (const shape of overlay.querySelectorAll('[role=button]')) {
+                shape.classList.toggle('selected', shape.dataset.part === part);
+                shape.setAttribute('tabindex', enabled && !focusable.has(shape.dataset.part) ? '0' : '-1');
+                focusable.add(shape.dataset.part);
+            }
+            """, arguments: ["part": id ?? "", "enabled": interactive, "token": selection.token],
+            in: nil, in: .defaultClient, completionHandler: nil)
+    }
+
+    func show(_ svg: String, printing: Bool = false,
+              regions: [DiagramRegion] = [], size: CGSize? = nil) async throws {
         // Isolate generated SVG as an image. No scripts or external resources.
+        selection.token = UUID().uuidString
+        selection.regions = size == nil ? [] : regions
+        selection.enabled = false
+        selection.selected = nil
+        var overlay = ""
+        if let size, !regions.isEmpty {
+            overlay = "<svg viewBox=\"0 0 \(size.width) \(size.height)\"></svg>"
+        }
         let html = """
         <!doctype html>
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
@@ -111,8 +164,15 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         body { margin: 0; background: \(printing ? "white" : "#f4eedd") }
         main { position: absolute; inset: \(printing ? "28px" : "0") }
         img { display: block; width: 100%; height: 100%; object-fit: contain }
+        svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+        svg > * { fill: transparent; stroke: transparent; stroke-width: 2; vector-effect: non-scaling-stroke }
+        svg.enabled > * { pointer-events: all; cursor: pointer }
+        svg.enabled > .rim { pointer-events: stroke; stroke-width: 6; fill: none }
+        svg.enabled > .rim:hover { fill: none; stroke: #23689c77 }
+        svg.enabled > :is(:hover, :focus-visible) { stroke: #23689c; fill: #23689c18 }
+        svg > .selected, svg.enabled > .selected:hover { stroke: #0058bc; fill: #007aff38 }
         </style>
-        <main><img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())"></main>
+        <main><img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())">\(overlay)</main>
         """
         finish(.failure(CancellationError()))
         try await withCheckedThrowingContinuation { continuation in
@@ -137,14 +197,69 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish item: WKNavigation!) {
         guard item === navigation else { return }
         // didFinish covers the HTML wrapper, including pages with a broken image.
-        // Run only this fixed check in the app's isolated world, under the same deadline.
+        // Only fixed code runs in the isolated world. Coordinates and model
+        // identifiers travel as data, never as HTML or executable source.
         Task {
             guard item === navigation else { return }
+            let data = (try? JSONEncoder().encode(selection.regions)) ?? Data("[]".utf8)
             let decoded = try? await webView.callAsyncJavaScript("""
                 const image = document.images[0];
                 await image.decode();
+                const overlay = document.querySelector('main > svg');
+                if (overlay) {
+                    window.diagramToken = token;
+                    const regions = JSON.parse(geometry).map((region, index) => ({...region, index}));
+                    const area = r => r.rx * (r.ry || r.rx);
+                    // Smaller coaxial wheels must stay reachable. Cycle through
+                    // identical outlines when several wheels share one circle.
+                    const shapes = new Map();
+                    const rims = [];
+                    for (const r of regions.sort((a,b) => area(b) - area(a))) {
+                        const {x,y,rx,ry,angle=0,arc} = r;
+                        const key = [x,y,rx,ry,angle,arc].join(',');
+                        if (!shapes.has(key)) shapes.set(key, []);
+                        shapes.get(key).push(r);
+                        const sector = arc && arc < 180;
+                        const node = document.createElementNS(overlay.namespaceURI, ry ? 'rect' : sector ? 'path' : 'circle');
+                        node.setAttribute('transform', 'translate('+x+' '+y+') rotate('+angle+')');
+                        if (ry) {
+                            node.setAttribute('x', -rx); node.setAttribute('y', -ry);
+                            node.setAttribute('width', 2*rx); node.setAttribute('height', 2*ry);
+                        } else if (sector) {
+                            const a = arc * Math.PI / 180, dx = rx*Math.cos(a), dy = rx*Math.sin(a);
+                            node.setAttribute('d', ['M',0,0,'L',dx,-dy,'A',rx,rx,0,+(arc>90),1,dx,dy,'Z'].join(' '));
+                        } else node.setAttribute('r', rx);
+                        node.dataset.part = r.id;
+                        node.setAttribute('role','button');
+                        node.setAttribute('aria-label', r.id);
+                        const pick = index => window.webkit.messageHandlers.pick.postMessage({token,index});
+                        const click = () => {
+                            const peers = shapes.get(key);
+                            const current = peers.findIndex(p => p.node.classList.contains('selected'));
+                            pick(peers[(current+1) % peers.length].index);
+                        };
+                        node.addEventListener('click', click);
+                        node.addEventListener('keydown', e => {
+                            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(r.index); }
+                        });
+                        r.node = node;
+                        overlay.append(node);
+                        // The outline of one wheel may cross another's interior.
+                        // Give every rim precedence over the filled hit areas.
+                        if (!ry && !sector) {
+                            const rim = node.cloneNode(false);
+                            rim.removeAttribute('role');
+                            rim.setAttribute('aria-hidden', 'true');
+                            rim.classList.add('rim');
+                            rim.addEventListener('click', click);
+                            rims.push(rim);
+                        }
+                    }
+                    overlay.append(...rims);
+                }
                 return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
-                """, contentWorld: .defaultClient)
+                """, arguments: ["geometry": String(decoding: data, as: UTF8.self), "token": selection.token],
+                contentWorld: .defaultClient)
             guard item === navigation else { return }
             if decoded as? Bool == true {
                 finish(.success(()))

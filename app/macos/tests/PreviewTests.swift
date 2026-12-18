@@ -1,4 +1,6 @@
 import AppKit
+import Combine
+import WebKit
 
 // Compile with the same Swift sources as the app. No test hooks in the bundle.
 @main @MainActor
@@ -13,6 +15,7 @@ enum PreviewTests {
                     try await testRecovery(fixtures.appendingPathComponent(mode), mode: mode)
                 }
                 try await testPreview(resources)
+                try await testWheelSelection(resources)
                 try await testDocuments(resources, fixtures)
                 try await testPDFMargins()
                 try await testPlaceholder(resources)
@@ -102,6 +105,77 @@ enum PreviewTests {
             throw PreviewError("Failed conversion was cached or its warning persisted")
         }
         print("OK: linear warning, three working exports and conversion retry")
+    }
+
+    static func testWheelSelection(_ resources: URL) async throws {
+        let preview = Preview()
+        let core = PythonCore(resources: resources)
+        let file = resources.appendingPathComponent("horonotace/examples/vezni-jici-bici.yaml")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let info = try await core.send(Request(op: "inspect", text: text))
+        let records = info.records ?? []
+        guard let wheel = Record.element("hlavni-kolo-j", in: records),
+              Record.element("hlavni-kolo-j", in: records + [wheel]) == nil,
+              info.calculations?.sections.first?.rows.first?.value == "3600 kyvů/h" else {
+            throw PreviewError("Missing or ambiguous wheel or calculation")
+        }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 480),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = preview.view
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        var picked = [String]()
+        let subscription = preview.selection.picks.sink { picked.append($0) }
+        defer { subscription.cancel() }
+        var previous = ""
+        for layer in ["C", "E"] {
+            let request = Request(text: text, layer: layer, lang: "en", styl: "tisk")
+            _ = try await preview.render(request, using: core)
+            preview.highlight(wheel["id"], interactive: true)
+            let token = try await preview.view.callAsyncJavaScript("""
+                if (old) window.webkit.messageHandlers.pick.postMessage({token:old,index:0});
+                const node = document.querySelector('[data-part="hlavni-kolo-j"].selected');
+                const rect = node.getBoundingClientRect();
+                // In E the great wheel's right rim crosses the next wheel's interior.
+                const hit = document.elementFromPoint(rect.x + rect.width * 0.995, rect.y + rect.height / 2);
+                if (hit.dataset.part !== node.dataset.part) return 'miss';
+                hit.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                return window.diagramToken;
+                """, arguments: ["old": previous], contentWorld: .defaultClient)
+            guard let token = token as? String, token != "miss", !token.isEmpty, token != previous else {
+                throw PreviewError("Failed to hit the highlighted wheel in \(layer)")
+            }
+            previous = token
+            for _ in 0..<50 where picked.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            guard picked == [wheel["id"]], preview.svg?.contains("data-part") == false else {
+                throw PreviewError("Incorrect WebKit selection \(picked) or overlay in export")
+            }
+            picked = []
+            preview.highlight(nil, interactive: false)
+            let cleared = try await preview.view.callAsyncJavaScript("""
+                window.webkit.messageHandlers.pick.postMessage({token:window.diagramToken,index:0});
+                return document.querySelector('svg.enabled, .selected') === null;
+                """, contentWorld: .defaultClient)
+            guard cleared as? Bool == true, picked.isEmpty else { throw PreviewError("Active selection in draft") }
+        }
+        guard let svg = preview.svg else { throw PreviewError("Missing selected diagram") }
+        let pair = ["coax-a", "coax-b"].map {
+            DiagramRegion(id: $0, x: 20, y: 20, rx: 12, ry: nil, angle: nil, arc: nil)
+        }
+        try await preview.show(svg, regions: pair, size: DiagramExport.drawingSize(svg))
+        for i in pair.indices {
+            preview.highlight(i == 0 ? nil : pair[0].id, interactive: true)
+            _ = try await preview.view.callAsyncJavaScript("""
+                document.querySelector('.rim').dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                """, contentWorld: .defaultClient)
+            for _ in 0..<50 where picked.count <= i { try await Task.sleep(for: .milliseconds(10)) }
+        }
+        guard picked == pair.map(\.id) else { throw PreviewError("Coincident circles hid a wheel") }
+        try await preview.show(svg, printing: true)
+        let overlay = try await preview.view.callAsyncJavaScript("return !!document.querySelector('svg')",
+                                                               contentWorld: .defaultClient)
+        guard overlay as? Bool == false else { throw PreviewError("Selection appeared in print view") }
+        print("OK: form and WebKit wheel selection in C/E, stale messages, disabled drafts and clean export")
     }
 
     static func testPreview(_ resources: URL) async throws {

@@ -46,6 +46,12 @@ in YAML, with an offline preview alongside. Try **From Template → ukazka-jedno
 The app builds from source on Apple silicon. Public distribution still requires
 Developer ID signing and notarization.
 
+In [phase 2](docs/macos-faze-2.md), select a wheel in either the elevation or the
+front view to find its form row. Open **Calculations** below the preview for gear
+ratios, arbor periods, beats per hour and running time. The web editor offers the
+same calculations below the YAML. On the command line, run
+`python3 tools/vypocty.py --lang en examples/vezni-jici-bici.yaml`.
+
 ## Why it exists
 
 A thorough survey ([docs/reserse-prior-art.md](docs/reserse-prior-art.md), in Czech)
@@ -125,6 +131,7 @@ python3 -m pip install -r app/macos/requirements.txt
 python3 tools/check.py
 python3 tools/terse.py --check
 python3 tools/test_periody.py
+python3 tools/test_vypocty.py
 python3 -IB app/macos/tests/test_yaml.py
 python3 -IB app/macos/tests/test_form.py
 ```

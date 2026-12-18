@@ -19,6 +19,8 @@ async function waitFor(condition) {
 
 async function test() {
   await waitFor(() => get("#chip.ok") && get("#stage svg"));
+  get("#calculations").open = true;
+  await waitFor(() => get("#results").textContent.includes("3600 kyvů/h"));
   const tower = await (await fetch("../../../examples/vezni-pocitadlo.yaml")).text();
   async function edit(fields, target = "zuby: 96", expectedError = "", lineOffset = 0) {
     if (!tower.includes(target)) throw Error("Missing tower fixture " + target);
@@ -32,6 +34,7 @@ async function test() {
     await waitFor(() => stage.firstElementChild !== previous);
     const terse = get("#bstr").textContent;
     if (get("#chip.err") && get("#stage .err") && terse === "—") {
+      if (get("#results").textContent) throw Error("Stale calculations after invalid YAML");
       const line = tower.slice(0, tower.indexOf(target)).split("\n").length + lineOffset;
       if (!stage.textContent.startsWith("ValueError: " + expectedError) ||
           !stage.textContent.endsWith("on line " + line)) {

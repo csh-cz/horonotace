@@ -31,8 +31,8 @@ def validator():
     return _validator
 
 
-def render(text, layer, lang="cs", styl="web"):
-    """Same code path as the live editor (editor.html) and the command line tools."""
+def render(text, layer, lang="cs", styl="web", *, regions=None):
+    """Optionally collect hit regions in viewBox units, separate from the printable SVG."""
     render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
     if layer == "overview":
         import render_prehled
@@ -44,9 +44,9 @@ def render(text, layer, lang="cs", styl="web"):
         return styly.finish(symboly.sheet())
     doc = load_model(text)
     if layer == "C":
-        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc)), lang))
+        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc), regions), lang))
     if layer == "E":
-        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc)), lang))
+        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc), regions), lang))
     if layer == "D":
         return styly.finish(i18n.localize(render_dial.render(doc), lang))
     raise ValueError(f"unknown layer {layer!r}")
@@ -54,6 +54,21 @@ def render(text, layer, lang="cs", styl="web"):
 
 def to_linear(text):
     return terse.to_terse(load_model(text), lines=True)
+
+
+def calculations(model, lang="cs"):
+    """Keep optional calculations independent of editing and exporting."""
+    import vypocty
+    try:
+        return vypocty.calculate(model, lang)
+    except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError):
+        message = "Zkontrolujte údaje soukolí." if lang == "cs" else "Check the train data."
+        return dict(sections=[], warnings=[message])
+
+
+def calculation_text(text, lang="cs"):
+    import vypocty
+    return vypocty.lines(calculations(load_model(text), lang))
 
 
 def from_linear(line):

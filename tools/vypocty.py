@@ -1,0 +1,174 @@
+"""In-memory train calculations shared by the two editors and the CLI.
+
+    python3 tools/vypocty.py examples/vezni-jici-bici.yaml
+
+Only the supplied document participates. In particular, never follow file
+references in a document opened in an editor.
+"""
+from fractions import Fraction
+
+if __package__:
+    from . import periody
+else:
+    if __name__ == "__main__":
+        import os
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import periody
+
+
+def train_ratios(solver, machine):
+    """Follow unambiguous, directed trains backwards from each output.
+
+    Keep missing counts in the graph: a broken train must not quietly turn
+    into a shorter train. A moving carrier requires the period solver instead.
+    """
+    incoming, driving = {}, set()
+    ratios = {(edge["typ"], edge["z"], edge["do"]): abs(ratio) for _, _, ratio, _, edge in solver.edges}
+    for edge in machine.get("vazby", []):
+        if edge.get("typ") not in ("zaber", "spojka"):
+            continue
+        a, b = solver.on.get(edge.get("z")), solver.on.get(edge.get("do"))
+        driving.add(a)
+        if b:
+            key = edge["typ"], edge.get("z"), edge.get("do")
+            incoming.setdefault(b, []).append((a, ratios.get(key)))
+    for end in incoming:
+        if end in driving:
+            continue
+        node, seen, product = end, set(), Fraction(1)
+        while node in incoming:
+            if node in seen or len(incoming[node]) != 1 or solver.arm(node) or solver.rocks(node):
+                break
+            seen.add(node)
+            node, ratio = incoming[node][0]
+            if not ratio:
+                break
+            product *= ratio
+        else:
+            if node and not solver.arm(node) and not solver.rocks(node):
+                yield node, end, product
+
+
+def calculate(doc, lang="cs"):
+    """Produce ordered, localised rows. Unknown data never supplies a time base."""
+    cs = lang == "cs"
+    machine = doc.get("stroj") or {}
+    sections, warnings = [], []
+    report = dict(sections=sections, warnings=warnings)
+
+    def add(title, rows):
+        if rows:
+            sections.append(dict(title=title, rows=[dict(label=k, value=v) for k, v in rows]))
+
+    # The browser runs without jsonschema. Reject ambiguous identities and
+    # impossible tooth counts before the solver builds its dictionaries.
+    elements = machine.get("prvky", [])
+    arbors = machine.get("hridele", [])
+    ids = [p.get("id") for p in elements + arbors]
+    if not all(isinstance(key, str) and key for key in ids) or len(set(ids)) != len(ids):
+        warnings.append("Chybí ID nebo se opakuje." if cs else "Missing or duplicate ID.")
+        return report
+    counts = [p[k] for p in elements for k in ("zuby", "chody") if k in p]
+    if any(type(n) is not int or n <= 0 for n in counts):
+        warnings.append("Počty zubů a chodů musí být kladná celá čísla." if cs else
+                        "Tooth counts and worm starts must be positive integers.")
+        return report
+    carried = [e for h in arbors for e in h.get("nese", [])]
+    if len(set(carried)) != len(carried):
+        warnings.append("Prvek je na hřídelích uveden vícekrát." if cs else
+                        "An element is listed more than once on the arbors.")
+        return report
+    solver = periody.Solver(doc, lang)
+    warnings.extend(solver.problems)
+    if any(solver.depth(h) is None for h in solver.H):
+        return report  # Do not walk invalid carrier chains.
+    if any(p.get("zuby_nejistota") or p.get("jistota") == "predpoklad" for p in solver.P.values()):
+        warnings.append("Výpočet používá jmenovité hodnoty včetně odhadů." if cs else
+                        "Calculations use nominal values including estimates.")
+
+    def duration(speed):
+        return periody.show(abs(1 / speed)) if speed else ("stojí" if cs else "fixed")
+
+    periods, relative = [], []
+    for h in solver.H:
+        speeds = solver.absolute(h)
+        if speeds is None:
+            value = ("kývá" if cs else "rocks") if solver.rocks(h) else "—"
+        elif not speeds:
+            value = "šikmá osa" if cs else "tilted axis"
+        else:
+            value = (" nebo " if cs else " or ").join(duration(n) for n in speeds)
+        given = (" · zadáno" if cs else " · given") if h in solver.seeds else ""
+        if solver.arm(h) and speeds is not None:
+            relative.append((h, duration(solver.relative(h)[0]) + given))
+        else:
+            value += given
+        periods.append((h, value))
+
+    rates, runs = [], []
+    for name, part in solver.P.items():
+        h = solver.on.get(name)
+        # A drive's turns and escape teeth pass in its local frame.
+        motion = solver.relative(h) if h and not solver.rocks(h) else None
+        turns_per_hour = abs(motion[0]) / 24 if motion else None
+        kind = part.get("typ")
+        if kind in ("krokove-kolo", "korunove-kolo"):
+            kinds = {p.get("druh") for p in solver.P.values() if p.get("typ") == "krok"
+                     and p.get("ustroji") == part.get("ustroji") and p.get("druh")}
+            supported = {"kotvovy", "grahamuv", "brocotuv", "vretenovy", "foliotovy"}
+            if not kinds or not kinds <= supported:
+                value = "neznámý nebo nepodporovaný krok" if cs else "unknown or unsupported escapement"
+            elif turns_per_hour and part.get("zuby"):
+                beats = 2 * part["zuby"] * turns_per_hour
+                value = f"{beats} " + ("kyvů/h" if cs else "beats/h")
+            else:
+                value = "chybí zuby nebo perioda" if cs else "missing teeth or period"
+            rates.append((name, value))
+        if kind in ("buben", "perovnik", "snek", "zavitek") or "otacky" in part:
+            turns = part.get("otacky")
+            groove = turns is None and kind in ("snek", "zavitek") and "zavity" in part
+            if groove:
+                turns = part["zavity"]
+            if not turns or turns <= 0:
+                value = "chybí počet otáček" if cs else "missing turn count"
+            elif not turns_per_hour:
+                value = "chybí doba otáčky" if cs else "missing revolution time"
+            else:
+                value = f"{Fraction(str(turns)) / turns_per_hour} h"
+                if groove:
+                    value += " · při využití celé drážky" if cs else " · assuming the entire groove is used"
+            runs.append((name, value))
+
+    add("Krok" if cs else "Escapement", rates)
+    add("Doba chodu" if cs else "Running time", runs)
+    add("Celkový převod" if cs else "Train ratio",
+        [(f"{a} → {b}", str(r)) for a, b, r in train_ratios(solver, machine)])
+    add("Doba otáčky vůči rámu" if cs else "Revolution time in the fixed frame", periods)
+    add("Doba otáčky vůči ramenu" if cs else "Revolution time on the carrier", relative)
+    add("Převody záběrů" if cs else "Mesh ratios",
+        [(f"{v['z']} → {v['do']}", str(abs(r))) for _, _, r, _, v in solver.edges if v["typ"] == "zaber"])
+    return report
+
+
+def lines(report):
+    output = ["⚠ " + warning for warning in report["warnings"]]
+    for section in report["sections"]:
+        output.append(section["title"])
+        output.extend(f"  {row['label']}    {row['value']}" for row in section["rows"])
+    return "\n".join(output)
+
+
+if __name__ == "__main__":
+    import argparse
+    from yaml_merge import load_model_file
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file")
+    parser.add_argument("--lang", choices=("cs", "en"), default="cs")
+    args = parser.parse_args()
+    try:
+        result = calculate(load_model_file(args.file, cli=True), args.lang)
+    except (OSError, ArithmeticError, AttributeError, KeyError, TypeError, ValueError) as error:
+        parser.error(str(error))
+    print(lines(result) or ("Chybějí údaje." if args.lang == "cs" else "Insufficient data."))

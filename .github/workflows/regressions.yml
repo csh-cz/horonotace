@@ -32,6 +32,8 @@ jobs:
         run: python tools/terse.py --check
       - name: Check periods and cross-file links
         run: python tools/test_periody.py
+      - name: Check gear calculations and preview geometry
+        run: python tools/test_vypocty.py
       - name: Test YAML edits and CLI diagnostics
         run: python -IB app/macos/tests/test_yaml.py
       - name: Build a model from blank and test form edits

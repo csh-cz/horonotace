@@ -67,7 +67,7 @@ class BundleTests(unittest.TestCase):
 
     def test_resources(self):
         self.assertEqual((ROOT / "slovnik-typu.md").read_bytes(), (REPO / "spec/slovnik-typu.md").read_bytes())
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge api".split()
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge periody vypocty api".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),
@@ -168,6 +168,12 @@ class BundleTests(unittest.TestCase):
                 self.assertEqual(result["errors"], [], file.name)
                 self.assertIn("jsonschema", result["validator"])
             tower = models["vezni-pocitadlo"]
+            report = request("inspect", text=models["cech-1525"])["calculations"]
+            self.assertIn("2352 kyvů/h", str(report))
+            for layer in ("C", "E"):
+                diagram = request("render", layer=layer, text=tower)
+                self.assertIn("hlavni-kolo", {r["id"] for r in diagram["regions"]})
+                self.assertNotIn("data-region", diagram["svg"])
             for text, message in (
                 (tower.replace("zuby: 96", "zuby: 96, zuby: 97", 1), "Duplicate key"),
                 (tower.replace("zuby: 96", "<<: {zuby: 96, zuby: 97}", 1), "Duplicate key"),

@@ -1,7 +1,7 @@
 # Návrh: aplikace Horonotace pro macOS
 
 Návrh k diskusi z 14. 12. 2026. Na [technický prototyp fáze 0](prototyp-faze-0.md)
-navazuje [místní sestavení fáze 1](macos-faze-1.md) z 18. 12. 2026.
+navazují [editor ve fázi 1](macos-faze-1.md) a [výpočty a výběr kol ve fázi 2](macos-faze-2.md).
 Veřejné vydání čeká na distribuční podpis, notarizaci a zkoušku na dalším Macu.
 
 Nativní aplikace pro Mac, ve které se popis hodinového stroje zadává formulářem a schémata
@@ -104,7 +104,7 @@ K jádru tři poznámky:
 - **Pomocný proces, ne knihovna uvnitř aplikace.** Programy v `tools/` si jazyk a styl
   drží v globálních proměnných, takže požadavky musí jít jeden po druhém. Samostatný
   proces to zajistí přirozeně, při pádu neshodí aplikaci a zaseknutý výpočet jde ukončit.
-- **Jedno vstupní rozhraní.** Web a aplikace volají kreslení a převod do lineárního
+- **Jedno vstupní rozhraní.** Web a aplikace volají kreslení, výpočty a převod do lineárního
   zápisu přes [tools/api.py](../tools/api.py). Modul zajišťuje také kontrolu modelu
   podle schématu a převod z lineárního zápisu pro aplikaci.
 - **Verze notace je vidět.** Aplikace nese kopii `tools/` a `schema/` z určitého vydání
@@ -117,8 +117,9 @@ Při [měření prototypu](prototyp-faze-0.md#měření) na Apple M3 Max trvalo 
 Čechových hodin v běžícím jádře 24 ms pro elevaci, 19 ms pro číselník a **1,12 s pro
 čelní pohled** (mediány pěti běhů). Prototyp kreslí jen zobrazený pohled po pauze 220 ms
 v psaní. Novější změna zruší předchozí úlohu. Pokud Python právě počítá, aplikace
-ho ukončí a pro další požadavek spustí znovu. Zrychlení čelního pohledu by pomohlo
-i webovému editoru.
+ho ukončí a pro další požadavek spustí znovu. Ve [fázi 2](macos-faze-2.md)
+klesl čas čelního pohledu Čechových hodin na 43 ms. Stejnou úpravu `render_front.py`
+používá webový editor.
 
 ### Soubory
 
@@ -180,13 +181,12 @@ a změna v něm se promítne do formuláře.
 
 ### Co přijde až po první verzi
 
-- **Výpočty.** Doba oběhu hřídelí, počet kyvů za hodinu a doba chodu spočítané z počtů
-  zubů a zobrazené vedle formuláře. V `tools/` zatím nejsou (v `CHANGELOG.md` je
-  „kalkulačka“ mezi plánovanými). Patří do Pythonu v `tools/`, aby je měl i web a příkazová
-  řádka.
-- **Propojení náhledu s formulářem.** Klepnutí na kolo ve schématu vybere jeho řádek
-  ve formuláři a naopak. Vykreslené SVG dnes nenese identifikátory prvků, kreslení by je
-  muselo začít zapisovat.
+- **Výpočty.** Ve fázi 2 používají aplikace, web i příkazová řádka
+  [tools/vypocty.py](../tools/vypocty.py). Vedle formuláře se zobrazují převody,
+  doby otáček hřídelí, počet kyvů za hodinu a doba chodu podle dostupných údajů.
+- **Propojení náhledu s formulářem.** Klepnutí na kolo v elevaci nebo čelním pohledu
+  vybere jeho řádek ve formuláři a naopak. Kreslicí programy předávají aplikaci
+  souřadnice s identifikátory odděleně od SVG, aby výběr nezasahoval do exportu.
 - **Grafový editor soukolí.** Kola a hřídele se skládají myší přímo v obrázku. Je to
   nejpracnější část a má smysl až ve chvíli, kdy formulář potvrdí, že model jde pohodlně
   zadávat.
@@ -319,7 +319,7 @@ Odhady jsou hrubé a počítají s jedním vývojářem, který má k ruce AI as
 |---|---|---|---|
 | **0 – technický prototyp** | okno s náhledem příkladů, přibalený Python, místní podpis a zkouška zachování komentářů | [varianta A, měření a podmínky notarizace](prototyp-faze-0.md) | dny |
 | **1 – první verze** | rozsah z kapitoly 6 a modul `tools/api.py` | [místní sestavení](macos-faze-1.md), zbývá distribuce | 4–6 týdnů |
-| **2 – pohodlí** | výpočty převodů a doby chodu v `tools/`; propojení náhledu s formulářem; zrychlení čelního pohledu | rychlejší práce u stroje | 2–3 týdny |
+| **2 – pohodlí** | výpočty převodů a doby chodu v `tools/`; propojení náhledu s formulářem; zrychlení čelního pohledu | [místní sestavení a měření](macos-faze-2.md) | 2–3 týdny |
 | **3 – AI** | návrh ze slovního popisu, potom z tabulky, nakonec z fotografie | první verze modelu z podkladů | 3–4 týdny |
 | **4 – grafový editor** | skládání soukolí myší | zadávání bez formuláře | 4–8 týdnů |
 | **později** | přepis jádra do Swiftu po ustálení notace; iPad | menší aplikace, práce ve věži na tabletu | – |
@@ -334,7 +334,7 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 | Knihovna `jsonschema` vyžaduje zkompilovanou součást (`rpds-py`) | složitější přibalení a podpis | přibalení a místní podpis ověřeny ve fázi 0 |
 | Notace se změní (0.2 a dál) | formulář přestane odpovídat | pole odvozená ze schématu; `tools/` se přibalují, nepřepisují; aplikace ukazuje verzi notace |
 | Uložení poškodí ručně psaný soubor (komentáře, úprava) | ztráta zdrojů a výhrad zapsaných v komentářích | uchovat původní text, kontrolovat výsledek úprav a před vydáním ověřit všechny příklady |
-| Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | prodleva, rušení a obnova jádra ověřeny v prototypu, zbývá zrychlit `render_front.py` |
+| Čelní pohled se kreslí sekundy | náhled se při psaní zadrhává | prodleva, rušení a obnova jádra ověřeny v prototypu, výběr polohy popisků zrychlen ve fázi 2 |
 | Web a aplikace se rozejdou | dva editory kreslí různě | společný modul `tools/api.py`; `check.py` zůstává měřítkem |
 | AI doplní „typické“ řešení, které v podkladech není | nedoložené údaje v modelu | pravidla z kapitoly 5; počty zubů z fotografií vždy s nejistotou; potvrzení po částech |
 | Model v systému není dostupný nebo neumí česky | AI nefunguje u části uživatelů | tři možnosti běhu modelu; aplikace je plně použitelná bez AI |
@@ -374,14 +374,14 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 
 - rozsah `tools/` a jejich závislosti (PyYAML pro kreslení, `jsonschema` pro `check.py`);
 - `jsonschema` 4.26 závisí na zkompilované knihovně `rpds-py`;
-- živý editor nemá otevření souboru, uložení ani export;
+- živý editor tehdy neměl otevření souboru, uložení ani export;
 - `check.py`: 8 příkladů bez chyb schématu, 86 obrázků beze změny;
 - tehdejší časy pro `cech-1525` byly 14 ms pro elevaci, 4 ms pro číselník, pod 1 ms
   pro lineární zápis a 2,1 s pro čelní pohled (kapitola 3 už uvádí měření prototypu);
 - kreslení si jazyk a styl drží v globálních proměnných (`LANG`, `styly.use`);
 - vykreslené SVG nenese identifikátory prvků;
 - `terse.py` převádí lineární zápis na model (`--parse`) i zpět;
-- schéma má pole `zuby_nejistota`; výpočet převodů a doby chodu v `tools/` není.
+- schéma mělo pole `zuby_nejistota`, společná kalkulačka tehdy chyběla.
 
 **Ověřeno v dokumentaci výrobců:**
 
@@ -445,6 +445,17 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Kontrola ID a seznamů](macos-faze-1.md#regrese-po-review-pr-3) potvrdila,
   že koncové odřádkování v identifikátoru nezpůsobí záměnu prvků na hřídeli.
   Blokové seznamy **Nese** a **Funkce** lze zkrátit se zachováním poznámek.
+
+**Ověřeno v [místním sestavení fáze 2](macos-faze-2.md) dne 18. 12. 2026**
+
+- Výpočty fungují v obou jazycích, při úpravě formuláře i ve webovém editoru.
+  Čechovy hodiny mají podle soukolí 2 352 kyvů za hodinu. U příkladu
+  `vezni-jici-bici` vychází pro jicí soukolí 3 600 kyvů za hodinu a 64 hodin chodu.
+- Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
+  původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
+  se po bajtech shoduje s verzí před úpravou.
+- Zrychlení čelního pohledu jsme změřili na stejném přibaleném Pythonu před
+  úpravou i po ní. U Čechových hodin je vykreslení přibližně 26× rychlejší.
 
 **Zbývá ověřit**
 
