@@ -83,6 +83,43 @@ class FormTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "zuby"):
             apply(bad, "stroj/prvky", {"typ": "kolo", "zuby": "-1"})
 
+    def test_identifiers_must_match_the_entire_value(self):
+        source = apply(BLANK, "stroj/prvky", {"typ": "kolo", "id": "kolo", "zuby": "96"})
+        source = apply(source, "stroj/prvky", {"typ": "kolo", "id": "male", "zuby": "24"})
+        for ending in ("\n", "\r\n"):
+            bad = "kolo" + ending
+            for path, values in (("stroj/prvky", {"typ": "kolo", "id": bad}),
+                                 ("stroj/prvky/1", {"id": bad}),
+                                 ("stroj/ustroji", {"typ": "pohon", "id": bad}),
+                                 ("stroj/hridele", {"id": bad, "nese": "male"})):
+                with self.subTest(ending=ending, path=path):
+                    with self.assertRaisesRegex(ValueError, "'id'"):
+                        apply(source, path, values)
+            broken = source.replace("id: male", "id: " + json.dumps(bad))
+            for lang, hint in (("cs", "konce řádků"), ("en", "line breaks")):
+                with self.subTest(ending=ending, lang=lang):
+                    issues = inspect(broken, lang)["issues"]
+                    self.assertEqual([i["path"] for i in issues], ["stroj/prvky/1/id"])
+                    self.assertIn(hint, issues[0]["message"])
+                    self.assertEqual(api.validate(load_model(broken), lang)[0], issues)
+            repaired = apply(broken, "stroj/prvky/1", {"id": "male"})
+            self.assertFalse(inspect(repaired)["issues"])
+            self.assertEqual(load_model(repaired), load_model(source))
+
+    def test_arbor_cannot_silently_switch_to_a_different_wheel(self):
+        # A document can already contain an invalid ID that collides after trimming.
+        source = BLANK.replace("prvky: []", 'prvky: [{id: kolo, typ: kolo, zuby: 96}, '
+                               r'{id: "kolo\n", typ: kolo, zuby: 24}]')
+        selected = next(r["values"]["id"] for r in inspect(source)["records"] if r["values"].get("zuby") == "24")
+        self.assertEqual(selected, "kolo\n")
+        for bad in (selected, "kolo\r\n", "kolo, kolo\n", "kolo\n, kolo"):
+            with self.subTest(value=bad), self.assertRaisesRegex(ValueError, "nese"):
+                apply(source, "stroj/hridele", {"nese": bad})
+        fixed = apply(source, "stroj/prvky/1", {"id": "male"})
+        added = apply(fixed, "stroj/hridele", {"nese": "kolo,  male "})
+        renamed = apply(added, "stroj/prvky/1", {"id": "kolo-24"})
+        self.assertEqual(load_model(renamed)["stroj"]["hridele"][0]["nese"], ["kolo", "kolo-24"])
+
     def test_element_type_diagnostics_and_recovery(self):
         path = "stroj/prvky/0"
         source = apply(BLANK, "stroj/prvky", {"id": "wheel", "typ": "kolo"})
@@ -500,6 +537,60 @@ class FormTests(unittest.TestCase):
         for change in ("hodiny, bici, jine", "jine, bici, hodiny, budik"):
             with self.assertRaisesRegex(ValueError, "YAML"):
                 apply(source, "hlavicka", {"funkce": change})
+
+    def test_shorten_block_lists_created_or_opened_by_the_form(self):
+        source = (EXAMPLES / "ukazka-jednoduchy.yaml").read_text()
+        block = source.replace('- { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }',
+                               '- id: h-barrel\n      nese:\n        - buben\n        - hlavni-kolo\n      perioda: "6 h"')
+        self.assertNotEqual(source, block)
+        self.assertEqual(load_model(source), load_model(block))
+        for nl in ("\n", "\r\n"):
+            with self.subTest(nl=nl):
+                header = BLANK.replace('  nazev: ""', '  nazev: ""\n  funkce: []').replace("\n", nl)
+                filled = apply(header, "hlavicka", {"funkce": "bici, budik"})
+                short = apply(filled, "hlavicka", {"funkce": "bici"})
+                self.assertEqual(short, filled.replace('    - "budik"' + nl, ""))
+                self.assertEqual(apply(short, "hlavicka", {"funkce": "bici, budik"}), filled)
+                for remove, keep in (("buben", "hlavni-kolo"), ("hlavni-kolo", "buben")):
+                    updated = apply(block.replace("\n", nl), "stroj/hridele/0", {"nese": keep})
+                    self.assertEqual(updated, block.replace(f"        - {remove}\n", "").replace("\n", nl))
+                    flow = apply(source, "stroj/hridele/0", {"nese": keep})
+                    self.assertEqual(load_model(updated), load_model(flow))
+                    self.assertFalse(inspect(updated)["issues"])
+
+    def test_block_list_deletions_keep_source_and_protect_notes(self):
+        prefix = 'horonotace: "0.2"\nstroj: {}\nhlavicka:\n  funkce: # list\n'
+        kept = "    # source\n    - 'bici' # striking"
+        entries = ["    - prvni", kept, "    - treti", "    - ctvrta"]
+        for nl in ("\n", "\r\n"):
+            for eof in ("", nl):
+                with self.subTest(nl=nl, eof=eof):
+                    text = (prefix + "\n".join(entries)).replace("\n", nl) + eof
+                    result = apply(text, "hlavicka", {"funkce": "bici"})
+                    self.assertEqual(result, (prefix + kept).replace("\n", nl) + eof)
+                    with self.assertRaisesRegex(ValueError, "comment"):
+                        apply(text, "hlavicka", {"funkce": "prvni, treti"})
+        for note in ("    # source\n    - bici", "    - bici # source"):
+            with self.assertRaisesRegex(ValueError, "comment"):
+                apply(prefix + "    - prvni\n" + note + "\n    - treti\n", "hlavicka", {"funkce": "prvni, treti"})
+
+    def test_shorter_block_list_with_replacements_or_duplicates(self):
+        prefix = ('horonotace: "0.1"\nstroj:\n  prvky: [{id: a, typ: kolo}, {id: b, typ: kolo}]\n'
+                  '  hridele:\n    - id: shaft\n      nese:\n')
+        path = "stroj/hridele/0"
+        for nl in ("\n", "\r\n"):
+            source = (prefix + "        - a\n        - a\n        - b").replace("\n", nl)
+            for labels in ("a, b", "b, a", "b"):
+                with self.subTest(nl=nl, labels=labels):
+                    result = apply(source, path, {"nese": labels})
+                    lines = ["        - " + json.dumps(k) for k in labels.split(", ")]
+                    expected = (prefix + "\n".join(lines)).replace("\n", nl)
+                    self.assertEqual(load_model(result), load_model(expected))
+                    self.assertFalse(result.endswith("\n"))
+                    self.assertIn("nese:" + nl + "        - ", result)
+            commented = source.replace("- a", "- a # preserve", 1)
+            with self.assertRaisesRegex(ValueError, "comment"):
+                apply(commented, path, {"nese": "a, b"})
 
     def test_commented_arbor_references_and_flow_lists(self):
         source = BLANK.replace("prvky: []", "prvky: [{typ: kolo, id: k1}, {typ: kolo, id: k2}]")

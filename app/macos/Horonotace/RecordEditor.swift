@@ -79,9 +79,7 @@ extension Workspace {
         case "z", "do": kinds = ["ustroji", "prvek", "hridel"]
         default: return field.options
         }
-        var seen = Set<String>()
-        return records.filter { kinds.contains($0.kind) }.compactMap { $0.values["id"] }
-            .filter { seen.insert($0).inserted }
+        return Record.referenceOptions(for: kinds, in: records, issues: issues)
     }
 
     private func fieldEditor(_ field: Field, _ binding: Binding<Draft>, _ errors: [Issue]) -> some View {

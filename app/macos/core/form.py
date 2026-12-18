@@ -162,7 +162,11 @@ def parse_value(spec, text):
             raise ValueError("Expected true or false")
         return text == "true"
     if kind == "array":
-        return [parse_value(resolve(spec["items"]), item.strip()) for item in text.split(",") if item.strip()]
+        # Ignore horizontal padding around commas, never a line break in an ID.
+        # Stripping it could silently select a different element in the same file.
+        item_spec = resolve(spec["items"])
+        items = (item.strip(" \t") for item in text.split(","))
+        return [parse_value(item_spec, item) for item in items if item]
     if kind == "object":
         return parse_inscriptions(text)
     return text

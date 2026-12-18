@@ -442,6 +442,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   selhání převodu na lineární zápis lze platný výkres dál exportovat.
 - [Zkouška pole Texty](macos-faze-1.md#regrese-po-pátém-review) potvrdila, že
   koncové odřádkování LF ani CRLF nemění uložené nápisy ani legendu číselníku.
+- [Kontrola ID a seznamů](macos-faze-1.md#regrese-po-review-pr-3) potvrdila,
+  že koncové odřádkování v identifikátoru nezpůsobí záměnu prvků na hřídeli.
+  Blokové seznamy **Nese** a **Funkce** lze zkrátit se zachováním poznámek.
 
 **Zbývá ověřit**
 

@@ -49,8 +49,11 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
   První znak musí být písmeno nebo číslice. Vynechte i mezery na konci.
   Při zadání `Kolo` formulář označí chybu přímo u pole. Opravte hodnotu na `kolo`.
   Při otevření souboru se stejnou chybou najdete cestu k poli ve stavovém řádku.
-- Identifikátor můžete ponechat prázdný. Při přejmenování jednoznačného ID se opraví
-  místní odkazy. Položku, na niž se stále odkazuje, nelze smazat. Odkazy do jiných
+- Identifikátor můžete ponechat prázdný. Vlastní ID musí začínat malým písmenem
+  a–z nebo číslicí a dál může obsahovat i pomlčky. Vynechte mezery a odřádkování
+  včetně koncového. Neplatné ID z otevřeného YAML se v nabídce odkazů neobjeví.
+  Při přejmenování jednoznačného ID se opraví místní odkazy.
+  Položku, na niž se stále odkazuje, nelze smazat. Odkazy do jiných
   souborů aplikace nepřepisuje. Nejednoznačné ID opravte po jednotlivých záznamech
   a zkontrolujte, na který prvek mají odkazy mířit.
 - Hřídel bez vyplněného pole **Osa** používá jako štítek osy své ID. Když ho
@@ -99,8 +102,11 @@ těsně nad ní se stejným odsazením. U nejasného odsazení nebo komentářů
 položkami v hranatých závorkách upravte pořadí přímo v YAML. Při odstraňování
 položky aplikace chrání i komentáře na řádku se značkou `|` nebo `>`.
 
-V polích **Nese** a **Funkce** můžete přehodit pořadí jedinečných hodnot.
-V blokovém seznamu se s nimi přesunou jejich poznámky. Při prvním vložení do
+V polích **Nese** a **Funkce** můžete přehodit pořadí jedinečných hodnot nebo
+odebrat jednu či více položek i ze seznamu, ve kterém má každá položka vlastní
+řádek. Při odebrání položek zůstanou u ostatních původní uvozovky i poznámky.
+Pokud má poznámku přímo odebíraná položka, upravte ji v YAML.
+Při změně pořadí se poznámky přesunou s položkami. Při prvním vložení do
 prázdného seznamu zůstane poznámka k celému seznamu u jeho názvu. Jestliže
 současně měníte obsah i pořadí a komentáře nelze jednoznačně přiřadit,
 proveďte změnu v YAML.
@@ -223,6 +229,17 @@ i s odřádkováním za prvním nápisem. Pro LF, CRLF i zápis bez závěrečn�
 odřádkování se shodují bajty YAML a SVG i obraz v PDF a PNG. Testy kontrolují
 také zachování mezer a zalomení uvnitř uvozovek. Formulář dál odmítá
 duplicitní klíče, neúplné dvojice a prázdné řádky mezi nápisy.
+
+### Regrese po review PR #3
+
+- Dvě kola s ID lišícími se jen koncovým odřádkováním se dříve mohla při výběru
+  v poli **Nese** zaměnit. Schéma teď kontroluje celý identifikátor i celý odkaz.
+  Testy zkoušejí LF i CRLF při vložení, přejmenování a načtení YAML. Test ve Swiftu
+  ověřuje, že po opravě ID a zkrácení seznamu zůstane na hřídeli správné kolo.
+- Zkrácení blokových seznamů jsme ověřili na poli **Funkce** vytvořeném
+  formulářem i na poli **Nese** u hřídele `h-barrel` v příkladu `ukazka-jednoduchy`.
+  Testy zahrnují komentáře, opakované hodnoty, konce řádků LF i CRLF
+  a soubory bez posledního odřádkování.
 
 Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
 a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí

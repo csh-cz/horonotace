@@ -128,7 +128,7 @@ class Transaction:
         start = self.with_leading_comments(start, node.start_mark.column)
         return start, stop if self.text[:stop].endswith("\n") else self.after_line(stop)
 
-    def replace_entries(self, node, index, last, entries=()):
+    def replace_entries(self, node, index, last, entries=(), *, preserve_eof=False):
         """Replace an inclusive range, taking just one separator on deletion."""
         start, stop = self.span(node, index)
         if last != index:
@@ -155,6 +155,9 @@ class Transaction:
             replacement = self.nl.join(prefix + entry for entry in entries)
             if self.text[:stop].endswith("\n"):
                 replacement += self.nl
+        elif preserve_eof and stop == len(self.text) and not self.text.endswith("\n"):
+            # At an unterminated EOF, remove the separator before the deleted tail.
+            start -= 2 if self.text[:start].endswith("\r\n") else 1
         if self.has_comment(check_start, check_stop):
             raise ValueError("Move the comments in this entry to YAML before deleting it")
         self.changes.append((start, stop, replacement))
@@ -198,6 +201,28 @@ class Transaction:
         if self.has_comment(start, node.end_mark.index):
             raise ValueError("Edit this commented list in YAML")
         return False
+
+    def shorten_labels(self, node, old, new, path):
+        """Shorten a block list of IDs without transferring notes to another ID."""
+        keep = set(new)
+        if [value for value in old if value in keep] == new:
+            # Pure deletions: leave every surviving line and its notes untouched.
+            removed = [i for i, value in enumerate(old) if value not in keep]
+        else:
+            # Replacements, reordering and partial removal of duplicates can
+            # make the owner of a note ambiguous. Only edit plain lists here.
+            if self.has_comment(self.span(node, 0)[0], node.end_mark.index):
+                raise ValueError("Edit this commented list in YAML")
+            for i, value in enumerate(new):
+                self.visit(node.value[i], old[i], value, (*path, i), None)
+            removed = list(range(len(new), len(old)))
+
+        # Delete adjacent lines together, including the last line's separator.
+        while removed:
+            first = last = removed.pop()
+            while removed and removed[-1] == first - 1:
+                first = removed.pop()
+            self.replace_entries(node, first, last, preserve_eof=True)
 
     def visit(self, node, old, new, path, operation, *, in_flow=False):
         field = path[-1] if path else None
@@ -262,6 +287,9 @@ class Transaction:
                 for i, child in enumerate(node.value):
                     self.visit(child, old[i], new[i], (*path, i), operation, in_flow=node.flow_style)
                 self.append(node, [inline(v) for v in new[len(old):]], expand_list=not in_flow)
+            elif (field in ("nese", "funkce") and not node.flow_style
+                  and all(isinstance(value, str) for value in old + new)):
+                self.shorten_labels(node, old, new, path)
             else:
                 if "#" in self.text[node.start_mark.index:end(node)] or not node.flow_style:
                     raise ValueError("Edit this list in YAML to keep its formatting")

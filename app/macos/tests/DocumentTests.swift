@@ -63,6 +63,7 @@ extension PreviewTests {
         try checkInk(image)
         print("OK: original SVG, visible A4 PDF and 3508 px PNG")
         try await testElementType(core, root)
+        try await testArborReferences(core)
         try await testRingRemoval(core)
         try await testVisibleMoves(core, root)
         try await testInscriptions(core)
@@ -90,6 +91,41 @@ extension PreviewTests {
             }
         }
         print("OK: invalid element types diagnosed and repaired in the same document")
+    }
+
+    private static func testArborReferences(_ core: PythonCore) async throws {
+        let source = """
+        horonotace: "0.1"
+        stroj:
+          prvky:
+            - {id: kolo, typ: kolo, zuby: 96}
+            - {id: "kolo\\n", typ: kolo, zuby: 24}
+          hridele:
+            - id: shaft
+              nese:
+                - kolo
+                - "kolo\\n"
+        """
+        let inspection = try await core.send(Request(op: "inspect", text: source))
+        let path = "stroj/hridele/0"
+        let wrong = Change(path: path, values: ["nese": "kolo\n"])
+        let rejected = try await core.send(Request(op: "edit", text: source, change: wrong))
+        guard let records = inspection.records, let issues = inspection.issues,
+              issues.contains(where: { $0.path == "stroj/prvky/1/id" }),
+              Record.referenceOptions(for: ["prvek"], in: records, issues: issues) == ["kolo"],
+              rejected.text == nil, rejected.issues?.first?.path == "nese/0" else {
+            throw PreviewError("A malformed ID could silently select the other wheel")
+        }
+        let rename = Change(path: "stroj/prvky/1", values: ["id": "kolo-24"])
+        let keep = Change(path: path, values: ["nese": "kolo-24"])
+        guard let fixed = try await core.send(Request(op: "edit", text: source, change: rename)).text,
+              let short = try await core.send(Request(op: "edit", text: fixed, change: keep)).text,
+              short == fixed.replacingOccurrences(of: "        - kolo\n", with: ""),
+              short.hasSuffix("        - \"kolo-24\""),
+              try await core.send(Request(op: "inspect", text: short)).issues?.isEmpty == true else {
+            throw PreviewError("Could not repair an ID and keep only the intended wheel")
+        }
+        print("OK: invalid ID excluded from references and block list shortened after repair")
     }
 
     private static func testVisibleMoves(_ core: PythonCore, _ root: URL) async throws {

@@ -61,6 +61,11 @@ def from_linear(line):
 
 
 def validation_message(error, lang):
+    if error.validator == "pattern" and error.validator_value == validator().schema["$defs"]["id"]["pattern"]:
+        return ("Použijte pouze malá písmena a–z, číslice a pomlčky. Začněte písmenem nebo číslicí. "
+                "Vynechte mezery i konce řádků." if lang == "cs" else
+                "Use only lowercase a–z, digits and hyphens. Start with a letter or digit. "
+                "Omit spaces and line breaks.")
     if lang != "cs":
         return error.message
     limit = error.validator_value

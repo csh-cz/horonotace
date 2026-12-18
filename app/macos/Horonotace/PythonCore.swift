@@ -21,6 +21,15 @@ struct Record: Decodable, Identifiable {
     let values: [String: String]
     var id: String { path }
 
+    static func referenceOptions(for kinds: [String], in records: [Record], issues: [Issue]) -> [String] {
+        // A malformed ID from an opened file must not become a menu choice.
+        let invalid = Set(issues.map(\.path))
+        var seen = Set<String>()
+        return records.filter { kinds.contains($0.kind) && !invalid.contains($0.path + "/id") }
+            .compactMap { $0.values["id"] }
+            .filter { seen.insert($0).inserted }
+    }
+
     func assemblyMembers(in records: [Record]) -> (parts: [Record], shafts: [Record], edges: [Record]) {
         let parts = records.filter { $0.kind == "prvek" && $0["ustroji"] == self["id"] }
         let ids = Set(parts.map { $0["id"] })

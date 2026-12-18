@@ -176,6 +176,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-review-pr-3) už při výběru
+  v poli **Nese** nezamění dvě kola kvůli koncovému odřádkování v ID.
+  Schéma odmítne neplatný identifikátor i v odkazu.
+- V polích **Nese** a **Funkce** lze odebrat položky také z víceřádkových
+  seznamů YAML. Poznámky k ponechaným položkám zůstanou na svém místě.
 - [Editor pro macOS](docs/macos-faze-1.md#regrese-po-pátém-review) umožní
   potvrdit změnu v poli **Texty** i s odřádkováním za posledním nápisem.
 - [Editor pro macOS](docs/macos-faze-1.md#regrese-po-čtvrtém-review) upozorní
