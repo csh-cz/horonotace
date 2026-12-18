@@ -243,9 +243,16 @@ struct Workspace: View {
                     .disabled(preview.terse.isEmpty || !current)
                 }
                 ScrollView {
-                    Text(!current || preview.terse.isEmpty ? "—" : preview.terse)
-                        .font(.system(.callout, design: .monospaced)).textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if current, let error = preview.linearProblem {
+                        Text(cs ? "Lineární zápis se nepodařilo vytvořit. \(error)" :
+                                "Could not generate linear notation. \(error)")
+                            .foregroundStyle(.orange).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        Text(!current || preview.terse.isEmpty ? "—" : preview.terse)
+                            .font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }.frame(minHeight: 45, maxHeight: 100)
             }.padding(12)
         }
@@ -253,7 +260,7 @@ struct Workspace: View {
 
     private var status: some View {
         HStack {
-            if let error = backupError ?? problem {
+            if let error = backupError ?? problem ?? (current ? preview.problem : nil) {
                 Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
             } else if let issue = issues.first {
                 Label("\(issue.path) · \(issue.message)", systemImage: "exclamationmark.triangle")

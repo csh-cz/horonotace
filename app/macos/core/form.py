@@ -9,6 +9,7 @@ from pathlib import Path
 from model_yaml import ROOT, load_model
 import api
 from source_edit import Transaction
+from terse import SLUG
 
 GROUPS = {"ustroji": "ustroji", "prvky": "prvek", "hridele": "hridel", "vazby": "vazba"}
 SINGLES = {"hlavicka": "hlavicka", "stroj/konstrukce": "konstrukce"}
@@ -232,6 +233,16 @@ def issues_for(model, lang, schema_issues=None):
         return issues
     machine = model["stroj"]
     cs = lang == "cs"
+    # The schema leaves element types open. Custom types still need to be
+    # representable by the same <slug> tokens as the linear notation.
+    for i, element in enumerate(machine.get("prvky", [])):
+        typ = element.get("typ")
+        if isinstance(typ, str) and not re.fullmatch(SLUG, typ):
+            message = ("Použijte malá písmena a–z, číslice a pomlčky, například moje-kolo. "
+                       "Na začátku musí být písmeno nebo číslice." if cs else
+                       "Use lowercase a–z, digits and hyphens, for example my-wheel. "
+                       "Start with a letter or digit.")
+            issues.append(dict(path=f"stroj/prvky/{i}/typ", message=message))
     names = {key: set() for key in IDS}
     for key in IDS:
         for i, item in enumerate(machine.get(key, [])):

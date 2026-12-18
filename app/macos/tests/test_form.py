@@ -83,6 +83,29 @@ class FormTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "zuby"):
             apply(bad, "stroj/prvky", {"typ": "kolo", "zuby": "-1"})
 
+    def test_element_type_diagnostics_and_recovery(self):
+        path = "stroj/prvky/0"
+        source = apply(BLANK, "stroj/prvky", {"id": "wheel", "typ": "kolo"})
+        for value in ("Kolo", "kolo ", "část", "two words", "-wheel", "kolo\n"):
+            invalid = source.replace("typ: kolo", "typ: " + json.dumps(value))
+            for lang, hint in (("cs", "malá"), ("en", "lowercase")):
+                with self.subTest(value=value, lang=lang):
+                    problems = inspect(invalid, lang)["issues"]
+                    self.assertEqual([i["path"] for i in problems], [path + "/typ"])
+                    self.assertIn(hint, problems[0]["message"])
+                    for text, where in ((source, path), (BLANK, "stroj/prvky")):
+                        proposal = handle_form(dict(op="edit", text=text, lang=lang, change=dict(
+                            path=where, action="save", values={"typ": value})))
+                        self.assertNotIn("text", proposal)
+                        self.assertEqual(proposal["issues"], [dict(path="typ", message=problems[0]["message"])])
+            for valid in ("kolo", "moje-kolo", "24-hodin"):
+                repaired = apply(invalid, path, {"typ": valid})
+                self.assertFalse(inspect(repaired)["issues"])
+                self.assertTrue(api.to_linear(repaired))
+        # Invalid YAML types already have a schema error.
+        self.assertEqual([i["path"] for i in inspect(source.replace("typ: kolo", "typ: 1"))["issues"]],
+                         [path + "/typ"])
+
     def test_edit_tooth_counts_with_evidence(self):
         count = 0
         for file in sorted(EXAMPLES.glob("*.yaml")):
@@ -310,6 +333,43 @@ class FormTests(unittest.TestCase):
                 self.assertEqual(inspect(result)["records"][-1]["values"]["texty"], display(entries))
                 self.assertEqual(api.render(result, "D"), api.render(direct, "D"))
                 self.assertIn("nápisy: " + " · ".join(entries.values()), api.render(result, "D"))
+
+    def test_remove_runs_of_flow_mapping_entries(self):
+        path = "stroj/prvky/0/prstence/0"
+        dial = apply(BLANK, "stroj/prvky", {"typ": "cifernik", "sablona": "prstence"})
+        ring = apply(dial, path.rsplit("/", 1)[0], {"druh": "napis", "vnejsi": "100", "vnitrni": "80"})
+        template = ring.replace("druh: napis", "druh: napis, texty: LABELS")
+        for tail in ("", ", "):
+            source = template.replace("LABELS", "{'a': ALPHA, b: BETA, c: GAMMA, d: DELTA, e: EPS" + tail + "}")
+            for keys in ("a", "e", "ae", "bd", "b", "ax", "xa", "yx", "on"):
+                with self.subTest(keys=keys, tail=tail):
+                    labels = {k: {"a": "ALPHA", "b": "BETA", "d": "DELTA", "e": "EPS"}.get(k, k) for k in keys}
+                    result = apply(source, path, {"texty": display(labels)})
+                    self.assertEqual(inspect(result)["records"][-1]["values"]["texty"], display(labels))
+                    self.assertIn("nápisy: " + " · ".join(labels.values()), api.render(result, "D"))
+                    if "a" in keys:
+                        self.assertIn("'a': ALPHA", result)
+        # Keep a merge source even when all local additions are removed.
+        merged = template.replace("LABELS", "{<<: {a: ALPHA}, b: BETA, c: GAMMA}")
+        self.assertIn("<<: {a: ALPHA}", apply(merged, path, {"texty": "a = ALPHA"}))
+        for labels in ("{a: ALPHA, # before\n b: BETA, c: GAMMA}",
+                       "{a: ALPHA, b: BETA, # between\n c: GAMMA}",
+                       "{a: ALPHA, b: BETA, c: GAMMA # after\n }"):
+            for change in ("a = ALPHA", "new = NEW"):
+                with self.assertRaisesRegex(ValueError, "comment"):
+                    apply(template.replace("LABELS", labels), path, {"texty": change})
+
+    def test_replace_final_block_entries_preserves_line_endings(self):
+        path = "stroj/prvky/0/prstence/0"
+        prefix = ('horonotace: "0.3"\nstroj:\n  prvky:\n    - id: dial\n      typ: cifernik\n'
+                  '      prstence:\n        - druh: napis\n          texty:\n')
+        rows = "            a: ALPHA\n            b: BETA\n            c: GAMMA"
+        for nl in ("\n", "\r\n"):
+            for ending in ("", "\n"):
+                source = (prefix + rows + ending).replace("\n", nl)
+                for labels, keep in (("x = X\ny = Y", ""), ("a = ALPHA\nx = X\ny = Y", "            a: ALPHA\n")):
+                    expected = prefix + keep + '            "x": "X"\n            "y": "Y"' + ending
+                    self.assertEqual(apply(source, path, {"texty": labels}), expected.replace("\n", nl))
 
     def test_inscription_order_keeps_notes_and_quoting(self):
         path = "stroj/prvky/0/prstence/0"

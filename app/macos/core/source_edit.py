@@ -90,12 +90,10 @@ class Transaction:
         after = self.nl if not before else ""
         self.changes.append((pos, pos, before + self.nl.join(lines) + after))
 
-    def append(self, node, values, *, quote_keys=False, expand_list=False):
-        if not values:
+    def append(self, node, entries, *, expand_list=False):
+        if not entries:
             return
         mapping = isinstance(node, yaml.MappingNode)
-        entries = ([f"{inline(k) if quote_keys or not k.isidentifier() else k}: {inline(v)}" for k, v in values.items()] if mapping
-                   else [inline(v) for v in values])
         if node.flow_style:
             pos = end(node) - 1
             if expand_list and not node.value:
@@ -130,29 +128,35 @@ class Transaction:
         start = self.with_leading_comments(start, node.start_mark.column)
         return start, stop if self.text[:stop].endswith("\n") else self.after_line(stop)
 
-    def remove(self, node, index):
+    def replace_entries(self, node, index, last, entries=()):
+        """Replace an inclusive range, taking just one separator on deletion."""
         start, stop = self.span(node, index)
+        if last != index:
+            stop = self.span(node, last)[1]
         check_start, check_stop = start, stop
+        replacement = ""
         if node.flow_style:
             # The separators on either side can carry a note about this
             # entry, including a trailing comment before the closing brace.
             check_start = self.span(node, index - 1)[1] if index else node.start_mark.index + 1
-            check_stop = self.span(node, index + 1)[0] if index + 1 < len(node.value) else end(node) - 1
-            if index < len(node.value) - 1:
+            check_stop = self.span(node, last + 1)[0] if last + 1 < len(node.value) else end(node) - 1
+            if entries:
+                replacement = ", ".join(entries)
+            elif last < len(node.value) - 1:
                 stop = check_stop
             elif index:
                 start = check_start
             else:
                 start, stop = check_start, check_stop
-        # Keep comments outside removed values. Refuse ambiguous inline notes.
-        if self.has_comment(check_start, check_stop):
-            raise ValueError("Move the comments in this entry to YAML before deleting it")
-        replacement = ""
-        if len(node.value) == 1 and not node.flow_style:
-            replacement = " " * node.start_mark.column
-            replacement += "{}" if isinstance(node, yaml.MappingNode) else "[]"
+        elif entries or (index == 0 and last == len(node.value) - 1):
+            if not entries:
+                entries = ["{}" if isinstance(node, yaml.MappingNode) else "[]"]
+            prefix = " " * node.start_mark.column
+            replacement = self.nl.join(prefix + entry for entry in entries)
             if self.text[:stop].endswith("\n"):
                 replacement += self.nl
+        if self.has_comment(check_start, check_stop):
+            raise ValueError("Move the comments in this entry to YAML before deleting it")
         self.changes.append((start, stop, replacement))
 
     def reorder(self, node, order, first=0):
@@ -215,6 +219,7 @@ class Transaction:
                 # Value edits, removals and appends must finish before moving
                 # their spans. A second pass is only needed for a different order.
                 self.pending_order = True
+            removed = []
             for i, (key, child) in enumerate(node.value):
                 # Merges disappear in the resolved model. Never interpret that
                 # as a deletion. A quoted "<<" is an ordinary string key.
@@ -222,18 +227,31 @@ class Transaction:
                     continue
                 name = key.value
                 if name not in new:
-                    self.remove(node, i)
+                    # Adjacent deletions share separators. Remove each run as
+                    # one span so its last comma is never consumed twice.
+                    if removed and removed[-1][1] == i - 1:
+                        removed[-1] = (removed[-1][0], i)
+                    else:
+                        removed.append((i, i))
                 else:
                     self.visit(child, old[name], new[name], (*path, name), operation, in_flow=node.flow_style)
-            self.append(node, {k: v for k, v in new.items() if k not in old},
-                        quote_keys=field == "texty")
+            added = [f"{inline(k) if field == 'texty' or not k.isidentifier() else k}: {inline(v)}"
+                     for k, v in new.items() if k not in old]
+            for first, last in removed:
+                if last == len(node.value) - 1:
+                    # Reuse the tail, including its separators and EOF convention.
+                    self.replace_entries(node, first, last, added)
+                    added = []
+                else:
+                    self.replace_entries(node, first, last)
+            self.append(node, added)
         elif isinstance(node, yaml.SequenceNode) and isinstance(new, list):
             if operation and path == operation[0]:
                 _, index, offset = operation
                 if node.flow_style and self.has_comment(node.start_mark.index, end(node)):
                     raise ValueError("Edit this commented list in YAML")
                 if offset == 0:
-                    self.remove(node, index)
+                    self.replace_entries(node, index, index)
                 else:
                     order = list(range(abs(offset) + 1))
                     order[0], order[-1] = order[-1], order[0]
@@ -243,7 +261,7 @@ class Transaction:
                     return
                 for i, child in enumerate(node.value):
                     self.visit(child, old[i], new[i], (*path, i), operation, in_flow=node.flow_style)
-                self.append(node, new[len(old):], expand_list=not in_flow)
+                self.append(node, [inline(v) for v in new[len(old):]], expand_list=not in_flow)
             else:
                 if "#" in self.text[node.start_mark.index:end(node)] or not node.flow_style:
                     raise ValueError("Edit this list in YAML to keep its formatting")

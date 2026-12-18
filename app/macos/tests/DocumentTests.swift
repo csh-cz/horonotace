@@ -62,9 +62,34 @@ extension PreviewTests {
               let image = NSImage(data: png) else { throw PreviewError("Wrong PNG dimensions") }
         try checkInk(image)
         print("OK: original SVG, visible A4 PDF and 3508 px PNG")
+        try await testElementType(core, root)
         try await testRingRemoval(core)
         try await testVisibleMoves(core, root)
         try await testInscriptions(core)
+    }
+
+    private static func testElementType(_ core: PythonCore, _ root: URL) async throws {
+        let url = root.appendingPathComponent("ukazka-jednoduchy.yaml")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let path = "stroj/prvky/2"
+        for value in ["Kolo", "kolo "] {
+            let change = Change(path: path, values: ["typ": value])
+            let proposal = try await core.send(Request(op: "edit", text: source, change: change))
+            let invalid = source.replacingOccurrences(of: "hlavni-kolo, typ: kolo", with: "hlavni-kolo, typ: \"\(value)\"")
+            let loaded = try await core.send(Request(op: "inspect", text: invalid))
+            guard proposal.text == nil, proposal.issues?.first?.path == "typ",
+                  loaded.issues?.first?.path == path + "/typ" else {
+                throw PreviewError("Missing type diagnostic on a draft or an opened document")
+            }
+            let fix = Change(path: path, values: ["typ": "moje-kolo"])
+            let edited = try await core.send(Request(op: "edit", text: invalid, change: fix))
+            guard let text = edited.text,
+                  try await core.send(Request(op: "inspect", text: text)).issues?.isEmpty == true,
+                  try await core.send(Request(op: "terse", text: text)).terse?.contains("<moje-kolo>") == true else {
+                throw PreviewError("Failed to repair a type using a custom slug")
+            }
+        }
+        print("OK: invalid element types diagnosed and repaired in the same document")
     }
 
     private static func testVisibleMoves(_ core: PythonCore, _ root: URL) async throws {
@@ -127,7 +152,14 @@ extension PreviewTests {
                 throw PreviewError("Export lost the requested inscription order")
             }
         }
-        print("OK: dial legend and SVG export follow the submitted label order")
+        let three = source.replacingOccurrences(of: "b: BETA", with: "b: BETA, c: GAMMA")
+        let trim = Change(path: "stroj/prvky/0/prstence/0", values: ["texty": "a = ALPHA"])
+        guard let edited = try await core.send(Request(op: "edit", text: three, change: trim)).text,
+              let svg = try await core.send(Request(text: edited, layer: "D")).svg,
+              svg.contains("nápisy: ALPHA"), !svg.contains("BETA"), !svg.contains("GAMMA") else {
+            throw PreviewError("Could not remove the last two inscriptions together")
+        }
+        print("OK: dial legend and SVG export follow label order and multi-line deletions")
     }
 
     private static func testRingRemoval(_ core: PythonCore) async throws {

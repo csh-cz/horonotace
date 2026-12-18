@@ -437,6 +437,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Zkoušky pořadí](macos-faze-1.md#regrese-po-třetím-review) potvrdily, že legenda
   číselníku respektuje pořadí volných nápisů z formuláře a přesuny v detailu
   ústrojí ponechají skryté položky na původních místech.
+- [Kontrola typu prvku a úprav nápisů](macos-faze-1.md#regrese-po-čtvrtém-review)
+  ověřila hlášení chyby u pole a hromadné mazání nápisů. Při samostatném
+  selhání převodu na lineární zápis lze platný výkres dál exportovat.
 
 **Zbývá ověřit**
 

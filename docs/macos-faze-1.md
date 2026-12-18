@@ -24,9 +24,10 @@ Verze k veřejnému stažení zatím není připravená.
 5. **Export** uloží původní SVG, PDF na jedné stránce A4 nebo PNG s delší stranou
    3508 pixelů. PDF se přizpůsobí orientaci výkresu a ponechá na všech stranách
    alespoň 28 bodů (přibližně 10 mm). Velikost okna ani přiblížení výkresu export
-   neovlivní. Pro číselník
-   je zapotřebí jeho šablona, například v modelu `praga-orloj`. Při chybě modelu,
-   chybějícím číselníku nebo neaktuálním náhledu je export vypnutý.
+   neovlivní. Pro číselník je zapotřebí jeho šablona, například v modelu
+   `praga-orloj`. Při chybě modelu, chybějícím číselníku nebo neaktuálním
+   náhledu je export vypnutý. Pokud se u platného výkresu nezdaří jen převod
+   na lineární zápis, pod náhledem uvidíte důvod a výkres můžete dál exportovat.
 
 ## Nový model
 
@@ -43,6 +44,11 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
 - Po odebrání posledního prstence se z YAML odstraní i nepovinné pole `prstence`.
   Pokud ponecháte šablonu `prstence`, můžete dál exportovat elevaci.
   Pro export číselníku přidejte prstenec nebo vyberte jinou šablonu.
+- V poli **Typ** u prvku vyberte hodnotu ze slovníku nebo napište vlastní typ,
+  například `moje-kolo`. Používejte malá písmena a–z, číslice a pomlčky.
+  První znak musí být písmeno nebo číslice. Vynechte i mezery na konci.
+  Při zadání `Kolo` formulář označí chybu přímo u pole. Opravte hodnotu na `kolo`.
+  Při otevření souboru se stejnou chybou najdete cestu k poli ve stavovém řádku.
 - Identifikátor můžete ponechat prázdný. Při přejmenování jednoznačného ID se opraví
   místní odkazy. Položku, na niž se stále odkazuje, nelze smazat. Odkazy do jiných
   souborů aplikace nepřepisuje. Nejednoznačné ID opravte po jednotlivých záznamech
@@ -97,9 +103,11 @@ prázdného seznamu zůstane poznámka k celému seznamu u jeho názvu. Jestliž
 současně měníte obsah i pořadí a komentáře nelze jednoznačně přiřadit,
 proveďte změnu v YAML.
 
-Při změně pořadí v poli **Texty** se spolu s dvojicí klíče a hodnoty přesune
-i její komentář v blokové mapě. Pořadí v mapě se sloučenými hodnotami nebo
-s komentáři uvnitř složených závorek upravte přímo v YAML.
+V poli **Texty** můžete najednou odstranit několik řádků, ponechat jediný
+nápis nebo nahradit všechny nápisy novými. Při změně pořadí se spolu s dvojicí
+klíče a hodnoty přesune i její komentář v blokové mapě. Pořadí v mapě se
+sloučenými hodnotami nebo s komentáři uvnitř složených závorek upravte
+přímo v YAML.
 
 Při úpravě místní hodnoty zůstane zachovaná i výchozí mapa sloučená pomocí
 `<<`. Změny zděděných hodnot proveďte přímo ve zdrojovém textu.
@@ -194,6 +202,17 @@ u příkladů `ukazka-jednoduchy` a `vezni-pocitadlo`.
   skryté záznamy i návrat k původním bajtům. V příkladech jsme navíc vyzkoušeli
   všech 34 dvojic viditelných sousedů oddělených skrytými záznamy.
   V okně aplikace jsme oba přesuny vrátili a zopakovali přes historii dokumentu.
+
+### Regrese po čtvrtém review
+
+- Testy kontrolují chybu v typu prvku při zadání i po načtení YAML, české
+  a anglické hlášení a opravu vlastním typem. Při simulované chybě převodu
+  na lineární zápis zůstal výkres dostupný ve všech třech formátech. Po úspěšném
+  opakování převodu upozornění zmizelo.
+- Při mazání více nápisů testy ověřují začátek, střed i konec mapy, náhradu
+  všech klíčů, pořadí legendy, ochranu komentářů a zachování konců řádků.
+  Samostatně jsme prošli 384 kombinací mazání a vkládání v blokovém zápisu
+  i ve složených závorkách s koncovou čárkou a bez ní.
 
 Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
 a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí

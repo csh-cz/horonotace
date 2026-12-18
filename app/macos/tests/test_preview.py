@@ -29,8 +29,8 @@ else:
 """
 
 
-# Hold the first linear conversion until the host cancels it. After restart
-# the marker allows the same request to finish without relying on timing.
+# Stall or fail the first conversion. The marker lets a retry complete,
+# even if the helper was restarted after cancellation.
 LINEAR_HELPER = """
 import json, sys, time
 from pathlib import Path
@@ -40,8 +40,13 @@ for request in sys.stdin:
     op = json.loads(request)["op"]
     if op == "terse" and not marker.exists():
         marker.touch()
+        if marker.parent.name == "linear-error":
+            print(json.dumps({"ok": False, "ms": 0, "error": "conversion failed"}))
+            continue
         time.sleep(60)
-    payload = {"render": {"svg": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>'},
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+           '<circle cx="5" cy="5" r="3"/></svg>')
+    payload = {"render": {"svg": svg},
                "validate": {"errors": []}, "terse": {"terse": "96/12"}}
     print(json.dumps({"ok": True, "ms": 0, **payload[op]}))
 """
@@ -50,12 +55,12 @@ for request in sys.stdin:
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         fixtures = Path(tmp)
-        for mode in ("start", "read", "write", "cancel", "linear"):
+        for mode in ("start", "read", "write", "cancel", "linear", "linear-error"):
             directory = fixtures / mode
             core = directory / "horonotace/core"
             core.mkdir(parents=True)
             (directory / "python").symlink_to(RES / "python")
-            (core / "horonotace_core.py").write_text(LINEAR_HELPER if mode == "linear" else HELPER)
+            (core / "horonotace_core.py").write_text(LINEAR_HELPER if mode.startswith("linear") else HELPER)
         executable = fixtures / "PreviewTests"
         subprocess.run(["xcrun", "swiftc", "-parse-as-library", "Horonotace/PythonCore.swift",
                         "Horonotace/Preview.swift", "Horonotace/DiagramExport.swift",

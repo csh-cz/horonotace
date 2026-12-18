@@ -176,6 +176,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-čtvrtém-review) upozorní
+  na chybný typ prvku při zadávání i po otevření YAML. Selhání převodu na
+  lineární zápis už neblokuje export platného výkresu.
+- V poli **Texty** lze najednou smazat i poslední dva nápisy číselníku
+  nebo nahradit všechny nápisy novými.
 - [Editor pro macOS](docs/macos-faze-1.md#regrese-po-třetím-review) zachová
   pořadí volných nápisů v YAML, náhledu i exportu číselníku. Přesun v detailu
   ústrojí prohodí jen sousední viditelné řádky.

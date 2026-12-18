@@ -17,6 +17,7 @@ enum PreviewTests {
                 try await testPDFMargins()
                 try await testPlaceholder(resources)
                 try await testInterruptedConversion(fixtures.appendingPathComponent("linear"))
+                try await testConversionFailure(fixtures.appendingPathComponent("linear-error"))
                 exit(0)
             } catch {
                 FileHandle.standardError.write(Data("Preview tests failed: \(error)\n".utf8))
@@ -80,6 +81,27 @@ enum PreviewTests {
             throw PreviewError("Cached an incomplete preview after C-D-C")
         }
         print("OK: linear notation recovered after C-D-C during conversion")
+    }
+
+    static func testConversionFailure(_ resources: URL) async throws {
+        let preview = Preview()
+        let core = PythonCore(resources: resources)
+        let request = Request(text: ClockDocument.blank)
+        await preview.refresh(request, using: core)
+        guard preview.rendered == request, preview.exportable, let svg = preview.svg,
+              preview.problem == nil, preview.linearProblem == "conversion failed", preview.terse.isEmpty else {
+            throw PreviewError("A conversion failure hid the drawing or its warning")
+        }
+        for format in DiagramExport.allCases {
+            guard !(try await format.data(svg)).isEmpty else {
+                throw PreviewError("Missing \(format.rawValue) after a conversion failure")
+            }
+        }
+        await preview.refresh(request, using: core)
+        guard preview.rendered == request, preview.linearProblem == nil, preview.terse == "96/12" else {
+            throw PreviewError("Failed conversion was cached or its warning persisted")
+        }
+        print("OK: linear warning, three working exports and conversion retry")
     }
 
     static func testPreview(_ resources: URL) async throws {

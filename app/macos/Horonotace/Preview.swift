@@ -14,6 +14,7 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var problem: String?
     @Published private(set) var validation = ""
     @Published private(set) var terse = ""
+    @Published private(set) var linearProblem: String?
     @Published private(set) var rendered: Request?
     private(set) var svg: String?
     private(set) var exportable = false
@@ -50,6 +51,7 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         problem = nil
         validation = ""
         terse = ""
+        linearProblem = nil
         do {
             let time = try await render(input, using: core)
             status = String(format: "Kreslení %.1f ms", time)
@@ -68,14 +70,22 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
                 return
             }
             validation = "Schéma v pořádku · \(schema.validator ?? "")"
-            guard problem == nil else { return }
+        } catch {
+            guard !Task.isCancelled else { return }
+            if problem == nil { problem = error.localizedDescription }
+            return
+        }
+
+        // Linear notation is optional. Its failure must not invalidate the drawing.
+        guard problem == nil else { return }
+        do {
             let linear = try await core.send(Request(op: "terse", text: input.text))
             try Task.checkCancellation()
             terse = linear.terse ?? ""
             conversionComplete = true
         } catch {
             guard !Task.isCancelled else { return }
-            if problem == nil { problem = error.localizedDescription }
+            linearProblem = error.localizedDescription
         }
     }
 
