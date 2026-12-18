@@ -63,6 +63,71 @@ extension PreviewTests {
         try checkInk(image)
         print("OK: original SVG, visible A4 PDF and 3508 px PNG")
         try await testRingRemoval(core)
+        try await testVisibleMoves(core, root)
+        try await testInscriptions(core)
+    }
+
+    private static func testVisibleMoves(_ core: PythonCore, _ root: URL) async throws {
+        for (file, assembly, kind, from, to) in [
+            ("ukazka-rozvod", "tyden", "prvek", "stroj/prvky/9", "stroj/prvky/7"),
+            ("ukazka-rozvod", "tyden", "vazba", "stroj/vazby/4", "stroj/vazby/2"),
+            ("cech-1525", "pohon", "hridel", "stroj/hridele/7", "stroj/hridele/1")
+        ] {
+            let source = try String(contentsOf: root.appendingPathComponent(file + ".yaml"), encoding: .utf8)
+            var text = source
+            var expected: [[String: String]] = []
+            for (action, start, end) in [("up", from, to), ("down", to, from)] {
+                let inspection = try await core.send(Request(op: "inspect", text: text))
+                guard let records = inspection.records,
+                      let selected = records.first(where: { $0.kind == "ustroji" && $0["id"] == assembly }) else {
+                    throw PreviewError("Missing assembly \(assembly)")
+                }
+                let group = selected.assemblyMembers(in: records)
+                let visible = (group.parts + group.shafts + group.edges).filter { $0.kind == kind }
+                guard visible.first?.move("up", in: visible) == nil,
+                      visible.last?.move("down", in: visible) == nil,
+                      let row = visible.first(where: { $0.path == start }),
+                      let change = row.move(action, in: visible), change.neighbor == end,
+                      let i = records.firstIndex(where: { $0.path == start }),
+                      let j = records.firstIndex(where: { $0.path == end }) else {
+                    throw PreviewError("Incorrect visible neighbor or boundary for \(kind)")
+                }
+                if action == "up" {
+                    expected = records.map(\.values)
+                    expected.swapAt(i, j)
+                } else if records.map(\.values) != expected {
+                    throw PreviewError("Move changed a hidden \(kind) or missed its visible neighbor")
+                }
+                let response = try await core.send(Request(op: "edit", text: text, change: change))
+                guard let result = response.text else { throw PreviewError("Failed to move \(kind)") }
+                text = result
+            }
+            guard text.utf8.elementsEqual(source.utf8) else { throw PreviewError("Move back changed the YAML") }
+        }
+        print("OK: assembly moves swap visible elements, arbors and connections only")
+    }
+
+    private static func testInscriptions(_ core: PythonCore) async throws {
+        let source = """
+        horonotace: "0.3"
+        stroj:
+          prvky:
+            - id: dial
+              typ: cifernik
+              sablona: prstence
+              prstence: [{druh: napis, vnejsi: 100, vnitrni: 80, texty: {a: ALPHA, b: BETA}}]
+        """
+        for (labels, legend) in [("b = BETA\na = ALPHA", "BETA · ALPHA"),
+                                 ("c = GAMMA\na = ALPHA\nb = BETA", "GAMMA · ALPHA · BETA")] {
+            let change = Change(path: "stroj/prvky/0/prstence/0", values: ["texty": labels])
+            let response = try await core.send(Request(op: "edit", text: source, change: change))
+            guard let text = response.text,
+                  let svg = try await core.send(Request(text: text, layer: "D")).svg,
+                  svg.contains("nápisy: " + legend), try await DiagramExport.svg.data(svg) == Data(svg.utf8) else {
+                throw PreviewError("Export lost the requested inscription order")
+            }
+        }
+        print("OK: dial legend and SVG export follow the submitted label order")
     }
 
     private static func testRingRemoval(_ core: PythonCore) async throws {

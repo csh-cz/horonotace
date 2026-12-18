@@ -7,6 +7,13 @@ struct Draft: Equatable {
     let original: [String: String]
     var change: Change
 
+    init(_ source: String, record: Record, change: Change) {
+        self.source = source
+        kind = record.kind
+        original = record.values
+        self.change = change
+    }
+
     init(_ source: String, kind: String, path: String, values: [String: String] = [:],
          action: String = "save", defaults: [String: String] = [:]) {
         self.source = source
@@ -146,12 +153,8 @@ struct Workspace: View {
     func applyDraft() {
         guard let draft, let candidate, document.text.utf8.elementsEqual(draft.source.utf8) else { return }
         if draft.kind == "ustroji" {
-            let path = proposal?.path ?? ""
-            let offset = ["up": -1, "down": 1][draft.change.action]
             if draft.change.action == "remove" { selection = "stroj/ustroji" }
-            else if let offset, let last = path.split(separator: "/").last, let i = Int(last) {
-                selection = "stroj/ustroji/\(i + offset)"
-            } else { selection = path }
+            else { selection = draft.change.neighbor ?? proposal?.path ?? "stroj/ustroji" }
         } else if draft.change.action == "linear" { selection = "stroj/ustroji" }
         self.draft = nil
         proposal = nil

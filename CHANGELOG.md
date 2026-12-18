@@ -176,6 +176,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-třetím-review) zachová
+  pořadí volných nápisů v YAML, náhledu i exportu číselníku. Přesun v detailu
+  ústrojí prohodí jen sousední viditelné řádky.
 - [Formulář pro macOS](docs/macos-faze-1.md#regrese-po-druhém-review) při změně
   ID hřídele zachová společnou osu a upozorní na nechtěné spojení os.
   Po odebrání posledního prstence zůstane dokument platný.

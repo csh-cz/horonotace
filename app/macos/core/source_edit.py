@@ -7,12 +7,15 @@ from model_yaml import load_model
 from yaml_merge import MERGE
 
 
-def unchanged(a, b):
+def unchanged(a, b, field=None):
     # YAML booleans and numbers can compare equal in Python.
     if type(a) is not type(b):
         return False
     if isinstance(a, dict):
-        return a.keys() == b.keys() and all(unchanged(a[k], b[k]) for k in a)
+        # The dial legend reads free inscriptions in the order of the pairs.
+        if field == "texty" and list(a) != list(b):
+            return False
+        return a.keys() == b.keys() and all(unchanged(a[k], b[k], k) for k in a)
     if isinstance(a, list):
         return len(a) == len(b) and all(unchanged(x, y) for x, y in zip(a, b))
     return a == b
@@ -43,6 +46,7 @@ class Transaction:
         self.nl = "\r\n" if "\r\n" in source else "\n"
         self.changes = []
         self.comments = set()
+        self.pending_order = False
 
     def scan(self):
         # A hash in scalar data is not a comment. A block scalar's first
@@ -159,6 +163,8 @@ class Transaction:
                 raise ValueError("Move the intervening comments in YAML")
         for (start, stop), index in zip(spans, order):
             a, b = spans[index]
+            if (start, stop) == (a, b):
+                continue
             value = self.text[a:b]
             if not node.flow_style:
                 value = value.removesuffix("\n").removesuffix("\r")
@@ -190,9 +196,25 @@ class Transaction:
         return False
 
     def visit(self, node, old, new, path, operation, *, in_flow=False):
-        if unchanged(old, new):
+        field = path[-1] if path else None
+        # Equal records can have distinct source comments. Follow an explicit
+        # move down to its sequence even when the resolved model is unchanged.
+        on_target_path = operation and path == operation[0][:len(path)]
+        if not on_target_path and unchanged(old, new, field):
             return
         if isinstance(node, yaml.MappingNode) and isinstance(new, dict):
+            if field == "texty" and list(old) != list(new):
+                if unchanged(old, new):
+                    # Move complete pairs, including quotes and attached comments.
+                    if any(k.tag == MERGE for k, _ in node.value) or (
+                            node.flow_style and self.has_comment(node.start_mark.index, end(node))):
+                        raise ValueError("Reorder these inscriptions in YAML")
+                    indices = {k.value: i for i, (k, _) in enumerate(node.value)}
+                    self.reorder(node, [indices[k] for k in new])
+                    return
+                # Value edits, removals and appends must finish before moving
+                # their spans. A second pass is only needed for a different order.
+                self.pending_order = True
             for i, (key, child) in enumerate(node.value):
                 # Merges disappear in the resolved model. Never interpret that
                 # as a deletion. A quoted "<<" is an ordinary string key.
@@ -204,7 +226,7 @@ class Transaction:
                 else:
                     self.visit(child, old[name], new[name], (*path, name), operation, in_flow=node.flow_style)
             self.append(node, {k: v for k, v in new.items() if k not in old},
-                        quote_keys=path[-1:] == ("texty",))
+                        quote_keys=field == "texty")
         elif isinstance(node, yaml.SequenceNode) and isinstance(new, list):
             if operation and path == operation[0]:
                 _, index, offset = operation
@@ -213,7 +235,9 @@ class Transaction:
                 if offset == 0:
                     self.remove(node, index)
                 else:
-                    self.reorder(node, [1, 0], first=min(index, index + offset))
+                    order = list(range(abs(offset) + 1))
+                    order[0], order[-1] = order[-1], order[0]
+                    self.reorder(node, order, first=min(index, index + offset))
             elif len(new) >= len(old):
                 if path[-1] in ("nese", "funkce") and self.reorder_labels(node, old, new):
                     return
@@ -229,9 +253,7 @@ class Transaction:
         else:
             raise ValueError("Edit this multiline or structured value in YAML")
 
-    def apply(self, old, new, operation=None):
-        if unchanged(old, new):
-            return self.text
+    def _patch(self, old, new, operation=None):
         self.scan()
         tree = yaml.compose(self.text, Loader=yaml.SafeLoader)
         self.visit(tree, old, new, (), operation)
@@ -243,6 +265,16 @@ class Transaction:
                 raise ValueError("Overlapping edits; change one field at a time")
             result = result[:start] + value + result[stop:]
             limit = start
-        if not unchanged(load_model(result), new):
+        return result
+
+    def apply(self, old, new, operation=None):
+        if not operation and unchanged(old, new):
+            return self.text
+        result = self._patch(old, new, operation)
+        actual = load_model(result)
+        if self.pending_order and actual == new and not unchanged(actual, new):
+            result = Transaction(result)._patch(actual, new)
+            actual = load_model(result)
+        if not unchanged(actual, new):
             raise ValueError("Unsafe change to document structure; use the YAML tab")
         return result

@@ -37,6 +37,9 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
   hřídele a vazby. V oddílu **Celý stroj** jsou i položky bez přiřazeného ústrojí.
   U číselníku lze rozbalit prstence a jejich značky. Nabídka se třemi tečkami
   umožní záznam upravit, posunout nebo odstranit.
+  V detailu ústrojí vymění **Posunout výš** a **Posunout níž** vybraný řádek
+  se sousedním viditelným řádkem. Skryté prvky, hřídele a vazby zůstanou v YAML
+  na svých místech. Pořadí samotných ústrojí změníte ve **Všech ústrojích**.
 - Po odebrání posledního prstence se z YAML odstraní i nepovinné pole `prstence`.
   Pokud ponecháte šablonu `prstence`, můžete dál exportovat elevaci.
   Pro export číselníku přidejte prstenec nebo vyberte jinou šablonu.
@@ -60,6 +63,9 @@ Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci za
   notace, změňte ji nejprve v hlavičce. Při konfliktu se žádná část soukolí nevloží.
 - Chyby schématu a neplatné místní odkazy uvidíte u polí. U seznamů oddělte hodnoty
   čárkou. Do mapy nápisů zapište na každý řádek jednu dvojici `klíč = text`.
+  Pořadí řádků určuje pořadí volných nápisů v legendě číselníku. Nový nápis
+  můžete vložit i na začátek nebo mezi stávající řádky. Nápisy přiřazené
+  znamením se nadále řadí podle zvěrokruhu.
   Klíč s rovnítkem a text s krajními mezerami uzavřete do dvojitých uvozovek,
   například `"x=y" = "  AB  "`. Uvnitř uvozovek platí zápis JSON, tedy
   `"první\ndruhý"` je dvouřádkový nápis. Netextové klíče upravujte v YAML.
@@ -90,6 +96,10 @@ V blokovém seznamu se s nimi přesunou jejich poznámky. Při prvním vložení
 prázdného seznamu zůstane poznámka k celému seznamu u jeho názvu. Jestliže
 současně měníte obsah i pořadí a komentáře nelze jednoznačně přiřadit,
 proveďte změnu v YAML.
+
+Při změně pořadí v poli **Texty** se spolu s dvojicí klíče a hodnoty přesune
+i její komentář v blokové mapě. Pořadí v mapě se sloučenými hodnotami nebo
+s komentáři uvnitř složených závorek upravte přímo v YAML.
 
 Při úpravě místní hodnoty zůstane zachovaná i výchozí mapa sloučená pomocí
 `<<`. Změny zděděných hodnot proveďte přímo ve zdrojovém textu.
@@ -173,6 +183,17 @@ u příkladů `ukazka-jednoduchy` a `vezni-pocitadlo`.
   změnách kontroluje platnost dokumentu i dostupnost exportu číselníku.
   U osmi skutečných výkresů jsme porovnali původní SVG s exportem a vykreslené
   stránky PDF s odpovídajícími PNG.
+
+### Regrese po třetím review
+
+- Testy porovnávají pořadí volných nápisů v poli **Texty**, v YAML a v legendě
+  exportovaného SVG. Zahrnují výměnu řádků, vložení na začátek i doprostřed,
+  souběžnou změnu hodnoty, uvozovky, komentáře a konce řádků LF i CRLF.
+- Test ve Swiftu přesouvá prvky a vazby v ústrojí Týden v příkladu
+  `ukazka-rozvod` a hřídele pohonu v `cech-1525`. Ověřuje oba konce seznamu,
+  skryté záznamy i návrat k původním bajtům. V příkladech jsme navíc vyzkoušeli
+  všech 34 dvojic viditelných sousedů oddělených skrytými záznamy.
+  V okně aplikace jsme oba přesuny vrátili a zopakovali přes historii dokumentu.
 
 Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
 a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí

@@ -295,6 +295,72 @@ class FormTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "YAML"):
             apply(numeric, path, {"texty": "1 = first\n2 = second"})
 
+    def test_free_inscription_order_matches_direct_yaml(self):
+        path = "stroj/prvky/0/prstence/0"
+        source = BLANK.replace("prvky: []", "prvky:\n    - id: dial\n      typ: cifernik\n"
+                               "      sablona: prstence\n      prstence:\n        - druh: napis\n"
+                               "          vnejsi: 100\n          vnitrni: 80\n          texty: {a: ALPHA, b: BETA}")
+        for entries in ({"b": "BETA", "a": "ALPHA"},
+                        {"c": "GAMMA", "a": "ALPHA", "b": "BETA"},
+                        {"b": "changed", "c": "GAMMA", "a": "ALPHA"},
+                        {"on": "first", "a": "last"}):
+            with self.subTest(entries=entries):
+                direct = source.replace("{a: ALPHA, b: BETA}", json.dumps(entries))
+                result = apply(source, path, {"texty": display(entries)})
+                self.assertEqual(inspect(result)["records"][-1]["values"]["texty"], display(entries))
+                self.assertEqual(api.render(result, "D"), api.render(direct, "D"))
+                self.assertIn("nápisy: " + " · ".join(entries.values()), api.render(result, "D"))
+
+    def test_inscription_order_keeps_notes_and_quoting(self):
+        path = "stroj/prvky/0/prstence/0"
+        source = BLANK.replace("prvky: []", "prvky:\n    - id: dial\n      typ: cifernik\n"
+                               "      prstence:\n        - druh: napis\n          texty: LABELS")
+        a = "            # source\n            'a': ALPHA # first"
+        b = '            "<<": "BETA" # second'
+        c = '            "c": "GAMMA"'
+        for nl in ("\n", "\r\n"):
+            def block(*entries):
+                return source.replace(" LABELS", "\n" + "\n".join(entries)).replace("\n", nl)
+            moved = apply(block(a, b), path, {"texty": "<< = BETA\na = ALPHA"})
+            self.assertEqual(moved, block(b, a))
+            self.assertEqual(apply(moved, path, {"texty": "a = ALPHA\n<< = BETA"}), block(a, b))
+            mixed = apply(block(a, b), path, {"texty": "c = GAMMA\n<< = BETA\na = NEW"})
+            self.assertEqual(mixed, block(c, b, a.replace("ALPHA", '"NEW"')))
+        for labels in ("{a: ALPHA, # first\n                   b: BETA}", "{<<: {a: ALPHA}, b: BETA}"):
+            with self.assertRaisesRegex(ValueError, "YAML"):
+                apply(source.replace("LABELS", labels), path, {"texty": "b = BETA\na = ALPHA"})
+
+    def test_move_visible_records_across_hidden_rows(self):
+        rows = ["    # " + name + "\n    - {id: " + name + ", typ: kolo} # " + name
+                for name in ("first", "hidden", "other", "last")]
+        source = BLANK.replace("prvky: []", "prvky:\n" + "\n".join(rows))
+        def move(text, index, action, neighbor):
+            result = handle_form(dict(op="edit", text=text, change=dict(
+                action=action, path=f"stroj/prvky/{index}", neighbor=neighbor)))
+            self.assertFalse(result["issues"])
+            return result["text"]
+
+        swapped = source.replace("\n".join(rows), "\n".join([rows[3], *rows[1:3], rows[0]]))
+        for nl in ("\n", "\r\n"):
+            text = source.replace("\n", nl)
+            moved = move(text, 3, "up", "stroj/prvky/0")
+            self.assertEqual(moved, swapped.replace("\n", nl))
+            self.assertEqual(move(moved, 0, "down", "stroj/prvky/3"), text)
+        # Equal links can still carry different notes in the source.
+        links = ["    - {typ: zaber, z: first, do: last} # one",
+                 "    - {typ: zaber, z: hidden, do: other} # hidden",
+                 "    - {typ: zaber, z: first, do: last} # two"]
+        document = source.replace("vazby: []", "vazby:\n" + "\n".join(links))
+        self.assertFalse(inspect(document)["issues"])
+        moved = handle_form(dict(op="edit", text=document, change=dict(
+            path="stroj/vazby/2", action="up", neighbor="stroj/vazby/0")))
+        self.assertEqual(moved["text"], document.replace("\n".join(links), "\n".join(reversed(links))))
+        for neighbor in ("stroj/hridele/0", "stroj/prvky/3", "stroj/prvky/1", "stroj/prvky/99"):
+            with self.assertRaises(ValueError):
+                move(source, 1, "up", neighbor)
+        with self.assertRaises(ValueError):
+            move(source, 1, "down", "stroj/prvky/99")
+
     def test_manual_arbor_id_cannot_implicitly_join_an_axis(self):
         source = (EXAMPLES / "cech-1525.yaml").read_text()
         path = next(r["path"] for r in inspect(source)["records"] if r["values"].get("id") == "h-druhe")

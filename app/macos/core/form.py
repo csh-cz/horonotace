@@ -368,6 +368,16 @@ def edit(source, model, change, lang):
             if index is None:
                 raise ValueError("Select an existing record")
             offset = {"remove": 0, "up": -1, "down": 1}[action]
+            # A filtered assembly can skip records belonging to another assembly.
+            neighbor = change.get("neighbor")
+            if neighbor is not None:
+                parent, _, position = neighbor.rpartition("/")
+                if parent != path.rsplit("/", 1)[0] or not position.isdecimal():
+                    raise ValueError("Expected a neighbor in the same list")
+                distance = int(position) - index
+                if distance * offset <= 0:
+                    raise ValueError("Wrong move direction")
+                offset = distance
             if not 0 <= index + offset < len(group):
                 raise ValueError("Cannot move beyond list")
             if offset:

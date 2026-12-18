@@ -12,6 +12,7 @@ struct Change: Equatable, Encodable {
     var path: String
     var values: [String: String] = [:]
     var line = ""
+    var neighbor: String?
 }
 
 struct Record: Decodable, Identifiable {
@@ -19,6 +20,29 @@ struct Record: Decodable, Identifiable {
     let kind: String
     let values: [String: String]
     var id: String { path }
+
+    func assemblyMembers(in records: [Record]) -> (parts: [Record], shafts: [Record], edges: [Record]) {
+        let parts = records.filter { $0.kind == "prvek" && $0["ustroji"] == self["id"] }
+        let ids = Set(parts.map { $0["id"] })
+        let shafts = records.filter {
+            $0.kind == "hridel" && !ids.isDisjoint(with: $0["nese"].components(separatedBy: ", "))
+        }
+        let related = ids.union([self["id"]]).union(shafts.map { $0["id"] })
+        let edges = records.filter {
+            $0.kind == "vazba" && (related.contains($0["z"]) || related.contains($0["do"]))
+        }
+        return (parts, shafts, edges)
+    }
+
+    /// The next visible row may not be adjacent in the YAML sequence.
+    func move(_ action: String, in visible: [Record]) -> Change? {
+        guard action == "up" || action == "down",
+              let index = visible.firstIndex(where: { $0.path == path }) else { return nil }
+        let other = index + (action == "up" ? -1 : 1)
+        guard visible.indices.contains(other) else { return nil }
+        return Change(action: action, path: path, neighbor: visible[other].path)
+    }
+
     subscript(_ field: String) -> String { values[field] ?? "" }
 }
 

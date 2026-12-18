@@ -130,11 +130,7 @@ extension Workspace {
     }
 
     @ViewBuilder private func assembly(_ item: Record) -> some View {
-        let parts = items("prvek").filter { $0["ustroji"] == item["id"] }
-        let ids = Set(parts.map { $0["id"] })
-        let shafts = items("hridel").filter { !ids.isDisjoint(with: $0["nese"].components(separatedBy: ", ")) }
-        let related = ids.union([item["id"]]).union(shafts.map { $0["id"] })
-        let edges = items("vazba").filter { related.contains($0["z"]) || related.contains($0["do"]) }
+        let (parts, shafts, edges) = item.assemblyMembers(in: records)
         row(item)
         group("prvek", "stroj/prvky", parts, defaults: ["ustroji": item["id"]])
         group("hridel", "stroj/hridele", shafts)
@@ -153,7 +149,7 @@ extension Workspace {
                 } label: { Label(cs ? "Přidat" : "Add", systemImage: "plus") }
             }
             ForEach(list) { item in
-                row(item)
+                row(item, in: list)
                 if kind == "prvek" && (item["typ"] == "cifernik" || item["sablona"] == "prstence") {
                     DisclosureGroup(title("prstence")) {
                         nested(item.path + "/prstence", kind: "prstenec")
@@ -165,11 +161,13 @@ extension Workspace {
 
     private func nested(_ path: String, kind: String) -> some View {
         VStack(alignment: .leading) {
-            ForEach(items(kind).filter { $0.path.hasPrefix(path + "/") }) { item in
-                row(item)
+            let rings = items(kind).filter { $0.path.hasPrefix(path + "/") }
+            ForEach(rings) { item in
+                row(item, in: rings)
                 if kind == "prstenec" {
                     DisclosureGroup(title("znacka")) {
-                        ForEach(items("znacka").filter { $0.path.hasPrefix(item.path + "/znacky/") }) { row($0) }
+                        let marks = items("znacka").filter { $0.path.hasPrefix(item.path + "/znacky/") }
+                        ForEach(marks) { row($0, in: marks) }
                         Button(cs ? "Přidat značku" : "Add mark") {
                             draft = Draft(document.text, kind: "znacka", path: item.path + "/znacky")
                         }
@@ -182,17 +180,17 @@ extension Workspace {
         }.padding(8)
     }
 
-    private func begin(_ item: Record, _ action: String = "save") {
-        draft = Draft(document.text, kind: item.kind, path: item.path, values: item.values, action: action)
+    private func begin(_ item: Record, _ change: Change? = nil) {
+        draft = Draft(document.text, record: item, change: change ?? Change(path: item.path))
     }
 
-    private func row(_ item: Record) -> some View {
+    private func row(_ item: Record, in visible: [Record] = []) -> some View {
         let v = item.values
         let heading = v["nazev"] ?? v["id"] ?? v["reference"] ?? v["typ"] ?? item["druh"]
         let detail = ["typ", "role", "nese", "z", "do", "prvek", "pocet", "pozn"].compactMap { v[$0] }
             .filter { $0 != heading }.joined(separator: " · ")
-        let parent = item.path.split(separator: "/").dropLast().joined(separator: "/")
-        let siblings = items(item.kind).filter { $0.path.hasPrefix(parent + "/") }
+        let up = item.move("up", in: visible)
+        let down = item.move("down", in: visible)
         return HStack {
             Button { begin(item) } label: {
                 VStack(alignment: .leading, spacing: 4) {
@@ -209,10 +207,12 @@ extension Workspace {
             }
             Menu {
                 Button(cs ? "Upravit" : "Edit") { begin(item) }
-                Button(cs ? "Posunout výš" : "Move up") { begin(item, "up") }.disabled(item.id == siblings.first?.id)
-                Button(cs ? "Posunout níž" : "Move down") { begin(item, "down") }.disabled(item.id == siblings.last?.id)
+                Button(cs ? "Posunout výš" : "Move up") { if let up { begin(item, up) } }.disabled(up == nil)
+                Button(cs ? "Posunout níž" : "Move down") { if let down { begin(item, down) } }.disabled(down == nil)
                 Divider()
-                Button(cs ? "Odstranit" : "Remove", role: .destructive) { begin(item, "remove") }
+                Button(cs ? "Odstranit" : "Remove", role: .destructive) {
+                    begin(item, Change(action: "remove", path: item.path))
+                }
             } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         }
