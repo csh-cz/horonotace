@@ -3,181 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Horonotace — galerie</title>
-<style>
-  :root { --paper:#f4eedd; --ink:#1f1c14; --mut:#6b6253; --accent:#9a3b2e; --line:#d8cfb8; --panel:#efe7d2; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink);
-    font-family:Georgia,'Times New Roman',serif; line-height:1.5; }
-  header { padding:22px 20px 10px; max-width:1100px; margin:0 auto; }
-  h1 { margin:0; font-size:26px; }
-  .tag { color:var(--mut); font-size:13px; margin:4px 0 12px; }
-  nav a { color:var(--accent); text-decoration:none; font-size:13px; margin-right:16px; border-bottom:1px solid transparent; }
-  nav a:hover { border-bottom-color:var(--accent); }
-  .wrap { max-width:1100px; margin:0 auto; padding:0 20px 40px; }
-  .controls { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
-    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:14px 0; }
-  .controls .grp { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-  label.lbl { font-size:12px; color:var(--mut); }
-  select { font-family:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line);
-    border-radius:5px; background:#fff; }
-  .tab { font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px;
-    background:#fff; color:var(--mut); cursor:pointer; }
-  .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .tab.dis { opacity:.35; cursor:not-allowed; }
-  .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
-  .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
-  .seg span.on { background:#b0863a; color:#fff; }
-  .seg span.dis { opacity:.4; cursor:not-allowed; }
-  .cap a { color:var(--accent); }
-  .stage { border:1px solid var(--line); border-radius:8px; background:#fbf7ec; padding:16px;
-    min-height:340px; display:flex; align-items:center; justify-content:center; overflow:auto; }
-  .stage img { max-width:100%; height:auto; }
-  .cap { color:var(--mut); font-size:12.5px; margin:8px 2px 0; }
-  footer { max-width:1100px; margin:0 auto; padding:16px 20px 40px; color:var(--mut); font-size:12px;
-    border-top:1px solid var(--line); }
-  code { background:var(--panel); padding:1px 5px; border-radius:4px; font-size:12px; }
-</style>
-</head>
-<body>
-<header>
-  <h1>Horonotace</h1>
-  <div class="tag" data-i18n="tag">Notace pro schématický popis hodinových strojů — galerie příkladů (vrstvy C · D · E).</div>
-  <nav>
-    <a id="nEd" href="editor.html" data-i18n="editor"><b>▸ Živý editor</b></a>
-    <a id="nSpec" href="https://github.com/csh-cz/horonotace/blob/main/spec/specifikace.md">Specifikace</a>
-    <a href="https://github.com/csh-cz/horonotace">GitHub</a>
-    <a href="https://github.com/csh-cz/horonotace/releases/tag/v0.1" data-i18n="rel">Ke stažení (DOCX, v0.1)</a>
-  </nav>
-</header>
-<div class="wrap">
-  <div class="controls">
-    <div class="grp">
-      <label class="lbl" for="ex" data-i18n="ex">Příklad:</label>
-      <select id="ex"></select>
-    </div>
-    <div class="grp" id="tabs"></div>
-    <div class="grp" style="margin-left:auto">
-      <span class="seg" id="styl" title="">
-        <span data-s="web" class="on">web</span><span data-s="tisk">tisk</span><span data-s="tisk-barva">tisk-barva</span><span data-s="prezentace">prezentace</span>
-      </span>
-      <span class="seg" id="lang">
-        <span data-l="cs" class="on">CS</span><span data-l="en">EN</span>
-      </span>
-    </div>
-  </div>
-  <div class="stage"><img id="view" alt=""></div>
-  <div class="cap" id="cap"></div>
-</div>
-<footer>
-  <span data-i18n="foot">Schémata generuje sada rendererů (Python) z modelu YAML + JSON Schema.</span>
-  <span data-i18n="lic">© David Knespl / ČSH · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace).</span>
-</footer>
+<title>Horonotace — zápis hodinových strojů</title>
+<meta name="description" content="Jak popsat mechanické hodiny a číst jejich schémata. Projděte si galerii, porovnejte pohledy na stroj a vyzkoušejte změnu v živém editoru.">
+<link rel="stylesheet" href="site.css">
 <script>
-const T = {
-  cs:{tag:"Notace pro schématický popis hodinových strojů — galerie příkladů (vrstvy C · D · E).",
-      ex:"Příklad:", rel:"Ke stažení (DOCX, v0.1)", spec:"Specifikace", editor:"▸ Živý editor",
-      foot:"Schémata generuje sada rendererů (Python) z modelu YAML + JSON Schema.",
-      lic:"© David Knespl / ČSH · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace).", title:"Horonotace — galerie",
-      L:{C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
-      ST:{web:"web", tisk:"tisk", "tisk-barva":"tisk-barva", prezentace:"prezentace"},
-      stTip:"Styl: web · tisk (technický, černobílý) · tisk-barva (technický, barevný) · prezentace (větší písmo a značky)",
-      noSt:"Ukázky stylů tisk, tisk-barva a prezentace jsou u příkladů Jakub Čech (1525), Jednoduchý závažový stroj a u katalogu symbolů; ostatní vykreslí živý editor:",
-      edSt:"otevřít v editoru"},
-  en:{tag:"A notation for the schematic description of clock movements — example gallery (layers C · D · E).",
-      ex:"Example:", rel:"Downloads (DOCX, v0.1)", spec:"Specification", editor:"▸ Live editor",
-      foot:"Diagrams are generated by a set of Python renderers from a YAML + JSON Schema model.",
-      lic:"© David Knespl / ČSH · EUPL-1.2 (code) + CC-BY-4.0 (documentation).", title:"Horonotace — gallery",
-      L:{C:"C · elevation", D:"D · dial", E:"E · front view"},
-      ST:{web:"web", tisk:"print", "tisk-barva":"print-colour", prezentace:"slides"},
-      stTip:"Style: web · print (technical, black and white) · print-colour (technical, in colour) · slides (larger type and symbols)",
-      noSt:"The print, print-colour and slides styles have samples for Jakub Čech (1525), the simple weight-driven movement and the symbol catalogue; the live editor draws the rest:",
-      edSt:"open in the editor"}
-};
-const EXAMPLES = [
-  {id:"vezni-jici-bici",      cs:"Věžní stroj (jicí + bicí)",       en:"Tower clock (going + striking)", L:["C","E"]},
-  // st: true = v render/styly/ jsou ukázky stylů tisk, tisk-barva a prezentace
-  {id:"italske-vezni",        cs:"Italský stroj (imaginární)",       en:"Italian clock (imaginary)",      L:["C","E","D"]},
-  {id:"praga-orloj",          cs:"Pražský orloj",                    en:"Prague Orloj",                   L:["C","E","D"]},
-  {id:"praga-orloj-taborsky", cs:"Orloj — Táborský 1570",            en:"Orloj — Táborský 1570",          L:["C","E"]},
-  {id:"cech-1525",            cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)", L:["C","E","D"], st:true},
-  {id:"orloj-astrolab",       cs:"Astroláb (zjednodušený)",          en:"Astrolabe (simplified)",         L:["C","E","D"]},
-  {id:"ukazka-jednoduchy",    cs:"Jednoduchý závažový stroj",        en:"Simple weight-driven movement",  L:["C","E"], st:true},
-  {id:"vezni-pocitadlo",      cs:"Věžní stroj — počitadlo",          en:"Tower clock — count wheel",      L:["C","E"]},
-  {id:"__sym",                cs:"Katalog symbolů",                  en:"Symbol catalogue",               L:["S"], st:true}
-];
-let lang=pickLang(), exi=0, layer="C", styl=pickStyl();
-function pickStyl(){                      // ?styl=web|tisk|tisk-barva|prezentace
-  const q=new URLSearchParams(location.search).get("styl");
-  return ["tisk","tisk-barva","prezentace"].includes(q)?q:"web";
-}
-function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolený jazyk
-  const q=new URLSearchParams(location.search).get("lang");
-  let l=q; try{ l=l||localStorage.getItem("horonotace-lang"); }catch(_){}
-  return l==="en"?"en":"cs";
-}
-const $=s=>document.querySelector(s);
-function file(){
-  const e=EXAMPLES[exi], s=lang==="en"?"-en":"";
-  const d=(styl!=="web" && e.st) ? `render/styly/${styl}/` : "render/";   // ukázky stylů mají stejná jména souborů
-  if(e.id==="__sym") return `${d}symboly${s}.svg`;
-  if(layer==="C") return `${d}${e.id}${s}.svg`;
-  if(layer==="E") return `${d}${e.id}-front${s}.svg`;
-  if(layer==="D") return `${d}${e.id}-cifernik${s}.svg`;
-  return "";
-}
-function renderTabs(){
-  const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
-  if(e.id==="__sym"){ layer="S"; return; }
-  if(!e.L.includes(layer)) layer=e.L[0];
-  e.L.forEach(L=>{
-    const d=document.createElement("div");
-    d.className="tab"+(L===layer?" on":""); d.textContent=T[lang].L[L];
-    d.onclick=()=>{ layer=L; draw(); }; box.appendChild(d);
-  });
-}
-function draw(){
-  renderTabs();
-  const img=$("#view"), e=EXAMPLES[exi];
-  img.src=file(); img.alt=(lang==="en"?e.en:e.cs);
-  $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"?"":" — "+(T[lang].L[layer]||""))
-    +(styl!=="web" && e.st ? " · "+T[lang].ST[styl] : "");
-  $("#styl").querySelectorAll("span").forEach(x=>{
-    x.classList.toggle("on", x.dataset.s===(e.st?styl:"web"));
-    x.classList.toggle("dis", x.dataset.s!=="web" && !e.st);
-  });
-  if(styl!=="web" && !e.st){              // styl bez ukázky: odkaz do editoru, který ho vykreslí
-    const p=document.createElement("div"), a=document.createElement("a");
-    p.textContent=T[lang].noSt+" "; a.textContent=T[lang].edSt;
-    a.href=`editor.html?lang=${lang}&styl=${styl}`; p.appendChild(a); $("#cap").appendChild(p);
+  // Keep old links to gallery styles working.
+  if (new URLSearchParams(location.search).has("styl")) {
+    location.replace("gallery.html" + location.search);
   }
-}
-function applyI18n(){
-  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent=T[lang][el.dataset.i18n]; });
-  $("#nSpec").textContent=T[lang].spec;
-  $("#nSpec").href="https://github.com/csh-cz/horonotace/blob/main/spec/"+(lang==="en"?"specification.en.md":"specifikace.md");
-  $("#nEd").href="editor.html?lang="+lang;
-  $("#styl").title=T[lang].stTip;
-  $("#styl").querySelectorAll("span").forEach(x=>x.textContent=T[lang].ST[x.dataset.s]);
-  document.documentElement.lang=lang; document.title=T[lang].title;
-  try{ localStorage.setItem("horonotace-lang", lang); }catch(_){}
-}
-function init(){
-  const sel=$("#ex");
-  EXAMPLES.forEach((e,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=e.cs; sel.appendChild(o); });
-  sel.onchange=()=>{ exi=+sel.value; draw(); };
-  [...sel.options].forEach((o,i)=>o.textContent=lang==="en"?EXAMPLES[i].en:EXAMPLES[i].cs);
-  $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
-  $("#lang").querySelectorAll("span").forEach(s=>{ s.onclick=()=>{
-    lang=s.dataset.l;
-    $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
-    [...sel.options].forEach((o,i)=>o.textContent=lang==="en"?EXAMPLES[i].en:EXAMPLES[i].cs);
-    applyI18n(); draw();
-  };});
-  $("#styl").querySelectorAll("span").forEach(x=>{ x.onclick=()=>{ styl=x.dataset.s; draw(); }; });
-  applyI18n(); draw();
-}
-init();
+</script>
+</head>
+<body id="top">
+<header>
+  <a class="brand" href="#top">
+    <svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="18" cy="18" r="16.5" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="13" stroke-width="3" pathLength="120" stroke-dasharray="1 9"/>
+      <path d="M10 12 18 18 27 9" stroke-width="1.8"/>
+      <circle cx="18" cy="18" r="1.7" fill="currentColor"/>
+    </svg>
+    Horonotace
+  </a>
+  <nav>
+    <a href="#navod" data-i18n="guide">Jak začít</a>
+    <a href="gallery.html" data-i18n="gallery">Galerie</a>
+    <a id="nEd" href="editor.html" data-i18n="editor">Živý editor</a>
+    <a id="nSpec" data-i18n="spec" href="https://github.com/csh-cz/horonotace/blob/main/spec/specifikace.md">Specifikace</a>
+  </nav>
+  <div id="lang">
+    <button data-l="cs" lang="cs" aria-label="Čeština" class="on">CS</button>
+    <button data-l="en" lang="en" aria-label="English">EN</button>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <h1><span data-i18n="heading">Jak popsat</span> <em data-i18n="subject">hodinový stroj?</em></h1>
+      <p data-i18n="description">Horonotace slouží k popisu mechanických hodin. Do textového souboru zapíšete, která kola sdílejí hřídel a která do sebe zabírají. Z jednoho zápisu pak získáte několik pohledů na stroj.</p>
+      <div class="actions">
+        <a class="action primary" href="gallery.html"><span data-i18n="browse">Prohlédnout galerii</span>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
+        </a>
+        <a class="action" href="editor.html"><span data-i18n="open">Otevřít editor</span>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+    <a class="dial" href="gallery.html?example=cech-1525&amp;layer=D">
+      <div class="detail"><img src="render/cech-1525-cifernik.svg" alt=""></div>
+      <span><span data-i18n="clock">Stolní hodiny Jakuba Čecha, 1525</span>
+        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 19 5M6 5h13v13"/></svg>
+      </span>
+    </a>
+  </section>
+  <section id="navod">
+    <h2 data-i18n="guide">Jak začít</h2>
+    <ol class="steps">
+      <li><h3><a href="gallery.html?example=vezni-jici-bici&amp;layer=C" data-i18n="choose">Vyberte hodiny</a></h3>
+        <p data-i18n="examples">V galerii začněte věžními hodinami. Červené jicí soukolí pohání ručky, zelené bicí soukolí ovládá kladivo. Značky vysvětluje katalog symbolů na konci nabídky.</p>
+      </li>
+      <li><h3><a href="gallery.html?example=cech-1525&amp;layer=C" data-i18n="compare">Porovnejte pohledy</a></h3>
+        <p data-i18n="views">U hodin Jakuba Čecha sledujte v elevaci (C), která kola do sebe zabírají. V čelním pohledu (E) je uvidíte jako kružnice. Přepněte na číselník (D) a najděte ukazatel Slunce.</p>
+      </li>
+      <li><h3><a href="editor.html" data-i18n="edit">Změňte počet zubů</a></h3>
+        <p><span data-i18n="try">V živém editoru počkejte na načtení věžního stroje. V zápisu YAML změňte první</span>
+          <code>zuby: 96</code> <span data-i18n="to">na</span> <code>zuby: 97</code>.
+          <span data-i18n="result">Schéma i krátký zápis pod textem se přepočítají. Změny se neukládají.</span></p>
+      </li>
+    </ol>
+    <p class="tip" data-i18n="save">Nad náhledem v editoru zvolte formát a stiskněte „Stáhnout“. Do Wordu se hodí vektorové SVG. Pro tisk na A4 vyberte PDF, pro obrázek v pixelech PNG.</p>
+  </section>
+</main>
+<footer>
+  <span data-i18n="lic">© David Knespl / Český spolek horologický · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace)</span>
+  <a href="https://github.com/csh-cz/horonotace">GitHub</a>
+  <a href="https://github.com/csh-cz/horonotace/releases/tag/v0.1" data-i18n="rel">Ke stažení (DOCX, v0.1)</a>
+</footer>
+<script src="site.js"></script>
+<script>
+setupLanguage({
+  heading:"How to describe", subject:"a clock movement",
+  description:"Horonotace is a notation for mechanical clocks. It records how wheels, arbors and other parts connect. A single description gives you several views of the same movement.",
+  browse:"Explore the gallery", open:"Open the editor", clock:"Table clock by Jakub Čech, 1525",
+  save:"Above the preview, choose a format and select Download. Use vector SVG for Word, PDF for A4 printing or PNG for a raster image.",
+  choose:"Choose a clock",
+  examples:"Start with the tower clock in the gallery. The red going train drives the hands. The green striking train operates the hammer. See the symbol catalogue at the end of the list for a key.",
+  compare:"Compare the views",
+  views:"On the clock by Jakub Čech, follow the meshing wheels in the elevation (C). The front view (E) shows them as circles. Switch to the dial (D) and find the Sun indicator.",
+  edit:"Change a tooth count", try:"Wait for the tower clock to load in the live editor. In the YAML text, change the first",
+  to:"to", result:"The diagram and the line of notation below the text update automatically. Changes are not saved.",
+}, lang => {
+  document.title = lang === "en" ? "Horonotace — a notation for clock movements" : "Horonotace — zápis hodinových strojů";
+  document.querySelector(".detail img").src = "render/cech-1525-cifernik" + (lang === "en" ? "-en" : "") + ".svg";
+});
 </script>
 </body>
 </html>

@@ -1,0 +1,343 @@
+"""Run the public site and the real Pyodide editor in headless Chromium."""
+import re
+import xml.etree.ElementTree as ET
+from base64 import b64decode
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
+from pathlib import Path
+from threading import Thread
+from urllib.parse import parse_qs, urlsplit
+
+import pypdfium2 as pdfium
+from PIL import Image, ImageChops, ImageStat
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def preview_pixels(page):
+    # Rasterize the live DOM independently of the download code and the exported SVG.
+    url = page.locator("#stage svg").evaluate("""async svg => {
+        const {width, height} = svg.viewBox.baseVal;
+        const scale = 3508 / Math.max(width, height);
+        const copy = svg.cloneNode(true);
+        copy.setAttribute("width", (width * scale).toFixed(3) + "px");
+        copy.setAttribute("height", (height * scale).toFixed(3) + "px");
+        const img = new Image();
+        img.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL();
+    }""")
+    return Image.open(BytesIO(b64decode(url.split(",", 1)[1]))).convert("RGBA")
+
+
+def check_png(data, expected):
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        if image.size != expected.size or max(image.size) != 3508:
+            raise RuntimeError(f"Incorrect PNG size: {image.size}")
+        pixels = image.convert("RGBA")
+    visible = Image.new("L", pixels.size, "white")
+    visible.paste(pixels.convert("L"), mask=pixels.getchannel("A"))
+    dark, light = visible.getextrema()
+    if light - dark < 100:
+        raise RuntimeError("The PNG lacks contrast between ink and paper")
+    if ImageChops.difference(pixels, expected).getbbox(alpha_only=False):
+        raise RuntimeError("PNG differs from the current preview")
+    return pixels
+
+
+def check_pdf(data, png):
+    if not data.startswith(b"%PDF-") or not data.rstrip().endswith(b"%%EOF"):
+        raise RuntimeError("Missing or incomplete PDF")
+    with pdfium.PdfDocument(data) as document:
+        if len(document) != 1:
+            raise RuntimeError("Expected one PDF page")
+        page = document[0]
+        mm = 72 / 25.4
+        width, height = page.get_size()
+        a4 = (297, 210) if png.width > png.height else (210, 297)
+        if abs(width / mm - a4[0]) > 0.1 or abs(height / mm - a4[1]) > 0.1:
+            raise RuntimeError(f"Incorrect PDF page size or orientation: {page.get_size()}")
+        images = [obj for obj in page.get_objects() if isinstance(obj, pdfium.PdfImage)]
+        if len(images) != 1 or images[0].get_px_size() != png.size:
+            raise RuntimeError("Expected one full-resolution diagram in the PDF")
+        bitmap = images[0].get_bitmap().to_pil().convert("RGB")
+        if ImageChops.difference(bitmap, png.convert("RGB")).getbbox():
+            raise RuntimeError("Embedded PDF image differs from the PNG")
+
+        # A page can embed the right bitmap but hide, crop or misplace it.
+        rendered = page.render().to_pil().convert("RGB")
+        paper = Image.new("RGB", rendered.size, "white")
+        fit = min((width - 20 * mm) / png.width, (height - 20 * mm) / png.height)
+        diagram = png.resize((round(png.width * fit), round(png.height * fit)))
+        paper.paste(diagram, ((paper.width - diagram.width) // 2, (paper.height - diagram.height) // 2), diagram)
+        # Compare thumbnails to tolerate subpixel rounding at the image edges.
+        diff = ImageChops.difference(rendered.resize((160, 160)), paper.resize((160, 160)))
+        if max(ImageStat.Stat(diff).mean) > 3:
+            raise RuntimeError("The PDF must visibly center the diagram within 10 mm margins")
+
+
+def download(page, stem, extension):
+    page.locator("#format").select_option(extension)
+    with page.expect_download(timeout=60_000) as event:
+        page.locator("#download").click()
+    file = event.value
+    if file.suggested_filename != f"{stem}.{extension}":
+        raise RuntimeError(f"Unexpected download name: {file.suggested_filename}")
+    return file.path().read_bytes()
+
+
+def check_downloads(page):
+    button = page.get_by_role("button", name="Download")
+    stem = "vezni-jici-bici-C-en-web"
+    svg = ET.fromstring(download(page, stem, "svg"))
+    if (svg.tag != "{http://www.w3.org/2000/svg}svg" or svg.get("width") != "155.000mm"
+            or "97" not in list(svg.itertext())):
+        raise RuntimeError("The SVG must preserve the edited tooth count and physical size")
+    expected = preview_pixels(page)
+    png = check_png(download(page, stem, "png"), expected)
+    check_pdf(download(page, stem, "pdf"), png)
+
+    model = page.locator("#ed")
+    valid = model.input_value()
+    model.fill("bad: [")
+    expect(button).to_be_disabled()
+    expect(page.locator("#chip.err")).to_be_visible()
+    expect(button).to_be_disabled()
+    model.fill(valid)
+    expect(button).to_be_enabled()
+    print("PASS: SVG, PNG, PDF and invalid input recovery")
+
+
+def check_dial_availability(page):
+    button = page.locator("#download")
+    model = page.locator("#ed")
+    tower = model.input_value()
+    page.locator("#tD").click()
+    for lang, message in (("cs", "Číselník není k dispozici"), ("en", "Dial unavailable")):
+        page.locator(f'#lang [data-l="{lang}"]').click()
+        for style in ("tisk", "tisk-barva", "prezentace", "web"):
+            page.locator("#styl").select_option(style)
+            expect(page.locator("#chip.unavailable")).to_have_text(message)
+            expect(page.locator('#stage svg [data-placeholder="dial"]')).to_be_visible()
+            for fmt in ("svg", "png", "pdf"):
+                page.locator("#format").select_option(fmt)
+                expect(button).to_be_disabled()
+
+    # A template name alone is insufficient. Verify both transitions on layer D.
+    rings = tower.replace('horonotace: "0.1"', 'horonotace: "0.2"').replace(
+        "typ: cifernik,", "typ: cifernik, sablona: prstence,", 1)
+    for fields in ("", " prstence: [],"):
+        model.fill(rings.replace("sablona: prstence,", "sablona: prstence," + fields))
+        expect(page.locator("#chip.unavailable")).to_be_visible()
+        expect(page.locator("#stage")).to_contain_text("at least one ring")
+        for fmt in ("svg", "png", "pdf"):
+            page.locator("#format").select_option(fmt)
+            expect(button).to_be_disabled()
+        model.fill(rings.replace("sablona: prstence,",
+                                 "sablona: prstence, prstence: [{druh: hodiny, vnejsi: 240, pocet: 12}],"))
+        expect(button).to_be_enabled()
+        svg = ET.fromstring(download(page, "vezni-jici-bici-D-en-web", "svg"))
+        if svg.find(".//{*}circle") is None or svg.find(".//*[@data-placeholder]") is not None:
+            raise RuntimeError("A completed ring model must export the dial")
+
+    # Changing the model can provide or remove a template without changing layers.
+    model.fill(tower.replace("typ: cifernik,", "typ: cifernik, sablona: koncentricky,", 1))
+    expect(button).to_be_enabled()
+    model.fill(tower)
+    expect(page.locator("#chip.unavailable")).to_be_visible()
+    expect(button).to_be_disabled()
+    page.locator("#ex").select_option(label="Table clock by Jakub Čech (1525)")
+    expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
+    expect(button).to_be_enabled()
+    page.locator("#ex").select_option(label="Tower clock (going + striking)")
+    expect(page.locator("#chip.unavailable")).to_be_visible()
+    expect(button).to_be_disabled()
+    page.locator("#tC").click()
+    expect(button).to_be_enabled()
+    print("PASS: missing dial, all formats and recovery by model, example and layer")
+
+
+def check_gallery(page, base):
+    for lang in ("cs", "en"):
+        page.goto(base + "gallery.html?lang=" + lang)
+        view = page.locator("#view")
+        seen = set()
+        for option in page.locator("#ex option").all():
+            page.locator("#ex").select_option(option.get_attribute("value"))
+            for style in page.locator("#styl button:not(.dis)").all():
+                style.click()
+                # The symbol catalogue has a single view without layer tabs.
+                for tab in page.locator("#tabs button").all() or [None]:
+                    if tab is not None:
+                        tab.click()
+                    src = view.get_attribute("src")
+                    if not src or src in seen or src.endswith("-en.svg") != (lang == "en"):
+                        raise RuntimeError(f"Unexpected or repeated gallery image ({lang}): {src}")
+                    expect(page.locator(".stage")).to_have_js_property("href", base + src)
+                    if not view.evaluate("img => img.decode().then(() => img.naturalWidth > 0, () => false)"):
+                        raise RuntimeError(f"Cannot load or decode gallery image: {src}")
+                    seen.add(src)
+        if len(seen) < 39:
+            raise RuntimeError(f"Missing gallery choices ({lang}): only {len(seen)} diagrams")
+        print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
+
+
+def check_style_fallback(page):
+    # Moving from an available print sample to a web-only example preserves
+    # the print request exclusively in the caption's alternative link.
+    page.get_by_role("button", name="E · front view").click()
+    page.locator("#ex").select_option(label="Tower clock (going + striking)")
+    expect(page.locator('#styl button[aria-pressed="true"]')).to_have_attribute("data-s", "web")
+    expect(page.locator("#view")).to_have_attribute("src", "render/vezni-jici-bici-front-en.svg")
+    for selector, style in (("#nEd", "web"), ("#cap a", "tisk")):
+        link = urlsplit(page.locator(selector).get_attribute("href"))
+        expected = {"lang": ["en"], "example": ["vezni-jici-bici"], "layer": ["E"], "styl": [style]}
+        if not link.path.endswith("/editor.html") or parse_qs(link.query) != expected:
+            raise RuntimeError(f"Wrong editor link for {selector}: {link.geturl()}")
+    print("PASS: gallery links to the displayed style and the requested alternative")
+
+
+def check_history(page, base):
+    page.goto(base + "gallery.html?lang=cs")
+    clock = "Stolní hodiny Jakuba Čecha (1525)"
+    page.locator("#ex").select_option(label=clock)
+    page.get_by_role("button", name="D · číselník").click()
+    image = "render/cech-1525-cifernik.svg"
+
+    def check_gallery_view():
+        expect(page.locator("#ex option:checked")).to_have_text(clock)
+        expect(page.locator("#tabs .on")).to_have_text("D · číselník")
+        expect(page.locator("#styl .on")).to_have_attribute("data-s", "web")
+        expect(page.locator("#cap")).to_contain_text(clock)
+        expect(page.locator("#view")).to_have_attribute("src", image)
+        page.locator("#view").evaluate("img => img.decode()")
+        expect(page.locator(".stage")).to_have_js_property("href", base + image)
+        query = parse_qs(urlsplit(page.locator("#nEd").get_attribute("href")).query)
+        if query != {"example": ["cech-1525"], "layer": ["D"], "lang": ["cs"], "styl": ["web"]}:
+            raise RuntimeError(f"Gallery restored a different editor link: {query}")
+
+    page.locator(".stage").click()
+    page.wait_for_url(base + image)
+    page.go_back()
+    check_gallery_view()
+
+    # Start with an explicit web style. Returning must not silently revert to it.
+    page.locator("#nEd").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    page.locator("#styl").select_option("tisk")
+    page.locator('#lang [data-l="en"]').click()
+    expect(page.locator("#chip.ok")).to_be_visible()
+    preview = page.locator("#stage svg").inner_html()
+    before = download(page, "cech-1525-D-en-tisk", "svg")
+    page.locator("#nGal").click()
+    expect(page.locator("#view")).to_have_attribute("src", "render/styly/tisk/cech-1525-cifernik-en.svg")
+    page.go_back()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#styl")).to_have_value("tisk")
+    expect(page.locator("#ex option:checked")).to_have_text("Table clock by Jakub Čech (1525)")
+    expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
+    query = parse_qs(urlsplit(page.locator("#nGal").get_attribute("href")).query)
+    if query != {"example": ["cech-1525"], "layer": ["D"], "lang": ["en"], "styl": ["tisk"]}:
+        raise RuntimeError(f"Editor restored a different gallery link: {query}")
+    after = download(page, "cech-1525-D-en-tisk", "svg")
+    if before != after or preview != page.locator("#stage svg").inner_html():
+        raise RuntimeError("The restored preview or downloaded SVG changed")
+    page.go_back()
+    check_gallery_view()
+    print("PASS: Back from SVG, gallery and editor restores matching views and exports")
+
+
+def check_site(page, base):
+    page.goto(base + "?lang=cs")
+    expect(page.get_by_role("heading", level=1)).to_contain_text("hodinový stroj")
+    page.get_by_role("link", name="Jak začít").click()
+    expect(page.locator("#navod")).to_be_in_viewport()
+    page.get_by_role("link", name="Porovnejte pohledy").click()
+    expect(page.locator("#galerie")).to_be_in_viewport()
+    view = page.locator("#view")
+
+    def diagram(path):
+        expect(view).to_have_attribute("src", "render/" + path)
+        view.evaluate("img => img.decode()")
+
+    diagram("cech-1525.svg")
+    page.get_by_role("button", name="E · čelní pohled").click()
+    diagram("cech-1525-front.svg")
+    page.get_by_role("button", name="D · číselník").click()
+    diagram("cech-1525-cifernik.svg")
+    page.get_by_role("button", name="English").click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    page.get_by_role("button", name="print", exact=True).click()
+    diagram("styly/tisk/cech-1525-cifernik-en.svg")
+    page.get_by_role("link", name="Live editor").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
+    expect(page.locator("#styl")).to_have_value("tisk")
+    expect(page.locator("#ed")).to_have_value(re.compile("Jakuba Čecha"))
+    page.locator("#nGal").click()
+    diagram("styly/tisk/cech-1525-cifernik-en.svg")
+    check_style_fallback(page)
+    page.get_by_role("link", name="Home", exact=True).click()
+    page.get_by_role("link", name="Table clock by Jakub Čech, 1525").click()
+    diagram("cech-1525-cifernik-en.svg")
+
+    page.get_by_role("link", name="First steps").click()
+    # Follow the same edit described in the getting-started guide.
+    page.get_by_role("link", name="Change a tooth count").click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    model = page.locator("#ed")
+    expect(page.locator("#bstr")).to_contain_text("96.hlavni")
+    model.fill(model.input_value().replace("zuby: 96", "zuby: 97", 1))
+    expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    labels = page.locator('#stage svg text:not([aria-hidden="true"])')
+    expect(labels.filter(has_text=re.compile("^97$"))).to_be_visible()
+    check_downloads(page)
+    check_dial_availability(page)
+    page.locator("#nGal").click()
+    expect(page.locator("#galerie")).to_be_in_viewport()
+    diagram("vezni-jici-bici-en.svg")
+    print("PASS: guide, gallery, language, editor and return to gallery")
+
+
+def check_editor(page, base):
+    page.goto(base + "app/macos/tests/web_editor.html", wait_until="domcontentloaded")
+    result = page.locator("#result")
+    expect(result).to_have_text(re.compile(r"^(PASS|FAIL\b)"), timeout=120_000)
+    if result.inner_text() != "PASS":
+        raise RuntimeError(result.inner_text())
+    print("PASS: live preview, linear notation and YAML diagnostics")
+
+
+def main():
+    handler = partial(SimpleHTTPRequestHandler, directory=ROOT)
+    with ThreadingHTTPServer(("localhost", 0), handler) as server, sync_playwright() as pw:
+        base = f"http://localhost:{server.server_port}/"
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            browser = pw.chromium.launch()
+            page = browser.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("requestfailed", lambda request: print(request.url, request.failure))
+            check_gallery(page, base)
+            check_site(page, base)
+            check_history(page, base)
+            check_editor(page, base)
+            if errors:
+                raise RuntimeError("\n".join(errors))
+            browser.close()
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,11 +1,15 @@
 """Integration tests against a built, signed .app, without a GUI session."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import threading
 import unittest
+from base64 import urlsafe_b64encode
+from hashlib import sha256
+from importlib.metadata import distributions
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[1]
@@ -14,6 +18,34 @@ BUNDLE = Path(os.environ.get("HORONOTACE_APP", APP / "build/DerivedData/Build/Pr
 RES = BUNDLE / "Contents/Resources"
 PYTHON = RES / "python/bin/python3.12"
 ROOT = RES / "horonotace"
+SITE = Path("lib/python3.12/site-packages")
+# Always check the checkout, temporary interpreter and linker debug map.
+BUILD_PREFIXES = (os.fsencode(REPO) + b"/", os.fsencode(APP / "build") + b"/",
+                  b"/build/python.", b"/Build/Intermediates.noindex/")
+
+
+def has_build_path(data, home, wheel_file=None):
+    """Reject local paths, even in a dependency that also contains upstream paths."""
+    if any(prefix in data for prefix in BUILD_PREFIXES):
+        return True
+    prefix = os.fsencode(home) + b"/"
+    if prefix not in data:
+        return False
+
+    # A wheel may have been built under the same home as our CI job. Verify
+    # the pre-signing copy against its wheel RECORD before trusting any paths.
+    if wheel_file is None or not wheel_file.hash or wheel_file.hash.mode != "sha256":
+        return True
+    original = wheel_file.locate().read_bytes()
+    digest = urlsafe_b64encode(sha256(original).digest()).decode().rstrip("=")
+    if digest != wheel_file.hash.value:
+        return True
+
+    # Signing changes Mach-O bytes, but leaves embedded path strings in place.
+    def references(content):
+        return [(m.start(), m.group()) for m in re.finditer(re.escape(prefix) + rb"[^\0\r\n]*", content)]
+
+    return references(data) != references(original)
 
 
 class BundleTests(unittest.TestCase):
@@ -54,21 +86,48 @@ class BundleTests(unittest.TestCase):
             required = 0o005 if path.is_dir() or path == PYTHON else 0o004
             self.assertEqual(path.stat().st_mode & required, required, str(path))
 
+    def test_wheel_home_collision(self):
+        # Model signing a wheel built on another machine with the same home.
+        home = Path("/Users/runner")
+        original = b"\0/Users/runner/src/lib.rs\0"
+        signed = original + b"signature"
+        prepared = Path(self.workdir.name) / "prepared"
+        info = prepared / "example-1.dist-info"
+        info.mkdir(parents=True)
+        source = prepared / "example.so"
+        source.write_bytes(original)
+        digest = urlsafe_b64encode(sha256(original).digest()).decode().rstrip("=")
+        (info / "RECORD").write_text(f"example.so,sha256={digest},{len(original)}\n")
+        dist, = distributions(path=[str(prepared)])
+        entry, = dist.files
+
+        self.assertFalse(has_build_path(signed, home, entry))
+        self.assertTrue(has_build_path(signed, home))
+        self.assertTrue(has_build_path(signed.replace(b"lib.rs", b"new.rs"), home, entry))
+        self.assertTrue(has_build_path(b"x" + signed, home, entry))
+        for extra in (b"/Users/runner/local", os.fsencode(REPO / "tools"),
+                      b"/build/python.tmp", b"/Build/Intermediates.noindex/obj"):
+            with self.subTest(extra=extra):
+                self.assertTrue(has_build_path(signed + extra, home, entry))
+        source.write_bytes(original + b"changed")
+        self.assertTrue(has_build_path(signed, home, entry))
+
     def test_relocatable_runtime(self):
         runtime = RES / "python"
-        site = runtime / "lib/python3.12/site-packages"
+        site = runtime / SITE
         self.assertFalse((site / ".lock").exists())
         self.assertFalse((site / "bin/jsonschema").exists())
         library = runtime / "lib/libpython3.12.dylib"
         names = subprocess.check_output(["otool", "-D", library], text=True).splitlines()
         self.assertEqual(names[1:], ["@rpath/libpython3.12.dylib"])
-        prefixes = {os.fsencode(p) + b"/" for p in (Path.home(), REPO, APP / "build")}
-        # Also catch the linker debug map with a canonicalized checkout path.
-        prefixes.update((b"/build/python.", b"/Build/Intermediates.noindex/"))
+        prepared = APP / "build/python" / SITE
+        wheel_files = {site / entry: entry for dist in distributions(path=[str(prepared)])
+                       for entry in dist.files or () if not entry.is_absolute() and ".." not in entry.parts}
+        home = Path.home()
         for path in BUNDLE.rglob("*"):
             if path.is_file():
-                data = path.read_bytes()
-                self.assertFalse(any(prefix in data for prefix in prefixes), f"Build path in {path}")
+                self.assertFalse(has_build_path(path.read_bytes(), home, wheel_files.get(path)),
+                                 f"Build path in {path.relative_to(BUNDLE)}")
 
         # A second location must work even when its path contains spaces.
         moved = Path(self.workdir.name) / "Moved Python"
@@ -173,10 +232,31 @@ class BundleTests(unittest.TestCase):
             request("render", layer="overview", text=large.replace("1.0e+30", "1.5"), success=False)
             self.assertTrue(request("terse", text=tower)["terse"])
             # This placeholder must never be treated as a measured dial.
-            self.assertIn("není šablona číselníku", request("render", text=tower, layer="D")["svg"])
+            placeholder = request("render", text=tower, layer="D")["svg"]
+            self.assertIn("není šablona číselníku", placeholder)
+            self.assertIn('data-placeholder="dial"', placeholder)
             for name in ("cech-1525", "praga-orloj"):
-                self.assertNotIn("není šablona číselníku",
-                                 request("render", text=models[name], layer="D")["svg"])
+                dial = request("render", text=models[name], layer="D")["svg"]
+                self.assertNotIn("není šablona číselníku", dial)
+                self.assertNotIn("data-placeholder", dial)
+
+            # An explicit ring template can pass schema validation without any rings.
+            ring_model = models["vezni-jici-bici"].replace('horonotace: "0.1"', 'horonotace: "0.2"')
+            ring_model = ring_model.replace("typ: cifernik,", "typ: cifernik, sablona: prstence,", 1)
+            self.assertFalse(request("validate", text=ring_model)["errors"])
+            for fields in ("", " prstence: [],"):
+                text = ring_model.replace("sablona: prstence,", "sablona: prstence," + fields)
+                for lang, hint in (("cs", "alespoň jeden prstenec"), ("en", "at least one ring")):
+                    with self.subTest(fields=fields, lang=lang):
+                        svg = request("render", text=text, layer="D", lang=lang)["svg"]
+                        self.assertIn('data-placeholder="dial"', svg)
+                        self.assertIn(hint, svg)
+            filled = ring_model.replace("sablona: prstence,",
+                                        "sablona: prstence, prstence: [{druh: hodiny, vnejsi: 240, pocet: 12}],")
+            self.assertFalse(request("validate", text=filled)["errors"])
+            dial = request("render", text=filled, layer="D")["svg"]
+            self.assertNotIn("data-placeholder", dial)
+            self.assertIn("<circle", dial)
 
             # Reuse a single helper across style/language changes to catch leaked globals.
             cases = {"symboly": ("S", "")}

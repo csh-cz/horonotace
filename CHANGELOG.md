@@ -6,6 +6,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Samostatný úvod](index.html) v češtině a angličtině s návodem a odkazy na
+  konkrétní pohledy v [galerii](gallery.html) a na [živý editor](editor.html).
+- Stažení aktuálního diagramu z editoru jako vektorového SVG pro Word,
+  obrázku PNG nebo jednostránkového PDF pro tisk na A4.
+- [Regresní testy v GitHub Actions](.github/workflows/regressions.yml) pro pull requesty
+  do `main`. Samostatně ověřují nástroje, aplikaci pro macOS a web v Chromiu.
+  Webový test dekóduje všechny obrázky galerie v obou jazycích, porovnává
+  PNG s aktuálním náhledem a kontroluje obsah i umístění diagramu v PDF.
 - **Technický prototyp Horonotace pro macOS** – [výsledky fáze 0](docs/prototyp-faze-0.md).
   Okno SwiftUI s živým náhledem používá původní kreslicí programy v přibaleném Pythonu.
   Ověřili jsme místní podpis, shodu všech 103 SVG a uložení 11 neupravených příkladů
@@ -163,6 +171,16 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Test přenositelnosti aplikace pro macOS rozlišuje cesty převzaté z balíčků
+  `rpds-py` a `PyYAML` od cest přidaných při sestavení Horonotace. Shoda domovských
+  adresářů v GitHub Actions tak už nezpůsobí falešné hlášení chyby.
+- Po návratu tlačítkem **Zpět** galerie zachová zvolený příklad a pohled.
+  Editor zobrazí i stáhne diagram ve stejném stylu jako před odchodem ze stránky.
+- Pokud číselníku chybí šablona nebo šablona `prstence` nemá žádné prstence,
+  editor označí pohled D jako nedostupný a zablokuje stažení ve všech třech
+  formátech. Po doplnění prstence lze diagram opět stáhnout.
+- Odkaz **Živý editor** v galerii zachová právě zobrazený styl. Pokud ukázka
+  požadovaného stylu chybí, lze jej otevřít odkazem pod obrázkem.
 - **Načítání YAML** – čtečka odmítne mapu či seznam označené jako skalár i uvnitř
   sloučení. Klíče `=` a `"="` opět čte shodně a jejich společný výskyt v jedné mapě
   hlásí jako duplicitu. Alias klíče `=` může sloužit jako hodnota a alias hodnoty `=`

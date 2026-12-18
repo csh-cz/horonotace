@@ -45,7 +45,7 @@ zastaralou úlohu a s novým kreslením počká 220 ms.
 
 ## Regresní zkoušky po závěrečné revizi
 
-Prošlo všech 24 testů YAML, čtyři testy balíčku, 16 scénářů ve Swiftu a WebKitu
+Prošlo všech 24 testů YAML, pět testů balíčku, 16 scénářů ve Swiftu a WebKitu
 i zkouška přírůstkového sestavení. V nativním náhledu jsme otevřeli všech 11 příkladů.
 
 - **Podpis a obsah balíčku.** Po čistém sestavení jsme změnili jen komentář v YAML
@@ -57,10 +57,15 @@ i zkouška přírůstkového sestavení. V nativním náhledu jsme otevřeli vš
   Spuštění pod jiným účtem jsme nezkoušeli.
 - **Přenositelnost.** Knihovna `libpython` má relativní identifikátor a `sysconfig`
   odvozuje cesty od aktuálního umístění interpretu. Xcode u sestavení Release uchovává
-  ladicí údaje v samostatném balíčku `.dSYM`. V aplikaci jsme nenašli cesty k domovskému
-  adresáři sestavitele, repozitáři ani dočasnému interpretu. Test přesunul samotný Python
+  ladicí údaje v samostatném balíčku `.dSYM`. Test přesunul samotný Python
   a ověřil načtení knihoven i cesty. Také kopie celé aplikace ve složce s mezerami
   a diakritikou měla platný podpis a vytvořila bajtově shodný snímek náhledu.
+- **Cesty v závislostech.** Balíčky `rpds-py` a `PyYAML` obsahují cesty z prostředí,
+  ve kterém vznikly. V GitHub Actions se jejich domovský adresář shodoval s adresářem
+  účtu sestavujícího Horonotaci. Test proto ověří SHA-256 původního souboru
+  v `build/python` podle záznamu `RECORD` z balíčku wheel. Po podpisu připustí
+  jen stejné řetězce cest na stejných pozicích. Cesty do repozitáře, k dočasnému
+  interpretu a do pracovního adresáře linkeru zůstávají vždy chybou.
 - **Zotavení po chybě.** Swift má samostatný limit 10 s na úvodní zprávu Pythonu
   a 10 s na zápis požadavku a odpověď. Při překročení limitu nebo zrušení
   rozpracované výměny ukončí pomocný proces. Další požadavek spustí nový.

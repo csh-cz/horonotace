@@ -1,0 +1,90 @@
+name: PR regressions
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-regressions-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: Python tools
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install model dependencies
+        run: 'python -m pip install --only-binary=:all: -r app/macos/requirements.txt'
+      - name: Validate examples and compare published SVGs
+        run: python tools/check.py
+      - name: Check terse notation
+        run: python tools/terse.py --check
+      - name: Check periods and cross-file links
+        run: python tools/test_periody.py
+      - name: Test YAML edits and CLI diagnostics
+        run: python -IB app/macos/tests/test_yaml.py
+
+  macos:
+    name: macOS app
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app/macos
+    env:
+      PY: build/DerivedData/Build/Products/Release/Horonotace.app/Contents/Resources/python/bin/python3.12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare embedded Python on Apple silicon
+        run: |
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          python3 -m venv "$RUNNER_TEMP/uv-env"
+          "$RUNNER_TEMP/uv-env/bin/python" -m pip install --only-binary=:all: uv==0.7.13
+          UV="$RUNNER_TEMP/uv-env/bin/uv" scripts/prepare-python.sh
+      - name: Build the ad-hoc signed Release app
+        run: |
+          xcodebuild -quiet -project Horonotace.xcodeproj -scheme Horonotace \
+            -configuration Release -derivedDataPath build/DerivedData \
+            -destination 'platform=macOS,arch=arm64' clean build
+      - name: Check signatures, resources, relocation and Python protocol
+        run: '"$PY" -IB tests/test_bundle.py'
+      - name: Test YAML with the bundled interpreter
+        run: '"$PY" -IB tests/test_yaml.py'
+      - name: Test Swift and WebKit previews
+        run: '"$PY" -IB tests/test_preview.py'
+      - name: Launch the app and check the first snapshot and all benchmark layers
+        run: '"$PY" -IB tests/benchmark.py --runs 1'
+      - name: Verify incremental builds and resource updates
+        run: '"$PY" -IB tests/test_incremental.py'
+
+  web:
+    name: Web editor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install web test dependencies and headless Chromium
+        run: |
+          python -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
+          python -m playwright install --with-deps --only-shell chromium
+      - name: Run the live editor with Pyodide
+        run: python app/macos/tests/run_web_editor.py

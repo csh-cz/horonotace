@@ -2,7 +2,23 @@
 
 *Čeština · [English](README.en.md)*
 
-🔭 **Živá galerie:** <https://csh-cz.github.io/horonotace/> · **živý editor** (YAML → SVG v prohlížeči): <https://csh-cz.github.io/horonotace/editor.html>
+[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html)
+
+Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
+má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším sloupci
+ho Word může zmenšit. **PNG** má delší stranu 3508 pixelů.
+**PDF** obsahuje stejný rastrový obraz na jedné stránce A4. Změny v YAML se neukládají.
+Pokud pro číselník (D) chybí šablona, tlačítko **Stáhnout** je neaktivní.
+U šablony `sablona: prstence` doplňte do seznamu `prstence` alespoň jeden
+prstenec. Můžete také zvolit elevaci (C) nebo čelní pohled (E).
+
+Odkaz **Živý editor** v galerii otevře zobrazený styl. Pokud pro vybraný styl
+chybí ukázka, galerie zobrazí webovou verzi. Odkaz pod obrázkem otevře
+v editoru původně požadovaný styl.
+
+Galerie i editor průběžně zapisují do adresy příklad, vrstvu, jazyk a styl.
+Po otevření obrázku nebo přechodu mezi stránkami vás tlačítko **Zpět**
+vrátí ke zvolenému pohledu. Sdílený odkaz otevře původní příklad bez vašich úprav YAML.
 
 Notace pro schématický popis celých hodinových strojů — pohonu, soukolí, kroku,
 oscilátoru, bicího ústrojí a ukazovacích (indikačních) prvků. Cílem je zápis, který
@@ -83,10 +99,49 @@ popisky navíc nekladou přes rameno lihýře, ramena kladiva ani šipky spoušt
 Pokrývá **věžní**, **stolní/nástěnné/skříňové** a **astronomické hodiny / orloje**.
 Záměrně zatím neřeší svět kapesních/náramkových strojků a caliber databází.
 
+## Regresní testy
+
+[GitHub Actions](.github/workflows/regressions.yml) spouští pro pull requesty do `main`
+tři nezávislé kontroly. Příkazy níže spouštějte z kořene repozitáře ve virtuálním prostředí
+s Pythonem 3.13.
+
+**Nástroje** ověřují schéma příkladů, shodu SVG po bajtech, lineární zápis a práci s YAML.
+U period jsou přípustné pouze dvě známé odchylky hřídele `h-stredni` v příkladech
+`ukazka-jednoduchy.yaml` a `vezni-pocitadlo.yaml`. Změna odchylky nebo porušený odkaz
+způsobí chybu. Po opravě příkladu odstraňte příslušnou položku z `KNOWN`.
+
+```sh
+python3 -m pip install -r app/macos/requirements.txt
+python3 tools/check.py
+python3 tools/terse.py --check
+python3 tools/test_periody.py
+python3 -IB app/macos/tests/test_yaml.py
+```
+
+**Aplikace pro macOS** se na Macu s čipem Apple sestaví v režimu Release s místním
+podpisem. [Postup pro macOS](docs/prototyp-faze-0.md#jak-zkoušku-zopakovat) zahrnuje
+testy přibaleného Pythonu, podpisů, Swiftu, WebKitu a přírůstkového sestavení.
+CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy bez limitu rychlosti.
+
+**Web** běží při testu na dočasném místním serveru. Chromium projde návod,
+načte a dekóduje všechny obrázky galerie v obou jazycích a ověří odkazy do editoru.
+Po návratu přes **Zpět** test porovná zvolený pohled, náhled a stažené SVG.
+Po změně počtu zubů test zkontroluje nový údaj v SVG, porovná PNG s náhledem
+a ověří obrázek i jeho umístění na jediné stránce A4 v PDF. Kontroluje také,
+že editor při chybě zápisu, chybějící šabloně nebo prázdném seznamu prstenců
+stažení zakáže a po opravě ho znovu povolí. Knihovny Pillow a pypdfium2 používá pouze test. Editor
+potřebuje připojení k síti pro Pyodide a při prvním exportu PDF pro pdf-lib.
+
+```sh
+python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
+python3 -m playwright install --only-shell chromium
+python3 app/macos/tests/run_web_editor.py
+```
+
 ## Licence
 
-- **Kód a schéma** (`tools/`, `schema/`): [EUPL-1.2](LICENSES/EUPL-1.2.txt)
-- **Dokumentace, příklady a vygenerovaná schémata** (`docs/`, `spec/`, `examples/`, `render/`, `README.md`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
+- **Kód a schéma** (`tools/`, `schema/`, `app/macos/`, `.github/workflows/`, `site.js`, `diagram-export.js`): [EUPL-1.2](LICENSES/EUPL-1.2.txt)
+- **Dokumentace, příklady a vygenerovaná schémata** (`docs/`, `spec/`, `examples/`, `render/`, `*.html`, `site.css`, `README.md`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
 
 © David Knespl / Český spolek horologický. Repozitář je [REUSE](https://reuse.software/)-kompatibilní
 (viz `REUSE.toml`). Autorství: SPDX hlavičky, resp. `REUSE.toml` pro binární/generované soubory.

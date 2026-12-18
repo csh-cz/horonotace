@@ -2,7 +2,23 @@
 
 *[Čeština](README.md) · English*
 
-🔭 **Live gallery:** <https://csh-cz.github.io/horonotace/> · **live editor** (YAML → SVG in the browser): <https://csh-cz.github.io/horonotace/editor.html>
+[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en)
+
+Choose a format above the preview and select **Download**. Vector **SVG** is up to
+155 mm wide. Insert it as a picture in Word. Word may scale it down to fit a narrower
+column. **PNG** measures 3508 pixels on its longer side.
+**PDF** places the same raster image on one A4 page. YAML edits are not saved.
+If a dial (D) has no template, **Download** is disabled. For `sablona: prstence`,
+add at least one ring to the `prstence` list. You can also choose the elevation (C)
+or the front view (E).
+
+The gallery’s **Live editor** link opens the style on display. If the requested style
+has no sample, the gallery shows the web version. The link under the diagram
+opens the originally requested style in the editor.
+
+The gallery and editor keep the example, layer, language and style in the URL.
+After opening an image or switching pages, use **Back** to return to the selected
+view. A shared link opens the original example without your YAML edits.
 
 A notation for the schematic description of complete mechanical clock movements — drive,
 gear trains, escapement, oscillator, striking work, and indication (display) elements.
@@ -86,10 +102,49 @@ Covers **tower**, **table/wall/longcase** interior movements, and **astronomical
 astronomical dials (orloj)**. Deliberately does not (yet) address pocket/wristwatch
 movements or caliber databases.
 
+## Regression tests
+
+[GitHub Actions](.github/workflows/regressions.yml) runs three independent checks for
+pull requests targeting `main`. Run the following commands at the repository root
+in a Python 3.13 virtual environment.
+
+**Tools** validate the examples, compare SVGs byte for byte and test linear notation
+and YAML editing. The period check allows only the two known `h-stredni` discrepancies
+in `ukazka-jednoduchy.yaml` and `vezni-pocitadlo.yaml`. A changed discrepancy or a
+broken link fails the check. Remove the corresponding `KNOWN` entry after fixing an example.
+
+```sh
+python3 -m pip install -r app/macos/requirements.txt
+python3 tools/check.py
+python3 tools/terse.py --check
+python3 tools/test_periody.py
+python3 -IB app/macos/tests/test_yaml.py
+```
+
+**The macOS app** builds in Release mode with an ad-hoc signature on Apple silicon.
+The [macOS instructions](docs/prototyp-faze-0.md#jak-zkoušku-zopakovat) cover the bundled
+Python, signatures, Swift, WebKit and incremental builds. CI launches the app once,
+checking the preview snapshot and rendered layers without a performance threshold.
+
+**The web test** starts a temporary local server. Chromium follows the guide, decodes
+every gallery image in both languages and checks the links to the editor. After
+navigating **Back**, the test compares the selected view, preview and downloaded SVG.
+After a tooth count edit, it checks the new value in the SVG, compares the PNG with
+the preview and verifies the bitmap and its placement on a single A4 page in the PDF.
+It also checks that invalid input, missing dial templates and empty ring lists disable
+downloads until the issue is resolved. Pillow and pypdfium2 are test dependencies only.
+The editor needs internet access for Pyodide and for pdf-lib on the first PDF export.
+
+```sh
+python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
+python3 -m playwright install --only-shell chromium
+python3 app/macos/tests/run_web_editor.py
+```
+
 ## Licence
 
-- **Code and schema** (`tools/`, `schema/`): [EUPL-1.2](LICENSES/EUPL-1.2.txt)
-- **Documentation, examples, generated schematics** (`docs/`, `spec/`, `examples/`, `render/`, `README.md`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
+- **Code and schema** (`tools/`, `schema/`, `app/macos/`, `.github/workflows/`, `site.js`, `diagram-export.js`): [EUPL-1.2](LICENSES/EUPL-1.2.txt)
+- **Documentation, examples, generated schematics** (`docs/`, `spec/`, `examples/`, `render/`, `*.html`, `site.css`, `README.md`): [CC-BY-4.0](LICENSES/CC-BY-4.0.txt)
 
 © David Knespl / Czech Horological Society. The repository is
 [REUSE](https://reuse.software/)-compliant (see `REUSE.toml`); see also [LICENSE.md](LICENSE.md).

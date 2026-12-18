@@ -2,9 +2,10 @@ Horonotace — notace pro schématický popis hodinových strojů
 Copyright © 2026 David Knespl / Český spolek horologický (ČSH)
 
 Licence:
-  - Kód a schéma (tools/, schema/, app/macos/) ... EUPL-1.2
+  - Kód a schéma (tools/, schema/, app/macos/, .github/workflows/,
+    site.js, diagram-export.js) ... EUPL-1.2
   - Dokumentace, příklady, generovaná schémata
-    (docs/, spec/, examples/, render/, README) ... CC-BY-4.0
+    (docs/, spec/, examples/, render/, README, *.html, site.css) ... CC-BY-4.0
 
 Cizí díla:
   - docs/img/babbage-1826/ — výřezy z článku Ch. Babbage, Philosophical

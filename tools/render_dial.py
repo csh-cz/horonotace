@@ -581,7 +581,8 @@ def render(doc):
         sub = "Pohled na číselník (vrstva D). Soustředné stupnice (italské + francouzské hodiny, minuty); polohy ilustrativní."
     else:
         sub = "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní."
-    if styly.keep("subtitle"):
+    missing_rings = sab == "prstence" and not cif.get("prstence")
+    if styly.keep("subtitle") and not missing_rings:
         s.append(f'<text x="40" y="58" font-size="12" fill="{THIN}">{sub}</text>')
     # defs (clipy) musí být uvnitř svg; vložíme je z astrolabe() na začátek
     body = []
@@ -591,10 +592,15 @@ def render(doc):
         body += concentric(300 if cal else 470, 300, 218, names)
     if cal:
         body += calendar(710, 318, 150, names)
-    if sab == "prstence":
+    if sab == "prstence" and not missing_rings:
         body += rings(doc, cif, 292, 316, 226, 572)
-    elif not astro and not ital and not cal:
-        body.append(f'<text x="{W/2}" y="{H/2}" font-size="14" fill="{THIN}" text-anchor="middle">Pro tento stroj zatím není šablona číselníku.</text>')
+    if not body:
+        message = "Pro tento stroj zatím není šablona číselníku."
+        if missing_rings:
+            message = T("Do pole „prstence“ doplňte alespoň jeden prstenec.",
+                        "Add at least one ring to the “prstence” list.")
+        body.append(f'<text data-placeholder="dial" x="{W/2}" y="{H/2}" font-size="14" '
+                    f'fill="{THIN}" text-anchor="middle">{message}</text>')
     # clipPath musí být před použitím — astrolabe je vrací jako první prvky, OK
     s += body
     if styly.keep("stamp"):

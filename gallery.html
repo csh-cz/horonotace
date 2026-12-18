@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horonotace — galerie</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+<header>
+  <a class="brand" href="index.html">
+    <svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="18" cy="18" r="16.5" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="13" stroke-width="3" pathLength="120" stroke-dasharray="1 9"/>
+      <path d="M10 12 18 18 27 9" stroke-width="1.8"/>
+      <circle cx="18" cy="18" r="1.7" fill="currentColor"/>
+    </svg>
+    Horonotace
+  </a>
+  <nav>
+    <a href="index.html" data-i18n="home">Úvod</a>
+    <a href="index.html#navod" data-i18n="guide">Jak začít</a>
+    <a id="nEd" href="editor.html" data-i18n="editor">Živý editor</a>
+    <a id="nSpec" data-i18n="spec" href="https://github.com/csh-cz/horonotace/blob/main/spec/specifikace.md">Specifikace</a>
+  </nav>
+  <div id="lang">
+    <button data-l="cs" lang="cs" aria-label="Čeština" class="on">CS</button>
+    <button data-l="en" lang="en" aria-label="English">EN</button>
+  </div>
+</header>
+<main id="galerie">
+  <h1 data-i18n="catalogue">Galerie příkladů</h1>
+  <div class="controls">
+    <div class="grp">
+      <label class="lbl" for="ex" data-i18n="ex">Příklad:</label>
+      <select id="ex" autocomplete="off"></select>
+    </div>
+    <div class="grp" id="tabs"></div>
+    <div class="seg" id="styl">
+      <button data-s="web" class="on">web</button><button data-s="tisk">tisk</button>
+      <button data-s="tisk-barva">tisk-barva</button><button data-s="prezentace">prezentace</button>
+    </div>
+  </div>
+  <a class="stage" href="render/vezni-jici-bici.svg">
+    <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
+  </a>
+  <div class="cap" id="cap" aria-live="polite"></div>
+</main>
+<footer>
+  <span data-i18n="lic">© David Knespl / Český spolek horologický · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace)</span>
+  <a href="https://github.com/csh-cz/horonotace">GitHub</a>
+  <a href="https://github.com/csh-cz/horonotace/releases/tag/v0.1" data-i18n="rel">Ke stažení (DOCX, v0.1)</a>
+</footer>
+<script src="site.js"></script>
+<script>
+const T = {
+  cs:{
+      L:{C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
+      ST:{web:"web", tisk:"tisk", "tisk-barva":"tisk-barva", prezentace:"prezentace"},
+      stTip:"Styl: web · tisk (technický, černobílý) · tisk-barva (technický, barevný) · prezentace (větší písmo a značky)",
+      noSt:"Ukázky stylů tisk, tisk-barva a prezentace jsou u příkladů Jakub Čech (1525), Jednoduchý závažový stroj a u katalogu symbolů; ostatní vykreslí živý editor:",
+      edSt:"otevřít v editoru"},
+  en:{
+      L:{C:"C · elevation", D:"D · dial", E:"E · front view"},
+      ST:{web:"web", tisk:"print", "tisk-barva":"print-colour", prezentace:"slides"},
+      stTip:"Style: web · print (technical, black and white) · print-colour (technical, in colour) · slides (larger type and symbols)",
+      noSt:"The print, print-colour and slides styles have samples for Jakub Čech (1525), the simple weight-driven movement and the symbol catalogue; the live editor draws the rest:",
+      edSt:"open in the editor"}
+};
+const EXAMPLES = [
+  {id:"vezni-jici-bici",      cs:"Věžní stroj (jicí + bicí)",       en:"Tower clock (going + striking)", L:["C","E"]},
+  // st: true = v render/styly/ jsou ukázky stylů tisk, tisk-barva a prezentace
+  {id:"italske-vezni",        cs:"Italský stroj (imaginární)",       en:"Italian clock (imaginary)",      L:["C","E","D"]},
+  {id:"praga-orloj",          cs:"Pražský orloj",                    en:"Prague Orloj",                   L:["C","E","D"]},
+  {id:"praga-orloj-taborsky", cs:"Orloj — Táborský 1570",            en:"Orloj — Táborský 1570",          L:["C","E"]},
+  {id:"cech-1525",            cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)", L:["C","E","D"], st:true},
+  {id:"orloj-astrolab",       cs:"Astroláb (zjednodušený)",          en:"Astrolabe (simplified)",         L:["C","E","D"]},
+  {id:"ukazka-jednoduchy",    cs:"Jednoduchý závažový stroj",        en:"Simple weight-driven movement",  L:["C","E"], st:true},
+  {id:"vezni-pocitadlo",      cs:"Věžní stroj — počitadlo",          en:"Tower clock — count wheel",      L:["C","E"]},
+  {id:"__sym",                cs:"Katalog symbolů",                  en:"Symbol catalogue",               L:["S"], st:true}
+];
+const params = new URLSearchParams(location.search);
+const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
+let lang, exi = requested < 0 ? 0 : requested;
+let layer = params.get("layer") || "C";
+let styl = ["tisk","tisk-barva","prezentace"].includes(params.get("styl")) ? params.get("styl") : "web";
+const $=s=>document.querySelector(s);
+function file(style){
+  const e=EXAMPLES[exi], s=lang==="en"?"-en":"";
+  const d=style!=="web" ? `render/styly/${style}/` : "render/";   // ukázky stylů mají stejná jména souborů
+  if(e.id==="__sym") return `${d}symboly${s}.svg`;
+  if(layer==="C") return `${d}${e.id}${s}.svg`;
+  if(layer==="E") return `${d}${e.id}-front${s}.svg`;
+  if(layer==="D") return `${d}${e.id}-cifernik${s}.svg`;
+  return "";
+}
+function renderTabs(){
+  const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
+  if(e.id==="__sym"){ layer="S"; return; }
+  if(!e.L.includes(layer)) layer=e.L[0];
+  e.L.forEach(L=>{
+    const d=document.createElement("button");
+    d.setAttribute("aria-pressed", L===layer);
+    d.className="tab"+(L===layer?" on":""); d.textContent=T[lang].L[L];
+    d.onclick=()=>{ layer=L; draw(); box.querySelector(".on").focus({preventScroll:true}); }; box.appendChild(d);
+  });
+}
+function draw(){
+  renderTabs();
+  const img=$("#view"), e=EXAMPLES[exi];
+  // Keep the requested alternative in history even when the displayed sample is web.
+  rememberView({lang, styl, layer, example:e.id});
+  const shownStyle=e.st ? styl : "web";
+  img.src=file(shownStyle);
+  $(".stage").href=img.src;
+  const editor = new URL("editor.html", location.href);
+  editor.searchParams.set("lang", lang);
+  editor.searchParams.set("styl", shownStyle);
+  if(e.id !== "__sym"){
+    editor.searchParams.set("example", e.id);
+    editor.searchParams.set("layer", layer);
+  }
+  $("#nEd").href=editor.href;
+  $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"?"":" — "+(T[lang].L[layer]||""))
+    +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
+  img.alt=$("#cap").textContent;
+  $("#styl").querySelectorAll("button").forEach(x=>{
+    x.classList.toggle("on", x.dataset.s===shownStyle);
+    x.setAttribute("aria-pressed", x.classList.contains("on"));
+    x.classList.toggle("dis", x.dataset.s!=="web" && !e.st);
+  });
+  if(styl!==shownStyle){              // styl bez ukázky: odkaz do editoru, který ho vykreslí
+    const p=document.createElement("div"), a=document.createElement("a");
+    p.textContent=T[lang].noSt+" "; a.textContent=T[lang].edSt;
+    editor.searchParams.set("styl", styl);
+    a.href=editor.href; p.appendChild(a); $("#cap").appendChild(p);
+  }
+}
+const sel = $("#ex");
+EXAMPLES.forEach((e,i) => sel.add(new Option(e.cs, i)));
+sel.value = exi;
+sel.onchange = () => { exi = +sel.value; draw(); };
+$("#styl").querySelectorAll("button").forEach(button => {
+  button.onclick = () => { styl = button.dataset.s; draw(); };
+});
+setupLanguage({home:"Home", catalogue:"Example gallery", ex:"Example:"}, language => {
+  lang = language;
+  document.title = lang === "en" ? "Horonotace — gallery" : "Horonotace — galerie";
+  [...sel.options].forEach((o,i) => o.textContent = EXAMPLES[i][lang]);
+  $("#styl").title = T[lang].stTip;
+  $("#styl").querySelectorAll("button").forEach(x => x.textContent = T[lang].ST[x.dataset.s]);
+  draw();
+});
+</script>
+</body>
+</html>
