@@ -133,6 +133,12 @@ class BundleTests(unittest.TestCase):
                     self.assertIn(message, error)
                     self.assertIn("on line ", error)
                     request("info")
+            for keys in ('"=": 1\n  *k : 2', '*k : 1\n  "=": 2'):
+                text = "x:\n  <<: {pozn: &k =}\n  " + keys
+                for op in ("render", "terse", "validate"):
+                    with self.subTest(keys=keys, op=op):
+                        error = request(op, success=False, text=text)["error"]
+                        self.assertEqual(error, "ValueError: Duplicate key '=' on line 4")
             for fields in ("=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",
                            "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"):
                 annotated = tower.replace("typ: klecovy-ram", f"typ: klecovy-ram, {fields}", 1)

@@ -15,14 +15,25 @@ SCALAR_ERRORS = {
 
 
 class MergeLoader(yaml.SafeLoader):
-    def compose_mapping_node(self, anchor):
-        node = super().compose_mapping_node(anchor)
-        # An anchor and its aliases share one node. Normalize PyYAML's '='
-        # tag wherever that node is a key, before constructing any values.
-        for key, _ in node.value:
-            if isinstance(key, yaml.ScalarNode) and key.tag == TAG + "value":
-                key.tag = TAG + "str"
-        return node
+    def __init__(self, stream):
+        super().__init__(stream)
+        self._alias_key_lines = {}
+
+    def compose_node(self, parent, index):
+        # PyYAML passes None for a mapping key and the key node for its value.
+        if index is not None or not isinstance(parent, yaml.MappingNode):
+            return super().compose_node(parent, index)
+
+        # An alias shares its anchor's node and start mark. Keep the line of
+        # each use by mapping and pair position, before the pair is appended.
+        event = self.peek_event()
+        if isinstance(event, yaml.AliasEvent):
+            self._alias_key_lines[parent, len(parent.value)] = event.start_mark.line + 1
+        key = super().compose_node(parent, index)
+        # Normalize '=' on the shared node before constructing any values.
+        if isinstance(key, yaml.ScalarNode) and key.tag == TAG + "value":
+            key.tag = TAG + "str"
+        return key
 
     def construct_object(self, node, deep=False):
         # Resolve aliases to complete objects, not deferred, still-empty maps.
@@ -55,8 +66,8 @@ class MergeLoader(yaml.SafeLoader):
         # another source or a local override must be well-formed YAML.
         local = {}
         inherited = None
-        for key_node, value_node in node.value:
-            line = key_node.start_mark.line + 1
+        for position, (key_node, value_node) in enumerate(node.value):
+            line = self._alias_key_lines.get((node, position), key_node.start_mark.line + 1)
             if not isinstance(key_node, yaml.ScalarNode):
                 raise ValueError(f"Expected a scalar key on line {line}")
             if key_node.tag == MERGE:

@@ -20,7 +20,7 @@ async function waitFor(condition) {
 async function test() {
   await waitFor(() => get("#chip.ok") && get("#stage svg"));
   const tower = await (await fetch("../../../examples/vezni-pocitadlo.yaml")).text();
-  async function edit(fields, target = "zuby: 96", expectedError = "") {
+  async function edit(fields, target = "zuby: 96", expectedError = "", lineOffset = 0) {
     if (!tower.includes(target)) throw Error("Missing tower fixture " + target);
     result.textContent = "Testing " + fields;
     const stage = get("#stage");
@@ -32,10 +32,10 @@ async function test() {
     await waitFor(() => stage.firstElementChild !== previous);
     const terse = get("#bstr").textContent;
     if (get("#chip.err") && get("#stage .err") && terse === "—") {
-      const line = tower.slice(0, tower.indexOf(target)).split("\n").length;
+      const line = tower.slice(0, tower.indexOf(target)).split("\n").length + lineOffset;
       if (!stage.textContent.startsWith("ValueError: " + expectedError) ||
           !stage.textContent.endsWith("on line " + line)) {
-        throw Error("Missing YAML diagnostic for " + fields);
+        throw Error("Expected YAML diagnostic on line " + line + " for " + fields + ", got " + stage.textContent);
       }
       return null;
     }
@@ -68,6 +68,12 @@ async function test() {
   }
   if (await edit('typ: klecovy-ram, =: 1, "=": 2', "typ: klecovy-ram", "Duplicate key") !== null) {
     throw Error("Accepted duplicate equals key");
+  }
+  for (const keys of ['"=": 1,\n    *k : 2', '*k : 1,\n    "=": 2']) {
+    const fields = "typ: klecovy-ram,\n    <<: {pozn: &k =},\n    " + keys;
+    if (await edit(fields, "typ: klecovy-ram", "Duplicate key '='", 3) !== null) {
+      throw Error("Accepted duplicate key via alias");
+    }
   }
   for (const fields of [
     "=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k",

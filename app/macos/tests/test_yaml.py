@@ -109,6 +109,25 @@ class SourceTests(unittest.TestCase):
                 load_model(f"x: {{=: 1, {fields}}}")
         self.assertEqual(load_model('pozn: "="'), {"pozn": "="})
 
+    def test_duplicate_key_lines(self):
+        for origin, key in (("{pozn: &k =}", "="), ("[{&k =: 0}]", "="),
+                            ('{pozn: &k "="}', "="), ("{pozn: &k material}", "material")):
+            literal = f'"{key}"'
+            for first, second in ((literal, "*k"), ("*k", literal), ("*k", "*k")):
+                # The second value starts one line below its key.
+                source = f"x:\n  <<: {origin}\n  {first} : 1\n  {second} :\n    2\n"
+                for parse in (load_model, lambda s: Document.from_bytes(s.encode())):
+                    with self.subTest(source=source, parser=parse.__name__):
+                        with self.assertRaisesRegex(ValueError, f"^Duplicate key {key!r} on line 4$"):
+                            parse(source)
+
+        # A later use of the same anchor must not move this diagnostic.
+        source = "name: &k material\nx: {material: 1,\n    *k : 2}\ny: {*k : 3}\n"
+        with self.assertRaisesRegex(ValueError, "Duplicate key 'material' on line 3$"):
+            load_model(source)
+        with self.assertRaisesRegex(ValueError, "Duplicate merge key on line 4$"):
+            load_model("base: {&k <<: {}}\nx:\n  <<: {}\n  *k : {}\n")
+
     def test_merge_sources(self):
         for value in ("{zuby: 96, zuby: 97}", "[{zuby: 96, zuby: 97}]",
                       "[{id: a}, {<<: {zuby: 96, zuby: 97}}]", "{<<: {}, <<: {}}"):
@@ -204,7 +223,7 @@ z: {<<: *sources}
                 return subprocess.run([sys.executable, "-IB", root / "tools" / tool, *args],
                                       cwd=root, capture_output=True, text=True, timeout=15)
 
-            def check_fields(target, fields, reason):
+            def check_fields(target, fields, reason, line_offset=0):
                 self.assertIn(target, tower)
                 src.write_text(tower.replace(target, fields, 1))
                 commands = [("check.py", ["--keep=out"]), ("terse.py", [src]),
@@ -219,7 +238,7 @@ z: {<<: *sources}
                         if reason:
                             self.assertEqual(result.returncode, 1)
                             path = src.relative_to(root) if tool == "check.py" else src
-                            line = tower[:tower.index(target)].count("\n") + 1
+                            line = tower[:tower.index(target)].count("\n") + 1 + line_offset
                             self.assertTrue(result.stderr.startswith(f"YAML {path}: {reason}"), result.stderr)
                             self.assertTrue(result.stderr.rstrip().endswith(f"on line {line}"), result.stderr)
                             self.assertNotIn("Traceback", result.stderr)
@@ -242,6 +261,9 @@ z: {<<: *sources}
                            "<<: {pozn: &k =}, *k : 1", "<<: [{pozn: &k =}], *k : 1"):
                 check_fields("typ: klecovy-ram", f"typ: klecovy-ram, {fields}", None)
             check_fields("typ: klecovy-ram", 'typ: klecovy-ram, =: 1, "=": 2', "Duplicate key '='")
+            for keys in ('"=": 1,\n    *k : 2', '*k : 1,\n    "=": 2'):
+                fields = "typ: klecovy-ram,\n    <<: {pozn: &k =},\n    " + keys
+                check_fields("typ: klecovy-ram", fields, "Duplicate key '='", line_offset=3)
 
             # A linked file outside the examples glob must name its own line.
             linked = src.parent / "part" / "ukazka-rozvod.yaml"

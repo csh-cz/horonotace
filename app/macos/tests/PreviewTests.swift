@@ -76,6 +76,15 @@ enum PreviewTests {
             throw PreviewError("Ambiguous YAML merge was reported as valid")
         }
         print("OK: duplicate keys in a YAML merge are visible in the editor")
+        for keys in ["\"=\": 1\n  *k : 2", "*k : 1\n  \"=\": 2"] {
+            let invalid = "x:\n  <<: {pozn: &k =}\n  " + keys
+            await preview.update(Request(text: invalid), using: core)
+            guard preview.problem == "ValueError: Duplicate key '=' on line 4",
+                  preview.validation.isEmpty, preview.terse.isEmpty else {
+                throw PreviewError("Wrong duplicate line for \(keys): \(preview.problem ?? preview.validation)")
+            }
+        }
+        print("OK: duplicate keys point to the second occurrence in both alias orders")
         for fields in ["<<: {zuby: !!int invalid}, zuby: 96", "<<: [{zuby: 96}, {zuby: !!int invalid}]"] {
             let invalid = text.replacingOccurrences(of: "zuby: 96", with: fields)
             await preview.update(Request(text: invalid), using: core)
