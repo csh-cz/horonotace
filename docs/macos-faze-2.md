@@ -44,6 +44,10 @@ v poznámkách. U odhadů počítá s uvedenou hodnotou, bez šíření nejistot
 | Kyvy za hodinu | Dvojnásobek počtu zubů krokového nebo korunového kola krát jeho otáčky za hodinu. Používá se pro uvedený kotvový, Grahamův, Brocotův, vřetenový nebo foliotový krok ve stejném ústrojí. U neznámého kroku se hodnota nedoplňuje. |
 | Doba chodu | Kladný počet `otacky` za celý chod krát doba jedné otáčky. Pokud je u šneku uveden jen počet závitů drážky, výsledek platí při využití celé drážky. Ze závitů samotného pera se doba chodu neurčuje. |
 
+Celkový převod sleduje přenos pohybu mezi hřídelemi. Spojka mezi dvěma
+prvky na téže hřídeli převod nemění. Spojka mezi různými hřídelemi přenáší
+při chodu pohyb v poměru 1 : 1.
+
 Bez časového údaje lze určit převod, ale samotné počty zubů neurčují rychlost
 stroje. Pomlčka znamená, že pro danou hřídel nelze dobu otáčky odvodit.
 U hřídele na unášeči platí zadaná perioda vůči ramenu. Buben se šesti
@@ -274,6 +278,21 @@ Výpisy period všech 11 publikovaných příkladů se shodují s revizí `3d081
   kopie mohou pracovat s různými směry, i když mají stejný obsah.
 
 Výpisy period všech 11 publikovaných příkladů se shodují s revizí `d64c631`.
+
+### Regrese po osmém review
+
+- U [Čechových hodin](../examples/cech-1525.yaml) ukazují výpočty také převod
+  `h-snek → h-signal`. Rohatka spojuje dvě hřídele, následují záběry
+  60/10 a 36/36. Celkem tedy vychází **1 × 60/10 × 36/36 = 6**. Pevná
+  spojka kolíkového kola a kolíku na hřídeli signálu už tuto větev neskryje.
+- U [věžních hodin](../examples/vezni-jici-bici.yaml) zůstávají převody
+  jicího a bicího soukolí **480 a 336** i po přidání pevné spojky na první,
+  prostřední nebo poslední hřídeli jicího soukolí. Testy kontrolují oba
+  směry zápisu spojky. Při skutečném cyklu, druhém vstupu nebo chybějícím
+  zdroji se celkový převod dotčené větve nadále neuvádí.
+
+Při porovnání výstupů `vypocty.py` pro všech 11 příkladů v češtině i angličtině
+oproti revizi `8e6d6b6` přibyl jen řádek převodu hodinového signálu.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

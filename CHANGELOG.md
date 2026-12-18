@@ -183,6 +183,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Pevná spojka na jedné hřídeli](docs/macos-faze-2.md#regrese-po-osmém-review)
+  už v aplikaci, na webu ani v příkazové řádce neskryje celkový převod
+  soukolí. U Čechových hodin se tak zobrazí i převod 6 k hodinovému signálu.
 - [Výpočet doby chodu u vnořených ramen](docs/macos-faze-2.md#regrese-po-sedmém-review)
   v aplikaci, na webu i v příkazové řádce funguje i při neznámé rychlosti
   společného unášeče. Kontrola `periody.py --check` odhalí neslučitelné vstupy

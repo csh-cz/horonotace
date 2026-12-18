@@ -29,6 +29,9 @@ def train_ratios(solver, machine):
         if edge.get("typ") not in ("zaber", "spojka"):
             continue
         a, b = solver.on.get(edge.get("z")), solver.on.get(edge.get("do"))
+        if edge["typ"] == "spojka" and a is not None and a == b:
+            # A coupling within one arbor adds no step between arbors.
+            continue
         driving.add(a)
         if b:
             key = edge["typ"], edge.get("z"), edge.get("do")

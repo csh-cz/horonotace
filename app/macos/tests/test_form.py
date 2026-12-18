@@ -99,6 +99,16 @@ class FormTests(unittest.TestCase):
         conflict = apply(fixed, "stroj/hridele/3", {"smysl": "po-smeru"})
         self.assertIn("smysl otáčení", inspect(conflict)["calculations"]["warnings"][0])
 
+    def test_fixed_coupling_edit_preserves_train_ratios(self):
+        source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
+        change = dict(action="save", path="stroj/vazby",
+                      values=dict(typ="spojka", druh="pevna", z="p-stredni", do="stredni-kolo"))
+        proposed = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertFalse(proposed["issues"])
+        self.assertIn(change["values"], load_model(proposed["text"])["stroj"]["vazby"])
+        self.assertEqual(proposed["calculations"], inspect(source, "en")["calculations"])
+        self.assertEqual(proposed["calculations"], inspect(proposed["text"], "en")["calculations"])
+
     def test_candidate_calculations(self):
         source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
         original = inspect(source, "en")

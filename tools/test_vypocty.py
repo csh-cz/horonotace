@@ -594,6 +594,30 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(report["Running time"], {"buben-j": "64 h", "buben-b": "missing revolution time"})
         self.assertEqual(report["Escapement"]["krokove-kolo"], "3600 beats/h")
 
+    def test_fixed_coupling_on_one_arbor_preserves_both_trains(self):
+        model = example("vezni-jici-bici")
+        edges = model["stroj"]["vazby"]
+        expected = {"h-barrel-j → h-krokove": "480", "h-barrel-b → h-vetrnik": "336"}
+        for a, b in (("buben-j", "hlavni-kolo-j"), ("p-stredni", "stredni-kolo"),
+                     ("p-krokove", "krokove-kolo")):
+            for start, end in ((a, b), (b, a)):
+                with self.subTest(start=start, end=end):
+                    edges.append(dict(typ="spojka", druh="pevna", z=start, do=end))
+                    self.assertEqual(sections(model)["Train ratio"], expected)
+                    edges.pop()
+
+    def test_couplings_between_arbors_still_constrain_the_train(self):
+        model = example("vezni-jici-bici")
+        edges = model["stroj"]["vazby"]
+        # A return to the input closes a cycle. A second input or a missing
+        # source must also prevent reporting a simple product for this branch.
+        for a, b in (("krokove-kolo", "buben-j"), ("pocitadlo", "p-stredni"),
+                     ("zavazi-j", "p-stredni")):
+            with self.subTest(start=a, end=b):
+                edges.append(dict(typ="spojka", druh="pevna", z=a, do=b))
+                self.assertEqual(sections(model)["Train ratio"], {"h-barrel-b → h-vetrnik": "336"})
+                edges.pop()
+
     def test_from_escape_period_and_fractional_turns(self):
         model = example("vezni-jici-bici")
         for h in model["stroj"]["hridele"]:
@@ -725,7 +749,9 @@ class CalculationTests(unittest.TestCase):
     def test_fusee_and_worm(self):
         report = sections(example("cech-1525"))
         self.assertEqual(report["Escapement"]["korunove-kolo"], "2352 beats/h")
-        self.assertEqual(report["Train ratio"]["h-snek → h-korunove"], "336")
+        self.assertEqual(report["Train ratio"], {
+            "h-snek → h-korunove": "336", "h-snek → h-signal": "6", "h-snek → h-slunce": "1/1476",
+        })
         self.assertIn("48 h · assuming", report["Running time"]["snek"])
         self.assertNotIn("pero", report["Running time"])
         worm = sections(example("ukazka-rozvod"))

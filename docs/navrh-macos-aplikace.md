@@ -474,6 +474,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   dobu chodu bubnu na vnořeném ramenu i bez znalosti rychlosti vnějšího
   ramena. Kontrola vstupů v příkazové řádce pozná jeden soubor i pod
   různými jmény.
+- [Osmé ověření](macos-faze-2.md#regrese-po-osmém-review) potvrdilo převod
+  6 k hodinovému signálu Čechových hodin. Spojka dvou prvků na téže hřídeli
+  už nepřeruší výpočet celkového převodu.
 - Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
   původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
   se po bajtech shoduje s verzí před úpravou.

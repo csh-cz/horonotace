@@ -280,6 +280,10 @@ def check_small_editor(page):
 def check_front_export(page, base):
     page.goto(base + "editor.html?lang=cs&example=cech-1525&layer=E&styl=web")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    page.locator("#calcLabel").click()
+    expect(page.locator("#results")).to_contain_text("h-snek → h-signal    6")
+    page.locator("#calcLabel").click()
+    print("PASS: signal train ratio with a fixed coupling on the output arbor")
     model = page.locator("#ed")
     original = download(page, "cech-1525-E-cs-web", "svg")
     pins = model.input_value().replace("zuby: 6,  roztecny_prumer: 48", "zuby: 6.0,  roztecny_prumer: 48")
