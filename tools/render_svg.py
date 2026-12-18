@@ -19,6 +19,7 @@ import sys, os, html, math, re
 from collections import deque, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from yaml_merge import load_model_file
+from gear_counts import with_integer_counts
 import i18n
 import styly
 from symboly import spiral   # spirála péra — stejný glyf jako v listu symbolů
@@ -70,7 +71,7 @@ def newer(doc):
 def build(doc, own_rows=False):
     """Topologie a rozvržení. `own_rows`: každé samostatné soukolí dostane vlastní řady (jen 0.3)."""
     st = doc["stroj"]
-    P = {p["id"]: p for p in st.get("prvky", [])}
+    P = {p["id"]: with_integer_counts(p) for p in st.get("prvky", [])}
     hridele = st.get("hridele", [])
     vazby = st.get("vazby", [])
     ust_name = {u["id"]: u.get("nazev", u["id"]) for u in st.get("ustroji", [])}

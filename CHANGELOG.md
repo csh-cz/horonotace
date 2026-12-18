@@ -183,6 +183,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočty na společném ramenu](docs/macos-faze-2.md#regrese-po-druhém-review)
+  odvodí směr otáčení i od hnaného kola a upozorní na neslučitelné směry ve
+  větvích soukolí. K výpočtu místních period a doby chodu stačí znát periodu
+  některého kola vůči ramenu. Nepřiřazeným kolům se už nepřisuzuje společný krok.
+- Počty zubů, kolíků a chodů zapsané s desetinnou tečkou jako `96.0` se
+  ve výkresech i lineárním zápisu zpracují stejně jako celá čísla.
 - [Výpočty ve fázi 2](docs/macos-faze-2.md#regrese-po-review) zachovají zadanou
   periodu vůči ramenu i při změně pořadí hřídelí, rozliší oba možné směry
   šnekového převodu a upozorní na záběr kol na stejné hřídeli. Počty zubů

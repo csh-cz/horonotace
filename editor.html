@@ -186,7 +186,7 @@ async function boot(){
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     await py.loadPackage("pyyaml");
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","render_svg","render_dial","render_front","symboly","terse","yaml_merge","periody","vypocty","api"]){
+    for(const f of ["i18n","styly","gear_counts","render_svg","render_dial","render_front","symboly","terse","yaml_merge","periody","vypocty","api"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }

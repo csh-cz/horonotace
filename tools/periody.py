@@ -24,10 +24,12 @@ import sys
 from fractions import Fraction as F
 
 if __package__:
+    from .gear_counts import positive_count
     from .yaml_merge import load_model_file
 else:
     if __name__ == "__main__":
         sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    from gear_counts import positive_count
     from yaml_merge import load_model_file
 
 UNIT = {"s": F(1, 86400), "min": F(1, 1440), "h": F(1, 24), "d": F(1)}      # days
@@ -55,13 +57,6 @@ def show(p):
     return f"{v} {unit}" + (f" (= {float(v):.6g})" if v.denominator > 1 else "")
 
 
-def positive_count(value):
-    """Match schema integers such as 96.0 without accepting booleans or rounding."""
-    if type(value) is int or (type(value) is float and value.is_integer()):
-        return int(value) if value > 0 else None
-    return None
-
-
 class Solver:
     """speed[h] = (turns per day with sign, is the sense certain?)"""
 
@@ -72,6 +67,7 @@ class Solver:
         self.H = {h["id"]: h for h in st.get("hridele") or []}
         self.on = {e: h["id"] for h in self.H.values() for e in h.get("nese", [])}
         self.speed, self.problems = {}, []
+        self.local = {}            # speeds relative to the parent, including unanchored trains
         self.seeds = {}            # given local speeds, including those with an unknown frame
         self.edges = []            # (arbor a, arbor b, ratio n_b/n_a in the frame of the arm, angled?, edge)
         for v in st.get("vazby") or []:
@@ -139,88 +135,130 @@ class Solver:
         s = SENSE.get(self.H[h].get("smysl"))
         return (F(s or 1) / p, s is not None) if p else None
 
+    def train_senses(self):
+        """A stated direction constrains both sides of each ordinary mesh in its frame."""
+        adjacent = {h: [] for h in self.H}
+        for a, b, ratio, angled, _ in self.edges:
+            if angled or self.arm(a) != self.arm(b) or self.rocks(a) or self.rocks(b):
+                continue
+            sign = 1 if ratio > 0 else -1
+            adjacent[a].append((b, sign))
+            adjacent[b].append((a, sign))
+
+        # One reference per connected train. Compare every other stated sense
+        # against it after solving, even when only a downstream wheel has a period.
+        senses = {}
+        for start in sorted(self.H):
+            sense = SENSE.get(self.H[start].get("smysl"))
+            if not sense or start in senses:
+                continue
+            senses[start] = sense
+            stack = [start]
+            while stack:
+                h = stack.pop()
+                for other, sign in adjacent[h]:
+                    if other not in senses:
+                        senses[other] = sign * senses[h]
+                        stack.append(other)
+        return senses
+
+    def offset(self, h, carrier):
+        """Speed of h's own frame relative to the frame of the mesh."""
+        if self.arm(h) == carrier:
+            return F(0), True   # cancels even if the carrier's speed is unknown
+        own = self.frame(h)
+        mesh = self.speed.get(carrier) if carrier else (F(0), True)
+        if own is None or mesh is None:
+            return None
+        return own[0] - mesh[0], own[1] and mesh[1]
+
+    def in_frame(self, h, carrier):
+        local = self.relative(h)
+        shift = self.offset(h, carrier)
+        if local is None or shift is None:
+            return None
+        return local[0] + shift[0], local[1] and shift[1]
+
     def spread(self):
         go = True
         while go:
             go = False
-            for h in self.H:                     # fixed arbors of an arm that is already known
-                if h not in self.speed and self.H[h].get("pohyb") == "pevny" and self.frame(h):
-                    self.speed[h] = self.frame(h)
+            for h, (rel, certain) in self.local.items():
+                frame = self.frame(h)
+                if h not in self.speed and frame is not None:
+                    self.speed[h] = (rel + frame[0], certain and frame[1])
                     go = True
             for a, b, ratio, angled, _ in self.edges:
                 if self.rocks(a) or self.rocks(b):
                     continue
+                carrier = self.arm(max((a, b), key=self.depth))
                 for x, y, r in ((a, b, ratio), (b, a, 1 / ratio)):
-                    if x not in self.speed or y in self.speed:
+                    if x not in self.local or y in self.local:
                         continue
-                    f = self.frame(max((x, y), key=self.depth))      # the mesh lives on the deeper arm
-                    if f is None:
+                    source = self.in_frame(x, carrier)
+                    shift = self.offset(y, carrier)
+                    if source is None or shift is None:
                         continue
-                    rel, ok = (self.speed[x][0] - f[0]) * r, self.speed[x][1] and f[1] and not angled
-                    own = self.frame(y)
-                    s = SENSE.get(self.H[y].get("smysl"))
-                    if not ok and s and own == f:                    # a stated sense settles it
-                        rel, ok = abs(rel) * s, True
-                    self.speed[y] = (rel + f[0], ok)
+                    rel = source[0] * r - shift[0]
+                    certain = source[1] and shift[1] and not angled
+                    if not certain and y in self.senses and not shift[0]:
+                        rel, certain = abs(rel) * self.senses[y], True
+                    self.local[y] = (rel, certain)
                     go = True
 
     def solve(self):
+        self.senses = self.train_senses()
+        self.local.update({h: (F(0), True) for h in self.H if self.H[h].get("pohyb") == "pevny"})
         self.spread()
-        # Revisit deferred inputs after each spread. A carrier may itself be
-        # driven through a mesh, so YAML order is not a dependency order.
+        # Prefer inputs, then shallower frames and driving wheels. Use stable
+        # IDs to break ties between conflicting periods regardless of YAML order.
         inputs = {self.on[e] for e, p in self.P.items() if p.get("typ") == "vstup" and e in self.on}
-        order = sorted(self.H, key=lambda h: (h not in inputs, self.depth(h)))
+        driven = {b for _, b, _, _, edge in self.edges if edge["typ"] == "zaber"}
+        order = sorted(self.H, key=lambda h: (h not in inputs, self.depth(h), h in driven, h))
         pending = {}
         for h in order:
-            if h not in self.speed and not self.rocks(h):
+            if h not in self.local and not self.rocks(h):
                 motion = self.stated(h)
                 if motion is not None:
                     pending[h] = motion
         while pending:
-            h = next((h for h in pending if self.frame(h) is not None), None)
-            if h is None:
-                # The local period still measures turns even without an absolute speed.
-                self.seeds.update(pending)
-                break
+            # Even without an absolute time base we can solve a whole local train.
+            h = next((h for h in pending if self.frame(h) is not None), next(iter(pending)))
             self.seeds[h] = pending[h]
-            rel, certain = pending[h]
-            # A fixed-frame seed can define the reference sense. On a moving
-            # arm, adding or subtracting the relative speed changes the period.
-            self.speed[h] = (rel + self.frame(h)[0], certain or not self.arm(h))
+            rate = abs(pending[h][0]) * self.senses.get(h, 1)
+            self.local[h] = (rate, h in self.senses or not self.arm(h))
             self.spread()
-            pending = {h: value for h, value in pending.items() if h not in self.speed}
-        for a, b, ratio, angled, v in self.edges:                    # meshes that close a loop
-            if a not in self.speed or b not in self.speed or self.rocks(a) or self.rocks(b):
+            pending = {h: value for h, value in pending.items() if h not in self.local}
+        for a, b, ratio, angled, v in self.edges:
+            if self.rocks(a) or self.rocks(b):
                 continue
-            f = self.frame(max((a, b), key=self.depth))
-            if f is None:
+            carrier = self.arm(max((a, b), key=self.depth))
+            left, right = self.in_frame(a, carrier), self.in_frame(b, carrier)
+            if left is None or right is None:
                 continue
-            want, have = (self.speed[a][0] - f[0]) * ratio, self.speed[b][0] - f[0]
-            sure = self.speed[a][1] and self.speed[b][1] and f[1] and not angled
+            want, have = left[0] * ratio, right[0]
+            sure = left[1] and right[1] and not angled
             if not near(abs(want), abs(have)) or (sure and want * have < 0):
                 problem = ("záběr neodpovídá rychlostem hřídelí" if self.cs else
                            "the mesh contradicts the speeds of its arbors")
                 self.problems.append(f"{v.get('z')} → {v.get('do')}: {problem}")
         for h in self.H:
             rel, st = self.relative(h), self.stated(h)
-            if rel is None or st is None:
+            if self.rocks(h):
                 continue
-            if not near(abs(rel[0]), abs(st[0])):
+            if rel and st and not near(abs(rel[0]), abs(st[0])):
                 actual = text(abs(rel[0])) if rel[0] or self.cs else "fixed"
                 given = self.H[h].get("perioda") or "pevny"
                 self.problems.append(f"{h}: výpočet dává {actual}, v modelu je {given}" if self.cs else
                                      f"{h}: computed {actual}, the model states {given}")
-            elif rel[1] and st[1] and rel[0] * st[0] < 0:
+            sense = SENSE.get(self.H[h].get("smysl"))
+            direction = rel[0] if rel and rel[1] else self.senses.get(h)
+            if sense and direction and direction * sense < 0:
                 problem = "smysl otáčení neodpovídá údaji" if self.cs else "computed sense of rotation differs from"
                 self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
 
     def relative(self, h):
-        if h not in self.speed:
-            return self.seeds.get(h)
-        f = self.frame(h)
-        if f is None:
-            return None
-        return self.speed[h][0] - f[0], self.speed[h][1] and f[1]
+        return self.local.get(h)
 
     def absolute(self, h):
         """Possible absolute speeds: one value, two when the sense is open, none for a tilted axis on an arm."""

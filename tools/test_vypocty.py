@@ -18,12 +18,102 @@ def example(name):
     return load_model_file(EXAMPLES / (name + ".yaml"))
 
 
+def carrier_pair():
+    return yaml.safe_load("""
+horonotace: "0.3"
+hlavicka: {nazev: x}
+stroj:
+  ustroji: [{id: poh, typ: pohon}]
+  prvky:
+    - {id: rameno, typ: rameno, ustroji: poh}
+    - {id: a, typ: kolo, zuby: 24, ustroji: poh}
+    - {id: b, typ: kolo, zuby: 12, ustroji: poh}
+    - {id: buben, typ: buben, otacky: 6, ustroji: poh}
+  hridele:
+    - {id: h-rameno, nese: [rameno], perioda: "1 d", smysl: po-smeru}
+    - {id: h-a, nese: [a], unasec: h-rameno, perioda: "2 h"}
+    - {id: h-b, nese: [b, buben], unasec: h-rameno, perioda: "1 h", smysl: po-smeru}
+  vazby: [{typ: zaber, z: a, do: b}]
+""")
+
+
 def sections(model):
     result = vypocty.calculate(model, "en")
     return {s["title"]: {r["label"]: r["value"] for r in s["rows"]} for s in result["sections"]}
 
 
 class CalculationTests(unittest.TestCase):
+    def test_sense_propagates_backwards_from_a_driven_wheel(self):
+        model = carrier_pair()
+        machine = model["stroj"]
+        arm, a, b = machine["hridele"]
+        for order in ([arm, a, b], [arm, b, a], [b, a, arm]):
+            machine["hridele"] = order
+            result = sections(model)["Revolution time in the fixed frame"]
+            self.assertEqual(result["h-a"], "24/11 h (= 2.18182)")
+            self.assertFalse(vypocty.calculate(model)["warnings"])
+        # A sense with no period at the far end of a chain is enough.
+        del b["perioda"], b["smysl"]
+        machine["prvky"].append(dict(id="c", typ="kolo", zuby=12, ustroji="poh"))
+        machine["hridele"].append(dict(id="h-c", nese=["c"], unasec="h-rameno", smysl="proti-smeru"))
+        machine["vazby"].append(dict(typ="zaber", z="b", do="c"))
+        for edges in (machine["vazby"], machine["vazby"][::-1]):
+            machine["vazby"] = edges
+            self.assertEqual(sections(model)["Revolution time in the fixed frame"]["h-a"], "24/11 h (= 2.18182)")
+        machine["prvky"][-1]["ozubeni"] = "vnitrni"
+        self.assertIn("24/13 h", sections(model)["Revolution time in the fixed frame"]["h-a"])
+        machine["prvky"][-1]["ozubeni"] = "kuzelove"
+        self.assertIn(" or ", sections(model)["Revolution time in the fixed frame"]["h-a"])
+
+    def test_conflicting_directions_on_parallel_branches_are_always_reported(self):
+        model = carrier_pair()
+        machine = model["stroj"]
+        arm, a, b = machine["hridele"]
+        c = dict(b, id="h-c", nese=["c"], smysl="proti-smeru")
+        machine["prvky"].append(dict(id="c", typ="kolo", zuby=12, ustroji="poh"))
+        machine["vazby"].append(dict(typ="zaber", z="a", do="c"))
+        for order in ([arm, a, b, c], [arm, b, a, c], [c, b, a, arm]):
+            machine["hridele"] = order
+            for edges in (machine["vazby"], machine["vazby"][::-1]):
+                machine["vazby"] = edges
+                self.assertIn("sense of rotation", periody.Solver(model).problems[0])
+                self.assertIn("smysl otáčení", vypocty.calculate(model)["warnings"][0])
+
+    def test_same_frame_mesh_works_without_an_absolute_time_base(self):
+        model = carrier_pair()
+        machine = model["stroj"]
+        arm, a, b = machine["hridele"]
+        del arm["perioda"], b["perioda"]
+        for order in ([arm, a, b], [b, a, arm]):
+            machine["hridele"] = order
+            report = sections(model)
+            self.assertEqual(report["Revolution time on the carrier"]["h-b"], "1 h")
+            self.assertEqual(report["Running time"]["buben"], "6 h")
+            self.assertEqual(set(report["Revolution time in the fixed frame"].values()), {"—"})
+            self.assertFalse(periody.Solver(model).problems)
+            b["perioda"] = "4 h"
+            self.assertIn("computed 1 h", periody.Solver(model).problems[0])
+            self.assertIn("v modelu je 4 h", vypocty.calculate(model)["warnings"][0])
+            self.assertEqual(sections(model)["Running time"]["buben"], "6 h")
+            del b["perioda"]
+        # An unknown speed of a different arm must not count as the same frame.
+        machine["hridele"].append(dict(id="other", nese=["carrier"]))
+        machine["prvky"].append(dict(id="carrier", typ="rameno", ustroji="poh"))
+        b["unasec"] = "other"
+        self.assertIn("missing", sections(model)["Running time"]["buben"])
+
+    def test_missing_assembly_is_not_a_shared_escapement(self):
+        model = example("vezni-jici-bici")
+        machine = model["stroj"]
+        for part in machine["prvky"]:
+            if part["id"] in ("krok-typ", "krokove-kolo"):
+                del part["ustroji"]
+        machine["prvky"].append(dict(id="extra", typ="krokove-kolo", zuby=40))
+        machine["hridele"].append(dict(id="h-extra", nese=["extra"], perioda="2 min"))
+        rates = sections(model)["Escapement"]
+        self.assertIn("unknown", rates["extra"])
+        self.assertIn("unknown", rates["krokove-kolo"])
+
     def test_examples_are_local(self):
         for path in EXAMPLES.glob("*.yaml"):
             model = load_model_file(path)
@@ -196,6 +286,25 @@ class CalculationTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_integral_floats_preserve_linear_notation_drawings_and_hit_regions(self):
+        for name in ("vezni-jici-bici", "cech-1525", "ukazka-rozvod", "ukazka-planetova"):
+            model = example(name)
+            original = yaml.safe_dump(model)
+            for part in model["stroj"]["prvky"]:
+                for key in ("zuby", "chody", "zuby_segmentu", "zuby_nejistota"):
+                    if key in part:
+                        part[key] = float(part[key])
+            decimal = yaml.safe_dump(model)
+            self.assertNotEqual(original, decimal)
+            with self.subTest(name=name, layer="B"):
+                self.assertEqual(api.to_linear(decimal), api.to_linear(original))
+            for layer in ("C", "E"):
+                with self.subTest(name=name, layer=layer):
+                    before, after = [], []
+                    self.assertEqual(api.render(decimal, layer, regions=after),
+                                     api.render(original, layer, regions=before))
+                    self.assertEqual(after, before)
+
     def test_blocked_leader_is_still_available_as_a_fallback(self):
         sheet = render_front.Sheet()
         sheet.W = 140

@@ -115,8 +115,9 @@ def calculate(doc, lang="cs"):
         turns_per_hour = abs(motion[0]) / 24 if motion else None
         kind = part.get("typ")
         if kind in ("krokove-kolo", "korunove-kolo"):
-            kinds = {p.get("druh") for p in solver.P.values() if p.get("typ") == "krok"
-                     and p.get("ustroji") == part.get("ustroji") and p.get("druh")}
+            assembly = part.get("ustroji")
+            kinds = {p["druh"] for p in solver.P.values() if assembly and p.get("typ") == "krok"
+                     and p.get("ustroji") == assembly and p.get("druh")}
             supported = {"kotvovy", "grahamuv", "brocotuv", "vretenovy", "foliotovy"}
             if not kinds or not kinds <= supported:
                 value = "neznámý nebo nepodporovaný krok" if cs else "unknown or unsupported escapement"

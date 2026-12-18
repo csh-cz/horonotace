@@ -21,7 +21,7 @@ mkdir -p "$root"/{core,schema,tools,examples}
 cp ../../examples/*.yaml "$root/examples/"
 cp core/*.py "$root/core/"
 cp ../../schema/horonotace.schema.json "$root/schema/"
-for tool in render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge periody vypocty api; do
+for tool in render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge gear_counts periody vypocty api; do
     cp "../../tools/$tool.py" "$root/tools/"
 done
 cp ../../spec/slovnik-typu.md "$root/"

@@ -46,14 +46,29 @@ stroje. Pomlčka znamená, že pro danou hřídel nelze dobu otáčky odvodit.
 U hřídele na unášeči platí zadaná perioda vůči ramenu. Buben se šesti
 otáčkami po dvou hodinách tedy dává 12 hodin chodu, i když rychlost ramena
 neznáme. V takovém případě se u bubnu zobrazí pomlčka jen u doby otáčky vůči rámu.
+
+Na společném ramenu lze stejným způsobem dopočítat celý převod. Když kolo
+s 24 zuby vykoná vůči ramenu jednu otáčku za dvě hodiny, hnané kolo s 12 zuby
+se otočí za hodinu. Šest otáček bubnu na hnané hřídeli tedy znamená šest hodin
+chodu. I bez údaje o rychlosti ramena lze zkontrolovat, jestli zadané periody
+obou hřídelí souhlasí s počty zubů.
+
+Směr otáčení stačí zadat na kterékoli hřídeli propojené běžnými záběry na
+společném ramenu. Vnější záběr směr obrací, vnitřní ho zachovává. Při rozporu
+se zobrazí upozornění. Při výběru výchozí periody mají přednost vstupy,
+pak hřídele blíže pevnému rámu a hnací kola. Při shodě rozhodne pořadí ID.
 U šnekového a kuželového převodu nelze ze samotných počtů zubů určit směr.
 Pokud připadají v úvahu dvě doby otáčky vůči rámu, výpočty nabídnou obě.
 Směr vůči ramenu lze upřesnit polem `smysl`.
 
 Kola v záběru musejí ležet na různých hřídelích. Při chybě se místo výsledků
 zobrazí identifikátory obou kol a společné hřídele. Po opravě se výpočty obnoví.
-Počty zubů a chodů musejí být kladná celá čísla. Zápisy `96` a `96.0` mají
-stejný význam a výpočet zachová původní zápis v YAML.
+Kyvy za hodinu se počítají jen tehdy, když mají krokové kolo a popis kroku
+vyplněné stejné `ustroji`. Bez přiřazení zůstane druh kroku neznámý.
+
+Počty zubů a chodů musejí být kladná celá čísla. Zápisy `96` a `96.0` dávají
+stejný výpočet, lineární zápis i výkres včetně oblastí výběru. Původní zápis
+v YAML se tím nemění.
 
 U `ukazka-jednoduchy` vychází pro `h-stredni` 45 minut, u `vezni-pocitadlo`
 90 minut. Oba příklady uvádějí hodinu. Jde o dvě známá upozornění z `check.py`.
@@ -77,8 +92,8 @@ a vytvoření českého SVG ve stylu web.
 
 | Čelní pohled | Medián před úpravou | Medián po úpravě |
 |---|---:|---:|
-| `cech-1525` | 1 118,83 ms | 43,16 ms |
-| `vezni-pocitadlo` | 4,58 ms | 4,64 ms |
+| `cech-1525` | 1 108,41 ms | 43,18 ms |
+| `vezni-pocitadlo` | 4,85 ms | 4,57 ms |
 
 Nejvíc času zabíralo opakované měření vzdálenosti popisků od obrysů součástí.
 Kreslicí program teď předem vyřadí vzdálené mnohoúhelníky. Místa s odkazovou
@@ -87,9 +102,9 @@ preferovaných míst zůstalo stejné.
 
 V sestavení Release s místním podpisem zabírá aplikace na disku 47 MiB.
 Při pěti startech (`tests/benchmark.py --runs 5`) byl medián od spuštění procesu
-po dekódování první elevace `vezni-pocitadlo` ve WebKitu **383 ms**.
-V běžícím jádře trvaly u Čechových hodin elevace 24,32 ms, číselník 18,61 ms
-a čelní pohled 44,51 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
+po dekódování první elevace `vezni-pocitadlo` ve WebKitu **356 ms**.
+V běžícím jádře trvaly u Čechových hodin elevace 24,11 ms, číselník 18,60 ms
+a čelní pohled 43,88 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
 prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
 
 ## Ověření
@@ -118,6 +133,20 @@ prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
   s výchozí revizí. [Webový test](../app/macos/tests/run_web_editor.py)
   kontroluje také stažené SVG a prostor pro úpravy YAML se zavřenými
   i otevřenými výpočty při 667 × 375, 720 × 430, 844 × 390 a 390 × 844 px.
+
+### Regrese po druhém review
+
+- U dvou kol na ramenu, které se otočí jednou za den, určuje směr hnaného
+  kola i směr hnacího. V testu vychází pro hnací kolo vůči rámu 24/11 hodiny
+  v obou pořadích hřídelí. U dvou větví se vzájemně neslučitelnými směry
+  hlásí rozpor i `periody.py --check`.
+- V přibaleném jádře jsme ověřili celkem 60 uspořádání hřídelí a záběrů
+  tří zkušebních modelů. Ve webovém editoru jsme zopakovali také výpočet
+  bez periody ramena a kontrolu dvou krokových kol bez přiřazeného ústrojí.
+- U všech 11 příkladů jsme porovnali zápis počtů jako celých čísel a se
+  zakončením `.0`. Shodují se výpočty, lineární zápis, SVG vrstev C a E
+  i oblasti výběru. Chromium navíc porovnalo stažené čelní pohledy Čechových
+  hodin s počtem kolíků zadaným jako `6` a `6.0`.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

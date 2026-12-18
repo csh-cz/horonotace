@@ -281,6 +281,14 @@ def check_front_export(page, base):
     page.goto(base + "editor.html?lang=cs&example=cech-1525&layer=E&styl=web")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     model = page.locator("#ed")
+    original = download(page, "cech-1525-E-cs-web", "svg")
+    pins = model.input_value().replace("zuby: 6,  roztecny_prumer: 48", "zuby: 6.0,  roztecny_prumer: 48")
+    if pins == model.input_value():
+        raise RuntimeError("Missing pin circle in the test model")
+    model.fill(pins)
+    expect(page.locator("#chip.ok")).to_be_visible()
+    if download(page, "cech-1525-E-cs-web", "svg") != original:
+        raise RuntimeError("Integral pin count changed the front view export")
     label = "23 mm " + "x" * 124
     model.fill(model.input_value().replace('prumer: "23,6 → 11,2 mm"', f'poloha: [40, 0], prumer: "{label}"'))
     expect(page.locator("#stage svg")).to_contain_text(label)
@@ -337,8 +345,12 @@ def check_site(page, base):
     expect(results).to_contain_text("3600 beats/h")
     expect(results).to_contain_text("64 h")
     source = model.input_value()
+    before = page.locator("#stage svg").inner_html()
     model.fill(source.replace("zuby: 96", "zuby: 96.0", 1))
     expect(results).to_contain_text("3600 beats/h")
+    expect(page.locator("#bstr")).to_contain_text("96.hlavni")
+    if page.locator("#stage svg").inner_html() != before:
+        raise RuntimeError("Integral tooth count changed the elevation")
     model.fill(source.replace("zuby: 96", "zuby: 97", 1))
     expect(page.locator("#bstr")).to_contain_text("97.hlavni")
     expect(results).to_contain_text("7275/2 beats/h")
