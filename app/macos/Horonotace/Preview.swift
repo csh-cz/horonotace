@@ -214,6 +214,8 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
                     // identical outlines when several wheels share one circle.
                     const shapes = new Map();
                     const rims = [];
+                    const outlines = [];
+                    const outerRadius = new Map();
                     for (const r of regions.sort((a,b) => area(b) - area(a))) {
                         const {x,y,rx,ry,angle=0,arc} = r;
                         const key = [x,y,rx,ry,angle,arc].join(',');
@@ -246,16 +248,38 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
                         overlay.append(node);
                         // The outline of one wheel may cross another's interior.
                         // Give every rim precedence over the filled hit areas.
-                        if (!ry && !sector) {
+                        if (!ry && !sector && shapes.get(key).length === 1) {
                             const rim = node.cloneNode(false);
                             rim.removeAttribute('role');
                             rim.setAttribute('aria-hidden', 'true');
                             rim.classList.add('rim');
+                            // Circles arrive largest first. Where six-point hit bands
+                            // overlap, split them halfway between concentric outlines.
+                            // The clip scales with the drawing, even during a resize.
+                            const center = [x,y].join(',');
+                            const outer = outerRadius.get(center);
+                            if (outer !== undefined) {
+                                const clip = document.createElementNS(overlay.namespaceURI, 'clipPath');
+                                clip.id = 'boundary-' + r.index;
+                                const limit = document.createElementNS(overlay.namespaceURI, 'circle');
+                                limit.setAttribute('r', (outer + rx) / 2);
+                                clip.append(limit);
+                                overlay.append(clip);
+                                rim.setAttribute('clip-path', 'url(#' + clip.id + ')');
+                            }
+                            outerRadius.set(center, rx);
                             rim.addEventListener('click', click);
                             rims.push(rim);
+                            // A visible stroke on another arbor must beat the extra
+                            // click tolerance. Keep its width in SVG drawing units.
+                            const outline = rim.cloneNode(false);
+                            outline.style.vectorEffect = 'none';
+                            outline.style.strokeWidth = '1.5';
+                            outline.addEventListener('click', click);
+                            outlines.push(outline);
                         }
                     }
-                    overlay.append(...rims);
+                    overlay.append(...rims, ...outlines);
                 }
                 return image.complete && image.naturalWidth > 0 && image.naturalHeight > 0;
                 """, arguments: ["geometry": String(decoding: data, as: UTF8.self), "token": selection.token],

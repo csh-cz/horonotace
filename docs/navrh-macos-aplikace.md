@@ -457,6 +457,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Druhé ověření](macos-faze-2.md#regrese-po-druhém-review) pokrylo i zpětné
   odvození směru od hnaného kola, výpočet soukolí na ramenu neznámé rychlosti,
   nepřiřazená kroková kola a shodu výkresů i lineárního zápisu pro `96` a `96.0`.
+- [Třetí ověření](macos-faze-2.md#regrese-po-třetím-review) potvrdilo obě možné
+  periody při neznámém směru ramena, kontrolu směru i bez počtu zubů
+  a výběr blízkých souosých kol ve třech velikostech náhledu.
 - Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
   původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
   se po bajtech shoduje s verzí před úpravou.

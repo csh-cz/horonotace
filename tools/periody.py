@@ -70,6 +70,7 @@ class Solver:
         self.local = {}            # speeds relative to the parent, including unanchored trains
         self.seeds = {}            # given local speeds, including those with an unknown frame
         self.edges = []            # (arbor a, arbor b, ratio n_b/n_a in the frame of the arm, angled?, edge)
+        self.sense_edges = []      # ordinary meshes constrain direction even without a tooth count
         for v in st.get("vazby") or []:
             z, d = v.get("z"), v.get("do")
             a, b = self.on.get(z), self.on.get(d)
@@ -81,16 +82,20 @@ class Solver:
                                "meshing gears share the same arbor")
                     self.problems.append(f"{z} → {d}: {message} ({a})")
                 continue
-            if v.get("typ") == "zaber":
+            if v.get("typ") == "zaber" and z in self.P and d in self.P:
+                pair = (self.P[z], self.P[d])
+                inner = any(p.get("ozubeni") == "vnitrni" or p.get("typ") == "venec" for p in pair)
+                sign = 1 if inner else -1
+                angled = bool(v.get("uhel")) or any(
+                    p.get("ozubeni") in ("kuzelove", "snekove") or p.get("typ") == "sroub-bez-konce"
+                    for p in pair)
+                if not angled:
+                    self.sense_edges.append((a, b, sign))
                 za, zb = self.count(z), self.count(d)
                 if za and zb:
-                    pair = (self.P[z], self.P[d])
-                    inner = any(p.get("ozubeni") == "vnitrni" or p.get("typ") == "venec" for p in pair)
-                    angled = bool(v.get("uhel")) or any(
-                        p.get("ozubeni") in ("kuzelove", "snekove") or p.get("typ") == "sroub-bez-konce"
-                        for p in pair)
-                    self.edges.append((a, b, F(za, zb) * (1 if inner else -1), angled, v))
+                    self.edges.append((a, b, F(za, zb) * sign, angled, v))
             elif v.get("typ") == "spojka":
+                self.sense_edges.append((a, b, 1))
                 self.edges.append((a, b, F(1), False, v))
         for h in self.H:
             if self.depth(h) is None:
@@ -138,10 +143,9 @@ class Solver:
     def train_senses(self):
         """A stated direction constrains both sides of each ordinary mesh in its frame."""
         adjacent = {h: [] for h in self.H}
-        for a, b, ratio, angled, _ in self.edges:
-            if angled or self.arm(a) != self.arm(b) or self.rocks(a) or self.rocks(b):
+        for a, b, sign in self.sense_edges:
+            if self.arm(a) != self.arm(b) or self.rocks(a) or self.rocks(b):
                 continue
-            sign = 1 if ratio > 0 else -1
             adjacent[a].append((b, sign))
             adjacent[b].append((a, sign))
 
@@ -267,8 +271,15 @@ class Solver:
             return None
         if self.arm(h) and self.H[h].get("smer") == "rovnobezna" and rel[0]:
             return []
-        f = self.frame(h)[0]
-        return [self.speed[h][0]] if rel[1] or not f or not rel[0] else [f + abs(rel[0]), f - abs(rel[0])]
+        frame, frame_known = self.frame(h)
+        local, local_known = rel
+        if not frame or not local or (frame_known and local_known):
+            return [self.speed[h][0]]
+        # A known local sense does not resolve an angled drive of the arm.
+        # If both are open, simultaneous reversal preserves both periods.
+        if local_known:
+            return [local + abs(frame), local - abs(frame)]
+        return [frame + abs(local), frame - abs(local)]
 
 
 def near(a, b):
@@ -299,9 +310,11 @@ def links(doc, path, *, cli=False):
             continue
         a, b = other.on.get(ref["prvek"]), mine.on.get(who)
         if entry and a in other.speed and b in mine.speed:
-            na, nb = abs(other.speed[a][0]), abs(mine.speed[b][0])
-            if not near(na, nb):
-                bad.append(f"{who}: turns in {text(nb)}, but {ref['prvek']} in {ref['soubor']} turns in {text(na)}")
+            source, target = other.absolute(a), mine.absolute(b)
+            if source and target and not any(near(abs(x), abs(y)) for x in source for y in target):
+                expected = " or ".join(text(abs(n)) for n in source)
+                actual = " or ".join(text(abs(n)) for n in target)
+                bad.append(f"{who}: turns in {actual}, but {ref['prvek']} in {ref['soubor']} turns in {expected}")
     return refs, bad
 
 
@@ -317,10 +330,12 @@ def report(path, *, cli=False):
             continue
         sign = lambda n, ok: "" if not n else ("+" if n > 0 else "−") if ok else "±"
         ab = s.absolute(h)
+        # If both senses are open, reversing both preserves each period.
+        signed = bool(ab) and (s.speed[h][1] or (len(ab) > 1 and (rel[1] or s.frame(h)[1])))
         note = "zadáno" if h in s.seeds else "souhlasí" if st and near(abs(rel[0]), abs(st[0])) else "NESOUHLASÍ" if st else ""
         rows.append((h, s.arm(h) or "", text(rel[0], sign(*rel)) if s.arm(h) else "",
                      "–" if ab is None else "nemá jednu hodnotu (šikmá osa)" if not ab else
-                     " nebo ".join(text(n, sign(n, len(ab) > 1 or rel[1])) for n in ab), note))
+                     " nebo ".join(text(n, sign(n, signed)) for n in ab), note))
     if not rows:
         print(f"# {os.path.basename(path)}: žádné hřídele (přehled ústrojí)")
         return s.problems + links(doc, path, cli=cli)[1]

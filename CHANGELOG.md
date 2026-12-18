@@ -183,6 +183,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočet period](docs/macos-faze-2.md#regrese-po-třetím-review) zohledňuje
+  oba možné směry ramena poháněného kuželovým převodem. Kontrola směru běžného
+  záběru funguje i bez počtu zubů. V čelním pohledu na Macu lze samostatně
+  vybrat kolo K a kolíky B i při zmenšení náhledu.
 - [Výpočty na společném ramenu](docs/macos-faze-2.md#regrese-po-druhém-review)
   odvodí směr otáčení i od hnaného kola a upozorní na neslučitelné směry ve
   větvích soukolí. K výpočtu místních period a doby chodu stačí znát periodu

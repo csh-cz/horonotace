@@ -45,6 +45,19 @@ def build_simple():
 
 
 class FormTests(unittest.TestCase):
+    def test_carrier_sense_in_an_edited_model(self):
+        source = (APP.parents[1] / "tools/fixtures/carrier.yaml").read_text()
+        original = inspect(source)
+        self.assertEqual(original["issues"], [])
+        self.assertIn("24/13 h", str(original["calculations"]))
+        self.assertIn("24/11 h", str(original["calculations"]))
+        fixed = apply(source, "stroj/hridele/1", {"smysl": "po-smeru"})
+        report = inspect(fixed)["calculations"]
+        self.assertFalse(report["warnings"])
+        self.assertNotIn(" nebo ", str(report))
+        conflict = apply(fixed, "stroj/hridele/3", {"smysl": "po-smeru"})
+        self.assertIn("smysl otáčení", inspect(conflict)["calculations"]["warnings"][0])
+
     def test_candidate_calculations(self):
         source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
         original = inspect(source, "en")

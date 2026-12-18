@@ -43,6 +43,64 @@ def sections(model):
 
 
 class CalculationTests(unittest.TestCase):
+    def test_unknown_carrier_sense_preserves_both_absolute_periods(self):
+        model = load_model_file(Path(__file__).parent / "fixtures/carrier.yaml")
+        machine = model["stroj"]
+        source, arm, wheel, other = machine["hridele"]
+        for order in ([source, arm, wheel, other], [other, wheel, arm, source]):
+            machine["hridele"] = order
+            for sense, local in periody.SENSE.items():
+                wheel["smysl"] = sense
+                arm.pop("smysl", None)
+                solver = periody.Solver(model)
+                self.assertEqual(solver.relative("h-a"), (12 * local, True))
+                self.assertEqual(solver.relative("h-b"), (-24 * local, True))
+                self.assertCountEqual(solver.absolute("h-a"), [12 * local + 1, 12 * local - 1])
+                value = sections(model)["Revolution time in the fixed frame"]["h-a"]
+                self.assertCountEqual([v.split()[0] for v in value.split(" or ")], ["24/13", "24/11"])
+                for direction, sign in periody.SENSE.items():
+                    arm["smysl"] = direction
+                    self.assertEqual(periody.Solver(model).absolute("h-a"), [12 * local + sign])
+
+    def test_link_accepts_either_possible_absolute_period(self):
+        source = dict(id="input", typ="vstup", odkud=dict(soubor="carrier.yaml", prvek="a"))
+        arbor = dict(id="h-input", nese=["input"])
+        model = dict(stroj=dict(prvky=[source], hridele=[arbor]))
+        path = Path(__file__).parent / "fixtures/input.yaml"
+        for period in ("24/13 h", "24/11 h"):
+            arbor["perioda"] = period
+            self.assertEqual(periody.links(model, path)[1], [])
+        arbor["perioda"] = "2 h"
+        problems = periody.links(model, path)[1]
+        self.assertEqual(len(problems), 1)
+        self.assertIn("24/13 h", problems[0])
+        self.assertIn("24/11 h", problems[0])
+
+    def test_missing_teeth_still_constrain_direction_but_not_speed(self):
+        for reverse in (False, True):
+            model = carrier_pair()
+            machine = model["stroj"]
+            _, a, b = machine["hridele"]
+            gear = machine["prvky"][2]
+            del gear["zuby"]
+            if reverse:
+                machine["hridele"].reverse()
+            for teeth, expected in (("celni", [-11]), ("vnitrni", [13]),
+                                    ("kuzelove", [13, -11]), ("snekove", [13, -11])):
+                gear["ozubeni"] = teeth
+                solver = periody.Solver(model)
+                self.assertEqual(solver.absolute("h-a"), expected)
+                self.assertFalse(solver.problems)
+                self.assertNotIn("Mesh ratios", sections(model))
+            gear["ozubeni"] = "celni"
+            del b["perioda"]
+            self.assertIsNone(periody.Solver(model).relative("h-b"))
+            b["perioda"] = "1 h"
+            a["smysl"] = "po-smeru"
+            self.assertIn("sense of rotation", periody.Solver(model).problems[0])
+            del a["perioda"], b["perioda"]
+            self.assertIn("sense of rotation", periody.Solver(model).problems[0])
+
     def test_sense_propagates_backwards_from_a_driven_wheel(self):
         model = carrier_pair()
         machine = model["stroj"]

@@ -180,6 +180,55 @@ enum PreviewTests {
         guard edited != source else { throw PreviewError("Missing G wheel in the test model") }
         _ = try await preview.render(Request(text: edited, layer: "E"), using: core)
         preview.highlight("kolicky-b", interactive: true)
+        picked = []
+        // Check real hit targets after resizing. A six-point rim can span
+        // several distinct pitch circles at the normal workspace scale.
+        for size in [NSSize(width: 584, height: 307), NSSize(width: 400, height: 260),
+                     NSSize(width: 720, height: 480)] {
+            window.setContentSize(size)
+            let misses = try await preview.view.callAsyncJavaScript("""
+                if (innerWidth !== width || innerHeight !== height) return 'unexpected viewport size';
+                const misses = [];
+                for (const id of ['kolo-k', 'kolicky-b', 'kolo-kolikove', 'kolo-signal']) {
+                    const node = document.querySelector('[data-part="' + id + '"]');
+                    const m = node.getScreenCTM(), r = +node.getAttribute('r');
+                    const center = node.getAttribute('transform');
+                    for (let i = 0; i < 360; i++) {
+                        const a = i * Math.PI / 180;
+                        const p = new DOMPoint(r*Math.cos(a),r*Math.sin(a)).matrixTransform(m);
+                        // Only two actual outlines may compete at a crossing.
+                        // A wider hit band alone must never obscure a drawn rim.
+                        const click = i === 0 || (id === 'kolicky-b' && i % 60 === 30);
+                        let hit = document.elementFromPoint(p.x,p.y);
+                        if (!click && hit?.dataset.part !== id && hit?.localName === 'circle' &&
+                            hit.getAttribute('transform') !== center) {
+                            const q = p.matrixTransform(hit.getScreenCTM().inverse());
+                            if (Math.abs(Math.hypot(q.x,q.y) - hit.r.baseVal.value) <= 0.751) {
+                                hit = document.elementsFromPoint(p.x,p.y).find(el =>
+                                    el.classList.contains('rim') && el.getAttribute('transform') === center);
+                            }
+                        }
+                        if (hit?.dataset.part !== id) {
+                            misses.push(id + ' at ' + i + '° hit ' + hit?.dataset.part);
+                            break;
+                        }
+                        if (click) hit.dispatchEvent(new MouseEvent('click',
+                            {bubbles:true,clientX:p.x,clientY:p.y}));
+                    }
+                }
+                return misses.join(', ');
+                """, arguments: ["width": size.width, "height": size.height], contentWorld: .defaultClient)
+            guard let report = misses as? String else { throw PreviewError("Missing hit test result") }
+            if !report.isEmpty {
+                throw PreviewError("Incorrect rim at \(size): \(report)")
+            }
+            let expected = ["kolo-k"] + Array(repeating: "kolicky-b", count: 7) + ["kolo-kolikove", "kolo-signal"]
+            for _ in 0..<50 where picked.count < expected.count { try await Task.sleep(for: .milliseconds(10)) }
+            guard picked == expected else {
+                throw PreviewError("Incorrect rim selection: \(picked)")
+            }
+            picked = []
+        }
         let pinCircle = try await preview.view.callAsyncJavaScript("""
             return !!document.querySelector('circle.selected[data-part="kolicky-b"]');
             """, contentWorld: .defaultClient)

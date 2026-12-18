@@ -14,6 +14,9 @@
    **Prvky**, zůstanete v něm. V obou případech se seznam posune k vybranému kolu.
 3. Vyberte ve formuláři **p-krokove** a přepněte na **Čelní**. Zvýrazní se
    pastorek uvnitř krokového kola. Při překryvu má přednost obvod kola.
+   Mezi dvěma blízkými souosými kružnicemi vybíráte tu bližší.
+   Kde se čáry kol na různých osách přímo překrývají, klepněte kousek
+   vedle průsečíku na obvod požadovaného kola.
    Když kreslicí program zobrazí více kol jedinou kružnicí, opakovaným
    klepnutím je vystřídáte. U Čechových hodin tak vyberete kola D a G.
    V obou pohledech lze vybrat i šest kolíků v záběru s hvězdicí (`kolicky-b`).
@@ -54,12 +57,21 @@ chodu. I bez údaje o rychlosti ramena lze zkontrolovat, jestli zadané periody
 obou hřídelí souhlasí s počty zubů.
 
 Směr otáčení stačí zadat na kterékoli hřídeli propojené běžnými záběry na
-společném ramenu. Vnější záběr směr obrací, vnitřní ho zachovává. Při rozporu
-se zobrazí upozornění. Při výběru výchozí periody mají přednost vstupy,
+společném ramenu. Vnější záběr směr obrací, vnitřní ho zachovává. To platí
+i bez údaje o počtu zubů. V takovém případě lze odhalit neslučitelné směry,
+ale ze záběru nelze dopočítat převod ani chybějící periodu.
+Při výběru výchozí periody mají přednost vstupy,
 pak hřídele blíže pevnému rámu a hnací kola. Při shodě rozhodne pořadí ID.
 U šnekového a kuželového převodu nelze ze samotných počtů zubů určit směr.
 Pokud připadají v úvahu dvě doby otáčky vůči rámu, výpočty nabídnou obě.
 Směr vůči ramenu lze upřesnit polem `smysl`.
+
+Směr ramena a směr kola vůči němu se zadávají samostatně. V [testovacím
+modelu](../tools/fixtures/carrier.yaml) roztáčí rameno kuželový převod.
+Rameno se otočí jednou za den, ale neznáme směr. Kolo A se vůči ramenu otáčí
+po směru hodinových ruček jednou za dvě hodiny. Vůči rámu tak vykoná
+12 + 1 nebo 12 − 1 otáček za den. Doba otáčky je tedy 24/13 nebo 24/11 hodiny.
+Zadáním směru na hřídeli `h-rameno` vyberete jednu z obou možností.
 
 Kola v záběru musejí ležet na různých hřídelích. Při chybě se místo výsledků
 zobrazí identifikátory obou kol a společné hřídele. Po opravě se výpočty obnoví.
@@ -92,8 +104,8 @@ a vytvoření českého SVG ve stylu web.
 
 | Čelní pohled | Medián před úpravou | Medián po úpravě |
 |---|---:|---:|
-| `cech-1525` | 1 108,41 ms | 43,18 ms |
-| `vezni-pocitadlo` | 4,85 ms | 4,57 ms |
+| `cech-1525` | 1 144,61 ms | 43,49 ms |
+| `vezni-pocitadlo` | 4,84 ms | 4,73 ms |
 
 Nejvíc času zabíralo opakované měření vzdálenosti popisků od obrysů součástí.
 Kreslicí program teď předem vyřadí vzdálené mnohoúhelníky. Místa s odkazovou
@@ -102,9 +114,9 @@ preferovaných míst zůstalo stejné.
 
 V sestavení Release s místním podpisem zabírá aplikace na disku 47 MiB.
 Při pěti startech (`tests/benchmark.py --runs 5`) byl medián od spuštění procesu
-po dekódování první elevace `vezni-pocitadlo` ve WebKitu **356 ms**.
-V běžícím jádře trvaly u Čechových hodin elevace 24,11 ms, číselník 18,60 ms
-a čelní pohled 43,88 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
+po dekódování první elevace `vezni-pocitadlo` ve WebKitu **347 ms**.
+V běžícím jádře trvaly u Čechových hodin elevace 24,39 ms, číselník 18,57 ms
+a čelní pohled 43,81 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
 prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
 
 ## Ověření
@@ -147,6 +159,20 @@ prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
   zakončením `.0`. Shodují se výpočty, lineární zápis, SVG vrstev C a E
   i oblasti výběru. Chromium navíc porovnalo stažené čelní pohledy Čechových
   hodin s počtem kolíků zadaným jako `6` a `6.0`.
+
+### Regrese po třetím review
+
+- U kuželově poháněného ramena ověřujeme oba směry místního otáčení i obě
+  pořadí hřídelí. Kontrola odkazů mezi soubory v `periody.py` přijme každou
+  z přípustných period. Při nesouladu vypíše obě.
+- Stejný model zkoušíme ve formuláři i v Chromiu s Pyodide. Po doplnění směru
+  ramena zbude jediná absolutní perioda každého kola. U kola B chybí počet
+  zubů, přesto oba editory upozorní na neslučitelný směr vnějšího záběru.
+- U Čechových hodin test WebKitu rozlišuje kolo K od kolíků B a kolíčkové
+  kolo od signálního kola. Při třech velikostech náhledu kontroluje souosé
+  kružnice po jednom stupni, celkem ve 4 320 bodech. V místě křížení obrysů
+  různých os kontroluje pořadí souosých kol. Zvlášť ověřuje kliknutí na pravý
+  okraj každé kružnice a na všech šest kolíků.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.
