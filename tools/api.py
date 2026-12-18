@@ -1,0 +1,97 @@
+"""Common notation API for Pyodide and the macOS helper.
+
+Calls are serialized by the host. Rendering must work without jsonschema.
+"""
+import json
+from pathlib import Path
+
+from yaml_merge import load_model
+import i18n
+import styly
+import render_svg
+import render_front
+import render_dial
+import symboly
+import terse
+
+_validator = None
+_validator_name = None
+
+
+def validator():
+    """Schema validator, created on first use (importing jsonschema costs time)."""
+    global _validator, _validator_name
+    if _validator is None:
+        with open(Path(__file__).resolve().parents[1] / "schema" / "horonotace.schema.json", encoding="utf-8") as f:
+            schema = json.load(f)
+        import jsonschema
+        from importlib.metadata import version
+        _validator = jsonschema.Draft202012Validator(schema)
+        _validator_name = "jsonschema " + version("jsonschema")
+    return _validator
+
+
+def render(text, layer, lang="cs", styl="web"):
+    """Same code path as the live editor (editor.html) and the command line tools."""
+    render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
+    if layer == "overview":
+        import render_prehled
+        render_prehled.LANG = lang
+        styly.use(styl, "C")
+        return styly.finish(render_prehled.render(load_model(text)))
+    styly.use(styl, layer)
+    if layer == "S":
+        return styly.finish(symboly.sheet())
+    doc = load_model(text)
+    if layer == "C":
+        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc)), lang))
+    if layer == "E":
+        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc)), lang))
+    if layer == "D":
+        return styly.finish(i18n.localize(render_dial.render(doc), lang))
+    raise ValueError(f"unknown layer {layer!r}")
+
+
+def to_linear(text):
+    return terse.to_terse(load_model(text), lines=True)
+
+
+def from_linear(line):
+    return terse.parse(line)
+
+
+def validation_message(error, lang):
+    if lang != "cs":
+        return error.message
+    limit = error.validator_value
+    if error.validator == "enum":
+        return "Vyberte jednu z možností „" + "“, „".join(map(str, limit)) + "“."
+    if error.validator == "type":
+        types = {"array": "seznam", "object": "mapa", "boolean": "true / false",
+                 "integer": "celé číslo", "number": "číslo", "string": "text"}
+        return f"Očekávaný typ je {types.get(str(limit), limit)}."
+    return {
+        "required": "Vyplňte povinné pole.",
+        "pattern": f"Hodnota musí odpovídat vzoru {limit}.",
+        "minimum": f"Nejmenší povolená hodnota je {limit}.",
+        "maximum": f"Největší povolená hodnota je {limit}.",
+        "exclusiveMinimum": f"Hodnota musí být větší než {limit}.",
+        "exclusiveMaximum": f"Hodnota musí být menší než {limit}.",
+        "minItems": f"Minimální počet položek je {limit}.",
+        "maxItems": f"Maximální počet položek je {limit}.",
+        "uniqueItems": "Položky se nesmějí opakovat.",
+    }.get(error.validator, error.message)
+
+
+def validate(model, lang="en"):
+    """Return all schema issues with stable paths, including missing keys."""
+    issues = []
+    for error in validator().iter_errors(model):
+        path = list(error.absolute_path)
+        if error.validator == "required":
+            missing = next((name for name in error.validator_value
+                            if error.message == f"{name!r} is a required property"), None)
+            if missing:
+                path.append(missing)
+        issues.append({"path": "/".join(map(str, path)) or "(root)", "message": validation_message(error, lang)})
+    return sorted(issues, key=lambda issue: issue["path"]), _validator_name

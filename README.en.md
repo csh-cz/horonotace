@@ -39,6 +39,13 @@ e.g. `96/12-96/12-90/12-Kk30-Ko`) is a **draft** with a reference canonicaliser 
 reviewer-facing specification (Czech): [spec/specifikace.md](spec/specifikace.md), English:
 [spec/specification.en.md](spec/specification.en.md).
 
+## macOS app
+
+The [local Mac build](docs/macos-faze-1.md) lets you edit a movement in a form or
+in YAML, with an offline preview alongside. Try **From Template → ukazka-jednoduchy**.
+The app builds from source on Apple silicon. Public distribution still requires
+Developer ID signing and notarization.
+
 ## Why it exists
 
 A thorough survey ([docs/reserse-prior-art.md](docs/reserse-prior-art.md), in Czech)
@@ -119,11 +126,12 @@ python3 tools/check.py
 python3 tools/terse.py --check
 python3 tools/test_periody.py
 python3 -IB app/macos/tests/test_yaml.py
+python3 -IB app/macos/tests/test_form.py
 ```
 
 **The macOS app** builds in Release mode with an ad-hoc signature on Apple silicon.
-The [macOS instructions](docs/prototyp-faze-0.md#jak-zkoušku-zopakovat) cover the bundled
-Python, signatures, Swift, WebKit and incremental builds. CI launches the app once,
+The [macOS instructions](docs/macos-faze-1.md#sestavení-a-kontrola) cover the bundled
+Python, signatures, documents, forms, exports and incremental builds. CI launches the app once,
 checking the preview snapshot and rendered layers without a performance threshold.
 
 **The web test** starts a temporary local server. Chromium follows the guide, decodes

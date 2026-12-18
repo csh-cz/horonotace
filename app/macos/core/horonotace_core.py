@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Horonotace core: the helper process behind the macOS app (phase-0 prototype).
+"""Horonotace core: the helper process behind the macOS app.
 
 Reads one JSON request per line on stdin and answers with one JSON line on stdout.
 Requests are handled one after another, because the renderers keep language and
@@ -30,64 +30,22 @@ PROTO = sys.stdout
 sys.stdout = sys.stderr
 
 from model_yaml import ROOT, load_model  # noqa: E402
-import i18n  # noqa: E402
-import styly  # noqa: E402
-import render_svg  # noqa: E402
-import render_prehled  # noqa: E402
-import render_front  # noqa: E402
-import render_dial  # noqa: E402
-import symboly  # noqa: E402
-import terse  # noqa: E402
-
-_validator = None
-_validator_name = None
-
-
-def validator():
-    """Schema validator, created on first use (importing jsonschema costs time)."""
-    global _validator, _validator_name
-    if _validator is None:
-        with open(os.path.join(ROOT, "schema", "horonotace.schema.json"), encoding="utf-8") as f:
-            schema = json.load(f)
-        import jsonschema
-        from importlib.metadata import version
-        _validator = jsonschema.Draft202012Validator(schema)
-        _validator_name = "jsonschema " + version("jsonschema")
-    return _validator
-
-
-def render(text, layer, lang="cs", styl="web"):
-    """Same code path as the live editor (editor.html) and the command line tools."""
-    render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
-    if layer == "overview":
-        render_prehled.LANG = lang
-        styly.use(styl, "C")
-        return styly.finish(render_prehled.render(load_model(text)))
-    styly.use(styl, layer)
-    if layer == "S":
-        return styly.finish(symboly.sheet())
-    doc = load_model(text)
-    if layer == "C":
-        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc)), lang))
-    if layer == "E":
-        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc)), lang))
-    if layer == "D":
-        return styly.finish(i18n.localize(render_dial.render(doc), lang))
-    raise ValueError(f"unknown layer {layer!r}")
+import api  # noqa: E402
 
 
 def handle(req):
     op = req.get("op")
     text = req.get("text", "")
     if op == "render":
-        return {"svg": render(text, req.get("layer", "C"), req.get("lang", "cs"), req.get("styl", "web"))}
+        return {"svg": api.render(text, req.get("layer", "C"), req.get("lang", "cs"), req.get("styl", "web"))}
     if op == "validate":
-        v = validator()
-        errs = sorted(v.iter_errors(load_model(text)), key=lambda e: list(e.absolute_path))
-        return {"errors": [f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}" for e in errs],
-                "validator": _validator_name}
+        issues, name = api.validate(load_model(text))
+        return {"errors": [f"{i['path']}: {i['message']}" for i in issues], "validator": name}
     if op == "terse":
-        return {"terse": terse.to_terse(load_model(text), lines=True)}
+        return {"terse": api.to_linear(text)}
+    if op in ("inspect", "edit"):
+        from form import handle_form
+        return handle_form(req)
     if op == "info":
         return {"python": sys.version.split()[0], "executable": sys.executable, "root": ROOT,
                 "dont_write_bytecode": sys.dont_write_bytecode}

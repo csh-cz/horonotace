@@ -66,7 +66,8 @@ class BundleTests(unittest.TestCase):
         print(f"Verified the app and {len(binaries)} nested binaries")
 
     def test_resources(self):
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge".split()
+        self.assertEqual((ROOT / "slovnik-typu.md").read_bytes(), (REPO / "spec/slovnik-typu.md").read_bytes())
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge api".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),

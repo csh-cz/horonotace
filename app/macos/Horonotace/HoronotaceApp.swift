@@ -1,115 +1,122 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum Examples {
+    static let types: [String] = {
+        let url = PythonCore.root.appendingPathComponent("schema/horonotace.schema.json")
+        guard let data = try? Data(contentsOf: url),
+              let schema = try? JSONSerialization.jsonObject(with: data) as? NSDictionary,
+              let names = schema.value(forKeyPath: "$defs.hlavicka.properties.typ.enum") as? [String]
+        else { return [] }
+        return names
+    }()
     private static let directory = PythonCore.root.appendingPathComponent("examples")
     static let names = ((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
         .filter { $0.hasSuffix(".yaml") }.map { String($0.dropLast(5)) }.sorted()
     static let revision = (try? String(contentsOf: PythonCore.root.appendingPathComponent("revision.txt"),
                                        encoding: .utf8).trimmingCharacters(in: .newlines)) ?? "?"
     static func text(_ name: String) throws -> String {
-        try String(contentsOf: directory.appendingPathComponent(name + ".yaml"), encoding: .utf8)
+        try ClockDocument.decode(Data(contentsOf: directory.appendingPathComponent(name + ".yaml")))
     }
 }
 
 @main
-struct HoronotaceApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-
-    var body: some Scene {
-        Settings { EmptyView() }
-            .commands { CommandGroup(replacing: .appSettings) {} }
+enum Launch {
+    @MainActor static func main() {
+        if CommandLine.arguments.contains("--benchmark") {
+            MeasurementApp.main()
+        } else {
+            HoronotaceApp.main()
+        }
     }
+}
+
+struct HoronotaceApp: App {
+    var body: some Scene {
+        DocumentGroup(newDocument: ClockDocument()) { configuration in
+            Workspace(document: configuration.$document, fileURL: configuration.fileURL)
+        }
+        .defaultSize(width: 1320, height: 800)
+        .commands {
+            CommandGroup(after: .newItem) {
+                TemplateMenu()
+            }
+        }
+    }
+}
+
+// Measurements must neither restore user documents nor start an open panel.
+private struct MeasurementApp: App {
+    @NSApplicationDelegateAdaptor(MeasurementDelegate.self) var delegate
+    var body: some Scene { Settings { EmptyView() } }
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+private final class MeasurementDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Create the single preview window even if there is no restorable scene.
-        let window = NSWindow(contentViewController: NSHostingController(rootView: ContentView()))
-        window.title = "Horonotace"
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.isReleasedWhenClosed = false
-        window.setContentSize(NSSize(width: 1280, height: 800))
-        window.contentMinSize = NSSize(width: 920, height: 540)
-        window.center()
+        guard let index = CommandLine.arguments.firstIndex(of: "--benchmark") else { return }
+        let preview = Preview()
+        let window = NSWindow(contentViewController: NSHostingController(rootView: PreviewView(preview: preview)))
+        window.setContentSize(NSSize(width: 860, height: 680))
         window.makeKeyAndOrderFront(nil)
         self.window = window
+        Task {
+            await Benchmark.run(PythonCore(), preview, arguments: Array(CommandLine.arguments.dropFirst(index + 1)))
+        }
     }
-
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
-struct ContentView: View {
-    @StateObject private var preview = Preview()
-    @State private var core = PythonCore()
-    @State private var name = "vezni-pocitadlo"
-    @State private var request = Request(text: (try? Examples.text("vezni-pocitadlo")) ?? "")
-    @State private var first = true
+struct TemplateMenu: View {
+    @Environment(\.newDocument) private var newDocument
+    @AppStorage("uiLanguage") private var language = "cs"
+    private var cs: Bool { language == "cs" }
+
+    private func title(_ key: String) -> String {
+        let names = ["vezni": ("Věžní", "Tower"), "stolni": ("Stolní", "Table"),
+                     "nastenne": ("Nástěnné", "Wall"), "skrinove": ("Skříňové", "Longcase"),
+                     "astronomicke": ("Astronomické", "Astronomical"), "orloj": ("Orloj", "Astronomical display"),
+                     "jine": ("Jiné", "Other")]
+        guard let pair = names[key] else { return key }
+        return cs ? pair.0 : pair.1
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Picker("Příklad", selection: $name) {
-                    ForEach(Examples.names, id: \.self) { Text($0) }
-                }.frame(maxWidth: 270)
-                Spacer()
-                Picker("Pohled", selection: $request.layer) {
-                    Text("Elevace").tag("C")
-                    Text("Číselník").tag("D")
-                    Text("Čelní pohled").tag("E")
-                    Text("Ústrojí").tag("overview")
-                }.pickerStyle(.segmented).labelsHidden().fixedSize()
-                Picker("Styl", selection: $request.styl) {
-                    ForEach(["web", "tisk", "tisk-barva", "prezentace", "clanek"], id: \.self) { Text($0) }
-                }.labelsHidden().frame(width: 122)
-                Picker("Jazyk", selection: $request.lang) {
-                    Text("Česky").tag("cs")
-                    Text("English").tag("en")
-                }.labelsHidden().frame(width: 98)
-            }.padding(12)
-            Divider()
-            HSplitView {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("YAML · Změny se neukládají").font(.caption).foregroundStyle(.secondary)
-                        .padding(.horizontal, 10).padding(.top, 8)
-                    TextEditor(text: $request.text)
-                        .font(.system(.body, design: .monospaced))
-                        .autocorrectionDisabled().padding(.horizontal, 5)
-                }.frame(minWidth: 280, idealWidth: 400)
-                PreviewView(preview: preview).frame(minWidth: 470)
+        Menu {
+            Menu(cs ? "Prázdný model podle druhu" : "Blank model by type") {
+                ForEach(Examples.types, id: \.self) { type in
+                    Button(title(type)) {
+                        do {
+                            let document = try ClockDocument(clockType: type)
+                            newDocument(document)
+                        } catch { NSApp.presentError(error) }
+                    }
+                }
             }
             Divider()
-            VStack(alignment: .leading, spacing: 4) {
-                if let problem = preview.problem {
-                    Text(problem).foregroundStyle(.red).lineLimit(4)
-                } else if !preview.terse.isEmpty {
-                    Text(preview.terse).font(.caption.monospaced()).lineLimit(2)
+            ForEach(Examples.names, id: \.self) { name in
+                Button(name) {
+                    do {
+                        let source = try Examples.text(name)
+                        newDocument(ClockDocument(text: source))
+                    } catch { NSApp.presentError(error) }
                 }
-                HStack {
-                    Text(preview.validation).lineLimit(2)
-                    Spacer()
-                    Text(preview.status)
-                    Text("· Notace \(Examples.revision)").foregroundStyle(.secondary)
-                }
-            }.font(.caption).padding(10).textSelection(.enabled)
-        }
-        .onChange(of: name) { _, selected in
-            do {
-                request.text = try Examples.text(selected)
-                request.layer = selected == "ukazka-prehled" ? "overview" : "C"
-            } catch { preview.problem = error.localizedDescription }
-        }
-        .task(id: request) {
-            if let index = CommandLine.arguments.firstIndex(of: "--benchmark") {
-                await Benchmark.run(core, preview, arguments: Array(CommandLine.arguments.dropFirst(index + 1)))
-            } else {
-                if !first { try? await Task.sleep(for: .milliseconds(220)) }
-                guard !Task.isCancelled else { return }
-                first = false
-                await preview.update(request, using: core)
             }
+            Divider()
+            Button(cs ? "Otevřít kopii ze zálohy…" : "Open backup as a copy…") {
+                do {
+                    let panel = NSOpenPanel()
+                    panel.allowedContentTypes = [.yaml]
+                    panel.directoryURL = try Backups.directory()
+                    if panel.runModal() == .OK, let url = panel.url {
+                        let source = try ClockDocument.decode(Data(contentsOf: url))
+                        newDocument(ClockDocument(text: source))
+                    }
+                } catch { NSApp.presentError(error) }
+            }
+        } label: {
+            Label(cs ? "Ze šablony" : "From Template", systemImage: "doc.on.doc")
         }
     }
 }

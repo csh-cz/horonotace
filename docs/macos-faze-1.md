@@ -1,0 +1,123 @@
+# Horonotace pro macOS · fáze 1
+
+18. 12. 2026 · [Návrh](navrh-macos-aplikace.md) · [Zdrojové soubory](../app/macos/) · [Prototyp a měření](prototyp-faze-0.md)
+
+Místní sestavení pro Mac s procesorem Apple a macOS 15 nebo novějším. Aplikace obsahuje
+Python, schéma, slovník i příklady. Při práci s modelem nepotřebuje připojení k síti.
+Verze k veřejnému stažení zatím není připravená.
+
+## První výkres
+
+1. V nabídce Soubor vyberte **Ze šablony → ukazka-jednoduchy**. Otevře se nová kopie.
+   Vlastní soubor otevřete pomocí ⌘O. Nový prázdný dokument založíte pomocí ⌘N
+   nebo příkazem **Ze šablony → Prázdný model podle druhu**.
+2. Vlevo zvolte **Jicí soukolí**, uprostřed **hlavni-kolo**. Změňte počet zubů
+   z 96 na 97. Vpravo se změní elevace i lineární zápis. U odhadu doplňte také
+   odchylku, zdroj a jistotu. Volby vedle polí nabízejí hodnoty ze schématu,
+   hodinářského slovníku a odkazy na existující součásti.
+3. **Použít** přenese celý návrh do dokumentu. **Zrušit** ho zahodí.
+   Rozpracovaný řádek je do té doby jen v náhledu. Ukládání, záloha a export
+   pracují s potvrzeným dokumentem. ⌘Z vrátí celou potvrzenou změnu, ⌘S soubor uloží.
+4. Vyberte elevaci, čelní pohled, číselník nebo přehled ústrojí. Jazyk popisků
+   výkresu je nezávislý na jazyce aplikace. Kromě webového stylu jsou na výběr
+   tisk, barevný tisk, prezentace a článek.
+5. **Export** uloží původní SVG, PDF na jedné stránce A4 nebo PNG s delší stranou
+   3508 pixelů. Velikost okna ani přiblížení výkresu export neovlivní. Pro číselník
+   je zapotřebí jeho šablona, například v modelu `praga-orloj`. Při chybě modelu,
+   chybějícím číselníku nebo neaktuálním náhledu je export vypnutý.
+
+## Nový model
+
+V **Hlavičce** zvolte **Upravit**. Doplňte název, druh hodin a verzi notace.
+Při použití novějších polí přizpůsobte verzi v hlavičce. Konstrukci zadejte zvlášť.
+
+- Přes **Nové ústrojí** založte třeba pohon. K vybranému ústrojí přidávejte prvky,
+  hřídele a vazby. V oddílu **Celý stroj** jsou i položky bez přiřazeného ústrojí.
+  U číselníku lze rozbalit prstence a jejich značky. Nabídka se třemi tečkami
+  umožní záznam upravit, posunout nebo odstranit.
+- Identifikátor můžete ponechat prázdný. Při přejmenování jednoznačného ID se opraví
+  místní odkazy. Položku, na niž se stále odkazuje, nelze smazat. Odkazy do jiných
+  souborů aplikace nepřepisuje. Nejednoznačné ID opravte po jednotlivých záznamech
+  a zkontrolujte, na který prvek mají odkazy mířit.
+- Pro rychlé zadání použijte **Vložit soukolí** a vložte třeba
+  `96/12-96/12-90/12-Kk30-Ko`. Převod přidá nové součásti, zachová původní model
+  a vyřeší kolize ID. Lineární zápis pod výkresem můžete kopírovat. Obsahuje jen
+  část údajů z YAML.
+- Chyby schématu a neplatné místní odkazy uvidíte u polí. U seznamů oddělte hodnoty
+  čárkou. Do mapy nápisů zapište na každý řádek jednu dvojici `klíč = text`.
+  Hodnoty notace, technické zprávy parseru a některé chyby jádra zůstávají
+  ve svém původním jazyce.
+
+## Soubory a obnova
+
+Záložka **YAML** mění přímo zdroj v UTF-8. Každá úprava se zde ihned stává
+součástí dokumentu, včetně neúplného zápisu.
+Za běžné ukládání a historii změn odpovídá systém dokumentů macOS.
+
+Po první změně okna vznikne také průběžná kopie v
+`~/Library/Application Support/Horonotace/Backups/`. Tlačítko **Záloha** ji ukáže
+ve Finderu. **Ze šablony → Otevřít kopii ze zálohy** otevře vybraný stav jako nový
+dokument. Každé otevření s úpravami má vlastní kopii. Starší zálohy zůstávají
+na disku do ručního odstranění.
+
+Formulář nahrazuje jen dotčené části textu. Před potvrzením výsledek znovu načte
+a porovná s požadovaným modelem včetně typů hodnot. Při nejednoznačnosti úpravu
+odmítne. Pro dokumenty s kotvami, aliasy či výslovnými značkami typů, pro úpravy
+blokových skalárů a pro mazání položek s vloženým komentářem použijte záložku
+**YAML**. Otevření a uložení beze změny zachovává původní bajty.
+
+## Sestavení a kontrola
+
+Z kořene repozitáře spusťte na Macu s Xcode a `uv` následující příkazy.
+První příprava může potřebovat síť. Projekt pro Xcode je součástí repozitáře.
+Po změně `project.yml` jej znovu vytvořte příkazem `xcodegen generate` v `app/macos`.
+
+```sh
+cd app/macos
+scripts/prepare-python.sh
+xcodebuild -project Horonotace.xcodeproj -scheme Horonotace -configuration Release \
+  -derivedDataPath build/DerivedData -destination 'platform=macOS,arch=arm64' clean build
+APP=build/DerivedData/Build/Products/Release/Horonotace.app
+codesign --verify --strict --deep "$APP"
+open "$APP"
+```
+
+Testy Swiftu a WebKitu potřebují přihlášeného uživatele s grafickým prostředím.
+Ve stejném adresáři lze použít přímo přibalený Python.
+
+```sh
+PY="$APP/Contents/Resources/python/bin/python3.12"
+"$PY" -IB tests/test_bundle.py
+"$PY" -IB tests/test_yaml.py
+"$PY" -IB tests/test_form.py
+"$PY" -IB tests/test_preview.py
+"$PY" -IB tests/benchmark.py --runs 1
+"$PY" -IB tests/test_incremental.py
+"$PY" -B ../../tools/check.py
+```
+
+Webový editor a aplikace používají [společné rozhraní](../tools/api.py) pro kreslení
+a převod na lineární zápis. Kontrolu podle schématu a opačný převod používá aplikace.
+Číslo revize přibalených nástrojů najdete ve stavovém řádku. Změny nástrojů na disku
+se projeví po dalším sestavení aplikace.
+
+## Co jsme ověřili
+
+| Podmínka z kapitoly 6 návrhu | Výsledek na macOS 26.5 s Xcode 26.6 |
+|---|---|
+| Otevřít a uložit beze změny | 11 z 11 souborů přes systém dokumentů macOS bajtově shodných. Zvlášť jsme zkontrolovali UTF-8 s BOM, CRLF a zálohu. |
+| Shoda s `render/` | Všech 103 SVG z přibaleného jádra je bajtově shodných. |
+| Zadat `ukazka-jednoduchy` bez psaní YAML | Test poslal z prázdné kostry stejné požadavky jako formulář. Výsledný model se shoduje s předlohou. Po náhradě příkladu v dočasné kopii prošel i `tools/check.py`. |
+| První spuštění po stažení na jiném Macu | Zbývá ověřit po distribučním podpisu a notarizaci. Místní sestavení má podpis ad hoc. |
+
+V testovací kopii aplikace jsme navíc ověřili změnu počtu zubů v náhledu,
+potvrzení a návrat přes historii dokumentu. Úprava téhož údaje v záložce YAML
+se promítla do formuláře i výkresu. Přepnuli jsme také na čelní pohled s anglickými
+popisky ve stylu barevného tisku. Testy formuláře postupně upravily všech
+82 údajů o počtu zubů v příkladech. U exportů ověřují testy původní bajty SVG,
+rozměry a viditelné čáry v PDF a PNG. `check.py` hlásí dvě známé odchylky period
+u příkladů `ukazka-jednoduchy` a `vezni-pocitadlo`.
+
+Veřejné vydání vyžaduje rozhodnutí o účtu Apple, podpis Developer ID, notarizaci
+a zkoušku staženého balíčku na dalším Macu. Podrobný postup uvádí
+[zpráva z fáze 0](prototyp-faze-0.md).

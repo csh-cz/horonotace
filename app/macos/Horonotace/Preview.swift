@@ -14,6 +14,8 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var problem: String?
     @Published private(set) var validation = ""
     @Published private(set) var terse = ""
+    @Published private(set) var rendered: Request?
+    private(set) var svg: String?
     private var navigation: WKNavigation?
     private var pending: CheckedContinuation<Void, Error>?
     private var timeout: Task<Void, Never>?
@@ -29,6 +31,8 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     }
 
     func update(_ input: Request, using core: PythonCore) async {
+        rendered = nil
+        svg = nil
         status = "Vykresluji…"
         problem = nil
         validation = ""
@@ -69,14 +73,16 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
             throw PreviewError("Příklad nemá šablonu číselníku.")
         }
         try await show(svg)
+        self.svg = svg
+        rendered = request
         return response.ms
     }
 
-    private func show(_ svg: String) async throws {
+    func show(_ svg: String, printing: Bool = false) async throws {
         // Isolate generated SVG as an image. No scripts or external resources.
         let html = """
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-        <style>body{margin:0;background:#f4eedd}img{width:100%;height:100%;object-fit:contain}</style>
+        <style>body{margin:0;box-sizing:border-box;padding:\(printing ? "28px" : "0");background:\(printing ? "white" : "#f4eedd")}img{width:100%;height:100%;object-fit:contain}</style>
         <img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())">
         """
         finish(.failure(CancellationError()))

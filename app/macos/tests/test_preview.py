@@ -40,9 +40,11 @@ def main():
             (core / "horonotace_core.py").write_text(HELPER)
         executable = fixtures / "PreviewTests"
         subprocess.run(["xcrun", "swiftc", "-parse-as-library", "Horonotace/PythonCore.swift",
-                        "Horonotace/Preview.swift", "tests/PreviewTests.swift", "-o", executable],
+                        "Horonotace/Preview.swift", "Horonotace/DiagramExport.swift",
+                        "Horonotace/ClockDocument.swift", "tests/DocumentTests.swift",
+                        "tests/PreviewTests.swift", "-o", executable],
                        check=True, cwd=APP, timeout=90)
-        subprocess.run([executable, RES, fixtures], check=True, timeout=30)
+        subprocess.run([executable, RES, fixtures], check=True, timeout=60)
 
 
 if __name__ == "__main__":

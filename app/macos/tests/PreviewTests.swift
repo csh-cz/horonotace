@@ -13,6 +13,7 @@ enum PreviewTests {
                     try await testRecovery(fixtures.appendingPathComponent(mode), mode: mode)
                 }
                 try await testPreview(resources)
+                try await testDocuments(resources, fixtures)
                 exit(0)
             } catch {
                 FileHandle.standardError.write(Data("Preview tests failed: \(error)\n".utf8))

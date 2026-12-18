@@ -6,6 +6,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Editor pro macOS ve fázi 1](docs/macos-faze-1.md) s místním podpisem.
+  Otevírá a ukládá YAML, vytváří zálohy a šablony, nabízí formulář podle schématu,
+  vkládání soukolí z řádku, živý náhled a export SVG, PDF a PNG.
+  Web a aplikace sdílejí kreslení a lineární zápis v [tools/api.py](tools/api.py).
+  Testy pokrývají také vytvoření modelu od začátku, změny s odkazy a čitelnost exportů.
 - [Samostatný úvod](index.html) v češtině a angličtině s návodem a odkazy na
   konkrétní pohledy v [galerii](gallery.html) a na [živý editor](editor.html).
 - Stažení aktuálního diagramu z editoru jako vektorového SVG pro Word,

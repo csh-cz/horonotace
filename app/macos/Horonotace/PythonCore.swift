@@ -7,12 +7,48 @@ struct PreviewError: LocalizedError {
     var errorDescription: String? { message }
 }
 
+struct Change: Equatable, Encodable {
+    var action = "save"
+    var path: String
+    var values: [String: String] = [:]
+    var line = ""
+}
+
+struct Record: Decodable, Identifiable {
+    let path: String
+    let kind: String
+    let values: [String: String]
+    var id: String { path }
+    subscript(_ field: String) -> String { values[field] ?? "" }
+}
+
+struct Field: Decodable, Identifiable {
+    let key: String
+    let type: String
+    let help: String
+    let options: [String]
+    let labels: [String: String]
+    let required: Bool
+    var id: String { key }
+}
+
+struct Issue: Decodable, Hashable {
+    let path: String
+    let message: String
+}
+
 struct Request: Equatable, Encodable {
     var op = "render"
     var text = ""
     var layer = "C"
     var lang = "cs"
     var styl = "web"
+    var change: Change?
+
+    static func == (lhs: Request, rhs: Request) -> Bool {
+        lhs.op == rhs.op && lhs.layer == rhs.layer && lhs.lang == rhs.lang &&
+        lhs.styl == rhs.styl && lhs.change == rhs.change && lhs.text.utf8.elementsEqual(rhs.text.utf8)
+    }
 }
 
 struct Response: Decodable {
@@ -23,6 +59,11 @@ struct Response: Decodable {
     let validator: String?
     let errors: [String]?
     let terse: String?
+    let text: String?
+    let path: String?
+    let records: [Record]?
+    let fields: [String: [Field]]?
+    let issues: [Issue]?
 }
 
 // One line in flight. Never suspend the actor in the middle of an exchange.
@@ -38,6 +79,10 @@ actor PythonCore {
     init(resources: URL = PythonCore.resources, timeout: TimeInterval = 10) {
         resourcesURL = resources
         self.timeout = timeout
+    }
+
+    deinit {
+        if let process, process.isRunning { process.terminate() }
     }
 
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }

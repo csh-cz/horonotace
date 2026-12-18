@@ -1,7 +1,8 @@
 # Návrh: aplikace Horonotace pro macOS
 
-**Stav:** návrh k diskusi z 14. 12. 2026. Dne 17. 12. 2026 jsme dokončili
-[technický prototyp fáze 0](prototyp-faze-0.md). Formulář patří do fáze 1.
+Návrh k diskusi z 14. 12. 2026. Na [technický prototyp fáze 0](prototyp-faze-0.md)
+navazuje [místní sestavení fáze 1](macos-faze-1.md) z 18. 12. 2026.
+Veřejné vydání čeká na distribuční podpis, notarizaci a zkoušku na dalším Macu.
 
 Nativní aplikace pro Mac, ve které se popis hodinového stroje zadává formulářem a schémata
 se kreslí hned vedle. Pracuje bez připojení k internetu, ukládá stejné soubory YAML, jaké
@@ -20,7 +21,8 @@ ale neumí:
   prvků a pravidla odsazení, model nenapíše.
 - **Práci bez sítě.** Editor si při startu stahuje Python (Pyodide) z internetu. Ve věži
   nebo v depozitáři připojení často není.
-- **Práci se soubory.** Editor neumí otevřít soubor z disku, uložit ho ani exportovat obrázek.
+- **Práci se soubory YAML.** Editor umí stáhnout výkres jako SVG, PDF a PNG.
+  Model YAML z disku zatím neotevře ani do něj neuloží změny.
 
 Aplikace tyto tři mezery zaplňuje. Webový editor a galerie zůstávají: jsou dostupné všem
 bez instalace a na všech systémech.
@@ -102,12 +104,12 @@ K jádru tři poznámky:
 - **Pomocný proces, ne knihovna uvnitř aplikace.** Programy v `tools/` si jazyk a styl
   drží v globálních proměnných, takže požadavky musí jít jeden po druhém. Samostatný
   proces to zajistí přirozeně, při pádu neshodí aplikaci a zaseknutý výpočet jde ukončit.
-- **Jedno vstupní rozhraní.** Živý editor dnes volá kreslení několika řádky Pythonu
-  vloženými v `editor.html`. Navrhuji je přesunout do modulu `tools/api.py` (vykreslit,
-  zkontrolovat, lineární zápis tam i zpět). Použije ho web i aplikace a nebudou se rozcházet.
+- **Jedno vstupní rozhraní.** Web a aplikace volají kreslení a převod do lineárního
+  zápisu přes [tools/api.py](../tools/api.py). Modul zajišťuje také kontrolu modelu
+  podle schématu a převod z lineárního zápisu pro aplikaci.
 - **Verze notace je vidět.** Aplikace nese kopii `tools/` a `schema/` z určitého vydání
-  repozitáře a ukazuje, které to je. Pro vývoj notace půjde přepnout na pracovní kopii
-  repozitáře na disku, takže se změna v kreslení projeví hned.
+  repozitáře a ukazuje, které to je. Změny v pracovní kopii se projeví po sestavení
+  aplikace. Přepnutí na jinou kopii přímo v aplikaci zůstává námětem pro vývoj.
 
 ### Rychlost
 
@@ -316,7 +318,7 @@ Odhady jsou hrubé a počítají s jedním vývojářem, který má k ruce AI as
 | Fáze | Obsah | Výsledek | Odhad |
 |---|---|---|---|
 | **0 – technický prototyp** | okno s náhledem příkladů, přibalený Python, místní podpis a zkouška zachování komentářů | [varianta A, měření a podmínky notarizace](prototyp-faze-0.md) | dny |
-| **1 – první verze** | rozsah z kapitoly 6; modul `tools/api.py` | aplikace ke stažení | 4–6 týdnů |
+| **1 – první verze** | rozsah z kapitoly 6 a modul `tools/api.py` | [místní sestavení](macos-faze-1.md), zbývá distribuce | 4–6 týdnů |
 | **2 – pohodlí** | výpočty převodů a doby chodu v `tools/`; propojení náhledu s formulářem; zrychlení čelního pohledu | rychlejší práce u stroje | 2–3 týdny |
 | **3 – AI** | návrh ze slovního popisu, potom z tabulky, nakonec z fotografie | první verze modelu z podkladů | 3–4 týdny |
 | **4 – grafový editor** | skládání soukolí myší | zadávání bez formuláře | 4–8 týdnů |
@@ -417,10 +419,21 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   označí řádek druhého výskytu klíče v dané mapě.
 - Skripty `terse.py` a `periody.py` fungují i v izolovaném režimu Pythonu 3.12 a 3.13.
 
+**Ověřeno v [místním sestavení fáze 1](macos-faze-1.md) dne 18. 12. 2026**
+
+- Otevření a uložení přes systém dokumentů macOS zachovalo všech 11 příkladů
+  bajtově shodných. Změna počtu zubů se promítla do náhledu a šla vrátit.
+- Z prázdné kostry vznikl přes rozhraní formuláře model `ukazka-jednoduchy`.
+  Prošel kontrolou `check.py` se stejnými dvěma známými upozorněními na periody.
+  Všech 103 SVG z jádra aplikace se shoduje s výkresy v repozitáři.
+- Testy ověřily přejmenování místních odkazů, vkládání soukolí bez přepisu
+  existujících částí, export SVG, PDF a PNG a webový editor po přechodu na společné API.
+
 **Zbývá ověřit**
 
 - podpis Developer ID, notarizaci a první spuštění stažené aplikace na jiném Macu;
-- bezpečné ukládání všech druhů změn z formuláře ve fázi 1;
+- úpravy složitých ručně psaných dokumentů s kotvami a aliasy přímo ve formuláři
+  (místní verze pro ně nabízí zdrojovou záložku YAML);
 - start a rychlost varianty B (Pyodide z přibalených souborů);
 - podpora češtiny a obrázků v modelu, který je součástí macOS;
 - kvalita rozpoznání tabulek zubů ze skenů a rukopisů;

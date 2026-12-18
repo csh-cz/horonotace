@@ -7,9 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		33B04064FC6A24E8055096FB /* ClockDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = B869FE8872AFE714D400157C /* ClockDocument.swift */; };
+		649FDB69F28ED1A44CC253F9 /* DiagramExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8140F261A2555623A339DB5F /* DiagramExport.swift */; };
 		83DE58DD52C371517E3C38AC /* PythonCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49030603ECC12E68B39085F6 /* PythonCore.swift */; };
 		B25F793851D1CA55AA15D8BA /* HoronotaceApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9B6B26425C866E8FF59308 /* HoronotaceApp.swift */; };
 		BF451C3F50B0526617AA4422 /* Benchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F56092CA57034E047C3F32 /* Benchmark.swift */; };
+		C64C7BFA2CC8202C2318F0F5 /* Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E4105A54D3EDDDCB2E23F7 /* Workspace.swift */; };
+		DE0325CC0995963F79583567 /* FormViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818444E1E980A0042A2A5CD2 /* FormViews.swift */; };
+		E93AFA1CFE900522F7EE9419 /* RecordEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 960B88F8360BD96124587386 /* RecordEditor.swift */; };
 		E94E93845FE2156408B6ADC1 /* Preview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91FDF50F94B8A07AB1DD1635 /* Preview.swift */; };
 /* End PBXBuildFile section */
 
@@ -17,8 +22,14 @@
 		18155E16F47141242A50FD15 /* Horonotace.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Horonotace.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		49030603ECC12E68B39085F6 /* PythonCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PythonCore.swift; sourceTree = "<group>"; };
 		4A9B6B26425C866E8FF59308 /* HoronotaceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoronotaceApp.swift; sourceTree = "<group>"; };
+		6408938F25D5C1B66A8EDF6E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		70F56092CA57034E047C3F32 /* Benchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Benchmark.swift; sourceTree = "<group>"; };
+		8140F261A2555623A339DB5F /* DiagramExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagramExport.swift; sourceTree = "<group>"; };
+		818444E1E980A0042A2A5CD2 /* FormViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormViews.swift; sourceTree = "<group>"; };
 		91FDF50F94B8A07AB1DD1635 /* Preview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preview.swift; sourceTree = "<group>"; };
+		960B88F8360BD96124587386 /* RecordEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordEditor.swift; sourceTree = "<group>"; };
+		B869FE8872AFE714D400157C /* ClockDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockDocument.swift; sourceTree = "<group>"; };
+		D8E4105A54D3EDDDCB2E23F7 /* Workspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -42,9 +53,15 @@
 			isa = PBXGroup;
 			children = (
 				70F56092CA57034E047C3F32 /* Benchmark.swift */,
+				B869FE8872AFE714D400157C /* ClockDocument.swift */,
+				8140F261A2555623A339DB5F /* DiagramExport.swift */,
+				818444E1E980A0042A2A5CD2 /* FormViews.swift */,
 				4A9B6B26425C866E8FF59308 /* HoronotaceApp.swift */,
+				6408938F25D5C1B66A8EDF6E /* Info.plist */,
 				91FDF50F94B8A07AB1DD1635 /* Preview.swift */,
 				49030603ECC12E68B39085F6 /* PythonCore.swift */,
+				960B88F8360BD96124587386 /* RecordEditor.swift */,
+				D8E4105A54D3EDDDCB2E23F7 /* Workspace.swift */,
 			);
 			path = Horonotace;
 			sourceTree = "<group>";
@@ -134,9 +151,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				BF451C3F50B0526617AA4422 /* Benchmark.swift in Sources */,
+				33B04064FC6A24E8055096FB /* ClockDocument.swift in Sources */,
+				649FDB69F28ED1A44CC253F9 /* DiagramExport.swift in Sources */,
+				DE0325CC0995963F79583567 /* FormViews.swift in Sources */,
 				B25F793851D1CA55AA15D8BA /* HoronotaceApp.swift in Sources */,
 				E94E93845FE2156408B6ADC1 /* Preview.swift in Sources */,
 				83DE58DD52C371517E3C38AC /* PythonCore.swift in Sources */,
+				E93AFA1CFE900522F7EE9419 /* RecordEditor.swift in Sources */,
+				C64C7BFA2CC8202C2318F0F5 /* Workspace.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -151,17 +173,18 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Horonotace/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.0.1;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.csh-cz.horonotace";
 				SDKROOT = macosx;
 				STRIP_INSTALLED_PRODUCT = YES;
@@ -178,16 +201,17 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Horonotace/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.0.1;
+				MARKETING_VERSION = 0.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "io.github.csh-cz.horonotace";
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.0;
