@@ -107,7 +107,43 @@ def orient(h, rows, sense=None):
     return [(choices | {h: sign}, abs(n) * sign) for choices, n in rows for sign in (1, -1)]
 
 
-class Solver:
+class DirectionChoices:
+    """Independent sets of compatible direction assignments."""
+
+    def __init__(self):
+        self.constraints = []
+
+    def require(self, checks):
+        """Keep compatible choices across the train, including upstream carriers."""
+        allowed = [(choices, True) for choices, ok in checks if ok]
+        if not allowed:
+            return False
+        if len(allowed) == len(checks):
+            return True
+        # Restrictions on unrelated inputs remain separate.
+        related = []
+        for constraint in self.constraints:
+            if allowed[0][0].keys() & constraint[0][0].keys():
+                allowed = [(c, True) for c, _, _ in joined(allowed, constraint)]
+                if not allowed:
+                    return False
+                related.append(constraint)
+        for constraint in related:
+            self.constraints.remove(constraint)
+        self.constraints.append(allowed)
+        return True
+
+    def rates(self, rows):
+        """Project the surviving solutions onto one arbor without losing signs."""
+        for constraint in self.constraints:
+            common = rows[0][0].keys() & constraint[0][0].keys()
+            if common:
+                allowed = {tuple(c[h] for h in common) for c, _ in constraint}
+                rows = [(c, n) for c, n in rows if tuple(c[h] for h in common) in allowed]
+        return list(dict.fromkeys(n for _, n in rows))
+
+
+class Solver(DirectionChoices):
     """Keep local and absolute rates in the same consistent frames."""
 
     def __init__(self, doc, lang="en"):
@@ -117,7 +153,7 @@ class Solver:
         self.H = {h["id"]: h for h in st.get("hridele") or []}
         self.on = {e: h["id"] for h in self.H.values() for e in h.get("nese", [])}
         self.speed, self.problems = {}, []
-        self.constraints = []
+        super().__init__()
         self.local = {}            # speeds relative to the parent, including unanchored trains
         self.seeds = {}            # given local speeds, including those with an unknown frame
         self.edges = []            # (arbor a, arbor b, ratio n_b/n_a in the frame of the arm, angled?, edge)
@@ -242,7 +278,7 @@ class Solver:
             if closing:
                 conflicts.append((component, closing))
                 continue
-            if incomplete.intersection(component) and len(component) > 1:
+            if incomplete.intersection(component):
                 partial.append({h: visited[h] for h in component})
             if not sense and not self.arm(start) and moving.isdisjoint(component):
                 # Preserve the CLI convention for an isolated train, once per
@@ -295,66 +331,47 @@ class Solver:
                     self.local[y] = combine(motion, shift, sub)
                     go = True
 
-    def require(self, checks):
-        """Keep compatible choices across the train, including upstream carriers."""
-        allowed = [(choices, True) for choices, ok in checks if ok]
-        if not allowed:
-            return False
-        if len(allowed) == len(checks):
-            return True
-        # Restrictions on unrelated inputs remain separate.
-        related = []
-        for constraint in self.constraints:
-            if allowed[0][0].keys() & constraint[0][0].keys():
-                allowed = [(c, True) for c, _, _ in joined(allowed, constraint)]
-                if not allowed:
-                    return False
-                related.append(constraint)
-        for constraint in related:
-            self.constraints.remove(constraint)
-        self.constraints.append(allowed)
-        return True
-
-    def rates(self, rows):
-        """Project the surviving solutions onto one arbor without losing signs."""
-        for constraint in self.constraints:
-            common = rows[0][0].keys() & constraint[0][0].keys()
-            if common:
-                allowed = {tuple(c[h] for h in common) for c, _ in constraint}
-                rows = [(c, n) for c, n in rows if tuple(c[h] for h in common) in allowed]
-        return list(dict.fromkeys(n for _, n in rows))
-
     def check_directions(self, a, b, left, right, sign):
         """A missing tooth count leaves the sign and joint standstill testable."""
         if not self.require([(c, x * y * sign > 0 or x == y == 0) for c, x, y in joined(left, right)]):
             problem = ("neslučitelný smysl otáčení" if self.cs else "incompatible sense of rotation")
             self.problems.append(f"{a} → {b}: {problem}")
 
-    def check_uncounted(self, partial):
-        def direction(h, carrier):
-            rates = self.in_frame(h, carrier)
-            if rates is None and self.arm(h) == carrier and h in self.senses:
-                # Only a sign is known. It cannot be translated to another frame.
-                return [({}, self.senses[h])]
-            return rates
-
-        # Compare known rates to one reference per train. The parity of the
-        # path survives even when intervening wheels have no known speed.
-        for group in partial:
-            a = next((h for h in group if h in self.senses or h in self.local), None)
-            if a is None:
-                continue
-            left = direction(a, self.arm(a))
-            for b in group:
-                if b != a and b in self.local:
-                    self.check_directions(a, b, left, self.local[b], group[a] * group[b])
+    def check_uncounted(self, partial, conflicts):
+        # Express the outside wheel in the frame of the mesh. Its direction
+        # constrains the whole local train even if the contact wheel has no
+        # period. Never use a sign in place of a speed in a frame change.
+        contacts = {}
         for a, b, sign in self.uncounted:
             if self.arm(a) == self.arm(b) or self.rocks(a) or self.rocks(b):
                 continue
-            carrier = self.arm(max((a, b), key=self.depth))
-            left, right = direction(a, carrier), direction(b, carrier)
-            if left and right:
-                self.check_directions(a, b, left, right, sign)
+            if self.depth(a) < self.depth(b):
+                a, b = b, a
+            rates = self.in_frame(b, self.arm(a))
+            if rates:
+                contacts.setdefault(a, []).append((b, rates, sign))
+
+        for group in partial:
+            # Each observation carries its sign relative to the same reference.
+            observations = []
+            for h, parity in group.items():
+                if h in self.local:
+                    observations.append((h, self.local[h], parity))
+                elif not observations and h in self.senses:
+                    observations.append((h, [({}, self.senses[h])], parity))
+            for h, parity in group.items():
+                for other, rates, sign in contacts.get(h, ()):
+                    observations.append((other, rates, parity * sign))
+            if observations:
+                a, left, reference = observations[0]
+                for b, right, polarity in observations[1:]:
+                    self.check_directions(a, b, left, right, reference * polarity)
+
+        # A locked train also imposes standstill on its outside contacts.
+        for component, _ in conflicts:
+            for h in component:
+                for other, rates, sign in contacts.get(h, ()):
+                    self.check_directions(h, other, ZERO, rates, sign)
 
     def solve(self):
         # Prefer inputs, then shallower frames and driving wheels. Use stable
@@ -409,7 +426,7 @@ class Solver:
                 problem = "smysl otáčení neodpovídá údaji" if self.cs else "computed sense of rotation differs from"
                 self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
 
-        self.check_uncounted(partial)
+        self.check_uncounted(partial, conflicts)
 
         # A cycle that reverses its own direction can only be at rest.
         # Wait for motion supplied from outside, e.g. through a bevel mesh.
@@ -458,7 +475,22 @@ def links(doc, path, *, cli=False):
     refs = [(u["id"], {"soubor": u["soubor"]}, None) for u in st.get("ustroji") or [] if u.get("soubor")]
     refs += [(p["id"], p[k], p if k == "odkud" else None)
              for p in st.get("prvky") or [] for k in ("odkud", "kam") if p.get(k)]
-    mine = Solver(doc)
+    # Each file may choose its directions independently, but all links to it
+    # must agree on one solution. Scope the keys, including local constraints,
+    # by the cached solver so equal arbor IDs in different files never collide.
+    joint = DirectionChoices()
+    models = {}
+    multiple = sum(entry is not None for _, _, entry in refs) > 1
+
+    def scoped(model, rows):
+        return [({(model, h): sign for h, sign in choices.items()}, n) for choices, n in rows]
+
+    def register(filename, model):
+        models[os.path.realpath(filename)] = model
+        joint.constraints.extend(scoped(model, rows) for rows in model.constraints)
+        return model
+
+    mine = register(path, Solver(doc))
     for who, ref, entry in refs:
         f = os.path.join(base, ref["soubor"])
         if not os.path.exists(f):
@@ -466,17 +498,31 @@ def links(doc, path, *, cli=False):
             continue
         if "prvek" not in ref:
             continue
-        other = Solver(load_model_file(f, cli=cli))
+        other = models.get(os.path.realpath(f))
+        if other is None:
+            other = register(f, Solver(load_model_file(f, cli=cli)))
         if ref["prvek"] not in other.P:
             bad.append(f"{who}: {ref['soubor']} has no element {ref['prvek']}")
             continue
         a, b = other.on.get(ref["prvek"]), mine.on.get(who)
         if entry and a in other.speed and b in mine.speed:
             source, target = other.absolute(a), mine.absolute(b)
-            if source and target and not any(near(abs(x), abs(y)) for x in source for y in target):
+            if not source or not target:
+                continue
+            if not any(near(abs(x), abs(y)) for x in source for y in target):
                 expected = " or ".join(text(abs(n)) for n in source)
                 actual = " or ".join(text(abs(n)) for n in target)
                 bad.append(f"{who}: turns in {actual}, but {ref['prvek']} in {ref['soubor']} turns in {expected}")
+                continue
+            if (not multiple and other is not mine) or len(source) == len(target) == 1:
+                continue
+            left = scoped(other, other.speed[a]) if len(source) > 1 else [({}, source[0])]
+            right = scoped(mine, mine.speed[b]) if len(target) > 1 else [({}, target[0])]
+            try:
+                if not joint.require([(c, near(abs(x), abs(y))) for c, x, y in joined(left, right)]):
+                    bad.append(f"{who}: no common direction assignment satisfies the linked periods")
+            except TooManyVariants:
+                bad.append(f"{who}: too many linked direction combinations. Specify the sense of rotation.")
     return refs, bad
 
 

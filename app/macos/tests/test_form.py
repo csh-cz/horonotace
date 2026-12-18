@@ -64,6 +64,7 @@ class FormTests(unittest.TestCase):
         self.assertEqual(fixed_frame("rolling", "h-a"), "12 h")
         self.assertEqual(fixed_frame("moving-sun", "h-a"), "6 h")
         self.assertEqual(fixed_frame("rolling-pair", "h-b"), "1 d")
+        self.assertEqual(fixed_frame("idler", "h-b"), "1 d")
         self.assertIn("inconsistent directions in a closed train", calculations("cycle")["warnings"][0])
 
     def test_arm_edit_conflicts_with_a_direction_inferred_without_teeth(self):

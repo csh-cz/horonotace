@@ -60,6 +60,9 @@ Směr otáčení stačí zadat na kterékoli hřídeli propojené běžnými zá
 společném ramenu. Vnější záběr směr obrací, vnitřní ho zachovává. To platí
 i bez údaje o počtu zubů. V takovém případě lze odhalit neslučitelné směry,
 ale ze záběru nelze dopočítat převod ani chybějící periodu.
+Pokud se mezikolo odvaluje po středovém kole, určuje jeho směr pohyb
+středového kola vůči ramenu. Tento směr se přenese i přes mezikolo
+bez známé rychlosti.
 Při výběru výchozí periody mají přednost vstupy,
 pak hřídele blíže pevnému rámu a hnací kola. Při shodě rozhodne pořadí ID.
 U šnekového a kuželového převodu nelze ze samotných počtů zubů určit směr.
@@ -98,8 +101,17 @@ spusťte z kořene repozitáře například
 ```sh
 python3 tools/vypocty.py examples/cech-1525.yaml
 python3 tools/vypocty.py --lang en examples/vezni-jici-bici.yaml
+python3 tools/periody.py --check examples/*.yaml
 python3 tools/test_vypocty.py
 ```
+
+Příkaz `periody.py --check` kontroluje také odkazy mezi soubory.
+Všechny vstupy `odkud` v kontrolovaném modelu musejí současně vyhovět
+jedné volbě směrů v každém ze zúčastněných souborů. Stejné ID hřídele
+v různých souborech neznamená společný směr. Kontrola se omezuje na přímé
+odkazy a při překročení hranice 4 096 kombinací požádá o upřesnění směru.
+Při spuštění nad všemi příklady vrátí kvůli dvěma výše uvedeným nesouladům
+návratový kód 1.
 
 ## Měření
 
@@ -222,6 +234,24 @@ i ve webovém editoru s Pyodide.
 Oba modely ověřují testy nástrojů, formuláře i webového editoru. Kontrola
 odkazů mezi soubory přijme jen přípustné periody. Výpisy period všech 11
 publikovaných příkladů se shodují s předchozí revizí `a5c8573`.
+
+### Regrese po šestém review
+
+- V [soukolí s mezikolem](../tools/fixtures/idler.yaml) neznáme počet zubů
+  ani periodu kola A. Vůči ramenu se A otáčí stejným směrem jako rameno
+  vůči rámu. Při vnějším záběru se B otočí vůči ramenu dvakrát denně
+  opačným směrem. Po započtení jedné otáčky ramena vychází vůči rámu
+  jen **1 den**. Při vnitřním záběru se rychlosti sečtou a vyjde **8 hodin**.
+  Perioda A zůstává neznámá. Při samostatném ověření dalo všech 720 pořadí
+  hřídelí a záběrů v každé ze šesti variant očekávaný výsledek.
+- U [vnořených ramen](../tools/fixtures/nested.yaml) připouští kontrola
+  dvou vstupů z kol A a B dvojice rychlostí **13 a 37** nebo **11 a 35**
+  otáček za den. Dvojici 13 a 35 odmítne, protože vyžaduje dva opačné směry
+  téhož ramena. Stejně odmítne požadavek na 11 a 13 otáček téhož kola.
+  Testy střídají pořadí odkazů, různé zápisy cesty ke stejnému souboru
+  i dva nezávislé soubory a ověřují také společný směr v cílovém souboru.
+
+Výpisy period všech 11 publikovaných příkladů se shodují s revizí `3d08127`.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

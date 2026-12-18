@@ -183,6 +183,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočet směru přes mezikolo](docs/macos-faze-2.md#regrese-po-šestém-review)
+  v aplikaci, na webu i v příkazové řádce vyloučí nemožné periody i bez počtu
+  zubů a rychlosti mezikola. Kontrola `periody.py --check` odmítne také
+  vstupy, které by současně vyžadovaly opačné směry téže hřídele.
 - [Výpočet planetových soukolí](docs/macos-faze-2.md#regrese-po-pátém-review)
   v aplikaci, na webu i v příkazové řádce připouští oba směry pohyblivého
   středového kola, dokud je neurčí další údaje. Při kontrole směru ramena

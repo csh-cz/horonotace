@@ -1,5 +1,6 @@
 """Regression cases for the in-memory calculator and interactive renderers."""
 import itertools
+import tempfile
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -130,6 +131,59 @@ class CalculationTests(unittest.TestCase):
         machine["prvky"][-1]["ozubeni"] = "vnitrni"
         self.assertEqual(sections(model)["Revolution time in the fixed frame"]["h-b"], "8 h")
 
+    def test_idler_transmits_direction_without_a_speed(self):
+        for teeth, polarity in (("celni", -1), ("vnitrni", 1)):
+            model = load_model_file(FIXTURES / "idler.yaml")
+            machine = model["stroj"]
+            _, arm, idler, _, driven = machine["hridele"]
+            machine["prvky"][-1]["ozubeni"] = teeth
+            for order in itertools.permutations(machine["vazby"]):
+                machine["vazby"] = list(order)
+                for direction, sign in [(None, None), *periody.SENSE.items()]:
+                    arm["smysl"] = direction
+                    solver = periody.Solver(model)
+                    self.assertFalse(solver.problems)
+                    self.assertIsNone(solver.absolute("h-a"))
+                    self.assertEqual([abs(n) for n in solver.absolute("h-b")], [2 + polarity])
+                    if sign:
+                        self.assertEqual(solver.absolute("h-b"), [sign * (1 + 2 * polarity)])
+            del arm["smysl"]
+            idler["perioda"] = "6 h"
+            self.assertEqual([abs(n) for n in periody.Solver(model).absolute("h-b")], [2 + polarity])
+            machine["prvky"][3]["zuby"] = 6
+            del idler["perioda"]
+            self.assertEqual([abs(n) for n in periody.Solver(model).absolute("h-b")], [2 + polarity])
+            del machine["prvky"][3]["zuby"], driven["perioda"]
+            self.assertIsNone(periody.Solver(model).absolute("h-b"))
+
+    def test_outside_contacts_constrain_an_unmeasured_train(self):
+        model = load_model_file(FIXTURES / "idler.yaml")
+        machine = model["stroj"]
+        del machine["hridele"][-1]["perioda"]
+        # Both wheels mesh with the fixed sun and must turn the same way.
+        machine["vazby"].append(dict(typ="zaber", z="b", do="sun"))
+        del machine["prvky"][-1]["zuby"]
+        self.assertIn("sense of rotation", str(periody.Solver(model).problems))
+        machine["prvky"][-1]["ozubeni"] = "vnitrni"
+        # A separate ring reverses only the A-B contact.
+        machine["prvky"].append(dict(id="pinion", typ="kolo", ustroji="poh"))
+        machine["hridele"][-1]["nese"].append("pinion")
+        machine["vazby"][-1]["z"] = "pinion"
+        self.assertFalse(periody.Solver(model).problems)
+
+    def test_locked_idler_train_requires_a_stationary_contact_in_its_frame(self):
+        model = load_model_file(FIXTURES / "cycle.yaml")
+        machine = model["stroj"]
+        for arbor in machine["hridele"][1:]:
+            del arbor["perioda"], arbor["smysl"]
+        machine["prvky"].append(dict(id="sun", typ="kolo", ustroji="poh"))
+        sun = dict(id="h-sun", nese=["sun"], perioda="1 d", smysl="po-smeru")
+        machine["hridele"].append(sun)
+        machine["vazby"].append(dict(typ="zaber", z="sun", do="b"))
+        self.assertFalse(periody.Solver(model).problems)
+        sun["smysl"] = "proti-smeru"
+        self.assertIn("sense of rotation", str(periody.Solver(model).problems))
+
     def test_missing_count_across_frames_uses_the_local_direction_only(self):
         model = load_model_file(FIXTURES / "rolling.yaml")
         machine = model["stroj"]
@@ -155,7 +209,8 @@ class CalculationTests(unittest.TestCase):
 
     def test_links_respect_directions_inferred_from_the_planet(self):
         for name, part, good, bad in (("moving-sun", "a", "6 h", "1 d"),
-                                      ("rolling-pair", "b", "1 d", "8 h")):
+                                      ("rolling-pair", "b", "1 d", "8 h"),
+                                      ("idler", "b", "1 d", "8 h")):
             source = dict(id="input", typ="vstup", odkud=dict(soubor=name + ".yaml", prvek=part))
             arbor = dict(id="h-input", nese=["input"], perioda=good)
             model = dict(stroj=dict(prvky=[source], hridele=[arbor]))
@@ -188,6 +243,49 @@ class CalculationTests(unittest.TestCase):
             arbor["perioda"] = period
             errors = periody.links(model, FIXTURES / "input.yaml")[1]
             self.assertEqual(bool(errors), period == "24/13 h", period)
+
+    def test_inputs_share_one_solution_per_source_file(self):
+        first = dict(id="in-a", typ="vstup", odkud=dict(soubor="nested.yaml", prvek="a"))
+        second = dict(id="in-b", typ="vstup", odkud=dict(soubor="./nested.yaml", prvek="b"))
+        a = dict(id="h-a", nese=["in-a"])
+        b = dict(id="h-b", nese=["in-b"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.yaml"
+            for name in ("nested.yaml", "independent.yaml"):
+                path.with_name(name).write_bytes((FIXTURES / "nested.yaml").read_bytes())
+            for order in ([first, second], [second, first]):
+                model = dict(stroj=dict(prvky=order, hridele=[a, b]))
+                for left, right, valid in (
+                        ("24/13 h", "1440/37 min", True), ("24/11 h", "288/7 min", True),
+                        ("24/13 h", "288/7 min", False), ("24/11 h", "1440/37 min", False)):
+                    a["perioda"], b["perioda"] = left, right
+                    path.write_text(yaml.safe_dump(model))
+                    with patch("builtins.print"):
+                        self.assertEqual(periody.main(["--check", str(path)]), 0 if valid else 1)
+                a["perioda"] = "24/11 h"
+                second["odkud"]["prvek"] = "a"
+                b["perioda"] = "24/13 h"
+                self.assertIn("no common", str(periody.links(model, path)[1]))
+                second["odkud"]["soubor"] = "independent.yaml"
+                self.assertFalse(periody.links(model, path)[1])
+                second["odkud"] = dict(soubor="./nested.yaml", prvek="b")
+
+    def test_inputs_share_one_solution_in_target(self):
+        model = load_model_file(FIXTURES / "nested.yaml")
+        for part in ("a", "b"):
+            model["stroj"]["prvky"].append(dict(id="in-" + part, typ="vstup",
+                                                odkud=dict(soubor="source.yaml", prvek=part)))
+            arbor = next(h for h in model["stroj"]["hridele"] if part in h["nese"])
+            arbor["nese"].append("in-" + part)
+        a = dict(id="h-a", nese=["a"], perioda="24/13 h")
+        b = dict(id="h-b", nese=["b"], perioda="288/7 min")
+        source = dict(stroj=dict(prvky=[dict(id="a"), dict(id="b")], hridele=[a, b]))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "target.yaml"
+            for period, valid in (("288/7 min", False), ("1440/37 min", True)):
+                b["perioda"] = period
+                path.with_name("source.yaml").write_text(yaml.safe_dump(source))
+                self.assertEqual(bool(periody.links(model, path)[1]), not valid)
 
     def test_rolling_on_a_fixed_sun_uses_the_same_arm_sense_twice(self):
         for reverse in (False, True):

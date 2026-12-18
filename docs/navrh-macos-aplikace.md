@@ -466,6 +466,10 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - [Páté ověření](macos-faze-2.md#regrese-po-pátém-review) potvrdilo správnou
   periodu při neznámém směru středového kola i zpětné odvození směru ramena
   přes záběr bez známého počtu zubů.
+- [Šesté ověření](macos-faze-2.md#regrese-po-šestém-review) potvrdilo přenos
+  směru přes mezikolo bez zadané periody a počtu zubů. Příkaz `periody.py --check`
+  ověřuje, že všechny přímé vstupy lze splnit současně. Aplikace a webový
+  editor nadále počítají jen s otevřeným modelem.
 - Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
   původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
   se po bajtech shoduje s verzí před úpravou.
