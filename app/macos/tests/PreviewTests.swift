@@ -171,6 +171,34 @@ enum PreviewTests {
             for _ in 0..<50 where picked.count <= i { try await Task.sleep(for: .milliseconds(10)) }
         }
         guard picked == pair.map(\.id) else { throw PreviewError("Coincident circles hid a wheel") }
+        // The front renderer merges very close pitch diameters into a single outline.
+        // Hit the actual on-screen rim instead of sending a click to a chosen node.
+        let clock = resources.appendingPathComponent("horonotace/examples/cech-1525.yaml")
+        let source = try String(contentsOf: clock, encoding: .utf8)
+        let edited = source.replacingOccurrences(of: "zuby: 81, roztecny_prumer: 94,",
+                                                 with: "zuby: 81, roztecny_prumer: 93.8,")
+        guard edited != source else { throw PreviewError("Missing G wheel in the test model") }
+        _ = try await preview.render(Request(text: edited, layer: "E"), using: core)
+        preview.highlight("kolicky-b", interactive: true)
+        let pinCircle = try await preview.view.callAsyncJavaScript("""
+            return !!document.querySelector('circle.selected[data-part="kolicky-b"]');
+            """, contentWorld: .defaultClient)
+        guard pinCircle as? Bool == true else { throw PreviewError("Missing meshing pin circle") }
+        picked = []
+        let expected = ["kolo-d", "kolo-g", "kolo-d", "kolo-g"]
+        for i in expected.indices {
+            _ = try await preview.view.callAsyncJavaScript("""
+                const node = document.querySelector('[data-part="kolo-d"]');
+                const rect = node.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.right, rect.y + rect.height / 2);
+                hit.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                """, contentWorld: .defaultClient)
+            for _ in 0..<50 where picked.count <= i { try await Task.sleep(for: .milliseconds(10)) }
+            guard picked == Array(expected.prefix(i + 1)) else {
+                throw PreviewError("Merged wheel selection failed: \(picked)")
+            }
+            preview.highlight(expected[i], interactive: true)
+        }
         try await preview.show(svg, printing: true)
         let overlay = try await preview.view.callAsyncJavaScript("return !!document.querySelector('svg')",
                                                                contentWorld: .defaultClient)

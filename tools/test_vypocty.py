@@ -3,7 +3,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 import api
+import periody
 import render_front
 import vypocty
 from yaml_merge import load_model_file
@@ -68,6 +71,86 @@ class CalculationTests(unittest.TestCase):
         self.assertNotIn("Train ratio", report)
         self.assertIn("missing", report["Escapement"]["korunove-kolo"])
 
+    def test_integer_valued_counts_are_exact_and_do_not_mutate_the_model(self):
+        for name in ("vezni-jici-bici", "ukazka-rozvod"):
+            model = example(name)
+            expected = vypocty.calculate(model)
+            fields = [(p, k) for p in model["stroj"]["prvky"] for k in ("zuby", "chody") if k in p]
+            for part, key in fields:
+                part[key] = float(part[key])
+            with self.subTest(name=name):
+                self.assertEqual(vypocty.calculate(model), expected)
+                self.assertTrue(all(type(p[k]) is float for p, k in fields))
+        for key in ("zuby", "chody"):
+            for bad in (0, -1.0, 3.5, True, "12"):
+                with self.subTest(key=key, bad=bad):
+                    model = example("ukazka-rozvod")
+                    next(p for p in model["stroj"]["prvky"] if key in p)[key] = bad
+                    result = api.calculations(model)
+                    self.assertTrue(result["warnings"])
+                    self.assertEqual(result["sections"], [])
+
+    def test_mesh_on_one_arbor_is_not_a_shorter_train(self):
+        model = example("ukazka-jednoduchy")
+        shafts = model["stroj"]["hridele"]
+        shafts[0]["nese"].extend(shafts.pop(1)["nese"])
+        for lang, message in (("en", "same arbor"), ("cs", "stejné hřídeli")):
+            with self.subTest(lang=lang):
+                result = vypocty.calculate(model, lang)
+                self.assertEqual(result["sections"], [])
+                self.assertIn(message, result["warnings"][0])
+                self.assertIn("hlavni-kolo → p-stredni", result["warnings"][0])
+                self.assertIn("h-barrel", result["warnings"][0])
+                self.assertEqual(periody.Solver(model, lang).problems, result["warnings"])
+
+    def test_local_period_survives_unknown_or_later_carrier(self):
+        drum = dict(id="drum", nese=["barrel"], unasec="arm", perioda="2 h", smysl="po-smeru")
+        arm = dict(id="arm", nese=["carrier"], smysl="po-smeru")
+        parts = [dict(id="barrel", typ="buben", otacky=6), dict(id="carrier", typ="rameno")]
+        for order in ([drum, arm], [arm, drum]):
+            for known in (True, False):
+                with self.subTest(first=order[0]["id"], known=known):
+                    if known:
+                        arm["perioda"] = "1 d"
+                    else:
+                        arm.pop("perioda", None)
+                    model = dict(stroj=dict(prvky=parts, hridele=order))
+                    report = sections(model)
+                    self.assertEqual(report["Running time"]["barrel"], "12 h")
+                    self.assertEqual(report["Revolution time on the carrier"]["drum"], "2 h · given")
+                    absolute = report["Revolution time in the fixed frame"]["drum"]
+                    self.assertEqual(absolute.split()[0], "24/13" if known else "—")
+
+    def test_worm_sense_does_not_depend_on_the_seed(self):
+        model = example("ukazka-planetova")
+        machine = model["stroj"]
+        machine["vazby"] = [v for v in machine["vazby"] if v["z"] != "kuzel-b"]
+        annual = next(h for h in machine["hridele"] if h["id"] == "h-rocni")
+        for reverse in (False, True):
+            if reverse:
+                machine["hridele"].reverse()
+            for sense, expected in ((None, ["365/366", "365/364"]), ("po-smeru", ["365/366"]),
+                                    ("proti-smeru", ["365/364"])):
+                with self.subTest(reverse=reverse, sense=sense):
+                    if sense:
+                        annual["smysl"] = sense
+                    else:
+                        annual.pop("smysl", None)
+                    report = sections(model)
+                    absolute = report["Revolution time in the fixed frame"]["h-rocni"]
+                    self.assertEqual([x.split()[0] for x in absolute.split(" or ")], expected)
+                    self.assertTrue(report["Revolution time on the carrier"]["h-rocni"].startswith("365 d"))
+
+    def test_worm_still_has_two_senses_without_an_explicit_angle(self):
+        model = example("ukazka-planetova")
+        machine = model["stroj"]
+        arbors = {h["id"]: h for h in machine["hridele"]}
+        arbors["h-sroub"]["smysl"] = "po-smeru"
+        del arbors["h-rocni"]["smysl"]
+        del next(v for v in machine["vazby"] if v["z"] == "sroub")["uhel"]
+        periods = sections(model)["Revolution time in the fixed frame"]["h-rocni"]
+        self.assertEqual([x.split()[0] for x in periods.split(" or ")], ["365/366", "365/364"])
+
     def test_invalid_inputs_without_a_schema_validator(self):
         for error in ("duplicate", "double mount", "negative", "boolean"):
             machine = example("ukazka-jednoduchy")["stroj"]
@@ -113,6 +196,37 @@ class CalculationTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_blocked_leader_is_still_available_as_a_fallback(self):
+        sheet = render_front.Sheet()
+        sheet.W = 140
+        owner = sheet.part(100, 50, 12)
+        sheet.boxes.append((15, 30, 95, 90))
+        sheet.put([(135, 50, "start")], "abc", 10, "black", owner=owner, leads=[(50, 50, "start")])
+        self.assertEqual(len(sheet.leaders), 1)
+        model = example("cech-1525")
+        fusee = next(p for p in model["stroj"]["prvky"] if p["id"] == "snek")
+        fusee.update(poloha=[40, 0], prumer="23 mm " + "x" * 124)
+        self.assertIn(fusee["prumer"], api.render(yaml.safe_dump(model), "E"))
+
+    def test_merged_gears_share_the_drawn_circle(self):
+        model = example("cech-1525")
+        original = api.render(yaml.safe_dump(model), "E")
+        gear = next(p for p in model["stroj"]["prvky"] if p["id"] == "kolo-g")
+        gear["roztecny_prumer"] = 93.8
+        regions = []
+        self.assertEqual(api.render(yaml.safe_dump(model), "E", regions=regions), original)
+        circles = {r["id"]: (r["x"], r["y"], r["rx"]) for r in regions}
+        self.assertEqual(circles["kolo-g"], circles["kolo-d"])
+
+    def test_meshing_pin_circle_is_selectable_in_both_views(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        for layer in ("C", "E"):
+            regions = []
+            api.render(source, layer, regions=regions)
+            ids = {r["id"] for r in regions}
+            self.assertIn("kolicky-b", ids)
+            self.assertNotIn("kolik-signalu", ids)
+
     def test_regions_are_optional_and_do_not_change_svg(self):
         for name in ("cech-1525", "vezni-jici-bici", "ukazka-planetova", "ukazka-rozvod"):
             source = (EXAMPLES / (name + ".yaml")).read_text()

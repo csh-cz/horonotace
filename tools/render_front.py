@@ -276,6 +276,9 @@ class Sheet:
         if i is None:
             i = min(direct or ok, key=lambda k: (ovl(bs[k]), self.crossed(bs[k])))
         if i >= n0:
+            # The least-overlapping fallback may have been rejected by leaders().
+            if i not in org:
+                org[i] = self.outline_pt(owner, bs[i])
             x0, y0 = self.lead_end(bs[i], org[i])
             lx, ly = org[i]
             self.g.append(f'<line x1="{round(lx,1)}" y1="{round(ly,1)}" x2="{round(x0,1)}" y2="{round(y0,1)}" '
@@ -524,6 +527,7 @@ def plan(B, regions=None):
 
     labels = []                                  # popisky až po kresbě (kvůli pořadí a kolizím)
     drawn_r = defaultdict(list)                  # souosé kružnice téhož poloměru → jeden společný popisek
+    outlines = {}                                # shared hit geometry for merged gears
     # spouštění (kolík → kladivo → zvon): kladivo se natočí patkou ke kolíku a hlavou ke zvonu,
     # kolík se kreslí na straně kladiva; spojnice se kreslí až po prvcích
     trig = [(v["z"], v["do"]) for v in vazby if v.get("typ") == "spousteni"
@@ -578,10 +582,13 @@ def plan(B, regions=None):
             continue
         c = P2(lv, pos(e)); rr = rdraw(e) * k
         cxs, cys = round(c[0], 1), round(c[1], 1)
-        if regions is not None and kd in ("gear", "ratchet", "star", "barrel", "fusee"):
+        if regions is not None and kd in ("ratchet", "star", "barrel", "fusee"):
             regions.append(dict(id=e, x=cxs, y=cys, rx=round(rr, 1)))
         if kd == "gear":
             key = (lv, round(c[0]), round(c[1]), round(rr))
+            if regions is not None:
+                circle = outlines.setdefault(key, dict(x=cxs, y=cys, rx=round(rr, 1)))
+                regions.append(dict(id=e, **circle))
             if key in drawn_r:                   # druhé kolo téhož průměru na téže ose: popisek se spojí
                 drawn_r[key].append((z, clr))
                 continue
@@ -624,6 +631,8 @@ def plan(B, regions=None):
         elif kd == "pins":
             m = int(z) if isinstance(z, int) else 1
             rr = pin_r(e)
+            if regions is not None and B["is_gear"](e):
+                regions.append(dict(id=e, x=cxs, y=cys, rx=round(rr, 1)))
             if m > 1:
                 A(f'<circle cx="{cxs}" cy="{cys}" r="{round(rr,1)}" fill="none" stroke="{clr}" '
                   f'stroke-width="0.6" stroke-dasharray="1 3"/>')

@@ -70,7 +70,7 @@ def calculate(doc, lang="cs"):
         warnings.append("Chybí ID nebo se opakuje." if cs else "Missing or duplicate ID.")
         return report
     counts = [p[k] for p in elements for k in ("zuby", "chody") if k in p]
-    if any(type(n) is not int or n <= 0 for n in counts):
+    if any(periody.positive_count(n) is None for n in counts):
         warnings.append("Počty zubů a chodů musí být kladná celá čísla." if cs else
                         "Tooth counts and worm starts must be positive integers.")
         return report
@@ -81,8 +81,8 @@ def calculate(doc, lang="cs"):
         return report
     solver = periody.Solver(doc, lang)
     warnings.extend(solver.problems)
-    if any(solver.depth(h) is None for h in solver.H):
-        return report  # Do not walk invalid carrier chains.
+    if not solver.valid_topology:
+        return report
     if any(p.get("zuby_nejistota") or p.get("jistota") == "predpoklad" for p in solver.P.values()):
         warnings.append("Výpočet používá jmenovité hodnoty včetně odhadů." if cs else
                         "Calculations use nominal values including estimates.")
@@ -100,8 +100,9 @@ def calculate(doc, lang="cs"):
         else:
             value = (" nebo " if cs else " or ").join(duration(n) for n in speeds)
         given = (" · zadáno" if cs else " · given") if h in solver.seeds else ""
-        if solver.arm(h) and speeds is not None:
-            relative.append((h, duration(solver.relative(h)[0]) + given))
+        local = solver.relative(h)
+        if solver.arm(h) and local is not None:
+            relative.append((h, duration(local[0]) + given))
         else:
             value += given
         periods.append((h, value))
@@ -120,7 +121,7 @@ def calculate(doc, lang="cs"):
             if not kinds or not kinds <= supported:
                 value = "neznámý nebo nepodporovaný krok" if cs else "unknown or unsupported escapement"
             elif turns_per_hour and part.get("zuby"):
-                beats = 2 * part["zuby"] * turns_per_hour
+                beats = 2 * solver.count(name) * turns_per_hour
                 value = f"{beats} " + ("kyvů/h" if cs else "beats/h")
             else:
                 value = "chybí zuby nebo perioda" if cs else "missing teeth or period"

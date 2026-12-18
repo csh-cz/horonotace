@@ -253,6 +253,43 @@ def check_history(page, base):
     print("PASS: Back from SVG, gallery and editor restores matching views and exports")
 
 
+def check_small_editor(page):
+    initial = page.viewport_size
+    try:
+        for width, height in ((667, 375), (720, 430), (844, 390), (390, 844)):
+            page.set_viewport_size({"width": width, "height": height})
+            for expanded in (False, True):
+                if expanded:
+                    page.locator("#calcLabel").click()
+                    expect(page.locator("#results")).to_contain_text("3600 beats/h")
+                usable = page.locator("#ed").evaluate("""ed => {
+                    const css = getComputedStyle(ed);
+                    const height = ed.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+                    const bottom = document.querySelector(".pane.left .bline:last-child").getBoundingClientRect().bottom;
+                    return height >= 3 * parseFloat(css.lineHeight) &&
+                        bottom <= ed.parentElement.getBoundingClientRect().bottom + 1;
+                }""")
+                if not usable:
+                    raise RuntimeError(f"Clipped editor at {width}x{height}, calculations open: {expanded}")
+            page.locator("#calcLabel").click()
+    finally:
+        page.set_viewport_size(initial)
+    print("PASS: YAML stays editable on small screens with calculations open and closed")
+
+
+def check_front_export(page, base):
+    page.goto(base + "editor.html?lang=cs&example=cech-1525&layer=E&styl=web")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    model = page.locator("#ed")
+    label = "23 mm " + "x" * 124
+    model.fill(model.input_value().replace('prumer: "23,6 → 11,2 mm"', f'poloha: [40, 0], prumer: "{label}"'))
+    expect(page.locator("#stage svg")).to_contain_text(label)
+    svg = ET.fromstring(download(page, "cech-1525-E-cs-web", "svg"))
+    if label not in "".join(svg.itertext()):
+        raise RuntimeError("The front export lost the displaced fusee label")
+    print("PASS: front view and SVG download with a blocked leader")
+
+
 def check_site(page, base):
     page.goto(base + "?lang=cs")
     expect(page.get_by_role("heading", level=1)).to_contain_text("hodinový stroj")
@@ -294,11 +331,15 @@ def check_site(page, base):
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     model = page.locator("#ed")
     expect(page.locator("#bstr")).to_contain_text("96.hlavni")
+    check_small_editor(page)
     page.get_by_text("Calculations", exact=True).click()
     results = page.locator("#results")
     expect(results).to_contain_text("3600 beats/h")
     expect(results).to_contain_text("64 h")
-    model.fill(model.input_value().replace("zuby: 96", "zuby: 97", 1))
+    source = model.input_value()
+    model.fill(source.replace("zuby: 96", "zuby: 96.0", 1))
+    expect(results).to_contain_text("3600 beats/h")
+    model.fill(source.replace("zuby: 96", "zuby: 97", 1))
     expect(page.locator("#bstr")).to_contain_text("97.hlavni")
     expect(results).to_contain_text("7275/2 beats/h")
     expect(results).to_contain_text("h-stredni: computed")
@@ -337,6 +378,7 @@ def main():
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)
+            check_front_export(page, base)
             check_editor(page, base)
             if errors:
                 raise RuntimeError("\n".join(errors))

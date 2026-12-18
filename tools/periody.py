@@ -55,6 +55,13 @@ def show(p):
     return f"{v} {unit}" + (f" (= {float(v):.6g})" if v.denominator > 1 else "")
 
 
+def positive_count(value):
+    """Match schema integers such as 96.0 without accepting booleans or rounding."""
+    if type(value) is int or (type(value) is float and value.is_integer()):
+        return int(value) if value > 0 else None
+    return None
+
+
 class Solver:
     """speed[h] = (turns per day with sign, is the sense certain?)"""
 
@@ -64,31 +71,42 @@ class Solver:
         self.P = {p["id"]: p for p in st.get("prvky") or []}
         self.H = {h["id"]: h for h in st.get("hridele") or []}
         self.on = {e: h["id"] for h in self.H.values() for e in h.get("nese", [])}
+        self.speed, self.problems = {}, []
+        self.seeds = {}            # given local speeds, including those with an unknown frame
         self.edges = []            # (arbor a, arbor b, ratio n_b/n_a in the frame of the arm, angled?, edge)
         for v in st.get("vazby") or []:
             z, d = v.get("z"), v.get("do")
             a, b = self.on.get(z), self.on.get(d)
-            if not a or not b or a == b:
+            if not a or not b:
+                continue
+            if a == b:
+                if v.get("typ") == "zaber":
+                    message = ("obě kola záběru jsou na stejné hřídeli" if self.cs else
+                               "meshing gears share the same arbor")
+                    self.problems.append(f"{z} → {d}: {message} ({a})")
                 continue
             if v.get("typ") == "zaber":
                 za, zb = self.count(z), self.count(d)
                 if za and zb:
-                    inner = "vnitrni" in (self.P[z].get("ozubeni"), self.P[d].get("ozubeni")) \
-                        or "venec" in (self.P[z].get("typ"), self.P[d].get("typ"))
-                    self.edges.append((a, b, F(za, zb) * (1 if inner else -1), bool(v.get("uhel")), v))
+                    pair = (self.P[z], self.P[d])
+                    inner = any(p.get("ozubeni") == "vnitrni" or p.get("typ") == "venec" for p in pair)
+                    angled = bool(v.get("uhel")) or any(
+                        p.get("ozubeni") in ("kuzelove", "snekove") or p.get("typ") == "sroub-bez-konce"
+                        for p in pair)
+                    self.edges.append((a, b, F(za, zb) * (1 if inner else -1), angled, v))
             elif v.get("typ") == "spojka":
                 self.edges.append((a, b, F(1), False, v))
-        self.speed, self.problems, self.seeds = {}, [], []
         for h in self.H:
             if self.depth(h) is None:
                 self.problems.append(f"{h}: neznámý unášeč nebo cyklus mezi unášeči" if self.cs else
                                      f"{h}: `unasec` points to a missing arbor or in a circle")
-        if not self.problems:
+        self.valid_topology = not self.problems
+        if self.valid_topology:
             self.solve()
 
     def count(self, e):
         p = self.P.get(e, {})
-        return p.get("chody") if p.get("typ") == "sroub-bez-konce" else p.get("zuby")
+        return positive_count(p.get("chody") if p.get("typ") == "sroub-bez-konce" else p.get("zuby"))
 
     def arm(self, h):
         return self.H[h].get("unasec")
@@ -148,14 +166,29 @@ class Solver:
 
     def solve(self):
         self.spread()
-        src = [h for h in self.H if any(self.P.get(e, {}).get("typ") == "vstup" for e in self.H[h].get("nese", []))]
-        for h in src + [h for h in self.H if h not in src]:          # inputs first, then any stated period
-            if h in self.speed or self.rocks(h) or not self.stated(h) or self.frame(h) is None:
-                continue
-            (rel, _), f = self.stated(h), self.frame(h)
-            self.speed[h] = (rel + f[0], True)   # without `smysl` clockwise is taken as the reference sense
-            self.seeds.append(h)
+        # Revisit deferred inputs after each spread. A carrier may itself be
+        # driven through a mesh, so YAML order is not a dependency order.
+        inputs = {self.on[e] for e, p in self.P.items() if p.get("typ") == "vstup" and e in self.on}
+        order = sorted(self.H, key=lambda h: (h not in inputs, self.depth(h)))
+        pending = {}
+        for h in order:
+            if h not in self.speed and not self.rocks(h):
+                motion = self.stated(h)
+                if motion is not None:
+                    pending[h] = motion
+        while pending:
+            h = next((h for h in pending if self.frame(h) is not None), None)
+            if h is None:
+                # The local period still measures turns even without an absolute speed.
+                self.seeds.update(pending)
+                break
+            self.seeds[h] = pending[h]
+            rel, certain = pending[h]
+            # A fixed-frame seed can define the reference sense. On a moving
+            # arm, adding or subtracting the relative speed changes the period.
+            self.speed[h] = (rel + self.frame(h)[0], certain or not self.arm(h))
             self.spread()
+            pending = {h: value for h, value in pending.items() if h not in self.speed}
         for a, b, ratio, angled, v in self.edges:                    # meshes that close a loop
             if a not in self.speed or b not in self.speed or self.rocks(a) or self.rocks(b):
                 continue
@@ -182,15 +215,17 @@ class Solver:
                 self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
 
     def relative(self, h):
+        if h not in self.speed:
+            return self.seeds.get(h)
         f = self.frame(h)
-        if h not in self.speed or f is None:
+        if f is None:
             return None
         return self.speed[h][0] - f[0], self.speed[h][1] and f[1]
 
     def absolute(self, h):
         """Possible absolute speeds: one value, two when the sense is open, none for a tilted axis on an arm."""
         rel = self.relative(h)
-        if rel is None:
+        if rel is None or h not in self.speed:
             return None
         if self.arm(h) and self.H[h].get("smer") == "rovnobezna" and rel[0]:
             return []
@@ -235,6 +270,8 @@ def links(doc, path, *, cli=False):
 def report(path, *, cli=False):
     doc = load_model_file(path, cli=cli)
     s, rows = Solver(doc), []
+    if not s.valid_topology:
+        return s.problems + links(doc, path, cli=cli)[1]
     for h in s.H:
         rel, st = s.relative(h), s.stated(h)
         if rel is None:
@@ -244,7 +281,7 @@ def report(path, *, cli=False):
         ab = s.absolute(h)
         note = "zadáno" if h in s.seeds else "souhlasí" if st and near(abs(rel[0]), abs(st[0])) else "NESOUHLASÍ" if st else ""
         rows.append((h, s.arm(h) or "", text(rel[0], sign(*rel)) if s.arm(h) else "",
-                     "nemá jednu hodnotu (šikmá osa)" if not ab else
+                     "–" if ab is None else "nemá jednu hodnotu (šikmá osa)" if not ab else
                      " nebo ".join(text(n, sign(n, len(ab) > 1 or rel[1])) for n in ab), note))
     if not rows:
         print(f"# {os.path.basename(path)}: žádné hřídele (přehled ústrojí)")

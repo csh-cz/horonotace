@@ -451,6 +451,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - Výpočty fungují v obou jazycích, při úpravě formuláře i ve webovém editoru.
   Čechovy hodiny mají podle soukolí 2 352 kyvů za hodinu. U příkladu
   `vezni-jici-bici` vychází pro jicí soukolí 3 600 kyvů za hodinu a 64 hodin chodu.
+- [Po opravách z review](macos-faze-2.md#regrese-po-review) jsme ověřili výpočty
+  na unášeči v obou pořadích hřídelí, obě možné periody při neznámém směru,
+  výběr kol na společné kružnici a stažení čelního pohledu s dlouhým popiskem.
 - Výběr kola funguje oběma směry i při přepnutí pohledu. Tisk a export zachovávají
   původní výkres. Všech 220 porovnaných variant elevace a čelního pohledu
   se po bajtech shoduje s verzí před úpravou.

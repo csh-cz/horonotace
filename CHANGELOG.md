@@ -183,6 +183,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočty ve fázi 2](docs/macos-faze-2.md#regrese-po-review) zachovají zadanou
+  periodu vůči ramenu i při změně pořadí hřídelí, rozliší oba možné směry
+  šnekového převodu a upozorní na záběr kol na stejné hřídeli. Počty zubů
+  a chodů zapsané jako `96.0` se počítají stejně jako `96`.
+- Čelní pohled se vykreslí i s dlouhým popiskem na obsazeném místě. V aplikaci
+  lze vybrat kolíkové kolo i vystřídat kola sloučená do jedné kružnice.
+  Na malém displeji zůstane YAML čitelný i po rozbalení výpočtů na webu.
 - [Editor pro macOS](docs/macos-faze-1.md#regrese-po-review-pr-3) už při výběru
   v poli **Nese** nezamění dvě kola kvůli koncovému odřádkování v ID.
   Schéma odmítne neplatný identifikátor i v odkazu.

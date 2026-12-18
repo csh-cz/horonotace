@@ -14,7 +14,9 @@
    **Prvky**, zůstanete v něm. V obou případech se seznam posune k vybranému kolu.
 3. Vyberte ve formuláři **p-krokove** a přepněte na **Čelní**. Zvýrazní se
    pastorek uvnitř krokového kola. Při překryvu má přednost obvod kola.
-   Leží-li na sobě dvě stejné kružnice, opakovaným klepnutím je vystřídáte.
+   Když kreslicí program zobrazí více kol jedinou kružnicí, opakovaným
+   klepnutím je vystřídáte. U Čechových hodin tak vyberete kola D a G.
+   V obou pohledech lze vybrat i šest kolíků v záběru s hvězdicí (`kolicky-b`).
 4. Tužkou u **hlavni-kolo-j** otevřete úpravy. Změňte 96 zubů na 97.
    Výpočty ukážou 7 275/2 kyvů za hodinu a upozorní na nesoulad se zadanými
    periodami. Dokud řádek upravujete, nelze z náhledu přejít na jiný prvek.
@@ -41,6 +43,18 @@ v poznámkách. U odhadů počítá s uvedenou hodnotou, bez šíření nejistot
 
 Bez časového údaje lze určit převod, ale samotné počty zubů neurčují rychlost
 stroje. Pomlčka znamená, že pro danou hřídel nelze dobu otáčky odvodit.
+U hřídele na unášeči platí zadaná perioda vůči ramenu. Buben se šesti
+otáčkami po dvou hodinách tedy dává 12 hodin chodu, i když rychlost ramena
+neznáme. V takovém případě se u bubnu zobrazí pomlčka jen u doby otáčky vůči rámu.
+U šnekového a kuželového převodu nelze ze samotných počtů zubů určit směr.
+Pokud připadají v úvahu dvě doby otáčky vůči rámu, výpočty nabídnou obě.
+Směr vůči ramenu lze upřesnit polem `smysl`.
+
+Kola v záběru musejí ležet na různých hřídelích. Při chybě se místo výsledků
+zobrazí identifikátory obou kol a společné hřídele. Po opravě se výpočty obnoví.
+Počty zubů a chodů musejí být kladná celá čísla. Zápisy `96` a `96.0` mají
+stejný význam a výpočet zachová původní zápis v YAML.
+
 U `ukazka-jednoduchy` vychází pro `h-stredni` 45 minut, u `vezni-pocitadlo`
 90 minut. Oba příklady uvádějí hodinu. Jde o dvě známá upozornění z `check.py`.
 
@@ -63,8 +77,8 @@ a vytvoření českého SVG ve stylu web.
 
 | Čelní pohled | Medián před úpravou | Medián po úpravě |
 |---|---:|---:|
-| `cech-1525` | 1 102,58 ms | 42,60 ms |
-| `vezni-pocitadlo` | 4,60 ms | 4,50 ms |
+| `cech-1525` | 1 118,83 ms | 43,16 ms |
+| `vezni-pocitadlo` | 4,58 ms | 4,64 ms |
 
 Nejvíc času zabíralo opakované měření vzdálenosti popisků od obrysů součástí.
 Kreslicí program teď předem vyřadí vzdálené mnohoúhelníky. Místa s odkazovou
@@ -73,9 +87,9 @@ preferovaných míst zůstalo stejné.
 
 V sestavení Release s místním podpisem zabírá aplikace na disku 47 MiB.
 Při pěti startech (`tests/benchmark.py --runs 5`) byl medián od spuštění procesu
-po dekódování první elevace `vezni-pocitadlo` ve WebKitu **352 ms**.
-V běžícím jádře trvaly u Čechových hodin elevace 24,67 ms, číselník 18,50 ms
-a čelní pohled 43,94 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
+po dekódování první elevace `vezni-pocitadlo` ve WebKitu **383 ms**.
+V běžícím jádře trvaly u Čechových hodin elevace 24,32 ms, číselník 18,61 ms
+a čelní pohled 44,51 ms včetně přípravy oblastí výběru. Časy kreslení nezahrnují
 prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
 
 ## Ověření
@@ -89,6 +103,21 @@ prodlevu 220 ms při psaní ani zobrazení ve WebKitu.
 - Prošly testy dokumentů a záloh, formuláře, YAML, podpisu, SVG, PNG a PDF.
   Chromium ověřilo výpočty v Pyodide, reakci na úpravu i chybný YAML, galerii
   v obou jazycích a obsah všech tří formátů stažených z editoru.
+
+### Regrese po review
+
+- [Testy výpočtů a kreslení](../tools/test_vypocty.py) pokrývají obě pořadí
+  hřídelí i neznámou periodu ramena. V upraveném modelu `ukazka-planetova`
+  bez záběru `kuzel-b → kuzel-c` a bez určení směru ročního kola vycházejí
+  365/366 a 365/364 dne. Po zadání směru zůstane jen odpovídající hodnota.
+- [Test WebKitu](../app/macos/tests/PreviewTests.swift) klepá na skutečný
+  obvod společné kružnice D a G. I po změně roztečného průměru kola G
+  z 94 na 93,8 mm se výběr střídá. Test kontroluje také zvýraznění kolíků.
+- Při obsazeném místě pro dlouhý popisek šneku kreslicí program dopočítá
+  počátek odkazové čáry i pro náhradní polohu. Výkres se po bajtech shoduje
+  s výchozí revizí. [Webový test](../app/macos/tests/run_web_editor.py)
+  kontroluje také stažené SVG a prostor pro úpravy YAML se zavřenými
+  i otevřenými výpočty při 667 × 375, 720 × 430, 844 × 390 a 390 × 844 px.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.
