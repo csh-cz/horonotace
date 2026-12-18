@@ -594,7 +594,7 @@ def render(doc):
     if sab == "prstence":
         body += rings(doc, cif, 292, 316, 226, 572)
     elif not astro and not ital and not cal:
-        body.append(f'<text x="{W/2}" y="{H/2}" font-size="14" fill="{THIN}" text-anchor="middle">Pro tento stroj zatím není šablona číselníku.</text>')
+        body.append(f'<text data-placeholder="dial" x="{W/2}" y="{H/2}" font-size="14" fill="{THIN}" text-anchor="middle">Pro tento stroj zatím není šablona číselníku.</text>')
     # clipPath musí být před použitím — astrolabe je vrací jako první prvky, OK
     s += body
     if styly.keep("stamp"):

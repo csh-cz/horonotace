@@ -85,9 +85,9 @@ let lang, exi = requested < 0 ? 0 : requested;
 let layer = params.get("layer") || "C";
 let styl = ["tisk","tisk-barva","prezentace"].includes(params.get("styl")) ? params.get("styl") : "web";
 const $=s=>document.querySelector(s);
-function file(){
+function file(style){
   const e=EXAMPLES[exi], s=lang==="en"?"-en":"";
-  const d=(styl!=="web" && e.st) ? `render/styly/${styl}/` : "render/";   // ukázky stylů mají stejná jména souborů
+  const d=style!=="web" ? `render/styly/${style}/` : "render/";   // ukázky stylů mají stejná jména souborů
   if(e.id==="__sym") return `${d}symboly${s}.svg`;
   if(layer==="C") return `${d}${e.id}${s}.svg`;
   if(layer==="E") return `${d}${e.id}-front${s}.svg`;
@@ -108,26 +108,29 @@ function renderTabs(){
 function draw(){
   renderTabs();
   const img=$("#view"), e=EXAMPLES[exi];
-  img.src=file(); $(".stage").href=file();
+  const shownStyle=e.st ? styl : "web";
+  img.src=file(shownStyle);
+  $(".stage").href=img.src;
   const editor = new URL("editor.html", location.href);
   editor.searchParams.set("lang", lang);
-  editor.searchParams.set("styl", styl);
+  editor.searchParams.set("styl", shownStyle);
   if(e.id !== "__sym"){
     editor.searchParams.set("example", e.id);
     editor.searchParams.set("layer", layer);
   }
   $("#nEd").href=editor.href;
   $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"?"":" — "+(T[lang].L[layer]||""))
-    +(styl!=="web" && e.st ? " · "+T[lang].ST[styl] : "");
+    +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
   img.alt=$("#cap").textContent;
   $("#styl").querySelectorAll("button").forEach(x=>{
-    x.classList.toggle("on", x.dataset.s===(e.st?styl:"web"));
+    x.classList.toggle("on", x.dataset.s===shownStyle);
     x.setAttribute("aria-pressed", x.classList.contains("on"));
     x.classList.toggle("dis", x.dataset.s!=="web" && !e.st);
   });
-  if(styl!=="web" && !e.st){              // styl bez ukázky: odkaz do editoru, který ho vykreslí
+  if(styl!==shownStyle){              // styl bez ukázky: odkaz do editoru, který ho vykreslí
     const p=document.createElement("div"), a=document.createElement("a");
     p.textContent=T[lang].noSt+" "; a.textContent=T[lang].edSt;
+    editor.searchParams.set("styl", styl);
     a.href=editor.href; p.appendChild(a); $("#cap").appendChild(p);
   }
 }

@@ -173,10 +173,13 @@ class BundleTests(unittest.TestCase):
             request("render", layer="overview", text=large.replace("1.0e+30", "1.5"), success=False)
             self.assertTrue(request("terse", text=tower)["terse"])
             # This placeholder must never be treated as a measured dial.
-            self.assertIn("není šablona číselníku", request("render", text=tower, layer="D")["svg"])
+            placeholder = request("render", text=tower, layer="D")["svg"]
+            self.assertIn("není šablona číselníku", placeholder)
+            self.assertIn('data-placeholder="dial"', placeholder)
             for name in ("cech-1525", "praga-orloj"):
-                self.assertNotIn("není šablona číselníku",
-                                 request("render", text=models[name], layer="D")["svg"])
+                dial = request("render", text=models[name], layer="D")["svg"]
+                self.assertNotIn("není šablona číselníku", dial)
+                self.assertNotIn("data-placeholder", dial)
 
             # Reuse a single helper across style/language changes to catch leaked globals.
             cases = {"symboly": ("S", "")}

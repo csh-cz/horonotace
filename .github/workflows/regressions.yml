@@ -82,9 +82,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Install Playwright and headless Chromium
+      - name: Install web test dependencies and headless Chromium
         run: |
-          python -m pip install playwright==1.66.0
+          python -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
           python -m playwright install --with-deps --only-shell chromium
       - name: Run the live editor with Pyodide
         run: python app/macos/tests/run_web_editor.py

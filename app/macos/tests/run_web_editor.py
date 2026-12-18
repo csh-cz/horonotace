@@ -1,15 +1,85 @@
 """Run the public site and the real Pyodide editor in headless Chromium."""
 import re
-import struct
 import xml.etree.ElementTree as ET
+from base64 import b64decode
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 from threading import Thread
+from urllib.parse import parse_qs, urlsplit
 
+import pypdfium2 as pdfium
+from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
+
+
+def preview_pixels(page):
+    # Rasterize the live DOM independently of the download code and the exported SVG.
+    url = page.locator("#stage svg").evaluate("""async svg => {
+        const {width, height} = svg.viewBox.baseVal;
+        const scale = 3508 / Math.max(width, height);
+        const copy = svg.cloneNode(true);
+        copy.setAttribute("width", (width * scale).toFixed(3) + "px");
+        copy.setAttribute("height", (height * scale).toFixed(3) + "px");
+        const img = new Image();
+        img.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL();
+    }""")
+    return Image.open(BytesIO(b64decode(url.split(",", 1)[1]))).convert("RGBA")
+
+
+def check_png(data, expected):
+    with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        if image.size != expected.size or max(image.size) != 3508:
+            raise RuntimeError(f"Incorrect PNG size: {image.size}")
+        pixels = image.convert("RGBA")
+    visible = Image.new("L", pixels.size, "white")
+    visible.paste(pixels.convert("L"), mask=pixels.getchannel("A"))
+    dark, light = visible.getextrema()
+    if light - dark < 100:
+        raise RuntimeError("The PNG lacks contrast between ink and paper")
+    if ImageChops.difference(pixels, expected).getbbox(alpha_only=False):
+        raise RuntimeError("PNG differs from the current preview")
+    return pixels
+
+
+def check_pdf(data, png):
+    if not data.startswith(b"%PDF-") or not data.rstrip().endswith(b"%%EOF"):
+        raise RuntimeError("Missing or incomplete PDF")
+    with pdfium.PdfDocument(data) as document:
+        if len(document) != 1:
+            raise RuntimeError("Expected one PDF page")
+        page = document[0]
+        mm = 72 / 25.4
+        width, height = page.get_size()
+        a4 = (297, 210) if png.width > png.height else (210, 297)
+        if abs(width / mm - a4[0]) > 0.1 or abs(height / mm - a4[1]) > 0.1:
+            raise RuntimeError(f"Incorrect PDF page size or orientation: {page.get_size()}")
+        images = [obj for obj in page.get_objects() if isinstance(obj, pdfium.PdfImage)]
+        if len(images) != 1 or images[0].get_px_size() != png.size:
+            raise RuntimeError("Expected one full-resolution diagram in the PDF")
+        bitmap = images[0].get_bitmap().to_pil().convert("RGB")
+        if ImageChops.difference(bitmap, png.convert("RGB")).getbbox():
+            raise RuntimeError("Embedded PDF image differs from the PNG")
+
+        # A page can embed the right bitmap but hide, crop or misplace it.
+        rendered = page.render().to_pil().convert("RGB")
+        paper = Image.new("RGB", rendered.size, "white")
+        fit = min((width - 20 * mm) / png.width, (height - 20 * mm) / png.height)
+        diagram = png.resize((round(png.width * fit), round(png.height * fit)))
+        paper.paste(diagram, ((paper.width - diagram.width) // 2, (paper.height - diagram.height) // 2), diagram)
+        # Compare thumbnails to tolerate subpixel rounding at the image edges.
+        diff = ImageChops.difference(rendered.resize((160, 160)), paper.resize((160, 160)))
+        if max(ImageStat.Stat(diff).mean) > 3:
+            raise RuntimeError("The PDF must visibly center the diagram within 10 mm margins")
 
 
 def check_downloads(page):
@@ -28,12 +98,9 @@ def check_downloads(page):
     if (svg.tag != "{http://www.w3.org/2000/svg}svg" or svg.get("width") != "155.000mm"
             or "97" not in list(svg.itertext())):
         raise RuntimeError("The SVG must preserve the edited tooth count and physical size")
-    png = download("png")
-    if not png.startswith(b"\x89PNG\r\n\x1a\n") or struct.unpack(">I", png[16:20])[0] != 3508:
-        raise RuntimeError("Invalid PNG export")
-    pdf = download("pdf")
-    if not pdf.startswith(b"%PDF-") or not pdf.rstrip().endswith(b"%%EOF") or b"/Image" not in pdf:
-        raise RuntimeError("Missing or incomplete PDF diagram")
+    expected = preview_pixels(page)
+    png = check_png(download("png"), expected)
+    check_pdf(download("pdf"), png)
 
     model = page.locator("#ed")
     valid = model.input_value()
@@ -44,6 +111,78 @@ def check_downloads(page):
     model.fill(valid)
     expect(button).to_be_enabled()
     print("PASS: SVG, PNG, PDF and invalid input recovery")
+
+
+def check_dial_availability(page):
+    button = page.locator("#download")
+    model = page.locator("#ed")
+    tower = model.input_value()
+    page.locator("#tD").click()
+    for lang, message in (("cs", "Číselník není k dispozici"), ("en", "Dial unavailable")):
+        page.locator(f'#lang [data-l="{lang}"]').click()
+        for style in ("tisk", "tisk-barva", "prezentace", "web"):
+            page.locator("#styl").select_option(style)
+            expect(page.locator("#chip.unavailable")).to_have_text(message)
+            expect(page.locator('#stage svg [data-placeholder="dial"]')).to_be_visible()
+            for fmt in ("svg", "png", "pdf"):
+                page.locator("#format").select_option(fmt)
+                expect(button).to_be_disabled()
+
+    # Changing the model can provide or remove a template without changing layers.
+    model.fill(tower.replace("typ: cifernik,", "typ: cifernik, sablona: koncentricky,", 1))
+    expect(button).to_be_enabled()
+    model.fill(tower)
+    expect(page.locator("#chip.unavailable")).to_be_visible()
+    expect(button).to_be_disabled()
+    page.locator("#ex").select_option(label="Table clock by Jakub Čech (1525)")
+    expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
+    expect(button).to_be_enabled()
+    page.locator("#ex").select_option(label="Tower clock (going + striking)")
+    expect(page.locator("#chip.unavailable")).to_be_visible()
+    expect(button).to_be_disabled()
+    page.locator("#tC").click()
+    expect(button).to_be_enabled()
+    print("PASS: missing dial, all formats and recovery by model, example and layer")
+
+
+def check_gallery(page, base):
+    for lang in ("cs", "en"):
+        page.goto(base + "gallery.html?lang=" + lang)
+        view = page.locator("#view")
+        seen = set()
+        for option in page.locator("#ex option").all():
+            page.locator("#ex").select_option(option.get_attribute("value"))
+            for style in page.locator("#styl button:not(.dis)").all():
+                style.click()
+                # The symbol catalogue has a single view without layer tabs.
+                for tab in page.locator("#tabs button").all() or [None]:
+                    if tab is not None:
+                        tab.click()
+                    src = view.get_attribute("src")
+                    if not src or src in seen or src.endswith("-en.svg") != (lang == "en"):
+                        raise RuntimeError(f"Unexpected or repeated gallery image ({lang}): {src}")
+                    expect(page.locator(".stage")).to_have_js_property("href", base + src)
+                    if not view.evaluate("img => img.decode().then(() => img.naturalWidth > 0, () => false)"):
+                        raise RuntimeError(f"Cannot load or decode gallery image: {src}")
+                    seen.add(src)
+        if len(seen) < 39:
+            raise RuntimeError(f"Missing gallery choices ({lang}): only {len(seen)} diagrams")
+        print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
+
+
+def check_style_fallback(page):
+    # Moving from an available print sample to a web-only example preserves
+    # the print request exclusively in the caption's alternative link.
+    page.get_by_role("button", name="E · front view").click()
+    page.locator("#ex").select_option(label="Tower clock (going + striking)")
+    expect(page.locator('#styl button[aria-pressed="true"]')).to_have_attribute("data-s", "web")
+    expect(page.locator("#view")).to_have_attribute("src", "render/vezni-jici-bici-front-en.svg")
+    for selector, style in (("#nEd", "web"), ("#cap a", "tisk")):
+        link = urlsplit(page.locator(selector).get_attribute("href"))
+        expected = {"lang": ["en"], "example": ["vezni-jici-bici"], "layer": ["E"], "styl": [style]}
+        if not link.path.endswith("/editor.html") or parse_qs(link.query) != expected:
+            raise RuntimeError(f"Wrong editor link for {selector}: {link.geturl()}")
+    print("PASS: gallery links to the displayed style and the requested alternative")
 
 
 def check_site(page, base):
@@ -75,6 +214,7 @@ def check_site(page, base):
     expect(page.locator("#ed")).to_have_value(re.compile("Jakuba Čecha"))
     page.locator("#nGal").click()
     diagram("styly/tisk/cech-1525-cifernik-en.svg")
+    check_style_fallback(page)
     page.get_by_role("link", name="Home", exact=True).click()
     page.get_by_role("link", name="Table clock by Jakub Čech, 1525").click()
     diagram("cech-1525-cifernik-en.svg")
@@ -91,6 +231,7 @@ def check_site(page, base):
     labels = page.locator('#stage svg text:not([aria-hidden="true"])')
     expect(labels.filter(has_text=re.compile("^97$"))).to_be_visible()
     check_downloads(page)
+    check_dial_availability(page)
     page.locator("#nGal").click()
     expect(page.locator("#galerie")).to_be_in_viewport()
     diagram("vezni-jici-bici-en.svg")
@@ -118,6 +259,7 @@ def main():
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfailed", lambda request: print(request.url, request.failure))
+            check_gallery(page, base)
             check_site(page, base)
             check_editor(page, base)
             if errors:

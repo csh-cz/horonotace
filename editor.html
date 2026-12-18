@@ -25,7 +25,7 @@
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
   .seg span.on { background:#795817; color:#fff; }
   .chip { font-size:12px; padding:3px 10px; border-radius:12px; }
-  .chip.ok { background:#e3efe4; color:#2f6b4f; } .chip.err { background:#f2ddd8; color:#9a3b2e; } .chip.wait{ background:#efe7d2; color:#6b6253; }
+  .chip.ok { background:#e3efe4; color:#2f6b4f; } .chip.err { background:#f2ddd8; color:#9a3b2e; } .chip.wait, .chip.unavailable { background:#efe7d2; color:#6b6253; }
   main { display:flex; height:calc(100% - 118px); }
   .pane { flex:1 1 50%; min-width:0; display:flex; flex-direction:column; }
   .pane.left { border-right:1px solid var(--line); }
@@ -108,13 +108,13 @@ const I = {
   cs:{sub:"živý editor – po úpravě zápisu YAML se schéma překreslí", ex:"Příklad:", gal:"← galerie",
       phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
       format:"Formát", download:"Stáhnout", preparing:"Příprava…", exportError:"Soubor se nepodařilo připravit. Zkuste to znovu nebo zvolte jiný formát.",
-      ok:"✓ vykresleno", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
+      ok:"✓ vykresleno", unavailable:"Číselník není k dispozici", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
       title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
   en:{sub:"live editor — edit the YAML and the diagram redraws", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       format:"Format", download:"Download", preparing:"Preparing…", exportError:"Could not create the file. Try again or choose a different format.",
-      ok:"✓ rendered", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
+      ok:"✓ rendered", unavailable:"Dial unavailable", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
       title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
       styl:"Style:", ST:{web:"web", tisk:"print (technical)", "tisk-barva":"print in colour", prezentace:"slides"}}
 };
@@ -245,7 +245,8 @@ function update(){
     try{
       const svg = doRender(text, layer, lang, styl);
       $("#stage").innerHTML = svg;
-      chip("ok", I[lang].ok);
+      const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
+      chip(status, I[lang][status]);
     }catch(e){
       const m = String(e.message||e);
       const lines = m.split("\n").filter(x=>x.trim());

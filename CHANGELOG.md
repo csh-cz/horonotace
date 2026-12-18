@@ -12,6 +12,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   obrázku PNG nebo jednostránkového PDF pro tisk na A4.
 - [Regresní testy v GitHub Actions](.github/workflows/regressions.yml) pro pull requesty
   do `main`. Samostatně ověřují nástroje, aplikaci pro macOS a web v Chromiu.
+  Webový test dekóduje všechny obrázky galerie v obou jazycích, porovnává
+  PNG s aktuálním náhledem a kontroluje obsah i umístění diagramu v PDF.
 - **Technický prototyp Horonotace pro macOS** – [výsledky fáze 0](docs/prototyp-faze-0.md).
   Okno SwiftUI s živým náhledem používá původní kreslicí programy v přibaleném Pythonu.
   Ověřili jsme místní podpis, shodu všech 103 SVG a uložení 11 neupravených příkladů
@@ -169,6 +171,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Editor při chybějící šabloně číselníku označí pohled D jako nedostupný
+  a zabrání stažení hlášení ve všech třech formátech.
+- Odkaz **Živý editor** v galerii zachová právě zobrazený styl. Pokud ukázka
+  požadovaného stylu chybí, lze jej otevřít odkazem pod obrázkem.
 - **Načítání YAML** – čtečka odmítne mapu či seznam označené jako skalár i uvnitř
   sloučení. Klíče `=` a `"="` opět čte shodně a jejich společný výskyt v jedné mapě
   hlásí jako duplicitu. Alias klíče `=` může sloužit jako hodnota a alias hodnoty `=`

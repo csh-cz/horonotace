@@ -5,8 +5,15 @@
 [Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html)
 
 Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
-má pro vložení do Wordu šířku nejvýše 155 mm. **PNG** má delší stranu 3508 pixelů.
+má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším sloupci
+ho Word může zmenšit. **PNG** má delší stranu 3508 pixelů.
 **PDF** obsahuje stejný rastrový obraz na jedné stránce A4. Změny v YAML se neukládají.
+Pokud pro číselník (D) chybí šablona, tlačítko **Stáhnout** je neaktivní.
+Zvolte elevaci (C), čelní pohled (E) nebo příklad s číselníkem.
+
+Odkaz **Živý editor** v galerii otevře zobrazený styl. Pokud pro vybraný styl
+chybí ukázka, galerie zobrazí webovou verzi. Odkaz pod obrázkem otevře
+v editoru původně požadovaný styl.
 
 Notace pro schématický popis celých hodinových strojů — pohonu, soukolí, kroku,
 oscilátoru, bicího ústrojí a ukazovacích (indikačních) prvků. Cílem je zápis, který
@@ -111,12 +118,16 @@ podpisem. [Postup pro macOS](docs/prototyp-faze-0.md#jak-zkoušku-zopakovat) zah
 testy přibaleného Pythonu, podpisů, Swiftu, WebKitu a přírůstkového sestavení.
 CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy bez limitu rychlosti.
 
-**Web** běží při testu na dočasném místním serveru. Chromium projde návod, galerii,
-editor a stažení všech tří formátů. Editor potřebuje připojení k síti pro Pyodide
-a pro knihovnu pdf-lib při prvním exportu PDF.
+**Web** běží při testu na dočasném místním serveru. Chromium projde návod,
+načte a dekóduje všechny obrázky galerie v obou jazycích a ověří odkazy do editoru.
+Po změně počtu zubů test zkontroluje nový údaj v SVG, porovná PNG s náhledem
+a ověří obrázek i jeho umístění na jediné stránce A4 v PDF. Kontroluje také,
+že editor při chybě zápisu nebo chybějící šabloně stažení zakáže a po opravě
+ho znovu povolí. Knihovny Pillow a pypdfium2 používá pouze test. Editor
+potřebuje připojení k síti pro Pyodide a při prvním exportu PDF pro pdf-lib.
 
 ```sh
-python3 -m pip install playwright==1.66.0
+python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
 python3 -m playwright install --only-shell chromium
 python3 app/macos/tests/run_web_editor.py
 ```
