@@ -165,8 +165,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ### Opraveno
 - **Načítání YAML** – čtečka odmítne mapu či seznam označené jako skalár i uvnitř
   sloučení. Klíče `=` a `"="` opět čte shodně a jejich společný výskyt v jedné mapě
-  hlásí jako duplicitu. U chybných hodnot `!!int`, `!!float`, `!!bool` a `!!timestamp`
-  uvede typ a řádek. Nástroje v příkazové řádce označí také soubor s chybou.
+  hlásí jako duplicitu. Na klíč `=` ze slučované mapy lze odkazovat aliasem i v cílové
+  mapě. U chybných hodnot `!!int`, `!!float`, `!!bool` a `!!timestamp` čtečka uvede typ
+  a řádek. Nástroje v příkazové řádce označí také soubor s chybou.
 - **Slučování map YAML** – při zápisu `<<: [{zuby: 96}, {zuby: 97}]` se hlavní kolo
   vykreslí s 96 zuby. Pro každý klíč má přednost první zdroj, který jej obsahuje.
   Výslovný údaj v cílové mapě přepíše zděděnou hodnotu. Aplikace pro macOS, webový editor

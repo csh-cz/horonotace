@@ -399,8 +399,9 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
 - Varianta A v `app/macos/` funguje s přibaleným Pythonem včetně `jsonschema` a `rpds-py`.
   Podpis ad hoc prošel kontrolou po čistém i přírůstkovém sestavení a po přesunu aplikace
   do jiné složky. Aplikace zabírá 45,9 MiB.
-- Od spuštění po dekódování prvního SVG uplynulo 431 ms a 445 ms (mediány dvou sérií
-  po pěti spuštěních). Jádro vykreslilo všech 103 SVG shodně s repozitářem.
+- Od spuštění po dekódování prvního SVG uplynulo při potlačeném uspání 398 ms a 408 ms
+  (mediány dvou sérií po pěti spuštěních). V prvních dvou sériích byly mediány
+  1 488 ms a 1 309 ms. Jádro vykreslilo všech 103 SVG shodně s repozitářem.
   Testy ověřily odmítnutí poškozeného obrázku
   i obnovení náhledu po zrušení úlohy nebo překročení časového limitu.
 - Při úplném přepisu přes `ruamel.yaml` se ztratilo pět řádků komentářů. Uchování původního
@@ -411,6 +412,7 @@ Každá fáze končí použitelnou aplikací. Po fázi 1 se dá přestat a nic n
   Obě pořadí zdrojů jsme ověřili v aplikaci, v nástrojích i ve webovém editoru v Chromu.
 - Čtečka odmítne mapu či seznam označené jako skalár a u chybného údaje uvede typ
   a řádek. V běžné mapě přijme klíč `=` i bez uvozovek a rozpozná jeho opakování.
+  Alias tohoto klíče v cílové mapě funguje při sloučení jedné mapy i seznamu map.
 - Skripty `terse.py` a `periody.py` fungují i v izolovaném režimu Pythonu 3.12 a 3.13.
 
 **Zbývá ověřit**
