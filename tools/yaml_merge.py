@@ -45,15 +45,17 @@ class MergeLoader(yaml.SafeLoader):
         # Read each original map before merging. Even a value that loses to
         # another source or a local override must be well-formed YAML.
         local = {}
-        merge = None
+        inherited = None
         for key_node, value_node in node.value:
             line = key_node.start_mark.line + 1
             if not isinstance(key_node, yaml.ScalarNode):
                 raise ValueError(f"Expected a scalar key on line {line}")
             if key_node.tag == MERGE:
-                if merge is not None:
+                if inherited is not None:
                     raise ValueError(f"Duplicate merge key on line {line}")
-                merge = value_node
+                # Later aliases can refer to a plain '=' key in this source.
+                # Resolve it in document order, then apply local overrides last.
+                inherited = self._merge_sources(value_node)
                 continue
             # Keep PyYAML's treatment of a plain '=' key, including its aliases,
             # without flattening the merge sources before checking them.
@@ -64,8 +66,12 @@ class MergeLoader(yaml.SafeLoader):
                 raise ValueError(f"Duplicate key {key!r} on line {line}")
             local[key] = self.construct_object(value_node)
 
-        if merge is None:
+        if inherited is None:
             return local
+        inherited.update(local)
+        return inherited
+
+    def _merge_sources(self, merge):
         sources = self.construct_object(merge)
         if not isinstance(sources, list):
             sources = [sources]
@@ -75,7 +81,6 @@ class MergeLoader(yaml.SafeLoader):
                 raise ValueError(f"Expected a merge mapping on line {merge.start_mark.line + 1}")
             for key, value in source.items():
                 inherited.setdefault(key, value)
-        inherited.update(local)
         return inherited
 
 

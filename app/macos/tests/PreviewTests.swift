@@ -100,13 +100,15 @@ enum PreviewTests {
             }
         }
         print("OK: malformed scalar tags report their type and line")
-        let annotated = text.replacingOccurrences(of: "typ: klecovy-ram", with: "typ: klecovy-ram, =: 1")
-        await preview.update(Request(text: annotated), using: core)
-        guard annotated != text, preview.problem == nil, preview.validation.contains("jsonschema"),
-              preview.terse.contains("96.hlavni/") else {
-            throw PreviewError("Valid equals key failed after a scalar error")
+        for fields in ["=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"] {
+            let annotated = text.replacingOccurrences(of: "typ: klecovy-ram", with: "typ: klecovy-ram, \(fields)")
+            await preview.update(Request(text: annotated), using: core)
+            guard annotated != text, preview.problem == nil, preview.validation.contains("jsonschema"),
+                  preview.terse.contains("96.hlavni/") else {
+                throw PreviewError("Valid equals key failed after recovery: \(fields)")
+            }
+            print("OK: preview after recovery with \(fields)")
         }
-        print("OK: plain equals key accepted after recovery")
         await preview.update(Request(text: text), using: core)
         guard preview.problem == nil, preview.validation.contains("jsonschema"), !preview.terse.isEmpty else {
             throw PreviewError("Valid preview failed: \(preview.problem ?? preview.validation)")

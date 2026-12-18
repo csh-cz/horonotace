@@ -69,8 +69,10 @@ async function test() {
   if (await edit('typ: klecovy-ram, =: 1, "=": 2', "typ: klecovy-ram", "Duplicate key") !== null) {
     throw Error("Accepted duplicate equals key");
   }
-  if (await edit("typ: klecovy-ram, =: 1", "typ: klecovy-ram") !== direct) {
-    throw Error("Wrong preview for plain equals key");
+  for (const fields of ["=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"]) {
+    if (await edit("typ: klecovy-ram, " + fields, "typ: klecovy-ram") !== direct) {
+      throw Error("Wrong preview for " + fields);
+    }
   }
   for (const [fields, expected] of [
     ["zuby: !!int 96", direct],

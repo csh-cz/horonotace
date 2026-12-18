@@ -73,6 +73,15 @@ class SourceTests(unittest.TestCase):
             with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, "Duplicate key '=' on line 1"):
                 load_model(f"x: {{{fields}}}")
 
+    def test_equals_key_alias_from_merge(self):
+        for merge in ("{&k =: 1}", "[{&k =: 1}]"):
+            source = f"x: {{<<: {merge}, pozn: *k}}\n"
+            with self.subTest(merge=merge):
+                expected = {"x": {"=": 1, "pozn": "="}}
+                self.assertEqual(load_model(source), expected)
+                self.assertEqual(YAML(typ="rt").load(source), expected)
+                self.assertEqual(Document.from_bytes(source.encode()).to_bytes(), source.encode())
+
     def test_merge_sources(self):
         for value in ("{zuby: 96, zuby: 97}", "[{zuby: 96, zuby: 97}]",
                       "[{id: a}, {<<: {zuby: 96, zuby: 97}}]", "{<<: {}, <<: {}}"):
@@ -128,7 +137,7 @@ z: {<<: *sources}
         self.assertEqual(model, YAML(typ="rt").load(source))
 
     def test_merge_input_types(self):
-        for source in ("x: {<<: 96}", "x: {<<: [{zuby: 96}, 97]}"):
+        for source in ("x: {<<: null}", "x: {<<: 96}", "x: {<<: [{zuby: 96}, 97]}"):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, "merge mapping"):
                 load_model(source)
         self.assertEqual(load_model('x: {"<<": 96}')["x"], {"<<": 96})
@@ -202,7 +211,8 @@ z: {<<: *sources}
                                    ('<<: {zuby: !!int ""}, zuby: 96', "Invalid !!int"),
                                    ("<<: [{zuby: 96}, {zuby: 0}]", None)):
                 check_fields("zuby: 96", fields, reason)
-            check_fields("typ: klecovy-ram", "typ: klecovy-ram, =: 1", None)
+            for fields in ("=: 1", "<<: {&k =: 1}, pozn: *k", "<<: [{&k =: 1}], pozn: *k"):
+                check_fields("typ: klecovy-ram", f"typ: klecovy-ram, {fields}", None)
             check_fields("typ: klecovy-ram", 'typ: klecovy-ram, =: 1, "=": 2', "Duplicate key '='")
 
             # A linked file outside the examples glob must name its own line.
