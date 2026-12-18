@@ -7,12 +7,81 @@ struct PreviewError: LocalizedError {
     var errorDescription: String? { message }
 }
 
+struct Change: Equatable, Encodable {
+    var action = "save"
+    var path: String
+    var values: [String: String] = [:]
+    var line = ""
+    var neighbor: String?
+}
+
+struct Record: Decodable, Identifiable {
+    let path: String
+    let kind: String
+    let values: [String: String]
+    var id: String { path }
+
+    static func referenceOptions(for kinds: [String], in records: [Record], issues: [Issue]) -> [String] {
+        // A malformed ID from an opened file must not become a menu choice.
+        let invalid = Set(issues.map(\.path))
+        var seen = Set<String>()
+        return records.filter { kinds.contains($0.kind) && !invalid.contains($0.path + "/id") }
+            .compactMap { $0.values["id"] }
+            .filter { seen.insert($0).inserted }
+    }
+
+    func assemblyMembers(in records: [Record]) -> (parts: [Record], shafts: [Record], edges: [Record]) {
+        let parts = records.filter { $0.kind == "prvek" && $0["ustroji"] == self["id"] }
+        let ids = Set(parts.map { $0["id"] })
+        let shafts = records.filter {
+            $0.kind == "hridel" && !ids.isDisjoint(with: $0["nese"].components(separatedBy: ", "))
+        }
+        let related = ids.union([self["id"]]).union(shafts.map { $0["id"] })
+        let edges = records.filter {
+            $0.kind == "vazba" && (related.contains($0["z"]) || related.contains($0["do"]))
+        }
+        return (parts, shafts, edges)
+    }
+
+    /// The next visible row may not be adjacent in the YAML sequence.
+    func move(_ action: String, in visible: [Record]) -> Change? {
+        guard action == "up" || action == "down",
+              let index = visible.firstIndex(where: { $0.path == path }) else { return nil }
+        let other = index + (action == "up" ? -1 : 1)
+        guard visible.indices.contains(other) else { return nil }
+        return Change(action: action, path: path, neighbor: visible[other].path)
+    }
+
+    subscript(_ field: String) -> String { values[field] ?? "" }
+}
+
+struct Field: Decodable, Identifiable {
+    let key: String
+    let type: String
+    let help: String
+    let options: [String]
+    let labels: [String: String]
+    let required: Bool
+    var id: String { key }
+}
+
+struct Issue: Decodable, Hashable {
+    let path: String
+    let message: String
+}
+
 struct Request: Equatable, Encodable {
     var op = "render"
     var text = ""
     var layer = "C"
     var lang = "cs"
     var styl = "web"
+    var change: Change?
+
+    static func == (lhs: Request, rhs: Request) -> Bool {
+        lhs.op == rhs.op && lhs.layer == rhs.layer && lhs.lang == rhs.lang &&
+        lhs.styl == rhs.styl && lhs.change == rhs.change && lhs.text.utf8.elementsEqual(rhs.text.utf8)
+    }
 }
 
 struct Response: Decodable {
@@ -23,6 +92,11 @@ struct Response: Decodable {
     let validator: String?
     let errors: [String]?
     let terse: String?
+    let text: String?
+    let path: String?
+    let records: [Record]?
+    let fields: [String: [Field]]?
+    let issues: [Issue]?
 }
 
 // One line in flight. Never suspend the actor in the middle of an exchange.
@@ -38,6 +112,10 @@ actor PythonCore {
     init(resources: URL = PythonCore.resources, timeout: TimeInterval = 10) {
         resourcesURL = resources
         self.timeout = timeout
+    }
+
+    deinit {
+        if let process, process.isRunning { process.terminate() }
     }
 
     private var now: TimeInterval { ProcessInfo.processInfo.systemUptime }

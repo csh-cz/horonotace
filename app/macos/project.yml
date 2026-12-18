@@ -8,14 +8,27 @@ targets:
     type: application
     platform: macOS
     sources: [Horonotace]
+    info:
+      path: Horonotace/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: cs
+        CFBundleLocalizations: [cs, en]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Horonotace YAML
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.yaml]
+        NSHighResolutionCapable: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.csh-cz.horonotace
         ARCHS: arm64
         SWIFT_VERSION: "5.0"
-        GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: 0.0.1
-        CURRENT_PROJECT_VERSION: 1
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 2
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
         DEVELOPMENT_TEAM: ""

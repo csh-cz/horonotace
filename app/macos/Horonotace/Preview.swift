@@ -14,6 +14,11 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
     @Published var problem: String?
     @Published private(set) var validation = ""
     @Published private(set) var terse = ""
+    @Published private(set) var linearProblem: String?
+    @Published private(set) var rendered: Request?
+    private(set) var svg: String?
+    private(set) var exportable = false
+    private var conversionComplete = false
     private var navigation: WKNavigation?
     private var pending: CheckedContinuation<Void, Error>?
     private var timeout: Task<Void, Never>?
@@ -28,11 +33,25 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         view.allowsMagnification = true
     }
 
+    func refresh(_ input: Request, using core: PythonCore) async {
+        // The image may already be visible when validation or conversion
+        // is cancelled. Only reuse the whole result after the final reply.
+        if rendered == input && conversionComplete && problem == nil { return }
+        try? await Task.sleep(for: .milliseconds(220))
+        guard !Task.isCancelled else { return }
+        await update(input, using: core)
+    }
+
     func update(_ input: Request, using core: PythonCore) async {
+        rendered = nil
+        svg = nil
+        exportable = false
+        conversionComplete = false
         status = "Vykresluji…"
         problem = nil
         validation = ""
         terse = ""
+        linearProblem = nil
         do {
             let time = try await render(input, using: core)
             status = String(format: "Kreslení %.1f ms", time)
@@ -51,13 +70,22 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
                 return
             }
             validation = "Schéma v pořádku · \(schema.validator ?? "")"
-            guard problem == nil else { return }
-            let linear = try await core.send(Request(op: "terse", text: input.text))
-            try Task.checkCancellation()
-            terse = linear.terse ?? ""
         } catch {
             guard !Task.isCancelled else { return }
             if problem == nil { problem = error.localizedDescription }
+            return
+        }
+
+        // Linear notation is optional. Its failure must not invalidate the drawing.
+        guard problem == nil else { return }
+        do {
+            let linear = try await core.send(Request(op: "terse", text: input.text))
+            try Task.checkCancellation()
+            terse = linear.terse ?? ""
+            conversionComplete = true
+        } catch {
+            guard !Task.isCancelled else { return }
+            linearProblem = error.localizedDescription
         }
     }
 
@@ -65,19 +93,26 @@ final class Preview: NSObject, ObservableObject, WKNavigationDelegate {
         let response = try await core.send(request)
         try Task.checkCancellation()
         guard let svg = response.svg else { throw PreviewError("Chybí výkres.") }
-        if measuring && svg.contains("není šablona číselníku") {
-            throw PreviewError("Příklad nemá šablonu číselníku.")
-        }
         try await show(svg)
+        let hasDiagram = DiagramExport.drawingSize(svg) != nil
+        if measuring && !hasDiagram { throw PreviewError("Příklad nemá platný výkres.") }
+        self.svg = svg
+        exportable = hasDiagram
+        rendered = request
         return response.ms
     }
 
-    private func show(_ svg: String) async throws {
+    func show(_ svg: String, printing: Bool = false) async throws {
         // Isolate generated SVG as an image. No scripts or external resources.
         let html = """
+        <!doctype html>
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
-        <style>body{margin:0;background:#f4eedd}img{width:100%;height:100%;object-fit:contain}</style>
-        <img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())">
+        <style>
+        body { margin: 0; background: \(printing ? "white" : "#f4eedd") }
+        main { position: absolute; inset: \(printing ? "28px" : "0") }
+        img { display: block; width: 100%; height: 100%; object-fit: contain }
+        </style>
+        <main><img alt="Schéma hodin" src="data:image/svg+xml;base64,\(Data(svg.utf8).base64EncodedString())"></main>
         """
         finish(.failure(CancellationError()))
         try await withCheckedThrowingContinuation { continuation in

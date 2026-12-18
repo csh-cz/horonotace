@@ -343,7 +343,8 @@
     },
     "id": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "$comment": "Require the actual end of the string. In Python, $ also matches before a final LF.",
+      "pattern": "^[a-z0-9][a-z0-9-]*(?![\\s\\S])",
       "description": "Identifikátor (kebab-case, ASCII). — Identifier (kebab-case, ASCII)."
     }
   }

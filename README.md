@@ -37,6 +37,13 @@ na číselník, **E** čelní pohled na soukolí (kola jako kružnice). Lineárn
 kanonizátorem — viz [spec/vrstva-b.md](spec/vrstva-b.md). Přehled vrstev viz [spec/horonotace-0.1.md](spec/horonotace-0.1.md),
 oponentní specifikace k připomínkám viz [spec/specifikace.md](spec/specifikace.md).
 
+## Aplikace pro macOS
+
+[Místní verze pro Mac](docs/macos-faze-1.md) umožňuje zadávat stroj formulářem,
+upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte příkazem
+**Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
+s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
+
 ## Proč to vzniká
 
 Důkladná rešerše ([docs/reserse-prior-art.md](docs/reserse-prior-art.md)) ukázala, že
@@ -116,11 +123,12 @@ python3 tools/check.py
 python3 tools/terse.py --check
 python3 tools/test_periody.py
 python3 -IB app/macos/tests/test_yaml.py
+python3 -IB app/macos/tests/test_form.py
 ```
 
 **Aplikace pro macOS** se na Macu s čipem Apple sestaví v režimu Release s místním
-podpisem. [Postup pro macOS](docs/prototyp-faze-0.md#jak-zkoušku-zopakovat) zahrnuje
-testy přibaleného Pythonu, podpisů, Swiftu, WebKitu a přírůstkového sestavení.
+podpisem. [Postup pro macOS](docs/macos-faze-1.md#sestavení-a-kontrola) zahrnuje
+testy přibaleného Pythonu, podpisů, dokumentů, formuláře, exportů a přírůstkového sestavení.
 CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy bez limitu rychlosti.
 
 **Web** běží při testu na dočasném místním serveru. Chromium projde návod,

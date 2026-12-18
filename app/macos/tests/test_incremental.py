@@ -17,6 +17,8 @@ class IncrementalBuildTests(unittest.TestCase):
             for directory in ("app/macos", "tools", "examples", "schema", "LICENSES"):
                 shutil.copytree(REPO / directory, root / directory,
                                 ignore=shutil.ignore_patterns("build", "__pycache__", "xcuserdata"))
+            (root / "spec").mkdir()
+            shutil.copyfile(REPO / "spec/slovnik-typu.md", root / "spec/slovnik-typu.md")
             shutil.copyfile(REPO / "NOTICE", root / "NOTICE")
             (project / "build").mkdir()
             # Simulate the cached installer artefacts of a previous build.

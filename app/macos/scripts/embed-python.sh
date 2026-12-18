@@ -21,9 +21,10 @@ mkdir -p "$root"/{core,schema,tools,examples}
 cp ../../examples/*.yaml "$root/examples/"
 cp core/*.py "$root/core/"
 cp ../../schema/horonotace.schema.json "$root/schema/"
-for tool in render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge; do
+for tool in render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge api; do
     cp "../../tools/$tool.py" "$root/tools/"
 done
+cp ../../spec/slovnik-typu.md "$root/"
 cp ../../NOTICE ../../LICENSES/{EUPL-1.2,CC-BY-4.0}.txt "$root/"
 git rev-parse --short HEAD > "$root/revision.txt" 2>/dev/null || echo unknown > "$root/revision.txt"
 build/python/bin/python3.12 -IB -m compileall -q -s "$root" --invalidation-mode checked-hash "$root"

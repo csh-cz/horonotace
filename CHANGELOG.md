@@ -6,6 +6,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Editor pro macOS ve fázi 1](docs/macos-faze-1.md) s místním podpisem.
+  Otevírá a ukládá YAML, vytváří zálohy a šablony, nabízí formulář podle schématu,
+  vkládání soukolí z řádku, živý náhled a export SVG, PDF a PNG.
+  Web a aplikace sdílejí kreslení a lineární zápis v [tools/api.py](tools/api.py).
+  Testy pokrývají také vytvoření modelu od začátku, změny s odkazy a čitelnost exportů.
 - [Samostatný úvod](index.html) v češtině a angličtině s návodem a odkazy na
   konkrétní pohledy v [galerii](gallery.html) a na [živý editor](editor.html).
 - Stažení aktuálního diagramu z editoru jako vektorového SVG pro Word,
@@ -171,6 +176,34 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-review-pr-3) už při výběru
+  v poli **Nese** nezamění dvě kola kvůli koncovému odřádkování v ID.
+  Schéma odmítne neplatný identifikátor i v odkazu.
+- V polích **Nese** a **Funkce** lze odebrat položky také z víceřádkových
+  seznamů YAML. Poznámky k ponechaným položkám zůstanou na svém místě.
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-pátém-review) umožní
+  potvrdit změnu v poli **Texty** i s odřádkováním za posledním nápisem.
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-čtvrtém-review) upozorní
+  na chybný typ prvku při zadávání i po otevření YAML. Selhání převodu na
+  lineární zápis už neblokuje export platného výkresu.
+- V poli **Texty** lze najednou smazat i poslední dva nápisy číselníku
+  nebo nahradit všechny nápisy novými.
+- [Editor pro macOS](docs/macos-faze-1.md#regrese-po-třetím-review) zachová
+  pořadí volných nápisů v YAML, náhledu i exportu číselníku. Přesun v detailu
+  ústrojí prohodí jen sousední viditelné řádky.
+- [Formulář pro macOS](docs/macos-faze-1.md#regrese-po-druhém-review) při změně
+  ID hřídele zachová společnou osu a upozorní na nechtěné spojení os.
+  Po odebrání posledního prstence zůstane dokument platný.
+- Při úpravách YAML se zachovají překryté výchozí hodnoty ze slučované mapy
+  i poznámky k seznamům a jejich položkám při vkládání a změně pořadí.
+- [Aplikace pro macOS](docs/macos-faze-1.md) zachová v PDF celou legendu
+  a dolní popisky. Text v názvu výkresu už nezablokuje export. Po rychlém návratu
+  k předchozímu pohledu se dokončí i převod na lineární zápis.
+- Formulář chrání komentáře u víceřádkových hodnot a přesouvá poznámky spolu
+  s položkami seznamu. Přidání nápisu zachová rovnítka, mezery i nové řádky
+  v existujících nápisech číselníku.
+- Při vkládání soukolí se nespojí osy z nezávislých zápisů. Aplikace zohlední
+  konstrukci i verzi notace a při konfliktu nechá dokument beze změny.
 - Test přenositelnosti aplikace pro macOS rozlišuje cesty převzaté z balíčků
   `rpds-py` a `PyYAML` od cest přidaných při sestavení Horonotace. Shoda domovských
   adresářů v GitHub Actions tak už nezpůsobí falešné hlášení chyby.
