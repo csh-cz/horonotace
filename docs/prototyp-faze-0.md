@@ -10,22 +10,21 @@ neměřili, protože přibalení i místní podpis fungují.
 
 ## Měření
 
-Revizi `9731d13` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
+Revizi `09f9ce4` jsme sestavili na Apple M3 Max s macOS 26.5.2 a Xcode 26.6 jako Release pro arm64.
 Při každém spuštění vznikl nový proces aplikace i Pythonu. Mezipaměť systému jsme nemazali.
-První běh po sestavení trval do dekódování prvního SVG ve WebKitu 592 ms.
-Ve druhé sérii uplynulo v jednom běhu mezi uložením snímku a výsledků přes 15 minut.
-Obě série jsme proto zopakovali s dočasným potlačením uspání při nečinnosti
-(`caffeinate -i`). Každá série zahrnuje pět spuštění.
+Při prvním běhu uplynulo od spuštění aplikace po dekódování prvního SVG ve WebKitu 611 ms.
+Každá série zahrnuje pět spuštění s dočasným potlačením uspání při nečinnosti
+(`caffeinate -i`).
 
 | Série | Medián do dekódování SVG | Rozpětí | Medián do připravenosti Pythonu |
 |---|---:|---:|---:|
-| 1 | 1 488 ms | 592–1 584 ms | 362 ms |
-| 2 | 1 309 ms | 383–1 404 ms | 269 ms |
-| 3 s `caffeinate` | **398 ms** | 385–499 ms | 93 ms |
-| 4 s `caffeinate` | **408 ms** | 396–415 ms | 96 ms |
+| 1 | **436 ms** | 400–611 ms | 109 ms |
+| 2 | **406 ms** | 405–437 ms | 102 ms |
 
-Příčinu rozdílu v časech jsme neurčili. Všech 20 snímků prvního náhledu i snímek
-po přesunu aplikace se bajtově shodovaly se snímkem z revize `6c1035d`.
+U revize `9731d13` byly mediány za stejných podmínek 398 a 408 ms. Bez potlačení
+uspání jsme tehdy naměřili 1 488 a 1 309 ms a v jednom běhu nastala prodleva přes
+15 minut. Příčinu rozdílu jsme neurčili. Všech deset snímků nového sestavení i snímek
+po přesunu aplikace se bajtově shodovaly se snímkem z revize `9731d13`.
 Balíček `.app` zabral **45,9 MiB** na disku, z toho Python 44,2 MiB.
 
 U každého pohledu čekáme na `image.decode()` a ověřujeme nenulové rozměry obrázku.
@@ -33,17 +32,20 @@ Samotná událost `didFinish` stránky HTML nastane i při poškozeném obrázku
 
 | Příklad | C – elevace | D – číselník | E – čelní pohled |
 |---|---:|---:|---:|
-| `vezni-pocitadlo` | 4,98 ms | bez šablony | 5,06 ms |
-| `praga-orloj` | 8,17 ms | 6,54 ms | 6,61 ms |
-| `cech-1525` | 24,22 ms | 18,26 ms | 1 101,14 ms |
+| `vezni-pocitadlo` | 4,90 ms | bez šablony | 4,91 ms |
+| `praga-orloj` | 7,64 ms | 6,75 ms | 6,89 ms |
+| `cech-1525` | 23,79 ms | 18,57 ms | 1 091,63 ms |
 
-Tabulka uvádí mediány ze třetí série pro běžící jádro v češtině ve stylu `web`. Čas zahrnuje
+Tabulka uvádí mediány z první série pro běžící jádro v češtině ve stylu `web`. Čas zahrnuje
 načtení YAML a vytvoření SVG. Přenos dat a načtení ve WebKitu zahrnuje jen čas startu.
 U věžního stroje by vrstva D zobrazila pouze zprávu o chybějící šabloně.
 Nejpomalejší zůstává čelní pohled Čechových hodin. Po změně textu aplikace zruší
 zastaralou úlohu a s novým kreslením počká 220 ms.
 
 ## Regresní zkoušky po závěrečné revizi
+
+Prošlo všech 23 testů YAML, čtyři testy balíčku, 15 scénářů ve Swiftu a WebKitu
+i zkouška přírůstkového sestavení. V nativním náhledu jsme otevřeli všech 11 příkladů.
 
 - **Podpis a obsah balíčku.** Po čistém sestavení jsme změnili jen komentář v YAML
   a při dalším sestavení odebrali zkušební modul. Podpis prošel kontrolou po všech třech
@@ -107,31 +109,36 @@ V běžné mapě jsou `=` a `"="` dva zápisy téhož klíče. Po přidání `=:
 `stroj.konstrukce` v příkladu s počitadlem prošlo všech 103 SVG beze změny.
 Při zápisu obou podob v téže mapě ohlásil `check.py` duplicitu na řádku 16.
 
-V revizi `44edeed` čtečka vyhodnotila místní hodnotu `*k` dříve, než ve zdroji
-sloučení načetla klíč `=` s kotvou `&k`. Oba následující zápisy proto odmítla.
+Kotva `&k` a alias `*k` odkazují na tentýž údaj. V revizi `44edeed` nešlo použít
+alias klíče `=` ze slučované mapy jako hodnotu. Změna pořadí čtení v revizi
+`9731d13` opravila tento směr, ale přestal fungovat opačný. Čtečka proto nyní
+rozpozná `=` v roli klíče už při sestavování map, před vyhodnocením hodnot.
+Samostatnou hodnotu `"="` bez použití jako klíč nadále zapisujeme v uvozovkách.
 
-```yaml
-x: {<<: {&k =: 1}, pozn: *k}
-```
+| Zdroj sloučení | Alias klíče jako hodnota | Alias hodnoty jako klíč |
+|---|---|---|
+| Jedna mapa | `{<<: {&k =: 1}, pozn: *k}` | `{<<: {pozn: &k =}, *k : 1}` |
+| Seznam map | `{<<: [{&k =: 1}], pozn: *k}` | `{<<: [{pozn: &k =}], *k : 1}` |
 
-```yaml
-x: {<<: [{&k =: 1}], pozn: *k}
-```
-
-Čtečka teď načítá zdroje při zpracování `<<` a nakonec uplatní místní hodnoty.
-V obou případech má klíč `=` hodnotu `1` a pole `pozn` obsahuje řetězec `"="`.
-Výsledek se shoduje s `ruamel.yaml` a uložení beze změn zachovalo všechny bajty.
-Po doplnění těchto polí do `stroj.konstrukce` v kopii příkladu `vezni-pocitadlo`
-prošel `check.py` pro každou variantu se 103 shodnými SVG. Oba zápisy jsme ověřili
-také v přibaleném jádru, v náhledu Swiftu a ve webovém editoru.
+Ve všech čtyřech případech má klíč `=` hodnotu `1` a pole `pozn` obsahuje řetězec
+`"="`. Výsledek kontrolujeme přímo ve společné čtečce. Při použití aliasu hodnoty
+jako klíče může `ruamel.yaml` ponechat místo řetězce objekt `TaggedScalar`.
+Uložení beze změn zachovalo všechny bajty. Po doplnění polí do `stroj.konstrukce`
+v kopii příkladu `vezni-pocitadlo` prošel `check.py` pro každou variantu se 103
+shodnými SVG. Dalších 54 kombinací ověřilo vnoření a přednost zdrojů i místních údajů.
 
 ### Webový editor a samostatné skripty
 
-V Chromu s Pyodide 0.26.4 se SVG a lineární zápis ve všech 30 platných scénářích
-shodovaly s revizí `3b37d98`. Revize `44edeed` zvládla 28 z nich, odmítla jen oba
-výše uvedené zápisy s aliasem. Zkouška zahrnula všech osm nabízených příkladů,
-pohledy C, D a E, změnu jazyka i tiskového stylu. Regresní test editoru ověřil
-u 15 chybných vstupů číslo řádku a po opravě obnovení náhledu.
+V Chromu s Pyodide 0.26.4 se SVG a lineární zápis ve všech 39 platných scénářích
+shodovaly s revizí `3b37d98`. Revize `8d8c84d` odmítla čtyři zápisy s aliasem
+hodnoty v roli klíče. Zkouška zahrnula všech osm nabízených příkladů, pohledy
+C, D a E, změnu jazyka i tiskového stylu. Regresní test editoru ověřil u 15
+chybných vstupů číslo řádku a po opravě obnovení náhledu.
+
+V samostatné zkoušce jsme použili `*k` také v názvu hodin, aby byl výsledek
+viditelný přímo v SVG. Ve všech 15 variantách včetně kontrolního zápisu
+s uvozovkami obsahoval titulek znak `=`. Shodu jsme ověřili v aplikaci,
+v nástrojích i v Chromu. Uložení zachovalo také úvodní znak BOM a konce řádků CRLF.
 
 U neplatných hodnot `!!int`, `!!float`, `!!bool` a `!!timestamp` čtečka uvede typ
 a řádek. Sedm nástrojů v příkazové řádce při chybě YAML označí také soubor
