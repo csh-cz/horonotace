@@ -1,0 +1,68 @@
+# Planetary train on an arm turning once a day. The 1 : 365 train rolls and carries a
+# cam for the equation of time (draft 0.3 features). Imaginary movement and tooth counts.
+# Arbor periods with `unasec` are relative to the arm. tools/periody.py computes absolute periods.
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Mean and true time with a planetary train (invented example)"
+  datace: "illustrative"
+  typ: astronomicke
+
+stroj:
+  konstrukce: { typ: desky }
+
+  ustroji:
+    - { id: rok,     typ: komplikace, pohon: odvozeny, nazev: "Annual train on the arm" }
+    - { id: rovnice, typ: komplikace, pohon: odvozeny, nazev: "Equation of time" }
+
+  prvky:
+    # arm and drive
+    - { id: vstup,    typ: vstup, ustroji: rok, odkud: { soubor: ukazka-rozvod.yaml, prvek: vystup-den } }
+    - { id: rameno,   typ: rameno, ustroji: rok }
+    - { id: r-stredni, typ: rucka, ustroji: rok, ukazuje: "mean time" }
+    # 1 : 365 train rolling on a fixed wheel
+    - { id: pevne,    typ: kolo, role: hlavni, ustroji: rok, zuby: 40, pozn: "stationary" }
+    - { id: vlozene,  typ: kolo, role: vlozene, ustroji: rok, zuby: 20 }
+    - { id: kolo-a,   typ: kolo, ustroji: rok, zuby: 40 }
+    - { id: p-a,      typ: pastorek, ustroji: rok, zuby: 10 }
+    - { id: kolo-b,   typ: kolo, ustroji: rok, zuby: 50 }
+    - { id: kuzel-b,  typ: kolo, ozubeni: kuzelove, ustroji: rok, zuby: 16 }
+    - { id: kuzel-c,  typ: kolo, ozubeni: kuzelove, ustroji: rok, zuby: 16 }
+    - { id: sroub,    typ: sroub-bez-konce, chody: 1, ustroji: rok }
+    - { id: rocni,    typ: kolo, ozubeni: snekove, ustroji: rok, zuby: 73 }
+    # the equation-of-time cam rocks a lever with a toothed sector, driving the apparent time hand
+    - { id: vacka,    typ: vacka, druh: casova-rovnice, ustroji: rovnice, jistota: predpoklad, doklad: "profile unspecified" }
+    - { id: paka,     typ: paka, ustroji: rovnice }
+    - { id: segment,  typ: segment, ustroji: rovnice, zuby: 120, zuby_segmentu: 15 }
+    - { id: p-pravy,  typ: pastorek, ustroji: rovnice, zuby: 30 }
+    - { id: r-pravy,  typ: rucka, ustroji: rovnice, ukazuje: "true time" }
+    - id: cifernik
+      typ: cifernik
+      ustroji: rok
+      sablona: prstence
+      prstence:
+        - { druh: hodiny, vnejsi: 400, vnitrni: 340, cislice: rimske, pocet: 12, opakovani: 2, nahore: "12" }
+        - { druh: rucka, prvek: r-pravy, delka: 165, pohyb: hnany }
+        - { druh: rucka, prvek: r-stredni, delka: 150, pohyb: hnany }
+
+  hridele:
+    - { id: h-rameno, osa: stred, nese: [vstup, rameno, r-stredni], perioda: "1 d", smysl: po-smeru }
+    - { id: h-pevna,  osa: stred, nese: [pevne], pohyb: pevny }
+    - { id: h-rocni,  osa: stred, unasec: h-rameno, nese: [rocni, vacka], perioda: "365 d", smysl: po-smeru }
+    - { id: h-pravy,  osa: stred, unasec: h-rameno, nese: [p-pravy], pohyb: kyvavy }
+    - { id: h-vlozene, unasec: h-rameno, nese: [vlozene], perioda: "1/2 d" }
+    - { id: h-a,      unasec: h-rameno, nese: [kolo-a, p-a], perioda: "1 d" }
+    - { id: h-b,      unasec: h-rameno, nese: [kolo-b, kuzel-b], perioda: "5 d" }
+    - { id: h-sroub,  unasec: h-rameno, nese: [kuzel-c, sroub], perioda: "5 d", smer: rovnobezna }
+    - { id: h-paka,   unasec: h-rameno, nese: [paka, segment], pohyb: kyvavy }
+
+  vazby:
+    - { typ: zaber,  z: pevne, do: vlozene }                  # 40 : 20
+    - { typ: zaber,  z: vlozene, do: kolo-a }                 # 20 : 40
+    - { typ: zaber,  z: p-a, do: kolo-b }                     # 10 : 50
+    - { typ: zaber,  z: kuzel-b, do: kuzel-c, uhel: 90 }      # 16 : 16
+    - { typ: zaber,  z: sroub, do: rocni, uhel: 90 }          # 1 start : 73 teeth
+    - { typ: pohani, z: vacka, do: paka }
+    - { typ: zaber,  z: segment, do: p-pravy }                # 120 : 30, oscillating only
+    - { typ: pohani, z: p-pravy, do: r-pravy }
+    - { typ: pohani, z: rameno, do: r-stredni }

@@ -1,0 +1,19 @@
+horonotace: '0.3'
+hlavicka: {nazev: Closed train with an unknown tooth count}
+stroj:
+  ustroji: [{id: poh, typ: pohon}]
+  prvky:
+    - {id: rameno, typ: rameno, ustroji: poh}
+    - {id: a, typ: kolo, zuby: 24, ustroji: poh}
+    - {id: b, typ: kolo, ustroji: poh}
+    - {id: c, typ: kolo, zuby: 12, ustroji: poh}
+    - {id: buben, typ: buben, otacky: 6, ustroji: poh}
+  hridele:
+    - {id: h-rameno, nese: [rameno], perioda: "1 d", smysl: po-smeru}
+    - {id: h-a, nese: [a], unasec: h-rameno, perioda: "2 h", smysl: proti-smeru}
+    - {id: h-b, nese: [b, buben], unasec: h-rameno, perioda: "1 h", smysl: po-smeru}
+    - {id: h-c, nese: [c], unasec: h-rameno, perioda: "1 h", smysl: po-smeru}
+  vazby:
+    - {typ: zaber, z: a, do: b}
+    - {typ: zaber, z: a, do: c}
+    - {typ: zaber, z: b, do: c}

@@ -41,6 +41,13 @@ def indicators(doc):
     return out
 
 
+def celestial_hands(names):
+    words = " ".join(n.lower() for n, _ in names)
+    sun = "slun" in words or "sun" in words.split()
+    moon = any(term in words for term in ("měs", "mesic", "luna", "moon"))
+    return sun, moon
+
+
 def astrolabe(cx, cy, R, names):
     """Astroláb jako STEREOGRAFICKÁ PROJEKCE ZE SEVERNÍHO PÓLU (pražský orloj).
 
@@ -127,7 +134,7 @@ def astrolabe(cx, cy, R, names):
     for i in range(24):
         x1, y1 = pol(cx, cy, R - 4, i * 15); x2, y2 = pol(cx, cy, R + 4, i * 15)
         s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{PAPER}" stroke-width="1.1"/>')
-    if any("staro" in n.lower() for n, _ in names):
+    if any("staro" in n.lower() or "old bohemian" in n.lower() for n, _ in names):
         s.append(f'<text x="{cx}" y="{cy-R-8}" font-size="10" fill="{GOLD2}" text-anchor="middle" font-style="italic">staročeský čas (otočný prsten)</text>')
 
     # --- ručky (poloha na ekliptice = stereografická projekce délky) ---
@@ -149,9 +156,9 @@ def astrolabe(cx, cy, R, names):
         anc = "start" if dx >= 0 else "end"
         s.append(f'<text x="{lx:.1f}" y="{ly+3:.1f}" font-size="11" fill="{color}" text-anchor="{anc}">{esc(lab)}</text>')
 
-    has = " ".join(n.lower() for n, _ in names)
-    if "slun" in has: hand(48, "#b8801f", "Slunce", kind="sun")                # ~začátek května (ilustrativně)
-    if "měs" in has or "mesic" in has or "luna" in has: hand(232, GOLD2, "Měsíc", kind="moon")
+    sun, moon = celestial_hands(names)
+    if sun: hand(48, "#b8801f", "Slunce", kind="sun")                # ~začátek května (ilustrativně)
+    if moon: hand(232, GOLD2, "Měsíc", kind="moon")
     # hvězdná ručka s jarním bodem (počátek ekliptiky, λ=0 → rovník vlevo/vpravo)
     sx, sy = eclpt(0.0)
     dxh, dyh = sx - cx, sy - cy; dh = math.hypot(dxh, dyh) or 1
@@ -354,10 +361,70 @@ def rings(doc, cif, cx, cy, R, lx):
         nxt = [rpx(j["vnejsi"]) for j in items[i + 1:] if j.get("vnejsi") and rpx(j["vnejsi"]) < ro - 1]
         return max(max(nxt) if nxt else 0.0, ro - 0.16 * R) if it.get("druh") == "lunace" else (max(nxt) if nxt else 0.0)
 
-    st = next((it for it in items if it.get("druh") == "stupne"), None)
+    # A dial can have more than one degree ring. Only the band sharing
+    # the zodiac's outer edge has room for the second row of initials.
+    sunset_index = None
+    if zod.get("vnejsi"):
+        zodiac_outer = rpx(zod["vnejsi"])
+        zodiac_width = zodiac_outer - inner_default(items.index(zod), zodiac_outer)
+        if zodiac_width > 0:
+            for i, item in enumerate(items):
+                if item.get("druh") != "stupne" or not item.get("stupnice_zapadu"):
+                    continue
+                outer = rpx(item.get("vnejsi", 0))
+                if outer > zodiac_outer and inner_default(i, outer) == zodiac_outer:
+                    sunset_index = i
+                    break
+    sunset = sunset_index is not None
+    if sunset:
+        # Show the spring equinox. The setting arrow at 18 points to the
+        # Gemini/Cancer boundary, while the Sun points to the start of Aries.
+        centre = zang(SIGNS.index("rak"))
+        for item in items:
+            carrier = item.get("nosic") or item.get("prvek")
+            if carrier and item.get("druh") == "ukazatel" and item.get("znak") == "slunce":
+                ang[carrier] = zang(SIGNS.index("beran"))
+        inset = min(17.5, 0.43 * zodiac_width)
+
+    def sunset_scale(ro, ri):
+        # Approximate boundaries from Smyth's plate I (1849), centred on the Gemini/Cancer boundary.
+        # Paired signs have equal solar declination. Read the inner row upside down.
+        edges = [centre + a for a in (-30, -22.9, -11.5, 0, 11.5, 22.9, 30)]
+        divider = ri - inset * 0.22
+        inner = ri - inset
+        s.append('<g data-scale="sunset">')
+        s.append('<title>' + T("Stupnice západů pro nastavení italských hodin",
+                               "Sunset scale for setting Italian hours") + '</title>')
+        for r in (divider, inner):
+            x, y = pol(cx, cy, r, edges[0])
+            u, v = pol(cx, cy, r, edges[-1])
+            s.append(f'<path d="M{x:.1f},{y:.1f} A{r:.1f},{r:.1f} 0 0 1 {u:.1f},{v:.1f}" '
+                     f'fill="none" stroke="{GOLD2}" stroke-width="0.8"/>')
+        for a in edges[1:-1]:
+            # The zodiac already draws the centre line up to the divider.
+            tick(a, ri if a == centre else inner, ro, 1.1 if a == centre else 0.7)
+        for left, right in zip(edges, edges[1:]):
+            for third in (1, 2):
+                tick(left + (right - left) * third / 3, divider, ri, 0.5)
+        for letters, r, rotation, size in (("CAPATG", (ro + ri) / 2, 0, min(13, (ro - ri) * 0.7)),
+                                           ("SSLVLC", (divider + inner) / 2, 180, min(11, inset * 0.63))):
+            for letter, left, right in zip(letters, edges, edges[1:]):
+                a = (left + right) / 2
+                x, y = pol(cx, cy, r, a)
+                s.append(f'<text x="{x:.1f}" y="{y:.1f}" transform="rotate({a + rotation:.1f} {x:.1f} {y:.1f})" '
+                         f'font-size="{size:.1f}" font-weight="600" fill="{INK}" text-anchor="middle" '
+                         f'dominant-baseline="central">{letter}</text>')
+        s.append('</g>')
+
     fixed_in = [rpx(it["vnitrni"]) for it in items
                 if it.get("pohyb", "pevny") != "hnany" and it.get("vnitrni") is not None]
-    tip_default = rpx(st["vnitrni"]) if st and st.get("vnitrni") is not None else (min(fixed_in) if fixed_in else R * 0.8)
+    degrees = next((it for it in items if it.get("druh") == "stupne"), {})
+    if sunset:
+        tip_default = zodiac_outer
+    elif degrees.get("vnitrni") is not None:
+        tip_default = rpx(degrees["vnitrni"])
+    else:
+        tip_default = min(fixed_in) if fixed_in else R * 0.8
 
     def pointer(a, r0, r1, clr, znak):
         x0, y0 = pol(cx, cy, r0, a); x1, y1 = pol(cx, cy, r1, a)
@@ -380,6 +447,10 @@ def rings(doc, cif, cx, cy, R, lx):
             disc_r[it["nosic"]] = max(disc_r.get(it["nosic"], 0.0), rpx(it["vnejsi"]))
     all_discs = sorted(disc_r.values(), reverse=True)
 
+    # Record the rendered positions, including repeated hour series and
+    # carrier rotations. The equinox caption describes the top of the dial.
+    upper_xii = []
+    upper_arrows = []
     legend = []
     deferred = []                                    # středové kotouče ruček se kreslí až přes ručku
     hand_carriers = {it.get("nosic") or it.get("prvek") for it in items if it.get("druh") == "rucka"}
@@ -416,12 +487,20 @@ def rings(doc, cif, cx, cy, R, lx):
             top = int(it["nahore"]) if str(it.get("nahore", "")).isdigit() else n
             step = 360.0 / tot
             marks = {int(m["u"]): m.get("druh") for m in it.get("znacky", []) if "u" in m}
+            setting = sunset and it.get("pohyb") == "otocny" and n == 24 and marks.get(18) == "ukazatel"
+            if setting:
+                turn = centre - (18 - top) * step
             for j in range(tot):
                 a = turn + j * step
                 num = (top - 1 + j) % n + 1
                 tick(a + step / 2, ri, ro, 0.5)
                 txt = roman(num) if it.get("cislice") == "rimske" else str(num)
                 label(a, mid - (1.5 if it.get("hmatniky") else 0), txt, round(min(12.0, wid * 0.55), 1))
+                if sunset and wid > 0 and math.isclose(math.remainder(a, 360), 0, abs_tol=1e-8):
+                    if txt == "XII" and it.get("pohyb", "pevny") == "pevny":
+                        upper_xii.append(ri)
+                    if setting and num == 18:
+                        upper_arrows.append(ro)
                 if it.get("hmatniky") and marks.get(num) != "dvojity-knoflik":
                     x, y = pol(cx, cy, ro - 3.2, a)
                     over.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.7" fill="{GOLD2}"/>')
@@ -431,7 +510,8 @@ def rings(doc, cif, cx, cy, R, lx):
                         x, y = pol(cx, cy, ro - 3.2, a + da)
                         over.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.9" fill="{INK}"/>')
                 elif mk == "ukazatel":
-                    p1 = pol(cx, cy, ro + 5, a); p2 = pol(cx, cy, ro - 2, a - 2.2); p3 = pol(cx, cy, ro - 2, a + 2.2)
+                    tip, base = (ri - 6, ri) if setting and num == 18 else (ro + 5, ro - 2)
+                    p1 = pol(cx, cy, tip, a); p2 = pol(cx, cy, base, a - 2.2); p3 = pol(cx, cy, base, a + 2.2)
                     over.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} L{p3[0]:.1f},{p3[1]:.1f} z" fill="{DUSK}" stroke="{GOLD2}" stroke-width="0.5"/>')
             rng = (f"{roman(1)}–{roman(n)}" if it.get("cislice") == "rimske" else f"1–{n}")
             main = T("číslice ", "numerals ") + rng
@@ -452,22 +532,32 @@ def rings(doc, cif, cx, cy, R, lx):
             ring(ro, ri)
             nn = int(round(30 / dd))
             for si in range(12):
+                if i == sunset_index and SIGNS[si] in ("blizenci", "rak"):
+                    if SIGNS[si] == "rak":
+                        tick(zang(si, 30), ri, ro, 0.9)
+                    continue
                 for q in range(nn):
                     a = zang(si, (q + 1) * dd)
                     tick(a, ri, ro if q == nn - 1 else ri + wid * 0.45, 0.9 if q == nn - 1 else 0.5)
                     if styly.keep("fine"):       # drobné číslice stupňů (prezentace je vynechá)
                         label(zang(si, (q + 0.5) * dd), ri + wid * 0.68, f"{(q + 1) * dd:g}", round(min(6.5, wid * 0.32), 1), THIN)
             main = T(f"dělení zvěrokruhu po {dd:g}°", f"zodiac divided every {dd:g}°")
+            if i == sunset_index:
+                sunset_scale(ro, ri)
+                main = T(f"dělení po {dd:g}° a stupnice západů", f"{dd:g}° divisions and sunset scale")
         elif d == "zverokruh":
             ring(ro, ri)
             for si in range(12):
                 tick(zang(si, 0), ri, ro, 0.9)
                 a = zang(si, 15)
+                compact = sunset and it is zod and SIGNS[si] in ("blizenci", "rak")
                 web = styly.is_web()             # větší písmo: značka a jméno od sebe dál, značka menší
-                label(a, mid + wid * (0.13 if web else 0.2), ZOD[si] + "\ufe0e",
-                      round(min(17.0, wid * (0.42 if web else 0.3)), 1), GOLD2,
+                symbol_r = ri + (wid - inset) * 0.7 if compact else mid + wid * (0.13 if web else 0.2)
+                symbol_size = (wid - inset) * 0.48 if compact else wid * (0.42 if web else 0.3)
+                label(a, symbol_r, ZOD[si] + "\ufe0e", round(min(17.0, symbol_size), 1), GOLD2,
                       font="'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2','DejaVu Sans',sans-serif")
-                label(a, mid - wid * (0.34 if web else 0.3), T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK)
+                name_r = ri + (wid - inset) * 0.25 if compact else mid - wid * (0.34 if web else 0.3)
+                label(a, name_r, T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK, along=compact)
             main = T("zvěrokruh — 12 znamení", "zodiac — 12 signs")
         elif d == "napis":
             ring(ro, ri)
@@ -549,6 +639,8 @@ def rings(doc, cif, cx, cy, R, lx):
         s.append(f'<text x="{lx + 8}" y="{y:.1f}" font-size="10" fill="{GOLD2}" text-anchor="middle">{q + 1}</text>')
         s.append(f'<text x="{lx + 24}" y="{y - 1:.1f}" font-size="11.5" fill="{INK}">{esc(main)}</text>')
         sub = " · ".join(x for x in (movement(it), dims(it)) if x)
+        if i == sunset_index and any(arrow <= xii for arrow in upper_arrows for xii in upper_xii):
+            sub += T(" · šipka u 18 pod XII při rovnodennosti", " · arrow at 18 under XII at the equinox")
         s.append(f'<text x="{lx + 24}" y="{y + 12:.1f}" font-size="9.5" fill="{THIN}">{esc(sub)}</text>')
     return s
 
@@ -556,9 +648,9 @@ def rings(doc, cif, cx, cy, R, lx):
 def render(doc):
     names = indicators(doc)
     has = " ".join(n.lower() for n, _ in names)
-    astro = ("slun" in has) and ("měs" in has or "mesic" in has or "luna" in has)
+    astro = all(celestial_hands(names))
     ital = ("ital" in has) or ("koncentr" in has)
-    cal = "kalend" in has
+    cal = "kalend" in has or "calendar" in has
     sab, cif = dial_def(doc)                  # výslovná volba šablony modelem má přednost před odhadem
     if sab:
         astro, ital, cal = sab == "astrolab", sab == "koncentricky", sab == "kalendar"

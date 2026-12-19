@@ -6,6 +6,19 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu
+  s obsahem a přepínáním jazyka v téže kapitole. Úvod a galerie vysvětlují
+  čtení soukolí na příkladech z článku pro Zpravodaj.
+- [Anglické verze všech 11 příkladů YAML](examples/en/). V galerii lze zápis
+  stáhnout. Editor při změně jazyka zachová rozepsané úpravy.
+- [Číselník hodin Jakuba Čecha](render/cech-1525-cifernik.svg) má nad Blíženci
+  a Rakem dvě řady počátečních písmen znamení pro nastavení italských hodin.
+  Stupnici zapíná pole `stupnice_zapadu` na prstenci stupňů.
+- [Fáze 2 aplikace pro macOS](docs/macos-faze-2.md) propojuje výběr kol a pastorků
+  v elevaci a čelním pohledu s řádky formuláře. Zvýraznění zůstává mimo export.
+- [Výpočty soukolí](tools/vypocty.py) pro Mac, webový editor a příkazovou řádku.
+  Ukazují převody, doby otáček hřídelí, počet kyvů za hodinu, dobu chodu
+  a rozdíly proti zadaným periodám. Výsledky se do YAML nezapisují.
 - [Editor pro macOS ve fázi 1](docs/macos-faze-1.md) s místním podpisem.
   Otevírá a ukládá YAML, vytváří zálohy a šablony, nabízí formulář podle schématu,
   vkládání soukolí z řádku, živý náhled a export SVG, PDF a PNG.
@@ -113,6 +126,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- Rychlejší rozmístění popisků v čelním pohledu. U Čechových hodin klesl
+  medián z 1,10 s na 43 ms při zachování shodného SVG.
 - **„Jicí soukolí“ v celém repozitáři** — „jdoucí soukolí“ nahrazeno termínem „jicí soukolí“
   ve specifikaci, slovníku typů, rešerši, příkladech a ve dvou renderech věžního stroje
   s počitadlem. Identifikátor typu `soukoli-jdouci` se nemění, stávající zápisy platí dál.
@@ -176,6 +191,61 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočet soukolí](docs/macos-faze-2.md#volné-uložení) odmítne záběr kol
+  na stejné hřídeli i při volném uložení. Společný údaj `osa` u dvou
+  hřídelí už nemění přenos pohybu. Volné mezikolo ani koncové kolo na vstupu
+  nebo výstupu jiného soukolí už neskryje jeho celkový převod.
+- Český i anglický příklad Jakuba Čecha výslovně uvádí pevné spojení šneku
+  s vlastním čepem. Vůči hřídeli hlavního kola se šnek dál otáčí volně.
+- [Výpočty](docs/macos-faze-2.md#volné-uložení) rozlišují pohyb volného
+  kola a jeho hřídele. Bez spojky se otáčky z pastorku na hřídel nepřenášejí.
+  Volné mezikolo dál přenáší pohyb mezi koly, s nimiž zabírá.
+- Při změně jazyka po chybě načítání už [editor](editor.html) nepřepíše
+  ručně vložený YAML. Přehled ústrojí má vlastní tlačítko a lze z něj
+  přepnout na elevaci, číselník i čelní pohled bez výměny modelu.
+- [Stupnice západů](spec/slovnik-typu.md) se zobrazí i na druhém prstenci
+  stupňů, pokud přiléhá ke zvěrokruhu a má zapnuté `stupnice_zapadu`.
+  Po odstranění šipky u 18 nebo posunutí stupnice mimo horní XII už legenda
+  neuvádí původní polohu šipky.
+- [Upozornění na odhady](docs/macos-faze-2.md#regrese-po-devátém-review)
+  se při výpočtu zobrazí i pro hřídele, vazby a ústrojí s údajem
+  `jistota: predpoklad`. Při více odhadech se zobrazí jen jednou.
+- [Pevná spojka na jedné hřídeli](docs/macos-faze-2.md#regrese-po-osmém-review)
+  už v aplikaci, na webu ani v příkazové řádce neskryje celkový převod
+  soukolí. U Čechových hodin se tak zobrazí i převod 6 k hodinovému signálu.
+- [Výpočet doby chodu u vnořených ramen](docs/macos-faze-2.md#regrese-po-sedmém-review)
+  v aplikaci, na webu i v příkazové řádce funguje i při neznámé rychlosti
+  společného unášeče. Kontrola `periody.py --check` odhalí neslučitelné vstupy
+  i tehdy, když na stejný soubor vedou různé cesty.
+- [Výpočet směru přes mezikolo](docs/macos-faze-2.md#regrese-po-šestém-review)
+  v aplikaci, na webu i v příkazové řádce vyloučí nemožné periody i bez počtu
+  zubů a rychlosti mezikola. Kontrola `periody.py --check` odmítne také
+  vstupy, které by současně vyžadovaly opačné směry téže hřídele.
+- [Výpočet planetových soukolí](docs/macos-faze-2.md#regrese-po-pátém-review)
+  v aplikaci, na webu i v příkazové řádce připouští oba směry pohyblivého
+  středového kola, dokud je neurčí další údaje. Při kontrole směru ramena
+  zohledňuje i záběr kola s neznámým počtem zubů.
+- [Výpočty soukolí](docs/macos-faze-2.md#regrese-po-čtvrtém-review) zachovávají
+  možné rychlosti vnořených ramen a při odvalování po pevném kole už nenabízejí
+  chybné zastavení. V uzavřeném soukolí odhalí neslučitelné směry i při chybějícím
+  počtu zubů. Opravy platí pro macOS, webový editor a příkazovou řádku.
+- [Výpočet period](docs/macos-faze-2.md#regrese-po-třetím-review) zohledňuje
+  oba možné směry ramena poháněného kuželovým převodem. Kontrola směru běžného
+  záběru funguje i bez počtu zubů. V čelním pohledu na Macu lze samostatně
+  vybrat kolo K a kolíky B i při zmenšení náhledu.
+- [Výpočty na společném ramenu](docs/macos-faze-2.md#regrese-po-druhém-review)
+  odvodí směr otáčení i od hnaného kola a upozorní na neslučitelné směry ve
+  větvích soukolí. K výpočtu místních period a doby chodu stačí znát periodu
+  některého kola vůči ramenu. Nepřiřazeným kolům se už nepřisuzuje společný krok.
+- Počty zubů, kolíků a chodů zapsané s desetinnou tečkou jako `96.0` se
+  ve výkresech i lineárním zápisu zpracují stejně jako celá čísla.
+- [Výpočty ve fázi 2](docs/macos-faze-2.md#regrese-po-review) zachovají zadanou
+  periodu vůči ramenu i při změně pořadí hřídelí, rozliší oba možné směry
+  šnekového převodu a upozorní na záběr kol na stejné hřídeli. Počty zubů
+  a chodů zapsané jako `96.0` se počítají stejně jako `96`.
+- Čelní pohled se vykreslí i s dlouhým popiskem na obsazeném místě. V aplikaci
+  lze vybrat kolíkové kolo i vystřídat kola sloučená do jedné kružnice.
+  Na malém displeji zůstane YAML čitelný i po rozbalení výpočtů na webu.
 - [Editor pro macOS](docs/macos-faze-1.md#regrese-po-review-pr-3) už při výběru
   v poli **Nese** nezamění dvě kola kvůli koncovému odřádkování v ID.
   Schéma odmítne neplatný identifikátor i v odkazu.

@@ -32,6 +32,13 @@ import sys, os, re, json, glob
 from collections import defaultdict
 from typing import NoReturn
 
+if __package__:
+    from .gear_counts import with_integer_counts
+else:
+    if __name__ == "__main__":
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    from gear_counts import with_integer_counts
+
 VERSION = "B/0.1"
 
 # ---------------------------------------------------------------- vocabulary
@@ -145,7 +152,7 @@ class _Canon:
         st = (doc or {}).get("stroj") or {}
         self.short = short
         self.warnings = []
-        self.els = [p for p in (st.get("prvky") or []) if isinstance(p, dict) and "id" in p]
+        self.els = [with_integer_counts(p) for p in (st.get("prvky") or []) if isinstance(p, dict) and "id" in p]
         self.P = {p["id"]: p for p in self.els}
         self.idx = {p["id"]: i for i, p in enumerate(self.els)}
         self.blocks = [u for u in (st.get("ustroji") or []) if isinstance(u, dict) and "id" in u]
@@ -1027,6 +1034,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    if not __package__:
-        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     sys.exit(main(sys.argv[1:]))

@@ -2,7 +2,22 @@
 
 *Čeština · [English](README.en.md)*
 
-[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html)
+[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html) · [Specifikace na webu](https://csh-cz.github.io/horonotace/spec/index.html)
+
+V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
+zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
+a popisné údaje. V editoru se při přepnutí jazyka vymění jen neupravený vzor.
+Když se příklad nenačte, můžete vložit vlastní YAML. Přepnutí jazyka ho zachová.
+Pokud pole zůstalo prázdné, editor zkusí načíst příklad ve zvoleném jazyce.
+
+Nad stejným zápisem můžete přepínat elevaci **C**, číselník **D**, čelní pohled
+**E** a **Přehled ústrojí**. Přehled zachycuje vazby mezi ústrojími. Z příkladu
+„Přehled ústrojí“ tak můžete po vložení podrobnějšího YAML přejít rovnou
+na číselník. Stahuje se právě zobrazený pohled.
+
+Po změně české nebo anglické specifikace v Markdownu spusťte z kořene projektu
+`python3 tools/spec_html.py` s nainstalovaným Pandocem. Obě stránky v `spec/`
+jsou statické a ke čtení nepotřebují Python ani připojení ke GitHubu.
 
 Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
 má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším sloupci
@@ -43,6 +58,11 @@ oponentní specifikace k připomínkám viz [spec/specifikace.md](spec/specifika
 upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte příkazem
 **Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
 s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
+
+Ve [fázi 2](docs/macos-faze-2.md) můžete vybrat kolo přímo v elevaci nebo čelním
+pohledu. V záložce **Výpočty** pod náhledem uvidíte převody, doby otáček, počet
+kyvů za hodinu a dobu chodu. Stejné výsledky nabízí webový editor pod textem
+YAML a příkaz `python3 tools/vypocty.py examples/vezni-jici-bici.yaml`.
 
 ## Proč to vzniká
 
@@ -122,6 +142,7 @@ python3 -m pip install -r app/macos/requirements.txt
 python3 tools/check.py
 python3 tools/terse.py --check
 python3 tools/test_periody.py
+python3 tools/test_vypocty.py
 python3 -IB app/macos/tests/test_yaml.py
 python3 -IB app/macos/tests/test_form.py
 ```

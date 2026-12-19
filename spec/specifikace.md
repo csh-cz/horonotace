@@ -10,11 +10,11 @@
 | **Datum** | 22. 6. 2026 |
 | **Autor** | David Knespl (Český spolek horologický) |
 | **Určeno** | restaurátorům, muzejníkům, hodinářům a badatelům k připomínkám |
-| **Kontakt na připomínky** | viz §14 |
+| **Kontakt na připomínky** | viz §13 |
 
 ---
 
-## 0. Shrnutí pro spěchající
+## 0. Stručný přehled
 
 **Horonotace** je navrhovaný způsob, jak **jednotně a strojově čitelně zapsat celý
 hodinový stroj** — pohon, soukolí, krok, oscilátor, bicí ústrojí, ukazovací prvky —
@@ -332,6 +332,7 @@ improvizací. Hodnoty slovníku viz [slovnik-typu.md](slovnik-typu.md) (položky
 | indikace | `druh: aspekty` | obrazec aspektů (trigon, kvadrát, sextil, opozice) |
 | ciferník | `sablona: prstence \| astrolab \| koncentricky \| kalendar` | šablonu vrstvy D určuje model, ne odhad z názvů |
 | ciferník | `prstence: [{druh, vnejsi, vnitrni, pohyb, …}]` | prstence od okraje ke středu: hodiny, stupně, zvěrokruh, nápisy, lunace, aspekty, kotouč, ukazatel, ručka |
+| prstenec `stupne` | `stupnice_zapadu: true` | na prstenci přiléhajícím ke zvěrokruhu nahradí stupně nad Blíženci a Rakem dvě řady písmen pro nastavení italských hodin |
 | hřídel | `smer: kolma \| rovnobezna`, `azimut`, `vyska` | hřídel rovnoběžná s deskami (např. korunového kola): směr ve stupních od +x, výška nad deskou u ciferníku |
 | vazba | `typ: spojka` + `druh: rohatka \| treci \| pevna` | spojení dvou prvků bez záběru (rohatka se západkou, tření, pevně) |
 | vazba | `zaber` + `druh: krokovy` | krokový převod (kolík posune hvězdici o jeden paprsek) |

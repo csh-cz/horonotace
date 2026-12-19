@@ -1,0 +1,17 @@
+horonotace: '0.3'
+hlavicka: {nazev: Nested arms}
+stroj:
+  ustroji: [{id: poh, typ: pohon}]
+  prvky:
+    - {id: zdroj, typ: kolo, ozubeni: kuzelove, zuby: 24, ustroji: poh}
+    - {id: k, typ: kolo, ozubeni: kuzelove, zuby: 24, ustroji: poh}
+    - {id: rameno, typ: rameno, ustroji: poh}
+    - {id: a, typ: kolo, zuby: 24, ustroji: poh}
+    - {id: inner, typ: rameno, ustroji: poh}
+    - {id: b, typ: kolo, zuby: 12, ustroji: poh}
+  hridele:
+    - {id: h-zdroj, nese: [zdroj], smer: rovnobezna, perioda: "1 d", smysl: po-smeru}
+    - {id: h-rameno, nese: [k, rameno]}
+    - {id: h-a, nese: [a, inner], unasec: h-rameno, perioda: "2 h", smysl: po-smeru}
+    - {id: h-b, nese: [b], unasec: h-a, perioda: "1 h", smysl: po-smeru}
+  vazby: [{typ: zaber, z: zdroj, do: k, uhel: 90}]

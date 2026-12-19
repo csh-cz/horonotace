@@ -45,6 +45,146 @@ def build_simple():
 
 
 class FormTests(unittest.TestCase):
+    def test_carrier_variants_and_closing_mesh_in_inspection(self):
+        def calculations(name):
+            source = (APP.parents[1] / "tools/fixtures" / (name + ".yaml")).read_text()
+            result = inspect(source, "en")
+            self.assertEqual(result["issues"], [])
+            return result["calculations"]
+
+        def fixed_frame(name, arbor):
+            report = calculations(name)
+            self.assertFalse(report["warnings"])
+            return next(row["value"] for group in report["sections"]
+                        if group["title"] == "Revolution time in the fixed frame"
+                        for row in group["rows"] if row["label"] == arbor)
+
+        nested = fixed_frame("nested", "h-b")
+        self.assertCountEqual([v.split(" (")[0] for v in nested.split(" or ")], ["1440/37 min", "288/7 min"])
+        self.assertEqual(fixed_frame("rolling", "h-a"), "12 h")
+        self.assertEqual(fixed_frame("moving-sun", "h-a"), "6 h")
+        self.assertEqual(fixed_frame("rolling-pair", "h-b"), "1 d")
+        self.assertEqual(fixed_frame("idler", "h-b"), "1 d")
+        self.assertIn("inconsistent directions in a closed train", calculations("cycle")["warnings"][0])
+
+    def test_drum_period_edit_on_a_nested_carrier(self):
+        source = (APP.parents[1] / "tools/fixtures/nested-drum.yaml").read_text()
+        for period in (None, "4 h", "1 h"):
+            if period:
+                source = apply(source, "stroj/hridele/3", {"perioda": period})
+            result = inspect(source, "en")
+            self.assertFalse(result["issues"])
+            report = result["calculations"]
+            self.assertEqual(bool(report["warnings"]), period == "4 h")
+            runs = next(s for s in report["sections"] if s["title"] == "Running time")
+            self.assertEqual(runs["rows"], [dict(label="drum", value="6 h")])
+
+    def test_arm_edit_conflicts_with_a_direction_inferred_without_teeth(self):
+        source = (APP.parents[1] / "tools/fixtures/rolling-pair.yaml").read_text()
+        conflict = apply(source, "stroj/hridele/1", {"smysl": "po-smeru"})
+        self.assertIn("smysl otáčení", inspect(conflict)["calculations"]["warnings"][0])
+        corrected = apply(conflict, "stroj/hridele/1", {"smysl": "proti-smeru"})
+        self.assertFalse(inspect(corrected)["calculations"]["warnings"])
+
+    def test_carrier_sense_in_an_edited_model(self):
+        source = (APP.parents[1] / "tools/fixtures/carrier.yaml").read_text()
+        original = inspect(source)
+        self.assertEqual(original["issues"], [])
+        self.assertIn("24/13 h", str(original["calculations"]))
+        self.assertIn("24/11 h", str(original["calculations"]))
+        fixed = apply(source, "stroj/hridele/1", {"smysl": "po-smeru"})
+        report = inspect(fixed)["calculations"]
+        self.assertFalse(report["warnings"])
+        self.assertNotIn(" nebo ", str(report))
+        conflict = apply(fixed, "stroj/hridele/3", {"smysl": "po-smeru"})
+        self.assertIn("smysl otáčení", inspect(conflict)["calculations"]["warnings"][0])
+
+    def test_estimate_warning_follows_form_edits(self):
+        source = (APP.parents[1] / "tools/fixtures/nested-drum.yaml").read_text()
+        original = inspect(source)["calculations"]
+        for path in ("stroj/hridele/1", "stroj/vazby/0", "stroj/ustroji/0"):
+            with self.subTest(path=path):
+                change = dict(action="save", path=path, values={"jistota": "predpoklad"})
+                proposed = handle_form(dict(op="edit", text=source, lang="cs", change=change))
+                self.assertFalse(proposed["issues"])
+                report = proposed["calculations"]
+                self.assertEqual(report["warnings"], ["Výpočet používá jmenovité hodnoty včetně odhadů."])
+                self.assertEqual(report["sections"], original["sections"])
+                self.assertEqual(inspect(proposed["text"])["calculations"], report)
+                restored = apply(proposed["text"], path, {"jistota": "dolozeno"})
+                self.assertEqual(inspect(restored)["calculations"], original)
+
+    def test_loose_endpoints_follow_form_changes(self):
+        source = (APP.parents[1] / "tools/fixtures/loose-endpoints.yaml").read_text()
+        expected = inspect(source, "en")["calculations"]
+        self.assertIn("drive → output", str(expected))
+        for index in (1, 2):
+            path = f"stroj/prvky/{index}"
+            change = dict(action="save", path=path, values={"ustroji": "strike"})
+            proposal = handle_form(dict(op="edit", text=source, lang="en", change=change))
+            self.assertFalse(proposal["issues"])
+            self.assertNotIn("Train ratio", str(proposal["calculations"]))
+            self.assertEqual(inspect(proposal["text"], "en")["calculations"], proposal["calculations"])
+            restored = apply(proposal["text"], path, {"ustroji": "going"})
+            self.assertEqual(inspect(restored, "en")["calculations"], expected)
+
+    def test_loose_pinion_in_inspection_and_coupling_edit(self):
+        source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
+        source = source.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '')
+        source = source.replace('id: p-stredni,', 'id: p-stredni, ulozeni: volne,')
+        result = inspect(source, "en")
+        self.assertFalse(result["issues"])
+        self.assertNotIn("3600 beats/h", str(result["calculations"]))
+        self.assertNotIn("h-barrel-j → h-krokove", str(result["calculations"]))
+        mesh = dict(action="save", path="stroj/vazby",
+                    values=dict(typ="zaber", z="p-stredni", do="stredni-kolo"))
+        invalid = handle_form(dict(op="edit", text=source, lang="en", change=mesh))
+        self.assertFalse(invalid["issues"])
+        self.assertEqual(invalid["calculations"]["sections"], [])
+        self.assertIn("same arbor (h-stredni)", invalid["calculations"]["warnings"][0])
+        self.assertEqual(inspect(invalid["text"], "en")["calculations"], invalid["calculations"])
+        change = dict(action="save", path="stroj/vazby",
+                      values=dict(typ="spojka", druh="pevna", z="p-stredni", do="stredni-kolo"))
+        proposal = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertFalse(proposal["issues"])
+        self.assertIn("3600 beats/h", str(proposal["calculations"]))
+        self.assertEqual(inspect(proposal["text"], "en")["calculations"], proposal["calculations"])
+
+    def test_fixed_coupling_edit_preserves_train_ratios(self):
+        source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
+        change = dict(action="save", path="stroj/vazby",
+                      values=dict(typ="spojka", druh="pevna", z="p-stredni", do="stredni-kolo"))
+        proposed = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertFalse(proposed["issues"])
+        self.assertIn(change["values"], load_model(proposed["text"])["stroj"]["vazby"])
+        self.assertEqual(proposed["calculations"], inspect(source, "en")["calculations"])
+        self.assertEqual(proposed["calculations"], inspect(proposed["text"], "en")["calculations"])
+
+    def test_candidate_calculations(self):
+        source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
+        original = inspect(source, "en")
+        self.assertIn("3600 beats/h", str(original["calculations"]))
+        decimal = source.replace("zuby: 96", "zuby: 96.0", 1)
+        integral = inspect(decimal, "en")
+        self.assertEqual(integral["issues"], [])
+        self.assertEqual(integral["calculations"], original["calculations"])
+        self.assertEqual(api.to_linear(source), api.to_linear(decimal))
+        self.assertEqual(api.render(source, "C"), api.render(decimal, "C"))
+        values = next(r["values"] for r in integral["records"] if r["values"].get("id") == "hlavni-kolo-j")
+        self.assertEqual(values["zuby"], "96.0")
+        wheel = next(r for r in original["records"] if r["values"].get("id") == "hlavni-kolo-j")
+        change = dict(action="save", path=wheel["path"], values={"zuby": "97"})
+        proposed = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertEqual(proposed["issues"], [])
+        self.assertIn("7275/2 beats/h", str(proposed["calculations"]))
+        self.assertEqual(proposed["calculations"], inspect(proposed["text"], "en")["calculations"])
+        self.assertTrue(proposed["calculations"]["warnings"])
+        change["values"]["zuby"] = "0"
+        invalid = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertTrue(invalid["issues"])
+        self.assertIsNone(invalid.get("calculations"))
+        self.assertIsNone(inspect(source.replace("zuby: 96", "zuby: 0"))["calculations"])
+
     def test_from_blank(self):
         source = build_simple()
         expected = (EXAMPLES / "ukazka-jednoduchy.yaml").read_text()
@@ -66,6 +206,28 @@ class FormTests(unittest.TestCase):
                 for line in text.splitlines():
                     if line.lstrip().startswith("#"):
                         self.assertIn(line, changed)
+
+    def test_sunset_scale_on_the_degree_ring(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        ring = next(r for r in inspect(source)["records"] if r["values"].get("druh") == "stupne")
+        self.assertEqual(ring["values"]["stupnice_zapadu"], "true")
+        plain = apply(source, ring["path"], {"stupnice_zapadu": "false"})
+        self.assertNotIn('data-scale="sunset"', api.render(plain, "D"))
+        restored = apply(plain, ring["path"], {"stupnice_zapadu": "true"})
+        self.assertEqual(api.render(restored, "D"), api.render(source, "D"))
+        self.assertEqual(api.render(plain, "C"), api.render(source, "C"))
+        self.assertEqual(api.render(plain, "E"), api.render(source, "E"))
+
+    def test_zodiac_rotation_updates_the_equinox_legend(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        zodiac = next(r for r in inspect(source)["records"] if r["values"].get("druh") == "zverokruh"
+                      and r["values"].get("nahore") == "rak")
+        changed = apply(source, zodiac["path"], {"nahore": "lev"})
+        svg = api.render(changed, "D")
+        self.assertIn('data-scale="sunset"', svg)
+        self.assertNotIn("šipka u 18 pod XII", svg)
+        restored = apply(changed, zodiac["path"], {"nahore": "rak"})
+        self.assertEqual(api.render(restored, "D"), api.render(source, "D"))
 
     def test_rename_and_validate(self):
         text = (EXAMPLES / "cech-1525.yaml").read_text()

@@ -102,3 +102,52 @@ footer span { margin-right:auto; }
   nav { display:grid; grid-template-columns:1fr 1fr; }
   .action { width:100%; justify-content:center; }
 }
+
+.reading {
+  display:grid; grid-template-columns:1fr 1fr; gap:6%; padding:40px 0;
+  border-top:1px solid var(--line); font-size:1.08rem;
+}
+.reading p { margin:1em 0; text-wrap:pretty; }
+.reading .discussion { margin-top:0; }
+#orloj p { margin-bottom:.8em; }
+.reading h2 { font-size:clamp(1.75rem,3vw,2.4rem); }
+.train { padding-left:8%; border-left:1px solid var(--line); }
+.train code { font-size:clamp(1.15rem,2.2vw,1.7rem); color:var(--accent); background:none; }
+.lead { max-width:76ch; margin-top:.8em; font-size:1.08rem; }
+.caption { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.3em 1em; }
+#switch { color:var(--accent); }
+.reference { display:grid; grid-template-columns: minmax(13rem, 24%) minmax(0,1fr); gap:6%; padding:2.4rem 0; }
+#contents { position:sticky; top:1.25rem; align-self:start; max-height:calc(100vh - 2.5rem); overflow:auto;
+  padding-right:1em; font-size:.96rem; line-height:1.35; }
+#contents a { display:block; padding:.32em 0; text-decoration:none; }
+#contents a:hover { text-decoration:underline; }
+#contents summary { cursor:pointer; font-weight:bold; margin-bottom:.55em; }
+.reference article { font-size:1.1rem; overflow-wrap:anywhere; }
+.reference h1 { font-size:clamp(2rem,4vw,3.3rem); letter-spacing:-.03em; }
+.reference h2 { font-size:clamp(1.65rem,3vw,2.2rem); margin:1.6em 0 .6em; padding-top:.7em; border-top:1px solid var(--line); }
+.reference h3 { margin:1.4em 0 .6em; }
+.reference p, .reference ul, .reference ol { margin:1em 0; max-width:74ch; }
+.reference img { display:block; width:100%; }
+.reference hr { display:none; }
+.reference pre, .scroll { overflow:auto; margin:1em 0; }
+.reference pre { padding:1em; background:var(--panel); line-height:1.4; }
+.reference code { white-space:normal; }
+.reference pre code { white-space:pre; }
+.reference table { width:100%; border-collapse:collapse; font-size:1rem; line-height:1.42; overflow-wrap:normal; }
+.reference th, .reference td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.48em .65em; }
+.reference th { background:var(--panel); }
+.reference th:empty { padding:0; }
+@media (max-width:780px) {
+  .reading, .reference { grid-template-columns:minmax(0,1fr); gap:1.8rem; padding:1.6rem 0; }
+  .train { padding:0; border:0; }
+  #contents { position:static; max-height:none; padding:0; }
+  .reference article { font-size:1.04rem; }
+}
+@media print {
+  .reference { display:block; }
+  .reference pre code { white-space:pre-wrap; }
+  .reference table { font-size:9pt; }
+  .reference h2, .reference h3 { break-after:avoid; }
+  .reference tr { break-inside:avoid; }
+  #contents, header, footer { display:none; }
+}

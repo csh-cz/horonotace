@@ -67,7 +67,7 @@ class BundleTests(unittest.TestCase):
 
     def test_resources(self):
         self.assertEqual((ROOT / "slovnik-typu.md").read_bytes(), (REPO / "spec/slovnik-typu.md").read_bytes())
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge api".split()
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge gear_counts periody vypocty api".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),
@@ -168,6 +168,27 @@ class BundleTests(unittest.TestCase):
                 self.assertEqual(result["errors"], [], file.name)
                 self.assertIn("jsonschema", result["validator"])
             tower = models["vezni-pocitadlo"]
+            report = request("inspect", text=models["cech-1525"])["calculations"]
+            self.assertIn("2352 kyvů/h", str(report))
+            self.assertIn("48 h", str(report))
+            loose = models["vezni-jici-bici"].replace("id: p-stredni,", "id: p-stredni, ulozeni: volne,")
+            loose = loose.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '')
+            report = request("inspect", text=loose, lang="en")["calculations"]
+            self.assertIn("missing teeth or period", str(report))
+            self.assertNotIn("h-barrel-j → h-krokove", str(report))
+            self.assertIn("h-barrel-b → h-vetrnik", str(report))
+            terminals = (REPO / "tools/fixtures/loose-endpoints.yaml").read_text()
+            report = request("inspect", text=terminals, lang="en")["calculations"]
+            train = next(s for s in report["sections"] if s["title"] == "Train ratio")
+            self.assertEqual(train["rows"], [{"label": "drive → output", "value": "7"}])
+            invalid = loose + "\n    - {typ: zaber, z: p-stredni, do: stredni-kolo}\n"
+            report = request("inspect", text=invalid, lang="en")["calculations"]
+            self.assertEqual(report["sections"], [])
+            self.assertIn("same arbor (h-stredni)", report["warnings"][0])
+            for layer in ("C", "E"):
+                diagram = request("render", layer=layer, text=tower)
+                self.assertIn("hlavni-kolo", {r["id"] for r in diagram["regions"]})
+                self.assertNotIn("data-region", diagram["svg"])
             for text, message in (
                 (tower.replace("zuby: 96", "zuby: 96, zuby: 97", 1), "Duplicate key"),
                 (tower.replace("zuby: 96", "<<: {zuby: 96, zuby: 97}", 1), "Duplicate key"),
@@ -238,8 +259,18 @@ class BundleTests(unittest.TestCase):
             self.assertIn('data-placeholder="dial"', placeholder)
             for name in ("cech-1525", "praga-orloj"):
                 dial = request("render", text=models[name], layer="D")["svg"]
+                self.assertEqual('data-scale="sunset"' in dial, name == "cech-1525")
                 self.assertNotIn("není šablona číselníku", dial)
                 self.assertNotIn("data-placeholder", dial)
+
+            split = models["cech-1525"].replace("vnejsi: 195", "vnejsi: 189", 1).replace(
+                "- druh: stupne", "- { druh: stupne, vnejsi: 195, vnitrni: 189, deleni: 10 }\n        - druh: stupne", 1)
+            self.assertFalse(request("validate", text=split)["errors"])
+            for source, aligned in ((split, True), (split.replace("u: 18", "u: 17"), False)):
+                dial = request("render", text=source, layer="D")["svg"]
+                self.assertEqual(dial.count('data-scale="sunset"'), 1)
+                self.assertIn("dělení zvěrokruhu po 10°", dial)
+                self.assertEqual("šipka u 18 pod XII" in dial, aligned)
 
             # An explicit ring template can pass schema validation without any rings.
             ring_model = models["vezni-jici-bici"].replace('horonotace: "0.1"', 'horonotace: "0.2"')

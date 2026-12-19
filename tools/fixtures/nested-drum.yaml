@@ -1,0 +1,16 @@
+horonotace: '0.3'
+hlavicka: {nazev: Drum on a nested arm with unknown outer speed}
+stroj:
+  ustroji: [{id: poh, typ: pohon}]
+  prvky:
+    - {id: outer, typ: rameno, ustroji: poh}
+    - {id: inner, typ: rameno, ustroji: poh}
+    - {id: sun, typ: kolo, zuby: 24, ustroji: poh}
+    - {id: b, typ: kolo, zuby: 12, ustroji: poh}
+    - {id: drum, typ: buben, otacky: 6, ustroji: poh}
+  hridele:
+    - {id: h-outer, nese: [outer]}
+    - {id: h-inner, nese: [inner], unasec: h-outer, perioda: "2 h"}
+    - {id: h-sun, nese: [sun], unasec: h-outer, pohyb: pevny}
+    - {id: h-b, nese: [b, drum], unasec: h-inner}
+  vazby: [{typ: zaber, z: sun, do: b}]

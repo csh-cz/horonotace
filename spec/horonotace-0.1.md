@@ -170,6 +170,7 @@ improvizací. Hodnoty slovníku viz [slovnik-typu.md](slovnik-typu.md) (položky
 | indikace | `druh: aspekty` | obrazec aspektů (trigon, kvadrát, sextil, opozice) |
 | ciferník | `sablona: prstence \| astrolab \| koncentricky \| kalendar` | šablonu vrstvy D určuje model, ne odhad z názvů |
 | ciferník | `prstence: [{druh, vnejsi, vnitrni, pohyb, …}]` | prstence od okraje ke středu: hodiny, stupně, zvěrokruh, nápisy, lunace, aspekty, kotouč, ukazatel, ručka |
+| prstenec `stupne` | `stupnice_zapadu: true` | na prstenci přiléhajícím ke zvěrokruhu nahradí stupně nad Blíženci a Rakem dvě řady písmen pro nastavení italských hodin |
 | hřídel | `smer: kolma \| rovnobezna`, `azimut`, `vyska` | hřídel rovnoběžná s deskami (např. korunového kola): směr ve stupních od +x, výška nad deskou u ciferníku |
 | vazba | `typ: spojka` + `druh: rohatka \| treci \| pevna` | spojení dvou prvků bez záběru (rohatka se západkou, tření, pevně) |
 | vazba | `zaber` + `druh: krokovy` | krokový převod (kolík posune hvězdici o jeden paprsek) |

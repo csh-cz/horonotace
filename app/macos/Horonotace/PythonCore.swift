@@ -21,6 +21,11 @@ struct Record: Decodable, Identifiable {
     let values: [String: String]
     var id: String { path }
 
+    static func element(_ id: String, in records: [Record]) -> Record? {
+        let matches = records.filter { $0.kind == "prvek" && $0.values["id"] == id }
+        return !id.isEmpty && matches.count == 1 ? matches.first : nil
+    }
+
     static func referenceOptions(for kinds: [String], in records: [Record], issues: [Issue]) -> [String] {
         // A malformed ID from an opened file must not become a menu choice.
         let invalid = Set(issues.map(\.path))
@@ -84,6 +89,26 @@ struct Request: Equatable, Encodable {
     }
 }
 
+struct Calculations: Decodable {
+    struct Group: Decodable {
+        struct Row: Decodable {
+            let label: String
+            let value: String
+        }
+        let title: String
+        let rows: [Row]
+    }
+    let sections: [Group]
+    let warnings: [String]
+}
+
+/// Coordinates share the drawing's viewBox. A missing ry denotes a wheel or sector.
+struct DiagramRegion: Codable {
+    let id: String
+    let x, y, rx: Double
+    let ry, angle, arc: Double?
+}
+
 struct Response: Decodable {
     let ok: Bool
     let error: String?
@@ -97,6 +122,8 @@ struct Response: Decodable {
     let records: [Record]?
     let fields: [String: [Field]]?
     let issues: [Issue]?
+    let regions: [DiagramRegion]?
+    let calculations: Calculations?
 }
 
 // One line in flight. Never suspend the actor in the middle of an exchange.

@@ -287,7 +287,8 @@ def inspect(model, lang):
         if not issues:
             raise
         result = []
-    return dict(records=result, issues=issues, fields=fields(lang))
+    return dict(records=result, issues=issues, fields=fields(lang),
+                calculations=None if issues else api.calculations(model, lang))
 
 
 def append_linear(model, line, cs):
@@ -486,7 +487,8 @@ def edit(source, model, change, lang):
             return dict(issues=local)
     if action == "linear" and remaining:
         return dict(issues=remaining)
-    return dict(text=Transaction(source).apply(model, new, operation), path=path, issues=[])
+    return dict(text=Transaction(source).apply(model, new, operation), path=path, issues=[],
+                calculations=None if remaining else api.calculations(new, lang))
 
 
 def handle_form(req):

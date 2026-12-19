@@ -163,13 +163,159 @@ def check_dial_availability(page):
     print("PASS: missing dial, all formats and recovery by model, example and layer")
 
 
+def check_specification(page, base):
+    page.goto(base + "?lang=cs")
+    page.locator("#nSpec").click()
+    expect(page).to_have_url(base + "spec/index.html")
+    page.locator('#contents [href="#sec-4"]').click()
+    for lang in ("cs", "en"):
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(page.locator("#sec-4")).to_be_in_viewport()
+        expect(page.locator("article h2")).to_have_count(16)
+        expect(page.locator("article table").first).to_be_visible()
+        for img in page.locator("article img").all():
+            img.evaluate("img => img.decode()")
+        prefix = "../examples/en/" if lang == "en" else "../examples/"
+        expect(page.locator('article a[href$="cech-1525.yaml"]')).to_have_attribute(
+            "href", prefix + "cech-1525.yaml")
+        if lang == "cs":
+            page.locator("#switch").click()
+    expect(page).to_have_url(base + "spec/en.html#sec-4")
+    print("PASS: local specification, chapters, language, figures and model links")
+
+
+def check_models(page, base):
+    page.goto(base + "editor.html?lang=en")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    model = page.locator("#ed")
+    examples = ROOT / "examples"
+    names = {path.name for path in examples.glob("*.yaml")}
+    for option in page.locator("#ex option").all():
+        page.locator("#ex").select_option(option.get_attribute("value"))
+        expect(page.locator("#chip.ok")).to_be_visible()
+        name = parse_qs(urlsplit(page.url).query)["example"][0] + ".yaml"
+        names.remove(name)
+        expect(model).to_have_value((examples / "en" / name).read_text())
+        if name == "ukazka-prehled.yaml":
+            expect(page.locator("#tOverview.on")).to_be_visible()
+            expect(page.locator("#tD")).to_be_visible()
+            expect(page.locator("#stage svg")).to_be_visible()
+    if names:
+        raise RuntimeError(f"Examples missing from the editor: {names}")
+    page.locator("#ex").select_option("0")
+    expect(model).to_have_value((examples / "en/vezni-jici-bici.yaml").read_text())
+    page.locator('#lang [data-l="cs"]').click()
+    source = (examples / "vezni-jici-bici.yaml").read_text()
+    expect(model).to_have_value(source)
+    draft = source.replace("zuby: 96", "zuby: 97", 1)
+    model.fill(draft)
+    page.locator('#lang [data-l="en"]').click()
+    expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    expect(model).to_have_value(draft)
+    expect(page.locator("#nSpec")).to_have_attribute("href", "spec/en.html")
+    print("PASS: all English examples, clean language switch and edits preserved")
+
+
+def check_initial_failure(page, base):
+    url = base + "editor.html?lang=cs&example=vezni-jici-bici&styl=web"
+    source = (ROOT / "examples/vezni-jici-bici.yaml").read_text()
+    model = page.locator("#ed")
+    for edited in (True, False):
+        page.route("**/examples/vezni-jici-bici.yaml", lambda route: route.abort(), times=1)
+        page.goto(url)
+        expect(page.locator("#chip.err")).to_be_visible(timeout=90_000)
+        expect(page.locator("#stage")).to_contain_text("Failed to fetch")
+        if edited:
+            draft = source.replace("id: p-stredni,", "id: p-stredni, ulozeni: volne,")
+            draft = draft.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '') + "\n# draft\n"
+            model.fill(draft)
+            expect(page.locator("#chip.ok")).to_be_visible()
+        page.locator('#lang [data-l="en"]').click()
+        expect(page.locator("#chip.ok")).to_be_visible()
+        if edited:
+            expect(model).to_have_value(draft)
+            page.locator("#calcLabel").click()
+            results = page.locator("#results")
+            expect(results).to_contain_text("missing teeth or period")
+            expect(results).not_to_contain_text("h-barrel-j → h-krokove")
+            model.fill(draft + "    - {typ: zaber, z: p-stredni, do: stredni-kolo}\n")
+            expect(results).to_contain_text("same arbor (h-stredni)")
+            expect(results).not_to_contain_text("Train ratio")
+            coupled = draft.replace("id: pocitadlo,", "id: pocitadlo, ulozeni: volne,")
+            for arbor in ("h-stredni", "h-pocitadlo"):
+                coupled = coupled.replace(f"id: {arbor},", f"id: {arbor}, osa: common,")
+            model.fill(coupled + "    - {typ: spojka, druh: pevna, z: p-stredni, do: pocitadlo}\n")
+            expect(results).to_contain_text("missing teeth or period")
+            expect(results).not_to_contain_text("h-barrel-j → h-krokove")
+            idler = draft.replace("z: stredni-kolo, do: p-treti", "z: p-stredni, do: p-treti")
+            idler = idler.replace("[p-stredni, stredni-kolo]", "[stredni-kolo]")
+            model.fill(idler.replace("[p-vetrnik, vetrnik]", "[p-vetrnik, vetrnik, p-stredni]"))
+            expect(results).to_contain_text("450 beats/h")
+            expect(results).to_contain_text("h-barrel-b → h-vetrnik    336")
+            model.fill(draft.replace("ulozeni: volne", "ulozeni: pevne"))
+            expect(results).to_contain_text("3600 beats/h")
+        else:
+            expect(model).to_have_value((ROOT / "examples/en/vezni-jici-bici.yaml").read_text())
+    print("PASS: failed first fetch, language retry, draft preservation and loose pinion")
+
+
+def check_overview_edit(page, base):
+    page.goto(base + "gallery.html?lang=cs&example=ukazka-prehled&styl=web")
+    page.locator("#nEd").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#tOverview.on")).to_be_visible()
+    model = page.locator("#ed")
+    draft = (ROOT / "examples/cech-1525.yaml").read_text() + "\n# imported\n"
+    model.fill(draft)
+    expect(page.locator("#chip.ok")).to_be_visible()
+    views = {}
+    for layer in ("D", "E", "C", "overview"):
+        page.locator(f'.tab[data-t="{layer}"]').click()
+        expect(page.locator("#chip.ok")).to_be_visible()
+        expect(model).to_have_value(draft)
+        if parse_qs(urlsplit(page.url).query)["layer"] != [layer]:
+            raise RuntimeError(f"Incorrect editor URL for {layer}")
+        svg = download(page, f"ukazka-prehled-{layer}-cs-web", "svg")
+        views[layer] = ET.fromstring(svg).get("viewBox")
+    if len(set(views.values())) != 4:
+        raise RuntimeError(f"Expected four distinct Čech drawings: {views}")
+    page.locator("#ex").select_option("0")
+    expect(page.locator("#tC.on")).to_be_visible()
+    page.locator("#tOverview").click()
+    page.locator('#lang [data-l="en"]').click()
+    expect(page.locator("#chip.ok")).to_be_visible()
+    expect(page.locator("#tOverview.on")).to_have_text("Assembly overview")
+    page.reload()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#tOverview.on")).to_be_visible()
+    print("PASS: overview, detailed views, exports and view restoration")
+
+
 def check_gallery(page, base):
     for lang in ("cs", "en"):
+        page.goto(base + "?lang=" + lang)
+        expect(page.locator("main")).not_to_contain_text("Táborsk")
+        expect(page.locator('a[href*="praga-orloj"]')).to_have_count(0)
         page.goto(base + "gallery.html?lang=" + lang)
         view = page.locator("#view")
         seen = set()
         for option in page.locator("#ex option").all():
             page.locator("#ex").select_option(option.get_attribute("value"))
+            name = parse_qs(urlsplit(page.url).query)["example"][0]
+            note = page.locator("#orloj")
+            if name in ("praga-orloj", "praga-orloj-taborsky"):
+                expect(note).to_be_visible()
+                expect(note).to_contain_text("pastorek" if lang == "cs" else "pinion")
+                for target in ("praga-orloj", "praga-orloj-taborsky"):
+                    link = note.locator(f'a[href*="example={target}&"]')
+                    expect(link).to_have_attribute("href", re.compile(f"lang={lang}"))
+            else:
+                expect(note).to_be_hidden()
+            if name == "__sym":
+                expect(page.locator("#yaml")).to_be_hidden()
+            else:
+                prefix = "examples/en/" if lang == "en" else "examples/"
+                expect(page.locator("#yaml")).to_have_attribute("href", prefix + name + ".yaml")
             for style in page.locator("#styl button:not(.dis)").all():
                 style.click()
                 # The symbol catalogue has a single view without layer tabs.
@@ -183,7 +329,7 @@ def check_gallery(page, base):
                     if not view.evaluate("img => img.decode().then(() => img.naturalWidth > 0, () => false)"):
                         raise RuntimeError(f"Cannot load or decode gallery image: {src}")
                     seen.add(src)
-        if len(seen) < 39:
+        if len(seen) < 46:
             raise RuntimeError(f"Missing gallery choices ({lang}): only {len(seen)} diagrams")
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
@@ -235,6 +381,9 @@ def check_history(page, base):
     expect(page.locator("#chip.ok")).to_be_visible()
     preview = page.locator("#stage svg").inner_html()
     before = download(page, "cech-1525-D-en-tisk", "svg")
+    scale = ET.fromstring(before).find(".//{*}g[@data-scale='sunset']")
+    if scale is None or "".join(t.text for t in scale.findall("{*}text")) != "CAPATGSSLVLC":
+        raise RuntimeError("The dial export lost the two rows of Latin sign initials")
     page.locator("#nGal").click()
     expect(page.locator("#view")).to_have_attribute("src", "render/styly/tisk/cech-1525-cifernik-en.svg")
     page.go_back()
@@ -251,6 +400,78 @@ def check_history(page, base):
     page.go_back()
     check_gallery_view()
     print("PASS: Back from SVG, gallery and editor restores matching views and exports")
+
+
+def check_sunset_edits(page, base):
+    page.goto(base + "editor.html?lang=en&example=cech-1525&layer=D&styl=web")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    model = page.locator("#ed")
+    stage = page.locator("#stage")
+    source = model.input_value()
+    split = source.replace("vnejsi: 195", "vnejsi: 189", 1).replace(
+        "- druh: stupne", "- { druh: stupne, vnejsi: 195, vnitrni: 189, deleni: 10 }\n        - druh: stupne", 1)
+    model.fill(split)
+    expect(stage).to_contain_text("zodiac divided every 10°")
+    expect(stage).to_contain_text("arrow at 18 under XII")
+    model.fill(split.replace("{ u: 18, druh: ukazatel }, ", ""))
+    expect(page.locator("#chip.ok")).to_be_visible()
+    expect(stage).not_to_contain_text("arrow at 18 under XII")
+    expect(stage.locator('[data-scale="sunset"] text')).to_have_count(12)
+    exported = download(page, "cech-1525-D-en-web", "svg").decode()
+    if "5° divisions and sunset scale" not in exported or "arrow at 18 under XII" in exported:
+        raise RuntimeError("The exported legend does not reflect the edited dial")
+    model.fill(source)
+    expect(stage).to_contain_text("arrow at 18 under XII")
+    print("PASS: sunset scale on the inner degree ring and updated SVG legend")
+
+
+def check_small_editor(page):
+    initial = page.viewport_size
+    try:
+        for width, height in ((667, 375), (720, 430), (844, 390), (390, 844)):
+            page.set_viewport_size({"width": width, "height": height})
+            for expanded in (False, True):
+                if expanded:
+                    page.locator("#calcLabel").click()
+                    expect(page.locator("#results")).to_contain_text("3600 beats/h")
+                usable = page.locator("#ed").evaluate("""ed => {
+                    const css = getComputedStyle(ed);
+                    const height = ed.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+                    const bottom = document.querySelector(".pane.left .bline:last-child").getBoundingClientRect().bottom;
+                    return height >= 3 * parseFloat(css.lineHeight) &&
+                        bottom <= ed.parentElement.getBoundingClientRect().bottom + 1;
+                }""")
+                if not usable:
+                    raise RuntimeError(f"Clipped editor at {width}x{height}, calculations open: {expanded}")
+            page.locator("#calcLabel").click()
+    finally:
+        page.set_viewport_size(initial)
+    print("PASS: YAML stays editable on small screens with calculations open and closed")
+
+
+def check_front_export(page, base):
+    page.goto(base + "editor.html?lang=cs&example=cech-1525&layer=E&styl=web")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    page.locator("#calcLabel").click()
+    expect(page.locator("#results")).to_contain_text("h-snek → h-signal    6")
+    page.locator("#calcLabel").click()
+    print("PASS: signal train ratio with a fixed coupling on the output arbor")
+    model = page.locator("#ed")
+    original = download(page, "cech-1525-E-cs-web", "svg")
+    pins = model.input_value().replace("zuby: 6,  roztecny_prumer: 48", "zuby: 6.0,  roztecny_prumer: 48")
+    if pins == model.input_value():
+        raise RuntimeError("Missing pin circle in the test model")
+    model.fill(pins)
+    expect(page.locator("#chip.ok")).to_be_visible()
+    if download(page, "cech-1525-E-cs-web", "svg") != original:
+        raise RuntimeError("Integral pin count changed the front view export")
+    label = "23 mm " + "x" * 124
+    model.fill(model.input_value().replace('prumer: "23,6 → 11,2 mm"', f'poloha: [40, 0], prumer: "{label}"'))
+    expect(page.locator("#stage svg")).to_contain_text(label)
+    svg = ET.fromstring(download(page, "cech-1525-E-cs-web", "svg"))
+    if label not in "".join(svg.itertext()):
+        raise RuntimeError("The front export lost the displaced fusee label")
+    print("PASS: front view and SVG download with a blocked leader")
 
 
 def check_site(page, base):
@@ -279,7 +500,7 @@ def check_site(page, base):
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
     expect(page.locator("#styl")).to_have_value("tisk")
-    expect(page.locator("#ed")).to_have_value(re.compile("Jakuba Čecha"))
+    expect(page.locator("#ed")).to_have_value(re.compile("Table clock by Jakub Čech"))
     page.locator("#nGal").click()
     diagram("styly/tisk/cech-1525-cifernik-en.svg")
     check_style_fallback(page)
@@ -294,8 +515,88 @@ def check_site(page, base):
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     model = page.locator("#ed")
     expect(page.locator("#bstr")).to_contain_text("96.hlavni")
-    model.fill(model.input_value().replace("zuby: 96", "zuby: 97", 1))
+    check_small_editor(page)
+    page.get_by_text("Calculations", exact=True).click()
+    results = page.locator("#results")
+    expect(results).to_contain_text("3600 beats/h")
+    expect(results).to_contain_text("64 h")
+    source = model.input_value()
+    before = page.locator("#stage svg").inner_html()
+    carrier = (ROOT / "tools/fixtures/carrier.yaml").read_text()
+    model.fill(carrier)
+    expect(results).to_contain_text("24/13 h")
+    expect(results).to_contain_text("24/11 h")
+    fixed = carrier.replace("nese: [k, rameno]", "nese: [k, rameno], smysl: po-smeru")
+    model.fill(fixed)
+    expect(results).to_contain_text("24/13 h")
+    expect(results).not_to_contain_text("24/11 h")
+    expect(results).not_to_contain_text(" or ")
+    model.fill(fixed.replace("nese: [b]", "nese: [b], smysl: po-smeru"))
+    expect(results).to_contain_text("sense of rotation")
+    print("PASS: unknown carrier sense and direction without a tooth count")
+    fixtures = ROOT / "tools/fixtures"
+    terminals = (fixtures / "loose-endpoints.yaml").read_text()
+    model.fill(terminals)
+    expect(results).to_contain_text("drive → output    7")
+    expect(results).not_to_contain_text("source → target")
+    model.fill(terminals.replace("ulozeni: volne", "ulozeni: pevne"))
+    expect(results).to_contain_text("source → target    56")
+    expect(results).not_to_contain_text("drive → output")
+    print("PASS: independent train with loose terminal wheels and fixed mounting")
+    model.fill((fixtures / "nested.yaml").read_text())
+    expect(results).to_contain_text("1440/37 min")
+    expect(results).to_contain_text("288/7 min")
+    drum = (fixtures / "nested-drum.yaml").read_text()
+    for field in ('perioda: "2 h"', "typ: zaber", "typ: pohon"):
+        model.fill(drum.replace(field, field + ", jistota: predpoklad", 1))
+        expect(results).to_contain_text("Calculations use nominal values including estimates.")
+        expect(results).to_contain_text("drum    6 h")
+        model.fill(drum)
+        expect(results).to_contain_text("drum    6 h")
+        expect(results).not_to_contain_text("⚠")
+    print("PASS: estimate warnings follow arbor, mesh and assembly edits")
+    expect(results).to_contain_text("h-b    1 h")
+    model.fill(drum.replace("unasec: h-inner", 'unasec: h-inner, perioda: "4 h"'))
+    expect(results).to_contain_text("h-b: computed 1 h, the model states 4 h")
+    expect(results).to_contain_text("drum    6 h")
+    print("PASS: drum on nested arms with unknown outer speed")
+    model.fill((fixtures / "rolling.yaml").read_text())
+    expect(results).to_contain_text("h-a    12 h")
+    expect(results).not_to_contain_text(" or ")
+    model.fill((fixtures / "cycle.yaml").read_text())
+    expect(results).to_contain_text("inconsistent directions in a closed train")
+    print("PASS: nested arms, rolling on a fixed sun and a conflicting closing mesh")
+    moving = (fixtures / "moving-sun.yaml").read_text()
+    model.fill(moving)
+    expect(results).to_contain_text("h-a    6 h")
+    expect(results).not_to_contain_text("⚠")
+    model.fill(moving.replace(', perioda: "8 h"', ''))
+    expect(results).to_contain_text("h-a    fixed or 6 h")
+    pair = (fixtures / "rolling-pair.yaml").read_text()
+    model.fill(pair)
+    expect(results).to_contain_text("h-b    1 d")
+    expect(results).not_to_contain_text(" or ")
+    model.fill(pair.replace("[k, rameno]", "[k, rameno], smysl: po-smeru"))
+    expect(results).to_contain_text("sense of rotation")
+    print("PASS: moving sun and carrier direction inferred through an uncounted gear")
+    idler = (fixtures / "idler.yaml").read_text()
+    model.fill(idler)
+    expect(results).to_contain_text("h-b    1 d")
+    expect(results).not_to_contain_text(" or ")
+    model.fill(idler.replace("id: b, typ: kolo,", "id: b, typ: kolo, ozubeni: vnitrni,"))
+    expect(results).to_contain_text("h-b    8 h")
+    expect(results).not_to_contain_text(" or ")
+    print("PASS: idler with no speed or tooth count, external and internal meshes")
+    model.fill(source.replace("zuby: 96", "zuby: 96.0", 1))
+    expect(results).to_contain_text("3600 beats/h")
+    expect(page.locator("#bstr")).to_contain_text("96.hlavni")
+    if page.locator("#stage svg").inner_html() != before:
+        raise RuntimeError("Integral tooth count changed the elevation")
+    model.fill(source.replace("zuby: 96", "zuby: 97", 1))
     expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    expect(results).to_contain_text("7275/2 beats/h")
+    expect(results).to_contain_text("h-stredni: computed")
+    print("PASS: live Pyodide calculations and period warnings")
     labels = page.locator('#stage svg text:not([aria-hidden="true"])')
     expect(labels.filter(has_text=re.compile("^97$"))).to_be_visible()
     check_downloads(page)
@@ -327,9 +628,15 @@ def main():
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfailed", lambda request: print(request.url, request.failure))
+            check_specification(page, base)
+            check_initial_failure(page, base)
+            check_overview_edit(page, base)
+            check_models(page, base)
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)
+            check_sunset_edits(page, base)
+            check_front_export(page, base)
             check_editor(page, base)
             if errors:
                 raise RuntimeError("\n".join(errors))

@@ -1,4 +1,6 @@
 import AppKit
+import Combine
+import WebKit
 
 // Compile with the same Swift sources as the app. No test hooks in the bundle.
 @main @MainActor
@@ -13,6 +15,7 @@ enum PreviewTests {
                     try await testRecovery(fixtures.appendingPathComponent(mode), mode: mode)
                 }
                 try await testPreview(resources)
+                try await testWheelSelection(resources)
                 try await testDocuments(resources, fixtures)
                 try await testPDFMargins()
                 try await testPlaceholder(resources)
@@ -102,6 +105,154 @@ enum PreviewTests {
             throw PreviewError("Failed conversion was cached or its warning persisted")
         }
         print("OK: linear warning, three working exports and conversion retry")
+    }
+
+    static func testWheelSelection(_ resources: URL) async throws {
+        let preview = Preview()
+        let core = PythonCore(resources: resources)
+        let file = resources.appendingPathComponent("horonotace/examples/vezni-jici-bici.yaml")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let info = try await core.send(Request(op: "inspect", text: text))
+        let records = info.records ?? []
+        guard let wheel = Record.element("hlavni-kolo-j", in: records),
+              Record.element("hlavni-kolo-j", in: records + [wheel]) == nil,
+              info.calculations?.sections.first?.rows.first?.value == "3600 kyvů/h" else {
+            throw PreviewError("Missing or ambiguous wheel or calculation")
+        }
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 720, height: 480),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = preview.view
+        window.orderFront(nil)
+        defer { window.orderOut(nil) }
+        var picked = [String]()
+        let subscription = preview.selection.picks.sink { picked.append($0) }
+        defer { subscription.cancel() }
+        var previous = ""
+        for layer in ["C", "E"] {
+            let request = Request(text: text, layer: layer, lang: "en", styl: "tisk")
+            _ = try await preview.render(request, using: core)
+            preview.highlight(wheel["id"], interactive: true)
+            let token = try await preview.view.callAsyncJavaScript("""
+                if (old) window.webkit.messageHandlers.pick.postMessage({token:old,index:0});
+                const node = document.querySelector('[data-part="hlavni-kolo-j"].selected');
+                const rect = node.getBoundingClientRect();
+                // In E the great wheel's right rim crosses the next wheel's interior.
+                const hit = document.elementFromPoint(rect.x + rect.width * 0.995, rect.y + rect.height / 2);
+                if (hit.dataset.part !== node.dataset.part) return 'miss';
+                hit.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                return window.diagramToken;
+                """, arguments: ["old": previous], contentWorld: .defaultClient)
+            guard let token = token as? String, token != "miss", !token.isEmpty, token != previous else {
+                throw PreviewError("Failed to hit the highlighted wheel in \(layer)")
+            }
+            previous = token
+            for _ in 0..<50 where picked.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+            guard picked == [wheel["id"]], preview.svg?.contains("data-part") == false else {
+                throw PreviewError("Incorrect WebKit selection \(picked) or overlay in export")
+            }
+            picked = []
+            preview.highlight(nil, interactive: false)
+            let cleared = try await preview.view.callAsyncJavaScript("""
+                window.webkit.messageHandlers.pick.postMessage({token:window.diagramToken,index:0});
+                return document.querySelector('svg.enabled, .selected') === null;
+                """, contentWorld: .defaultClient)
+            guard cleared as? Bool == true, picked.isEmpty else { throw PreviewError("Active selection in draft") }
+        }
+        guard let svg = preview.svg else { throw PreviewError("Missing selected diagram") }
+        let pair = ["coax-a", "coax-b"].map {
+            DiagramRegion(id: $0, x: 20, y: 20, rx: 12, ry: nil, angle: nil, arc: nil)
+        }
+        try await preview.show(svg, regions: pair, size: DiagramExport.drawingSize(svg))
+        for i in pair.indices {
+            preview.highlight(i == 0 ? nil : pair[0].id, interactive: true)
+            _ = try await preview.view.callAsyncJavaScript("""
+                document.querySelector('.rim').dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                """, contentWorld: .defaultClient)
+            for _ in 0..<50 where picked.count <= i { try await Task.sleep(for: .milliseconds(10)) }
+        }
+        guard picked == pair.map(\.id) else { throw PreviewError("Coincident circles hid a wheel") }
+        // The front renderer merges very close pitch diameters into a single outline.
+        // Hit the actual on-screen rim instead of sending a click to a chosen node.
+        let clock = resources.appendingPathComponent("horonotace/examples/cech-1525.yaml")
+        let source = try String(contentsOf: clock, encoding: .utf8)
+        let edited = source.replacingOccurrences(of: "zuby: 81, roztecny_prumer: 94,",
+                                                 with: "zuby: 81, roztecny_prumer: 93.8,")
+        guard edited != source else { throw PreviewError("Missing G wheel in the test model") }
+        _ = try await preview.render(Request(text: edited, layer: "E"), using: core)
+        preview.highlight("kolicky-b", interactive: true)
+        picked = []
+        // Check real hit targets after resizing. A six-point rim can span
+        // several distinct pitch circles at the normal workspace scale.
+        for size in [NSSize(width: 584, height: 307), NSSize(width: 400, height: 260),
+                     NSSize(width: 720, height: 480)] {
+            window.setContentSize(size)
+            let misses = try await preview.view.callAsyncJavaScript("""
+                if (innerWidth !== width || innerHeight !== height) return 'unexpected viewport size';
+                const misses = [];
+                for (const id of ['kolo-k', 'kolicky-b', 'kolo-kolikove', 'kolo-signal']) {
+                    const node = document.querySelector('[data-part="' + id + '"]');
+                    const m = node.getScreenCTM(), r = +node.getAttribute('r');
+                    const center = node.getAttribute('transform');
+                    for (let i = 0; i < 360; i++) {
+                        const a = i * Math.PI / 180;
+                        const p = new DOMPoint(r*Math.cos(a),r*Math.sin(a)).matrixTransform(m);
+                        // Only two actual outlines may compete at a crossing.
+                        // A wider hit band alone must never obscure a drawn rim.
+                        const click = i === 0 || (id === 'kolicky-b' && i % 60 === 30);
+                        let hit = document.elementFromPoint(p.x,p.y);
+                        if (!click && hit?.dataset.part !== id && hit?.localName === 'circle' &&
+                            hit.getAttribute('transform') !== center) {
+                            const q = p.matrixTransform(hit.getScreenCTM().inverse());
+                            if (Math.abs(Math.hypot(q.x,q.y) - hit.r.baseVal.value) <= 0.751) {
+                                hit = document.elementsFromPoint(p.x,p.y).find(el =>
+                                    el.classList.contains('rim') && el.getAttribute('transform') === center);
+                            }
+                        }
+                        if (hit?.dataset.part !== id) {
+                            misses.push(id + ' at ' + i + '° hit ' + hit?.dataset.part);
+                            break;
+                        }
+                        if (click) hit.dispatchEvent(new MouseEvent('click',
+                            {bubbles:true,clientX:p.x,clientY:p.y}));
+                    }
+                }
+                return misses.join(', ');
+                """, arguments: ["width": size.width, "height": size.height], contentWorld: .defaultClient)
+            guard let report = misses as? String else { throw PreviewError("Missing hit test result") }
+            if !report.isEmpty {
+                throw PreviewError("Incorrect rim at \(size): \(report)")
+            }
+            let expected = ["kolo-k"] + Array(repeating: "kolicky-b", count: 7) + ["kolo-kolikove", "kolo-signal"]
+            for _ in 0..<50 where picked.count < expected.count { try await Task.sleep(for: .milliseconds(10)) }
+            guard picked == expected else {
+                throw PreviewError("Incorrect rim selection: \(picked)")
+            }
+            picked = []
+        }
+        let pinCircle = try await preview.view.callAsyncJavaScript("""
+            return !!document.querySelector('circle.selected[data-part="kolicky-b"]');
+            """, contentWorld: .defaultClient)
+        guard pinCircle as? Bool == true else { throw PreviewError("Missing meshing pin circle") }
+        picked = []
+        let expected = ["kolo-d", "kolo-g", "kolo-d", "kolo-g"]
+        for i in expected.indices {
+            _ = try await preview.view.callAsyncJavaScript("""
+                const node = document.querySelector('[data-part="kolo-d"]');
+                const rect = node.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.right, rect.y + rect.height / 2);
+                hit.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+                """, contentWorld: .defaultClient)
+            for _ in 0..<50 where picked.count <= i { try await Task.sleep(for: .milliseconds(10)) }
+            guard picked == Array(expected.prefix(i + 1)) else {
+                throw PreviewError("Merged wheel selection failed: \(picked)")
+            }
+            preview.highlight(expected[i], interactive: true)
+        }
+        try await preview.show(svg, printing: true)
+        let overlay = try await preview.view.callAsyncJavaScript("return !!document.querySelector('svg')",
+                                                               contentWorld: .defaultClient)
+        guard overlay as? Bool == false else { throw PreviewError("Selection appeared in print view") }
+        print("OK: form and WebKit wheel selection in C/E, stale messages, disabled drafts and clean export")
     }
 
     static func testPreview(_ resources: URL) async throws {

@@ -21,7 +21,7 @@
     <a href="index.html" data-i18n="home">Úvod</a>
     <a href="index.html#navod" data-i18n="guide">Jak začít</a>
     <a id="nEd" href="editor.html" data-i18n="editor">Živý editor</a>
-    <a id="nSpec" data-i18n="spec" href="https://github.com/csh-cz/horonotace/blob/main/spec/specifikace.md">Specifikace</a>
+    <a id="nSpec" data-i18n="spec" href="spec/index.html">Specifikace</a>
   </nav>
   <div id="lang">
     <button data-l="cs" lang="cs" aria-label="Čeština" class="on">CS</button>
@@ -30,6 +30,7 @@
 </header>
 <main id="galerie">
   <h1 data-i18n="catalogue">Galerie příkladů</h1>
+  <p class="lead" data-i18n="hint">Vyberte stroj a porovnejte jeho pohledy. Kliknutím na schéma otevřete kresbu v plné velikosti.</p>
   <div class="controls">
     <div class="grp">
       <label class="lbl" for="ex" data-i18n="ex">Příklad:</label>
@@ -44,7 +45,16 @@
   <a class="stage" href="render/vezni-jici-bici.svg">
     <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
   </a>
-  <div class="cap" id="cap" aria-live="polite"></div>
+  <div class="caption"><div class="cap" id="cap" aria-live="polite"></div>
+    <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
+  </div>
+  <p id="reading" class="lead"></p>
+  <section id="orloj" class="tip" hidden>
+    <h2 data-i18n="evidence">Co víme o Staroměstském orloji?</h2>
+    <p class="lead" data-i18n="orloj">Jeden pastorek pohání tři soustředná kola. Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
+    <a href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
+    <a href="gallery.html?example=praga-orloj-taborsky&amp;layer=C" data-i18n="history">Táborského popis</a>
+  </section>
 </main>
 <footer>
   <span data-i18n="lic">© David Knespl / Český spolek horologický · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace)</span>
@@ -67,18 +77,7 @@ const T = {
       noSt:"The print, print-colour and slides styles have samples for Jakub Čech (1525), the simple weight-driven movement and the symbol catalogue; the live editor draws the rest:",
       edSt:"open in the editor"}
 };
-const EXAMPLES = [
-  {id:"vezni-jici-bici",      cs:"Věžní stroj (jicí + bicí)",       en:"Tower clock (going + striking)", L:["C","E"]},
-  // st: true = v render/styly/ jsou ukázky stylů tisk, tisk-barva a prezentace
-  {id:"italske-vezni",        cs:"Italský stroj (imaginární)",       en:"Italian clock (imaginary)",      L:["C","E","D"]},
-  {id:"praga-orloj",          cs:"Pražský orloj",                    en:"Prague Orloj",                   L:["C","E","D"]},
-  {id:"praga-orloj-taborsky", cs:"Orloj — Táborský 1570",            en:"Orloj — Táborský 1570",          L:["C","E"]},
-  {id:"cech-1525",            cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)", L:["C","E","D"], st:true},
-  {id:"orloj-astrolab",       cs:"Astroláb (zjednodušený)",          en:"Astrolabe (simplified)",         L:["C","E","D"]},
-  {id:"ukazka-jednoduchy",    cs:"Jednoduchý závažový stroj",        en:"Simple weight-driven movement",  L:["C","E"], st:true},
-  {id:"vezni-pocitadlo",      cs:"Věžní stroj — počitadlo",          en:"Tower clock — count wheel",      L:["C","E"]},
-  {id:"__sym",                cs:"Katalog symbolů",                  en:"Symbol catalogue",               L:["S"], st:true}
-];
+const EXAMPLES = clockExamples;
 const params = new URLSearchParams(location.search);
 const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
 let lang, exi = requested < 0 ? 0 : requested;
@@ -89,6 +88,7 @@ function file(style){
   const e=EXAMPLES[exi], s=lang==="en"?"-en":"";
   const d=style!=="web" ? `render/styly/${style}/` : "render/";   // ukázky stylů mají stejná jména souborů
   if(e.id==="__sym") return `${d}symboly${s}.svg`;
+  if(e.overview) return `render/${e.id}-ustroji${s}.svg`;
   if(layer==="C") return `${d}${e.id}${s}.svg`;
   if(layer==="E") return `${d}${e.id}-front${s}.svg`;
   if(layer==="D") return `${d}${e.id}-cifernik${s}.svg`;
@@ -97,6 +97,7 @@ function file(style){
 function renderTabs(){
   const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
   if(e.id==="__sym"){ layer="S"; return; }
+  if(e.overview){ layer="C"; return; }
   if(!e.L.includes(layer)) layer=e.L[0];
   e.L.forEach(L=>{
     const d=document.createElement("button");
@@ -118,11 +119,28 @@ function draw(){
   editor.searchParams.set("styl", shownStyle);
   if(e.id !== "__sym"){
     editor.searchParams.set("example", e.id);
-    editor.searchParams.set("layer", layer);
+    editor.searchParams.set("layer", e.overview ? "overview" : layer);
   }
   $("#nEd").href=editor.href;
-  $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"?"":" — "+(T[lang].L[layer]||""))
+  $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))
     +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
+  $("#yaml").hidden=e.id==="__sym";
+  $("#yaml").href=modelPath(e.id,lang);
+  const notes = {
+    C:["V elevaci čtěte jednu svislici jako hřídel. Čísla u kol udávají počty zubů. U věžních hodin s bitím sledujte obě cesty od závaží až ke kroku a ke kladivu.",
+       "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts. In the striking tower clock you can trace the two paths from the weights to the escapement and the hammer."],
+    D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
+       "Follow each hand to the scale it points to. The positions of the hands are illustrative."],
+    E:["Středy kružnic označují polohy hřídelí. Kola v záběru se dotýkají na roztečných kružnicích. Bez zadaných rozměrů je rozložení schematické.",
+       "Circle centres locate the arbors. Meshing wheels meet at their pitch circles. Where dimensions are missing the layout is schematic."],
+    S:["Porovnejte značky kroků, kol a pák s jejich podobou v elevaci.", "Compare the symbols for escapements, wheels and levers with those in the elevation."],
+    overview:["Šipky mezi ústrojími ukazují, kudy se přenáší pohyb a co spouští další děj.", "Arrows between assemblies show how motion is transmitted and what triggers the next action."],
+    sunset:["Nad Blíženci a Rakem hledejte dvě řady písmen. Podle výkladu Davida Knespla se šipka u 18 nastavuje podle znamení Slunce. Při rovnodennosti stojí pod XII a dvojitý hmatník u 24 ukazuje večerní VI.",
+            "Look above Gemini and Cancer for two rows of initials. In David Knespl’s interpretation the arrow at 18 is set to the Sun’s zodiac sign. At the equinox it lies under XII and the double pin at 24 points to VI in the evening."]
+  };
+  const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
+  $("#reading").textContent=notes[key][lang==="en"?1:0];
+  $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").textContent;
   $("#styl").querySelectorAll("button").forEach(x=>{
     x.classList.toggle("on", x.dataset.s===shownStyle);
@@ -143,7 +161,11 @@ sel.onchange = () => { exi = +sel.value; draw(); };
 $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
-setupLanguage({home:"Home", catalogue:"Example gallery", ex:"Example:"}, language => {
+setupLanguage({
+  evidence:"What do we know about the Orloj?",
+  orloj:"On Prague’s Old Town astronomical clock a single pinion drives three concentric wheels. The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
+  today:"Astrolabe gearing", history:"Táborský’s account",
+  yaml:"Download YAML model", hint:"Choose a clock and compare its views. Click the diagram to open the full-size drawing.", home:"Home", catalogue:"Example gallery", ex:"Example:"}, language => {
   lang = language;
   document.title = lang === "en" ? "Horonotace — gallery" : "Horonotace — galerie";
   [...sel.options].forEach((o,i) => o.textContent = EXAMPLES[i][lang]);

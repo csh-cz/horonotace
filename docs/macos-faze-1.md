@@ -11,7 +11,8 @@ Verze k veřejnému stažení zatím není připravená.
 1. V nabídce Soubor vyberte **Ze šablony → ukazka-jednoduchy**. Otevře se nová kopie.
    Vlastní soubor otevřete pomocí ⌘O. Nový prázdný dokument založíte pomocí ⌘N
    nebo příkazem **Ze šablony → Prázdný model podle druhu**.
-2. Vlevo zvolte **Jicí soukolí**, uprostřed **hlavni-kolo**. Změňte počet zubů
+2. Vlevo zvolte **Jicí soukolí**, uprostřed **hlavni-kolo**. Od [fáze 2](macos-faze-2.md)
+   otevřete úpravy tužkou vedle názvu prvku. Změňte počet zubů
    z 96 na 97. Vpravo se změní elevace i lineární zápis. U odhadu doplňte také
    odchylku, zdroj a jistotu. Volby vedle polí nabízejí hodnoty ze schématu,
    hodinářského slovníku a odkazy na existující součásti.
@@ -151,10 +152,11 @@ PY="$APP/Contents/Resources/python/bin/python3.12"
 "$PY" -IB tests/benchmark.py --runs 1
 "$PY" -IB tests/test_incremental.py
 "$PY" -B ../../tools/check.py
+"$PY" -B ../../tools/test_vypocty.py
 ```
 
-Webový editor a aplikace používají [společné rozhraní](../tools/api.py) pro kreslení
-a převod na lineární zápis. Kontrolu podle schématu a opačný převod používá aplikace.
+Webový editor a aplikace používají [společné rozhraní](../tools/api.py) pro kreslení,
+výpočty a převod na lineární zápis. Kontrolu podle schématu a opačný převod používá aplikace.
 Číslo revize přibalených nástrojů najdete ve stavovém řádku. Změny nástrojů na disku
 se projeví po dalším sestavení aplikace.
 

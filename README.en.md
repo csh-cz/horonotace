@@ -2,7 +2,23 @@
 
 *[Čeština](README.md) · English*
 
-[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en)
+[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en) · [Read the specification](https://csh-cz.github.io/horonotace/spec/en.html)
+
+Download the original YAML in the selected language below any clock in the gallery.
+The [English models](examples/en/) translate names, notes and comments while retaining
+keys, identifiers and controlled vocabulary. Changing language in the editor replaces
+only an untouched example. If the example fails to load, you can paste your own
+YAML. Switching languages keeps that draft. With the field still empty, the
+editor retries the example in the selected language.
+
+Switch between **C · elevation**, **D · dial**, **E · front** and **Assembly
+overview** without replacing the YAML. The overview shows links between
+assemblies. If you start with that example and paste a detailed model, you
+can switch straight to its dial. Downloads use the current view.
+
+After editing either Markdown specification, run `python3 tools/spec_html.py`
+from the project root with Pandoc installed. Both pages in `spec/` are static.
+Readers need neither Python nor access to GitHub.
 
 Choose a format above the preview and select **Download**. Vector **SVG** is up to
 155 mm wide. Insert it as a picture in Word. Word may scale it down to fit a narrower
@@ -45,6 +61,12 @@ The [local Mac build](docs/macos-faze-1.md) lets you edit a movement in a form o
 in YAML, with an offline preview alongside. Try **From Template → ukazka-jednoduchy**.
 The app builds from source on Apple silicon. Public distribution still requires
 Developer ID signing and notarization.
+
+In [phase 2](docs/macos-faze-2.md), select a wheel in either the elevation or the
+front view to find its form row. Open **Calculations** below the preview for gear
+ratios, arbor periods, beats per hour and running time. The web editor offers the
+same calculations below the YAML. On the command line, run
+`python3 tools/vypocty.py --lang en examples/vezni-jici-bici.yaml`.
 
 ## Why it exists
 
@@ -125,6 +147,7 @@ python3 -m pip install -r app/macos/requirements.txt
 python3 tools/check.py
 python3 tools/terse.py --check
 python3 tools/test_periody.py
+python3 tools/test_vypocty.py
 python3 -IB app/macos/tests/test_yaml.py
 python3 -IB app/macos/tests/test_form.py
 ```

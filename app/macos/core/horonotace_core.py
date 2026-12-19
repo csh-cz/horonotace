@@ -37,7 +37,12 @@ def handle(req):
     op = req.get("op")
     text = req.get("text", "")
     if op == "render":
-        return {"svg": api.render(text, req.get("layer", "C"), req.get("lang", "cs"), req.get("styl", "web"))}
+        regions = []
+        svg = api.render(text, req.get("layer", "C"), req.get("lang", "cs"), req.get("styl", "web"),
+                         regions=regions)
+        # An invalid YAML ID may be a number. Keep diagnostics and the
+        # drawing available even when it cannot identify a form row.
+        return {"svg": svg, "regions": [r for r in regions if isinstance(r["id"], str)]}
     if op == "validate":
         issues, name = api.validate(load_model(text))
         return {"errors": [f"{i['path']}: {i['message']}" for i in issues], "validator": name}

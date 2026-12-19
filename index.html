@@ -28,7 +28,7 @@
     <a href="#navod" data-i18n="guide">Jak začít</a>
     <a href="gallery.html" data-i18n="gallery">Galerie</a>
     <a id="nEd" href="editor.html" data-i18n="editor">Živý editor</a>
-    <a id="nSpec" data-i18n="spec" href="https://github.com/csh-cz/horonotace/blob/main/spec/specifikace.md">Specifikace</a>
+    <a id="nSpec" data-i18n="spec" href="spec/index.html">Specifikace</a>
   </nav>
   <div id="lang">
     <button data-l="cs" lang="cs" aria-label="Čeština" class="on">CS</button>
@@ -39,7 +39,7 @@
   <section class="intro">
     <div>
       <h1><span data-i18n="heading">Jak popsat</span> <em data-i18n="subject">hodinový stroj?</em></h1>
-      <p data-i18n="description">Horonotace slouží k popisu mechanických hodin. Do textového souboru zapíšete, která kola sdílejí hřídel a která do sebe zabírají. Z jednoho zápisu pak získáte několik pohledů na stroj.</p>
+      <p data-i18n="description">Co pohání ručky a co spouští bití? Kolik zubů má každé kolo? Horonotace je návrh jednotného zápisu hodinových strojů. Z téhož popisu můžete nakreslit schéma, spočítat převody a citovat soukolí na jediném řádku.</p>
       <div class="actions">
         <a class="action primary" href="gallery.html"><span data-i18n="browse">Prohlédnout galerii</span>
           <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
@@ -56,6 +56,21 @@
       </span>
     </a>
   </section>
+  <section class="reading" id="zapis">
+    <div>
+      <h2 data-i18n="one">Jeden stroj, pět pohledů</h2>
+      <p data-i18n="audience">Jak porovnat hodiny ze dvou kostelních věží, když každý restaurátor popsal stroj po svém? V modelu A zapíšete do souboru YAML jednotlivé součásti, společné hřídele a vazby mezi nimi. Můžete rozlišit, co jste změřili, co jste odvodili z převodů a co zatím jen předpokládáte.</p>
+      <p data-i18n="axes">Pro článek stačí krátký zápis B. Elevace C ukazuje kola z boku a čelní pohled E ukáže, kde leží jejich hřídele. Z číselníku D vyčtete, co hodiny ukazují.</p>
+      <a href="spec/index.html#sec-4" data-i18n="layers">Pět vrstev ve specifikaci</a>
+    </div>
+    <div class="train">
+      <h3 data-i18n="line">Jak číst část jicího soukolí</h3>
+      <code>96/12-90/12-Kk30</code>
+      <p data-i18n="mesh">Kolo s 96 zuby zabírá do pastorku s 12 zuby. Záběr značí lomítko. Pomlčka spojuje pastorek s kolem o 90 zubech na téže hřídeli. Poslední pastorek nese krokové kolo s 30 zuby.</p>
+      <p data-i18n="beats">Minutové kolo se otočí jednou za hodinu. Krokové kolo se za tu dobu otočí 96/12 × 90/12 = 60krát. Při dvou kyvech na zub to dává 3 600 kyvů za hodinu.</p>
+      <a href="editor.html?example=vezni-jici-bici&amp;layer=C" data-i18n="verify">Ověřit výpočet v editoru</a>
+    </div>
+  </section>
   <section id="navod">
     <h2 data-i18n="guide">Jak začít</h2>
     <ol class="steps">
@@ -68,10 +83,17 @@
       <li><h3><a href="editor.html" data-i18n="edit">Změňte počet zubů</a></h3>
         <p><span data-i18n="try">V živém editoru počkejte na načtení věžního stroje. V zápisu YAML změňte první</span>
           <code>zuby: 96</code> <span data-i18n="to">na</span> <code>zuby: 97</code>.
-          <span data-i18n="result">Schéma i krátký zápis pod textem se přepočítají. Změny se neukládají.</span></p>
+          <span data-i18n="result">Rozbalte Výpočty. Celkový převod se změní ze 480 na 485. Proč teď nesouhlasí doba otáčky minutového kola? Změny se neukládají.</span></p>
       </li>
     </ol>
     <p class="tip" data-i18n="save">Nad náhledem v editoru zvolte formát a stiskněte „Stáhnout“. Do Wordu se hodí vektorové SVG. Pro tisk na A4 vyberte PDF, pro obrázek v pixelech PNG.</p>
+  </section>
+  <section class="reading">
+    <h2 data-i18n="proposal">Návrh k diskusi</h2>
+    <div>
+      <p class="discussion" data-i18n="discussion">David Knespl z Českého spolku horologického předkládá zápis k diskusi muzejníkům, restaurátorům, hodinářům i sběratelům. Zkuste popsat vlastní stroj. Kterou součást jste ve slovníku nenašli? Kde potřebujete k zápisu připojit vysvětlení nebo pramen?</p>
+      <a href="spec/index.html#sec-12" data-i18n="feedback">Otázky a postup pro připomínky</a>
+    </div>
   </section>
 </main>
 <footer>
@@ -82,8 +104,18 @@
 <script src="site.js"></script>
 <script>
 setupLanguage({
+  one:"One movement, five views",
+  audience:"How do you compare clocks from two church towers when each conservator describes them differently? In layer A, a YAML file records the parts, the arbors they share and the links between them. You can distinguish measurements from values inferred from gear ratios and from assumptions.",
+  axes:"Use the short form B in an article. Elevation C shows the wheels from the side. Front view E shows where the arbors sit. Dial D shows what you can read from the clock.",
+  layers:"The five layers in the specification", line:"Reading part of a going train",
+  mesh:"A 96-tooth wheel meshes with a 12-leaf pinion. The slash marks the mesh. The hyphen puts the pinion and a 90-tooth wheel on the same arbor. The last pinion carries a 30-tooth escape wheel.",
+  beats:"The minute wheel turns once an hour. In that time the escape wheel makes 96/12 × 90/12 = 60 turns. Two beats per tooth give 3,600 beats per hour.",
+  verify:"Check the calculation in the editor",
+  proposal:"A proposal for discussion",
+  discussion:"David Knespl of the Czech Horological Society invites museum curators, conservators, clockmakers and collectors to try the notation on a clock they know. Which parts are missing from the vocabulary? Where would you need to add an explanation or cite a source?",
+  feedback:"Questions and how to comment",
   heading:"How to describe", subject:"a clock movement",
-  description:"Horonotace is a notation for mechanical clocks. It records how wheels, arbors and other parts connect. A single description gives you several views of the same movement.",
+  description:"What drives the hands and what releases the strike? How many teeth does each wheel have? Horonotace is a proposed notation for clock movements. A single description lets you draw a diagram, calculate ratios and cite a train on one line.",
   browse:"Explore the gallery", open:"Open the editor", clock:"Table clock by Jakub Čech, 1525",
   save:"Above the preview, choose a format and select Download. Use vector SVG for Word, PDF for A4 printing or PNG for a raster image.",
   choose:"Choose a clock",
@@ -91,8 +123,14 @@ setupLanguage({
   compare:"Compare the views",
   views:"On the clock by Jakub Čech, follow the meshing wheels in the elevation (C). The front view (E) shows them as circles. Switch to the dial (D) and find the Sun indicator.",
   edit:"Change a tooth count", try:"Wait for the tower clock to load in the live editor. In the YAML text, change the first",
-  to:"to", result:"The diagram and the line of notation below the text update automatically. Changes are not saved.",
+  to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? Edits are not saved.",
 }, lang => {
+  const url = new URL(location.href);
+  url.searchParams.set("lang", lang);
+  if (location.protocol !== "file:" && url.href !== location.href) history.replaceState(history.state, "", url);
+  document.querySelector('meta[name="description"]').content = lang === "en"
+    ? "Read a clock train, explore examples and try a change in the live editor. A proposed notation for mechanical clocks."
+    : "Jak číst soukolí, prohlížet příklady a zkusit změnu v živém editoru. Návrh jednotného zápisu mechanických hodin.";
   document.title = lang === "en" ? "Horonotace — a notation for clock movements" : "Horonotace — zápis hodinových strojů";
   document.querySelector(".detail img").src = "render/cech-1525-cifernik" + (lang === "en" ? "-en" : "") + ".svg";
 });
