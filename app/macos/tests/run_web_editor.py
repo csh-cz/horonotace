@@ -217,12 +217,24 @@ def check_models(page, base):
 
 def check_gallery(page, base):
     for lang in ("cs", "en"):
+        page.goto(base + "?lang=" + lang)
+        expect(page.locator("main")).not_to_contain_text("Táborsk")
+        expect(page.locator('a[href*="praga-orloj"]')).to_have_count(0)
         page.goto(base + "gallery.html?lang=" + lang)
         view = page.locator("#view")
         seen = set()
         for option in page.locator("#ex option").all():
             page.locator("#ex").select_option(option.get_attribute("value"))
             name = parse_qs(urlsplit(page.url).query)["example"][0]
+            note = page.locator("#orloj")
+            if name in ("praga-orloj", "praga-orloj-taborsky"):
+                expect(note).to_be_visible()
+                expect(note).to_contain_text("pastorek" if lang == "cs" else "pinion")
+                for target in ("praga-orloj", "praga-orloj-taborsky"):
+                    link = note.locator(f'a[href*="example={target}&"]')
+                    expect(link).to_have_attribute("href", re.compile(f"lang={lang}"))
+            else:
+                expect(note).to_be_hidden()
             if name == "__sym":
                 expect(page.locator("#yaml")).to_be_hidden()
             else:

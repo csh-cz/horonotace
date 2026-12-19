@@ -49,6 +49,12 @@
     <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
   </div>
   <p id="reading" class="lead"></p>
+  <section id="orloj" class="tip" hidden>
+    <h2 data-i18n="evidence">Co víme o Staroměstském orloji?</h2>
+    <p class="lead" data-i18n="orloj">Jeden pastorek pohání tři soustředná kola. Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
+    <a href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
+    <a href="gallery.html?example=praga-orloj-taborsky&amp;layer=C" data-i18n="history">Táborského popis</a>
+  </section>
 </main>
 <footer>
   <span data-i18n="lic">© David Knespl / Český spolek horologický · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace)</span>
@@ -134,6 +140,7 @@ function draw(){
   };
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
   $("#reading").textContent=notes[key][lang==="en"?1:0];
+  $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").textContent;
   $("#styl").querySelectorAll("button").forEach(x=>{
     x.classList.toggle("on", x.dataset.s===shownStyle);
@@ -154,7 +161,11 @@ sel.onchange = () => { exi = +sel.value; draw(); };
 $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
-setupLanguage({yaml:"Download YAML model", hint:"Choose a clock and compare its views. Click the diagram to open the full-size drawing.", home:"Home", catalogue:"Example gallery", ex:"Example:"}, language => {
+setupLanguage({
+  evidence:"What do we know about the Orloj?",
+  orloj:"On Prague’s Old Town astronomical clock a single pinion drives three concentric wheels. The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
+  today:"Astrolabe gearing", history:"Táborský’s account",
+  yaml:"Download YAML model", hint:"Choose a clock and compare its views. Click the diagram to open the full-size drawing.", home:"Home", catalogue:"Example gallery", ex:"Example:"}, language => {
   lang = language;
   document.title = lang === "en" ? "Horonotace — gallery" : "Horonotace — galerie";
   [...sel.options].forEach((o,i) => o.textContent = EXAMPLES[i][lang]);

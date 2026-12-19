@@ -108,6 +108,8 @@ footer span { margin-right:auto; }
   border-top:1px solid var(--line); font-size:1.08rem;
 }
 .reading p { margin:1em 0; text-wrap:pretty; }
+.reading .discussion { margin-top:0; }
+#orloj p { margin-bottom:.8em; }
 .reading h2 { font-size:clamp(1.75rem,3vw,2.4rem); }
 .train { padding-left:8%; border-left:1px solid var(--line); }
 .train code { font-size:clamp(1.15rem,2.2vw,1.7rem); color:var(--accent); background:none; }
