@@ -326,6 +326,29 @@ def check_history(page, base):
     print("PASS: Back from SVG, gallery and editor restores matching views and exports")
 
 
+def check_sunset_edits(page, base):
+    page.goto(base + "editor.html?lang=en&example=cech-1525&layer=D&styl=web")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    model = page.locator("#ed")
+    stage = page.locator("#stage")
+    source = model.input_value()
+    split = source.replace("vnejsi: 195", "vnejsi: 189", 1).replace(
+        "- druh: stupne", "- { druh: stupne, vnejsi: 195, vnitrni: 189, deleni: 10 }\n        - druh: stupne", 1)
+    model.fill(split)
+    expect(stage).to_contain_text("zodiac divided every 10°")
+    expect(stage).to_contain_text("arrow at 18 under XII")
+    model.fill(split.replace("{ u: 18, druh: ukazatel }, ", ""))
+    expect(page.locator("#chip.ok")).to_be_visible()
+    expect(stage).not_to_contain_text("arrow at 18 under XII")
+    expect(stage.locator('[data-scale="sunset"] text')).to_have_count(12)
+    exported = download(page, "cech-1525-D-en-web", "svg").decode()
+    if "5° divisions and sunset scale" not in exported or "arrow at 18 under XII" in exported:
+        raise RuntimeError("The exported legend does not reflect the edited dial")
+    model.fill(source)
+    expect(stage).to_contain_text("arrow at 18 under XII")
+    print("PASS: sunset scale on the inner degree ring and updated SVG legend")
+
+
 def check_small_editor(page):
     initial = page.viewport_size
     try:
@@ -526,6 +549,7 @@ def main():
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)
+            check_sunset_edits(page, base)
             check_front_export(page, base)
             check_editor(page, base)
             if errors:

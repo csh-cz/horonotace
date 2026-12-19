@@ -191,6 +191,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Stupnice západů](spec/slovnik-typu.md) se zobrazí i na druhém prstenci
+  stupňů, pokud přiléhá ke zvěrokruhu a má zapnuté `stupnice_zapadu`.
+  Po odstranění šipky u 18 nebo posunutí stupnice mimo horní XII už legenda
+  neuvádí původní polohu šipky.
 - [Upozornění na odhady](docs/macos-faze-2.md#regrese-po-devátém-review)
   se při výpočtu zobrazí i pro hřídele, vazby a ústrojí s údajem
   `jistota: predpoklad`. Při více odhadech se zobrazí jen jednou.

@@ -274,7 +274,11 @@ otáčí), `prvek` (id prvku modelu, který prstenec zobrazuje). Znamení mají 
 
 U [hodin Jakuba Čecha](../examples/cech-1525.yaml) nahrazuje `stupnice_zapadu: true`
 dělení po 5° nad Blíženci a Rakem. Prstenec stupňů přiléhá k vnějšímu okraji
-zvěrokruhu. Vnější řada **C A P A T G** začíná Kozorohem a končí Blíženci.
+zvěrokruhu. Má-li číselník několik prstenců stupňů, zapněte tuto volbu na tom,
+jehož vnitřní průměr odpovídá vnějšímu průměru zvěrokruhu. Pokud údaj
+`vnitrni` chybí, odvodí se z dalšího prstence směrem ke středu.
+
+Vnější řada **C A P A T G** začíná Kozorohem a končí Blíženci.
 Vnitřní řada **C L V L S S** běží od Raka ke Střelci opačně a písmena jsou
 vzhůru nohama. Nad sebou jsou tak znamení se stejnou dobou západu Slunce.
 
@@ -282,6 +286,8 @@ Podle výkladu Davida Knespla se šipka u 18 nastaví na znamení, ve kterém
 stojí Slunce. Dvojitý hmatník u 24 pak na pevném kruhu ukáže hodinu západu.
 [Nákres](../render/cech-1525-cifernik.svg) ukazuje jarní rovnodennost.
 Slunce je na začátku Berana, šipka uprostřed stupnice pod XII a 24 proti večerní VI.
+Poznámka o šipce pod XII se v legendě objeví jen tehdy, když nahoře nad šipkou
+u 18 na otočném prstenci skutečně stojí XII na pevném prstenci.
 
 ## 7. Konstrukce (`stroj.konstrukce.typ`)
 

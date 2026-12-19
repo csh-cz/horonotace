@@ -182,6 +182,17 @@ class FormTests(unittest.TestCase):
         self.assertEqual(api.render(plain, "C"), api.render(source, "C"))
         self.assertEqual(api.render(plain, "E"), api.render(source, "E"))
 
+    def test_zodiac_rotation_updates_the_equinox_legend(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        zodiac = next(r for r in inspect(source)["records"] if r["values"].get("druh") == "zverokruh"
+                      and r["values"].get("nahore") == "rak")
+        changed = apply(source, zodiac["path"], {"nahore": "lev"})
+        svg = api.render(changed, "D")
+        self.assertIn('data-scale="sunset"', svg)
+        self.assertNotIn("šipka u 18 pod XII", svg)
+        restored = apply(changed, zodiac["path"], {"nahore": "rak"})
+        self.assertEqual(api.render(restored, "D"), api.render(source, "D"))
+
     def test_rename_and_validate(self):
         text = (EXAMPLES / "cech-1525.yaml").read_text()
         record = next(r for r in inspect(text)["records"] if r["values"].get("id") == "ukazatel-slunce")

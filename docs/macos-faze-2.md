@@ -310,5 +310,21 @@ na odhad. Výsledky zůstaly stejné, **64 hodin chodu a 3 600 kyvů za hodinu**
 Regresní testy kontrolují i souběh více odhadů, návrat k doloženému údaji
 ve formuláři a odstranění předpokladu v živém editoru.
 
+### Číselník Jakuba Čecha a stupnice italského času
+
+V [příkladu z roku 1525](../examples/cech-1525.yaml) ukazují dvě řady písmen
+nad Blíženci a Rakem polohy pro nastavení italských hodin. Výklad stupnice
+popisuje [slovník typů](../spec/slovnik-typu.md).
+
+V testovací kopii jsme rozdělili prstenec stupňů na dvě pásma o průměrech
+195/189 a 189/175 mm. Vnější si ponechá dělení po 10°. Na vnitřním se při
+zapnutí `stupnice_zapadu` zobrazí dvanáct písmen. Výsledek je stejný,
+i když se vnitřní průměr 175 mm odvodí ze zvěrokruhu. Špičky ukazatelů
+Slunce a Měsíce zůstávají na jeho okraji.
+
+Po změně horního znamení z Raka na Lva ve formuláři nebo po odstranění šipky
+u 18 v editoru zůstává stupnice viditelná. Z legendy zmizí údaj o šipce pod
+horní XII. Testy kontrolují i obnovení původního nastavení a stažené SVG.
+
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

@@ -852,6 +852,50 @@ class DiagramTests(unittest.TestCase):
                     self.assertAlmostEqual(inner - outer, 180)
                 self.assertTrue(-30 < angles[0] < angles[2] < 0 < angles[3] < angles[5] < 30)
 
+    def test_equinox_legend_requires_the_drawn_arrow_and_outer_xii(self):
+        for lang, phrase in (("cs", "šipka u 18 pod XII"), ("en", "arrow at 18 under XII")):
+            source = (EXAMPLES / ("en" if lang == "en" else "") / "cech-1525.yaml").read_text()
+            self.assertIn(phrase, api.render(source, "D", lang))
+            for old, new in (("{ u: 18, druh: ukazatel }, ", ""),
+                             ("u: 18", "u: 17"), ("pohyb: otocny", "pohyb: pevny"),
+                             ("nahore: rak", "nahore: lev"), ('nahore: "12"', 'nahore: "9"'),
+                             ("cislice: rimske", "cislice: arabske")):
+                with self.subTest(lang=lang, change=old):
+                    changed = source.replace(old, new, 1)
+                    self.assertNotEqual(source, changed)
+                    api.validator().validate(api.load_model(changed))
+                    svg = api.render(changed, "D", lang)
+                    self.assertIn('data-scale="sunset"', svg)
+                    self.assertNotIn(phrase, svg)
+
+    def test_sunset_scale_uses_the_enabled_ring_touching_the_zodiac(self):
+        def pointers(svg):
+            # Neither the Sun nor the Moon should reach into the outer degree band.
+            return [p.get("d") for p in ET.fromstring(svg).findall(".//{*}path[@fill-opacity='0.85']")]
+
+        model = example("cech-1525")
+        original = pointers(api.render(yaml.safe_dump(model), "D", "en"))
+        self.assertEqual(len(original), 2)
+        rings = next(p["prstence"] for p in model["stroj"]["prvky"] if "prstence" in p)
+        inner = next(r for r in rings if r["druh"] == "stupne")
+        outer = dict(druh="stupne", vnejsi=195, vnitrni=189, deleni=10)
+        rings.insert(rings.index(inner), outer)
+        inner["vnejsi"] = 189
+        for inferred, first, second in itertools.product((False, True), repeat=3):
+            with self.subTest(inferred=inferred, first=first, second=second):
+                if inferred:
+                    inner.pop("vnitrni", None)
+                outer["stupnice_zapadu"] = first
+                inner["stupnice_zapadu"] = second
+                api.validator().validate(model)
+                svg = api.render(yaml.safe_dump(model), "D", "en")
+                self.assertEqual(svg.count('data-scale="sunset"'), int(second))
+                self.assertIn("zodiac divided every 10°", svg)
+                self.assertEqual("5° divisions and sunset scale" in svg, second)
+                self.assertEqual("arrow at 18 under XII" in svg, second)
+                if second:
+                    self.assertEqual(pointers(svg), original)
+
     def test_integral_floats_preserve_linear_notation_drawings_and_hit_regions(self):
         for name in ("vezni-jici-bici", "cech-1525", "ukazka-rozvod", "ukazka-planetova"):
             model = example(name)

@@ -248,6 +248,15 @@ class BundleTests(unittest.TestCase):
                 self.assertNotIn("není šablona číselníku", dial)
                 self.assertNotIn("data-placeholder", dial)
 
+            split = models["cech-1525"].replace("vnejsi: 195", "vnejsi: 189", 1).replace(
+                "- druh: stupne", "- { druh: stupne, vnejsi: 195, vnitrni: 189, deleni: 10 }\n        - druh: stupne", 1)
+            self.assertFalse(request("validate", text=split)["errors"])
+            for source, aligned in ((split, True), (split.replace("u: 18", "u: 17"), False)):
+                dial = request("render", text=source, layer="D")["svg"]
+                self.assertEqual(dial.count('data-scale="sunset"'), 1)
+                self.assertIn("dělení zvěrokruhu po 10°", dial)
+                self.assertEqual("šipka u 18 pod XII" in dial, aligned)
+
             # An explicit ring template can pass schema validation without any rings.
             ring_model = models["vezni-jici-bici"].replace('horonotace: "0.1"', 'horonotace: "0.2"')
             ring_model = ring_model.replace("typ: cifernik,", "typ: cifernik, sablona: prstence,", 1)
