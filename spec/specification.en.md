@@ -361,6 +361,7 @@ without improvisation. For the vocabulary values see [slovnik-typu.md](slovnik-t
 | indication | `druh: aspekty` | aspect figure (trine, square, sextile, opposition) |
 | dial | `sablona: prstence \| astrolab \| koncentricky \| kalendar` | the model, not a guess from names, chooses the layer-D template |
 | dial | `prstence: [{druh, vnejsi, vnitrni, pohyb, …}]` | rings from the rim to the centre: hours, degrees, zodiac, inscriptions, lunation, aspects, disc, pointer, hand |
+| degree ring (`stupne`) | `stupnice_zapadu: true` | two rows of Latin sign initials for setting Italian hours replace the degree divisions over Gemini and Cancer |
 | arbor | `smer: kolma \| rovnobezna`, `azimut`, `vyska` | an arbor parallel to the plates (e.g. of a crown wheel): direction in degrees from +x, height above the dial-side plate |
 | link | `typ: spojka` + `druh: rohatka \| treci \| pevna` | a coupling of two elements without meshing (ratchet and click, friction, fixed) |
 | link | `zaber` + `druh: krokovy` | stepped transmission (a pin advances a star wheel by one ray) |

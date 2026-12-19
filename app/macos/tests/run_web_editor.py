@@ -235,6 +235,9 @@ def check_history(page, base):
     expect(page.locator("#chip.ok")).to_be_visible()
     preview = page.locator("#stage svg").inner_html()
     before = download(page, "cech-1525-D-en-tisk", "svg")
+    scale = ET.fromstring(before).find(".//{*}g[@data-scale='sunset']")
+    if scale is None or "".join(t.text for t in scale.findall("{*}text")) != "CAPATGSSLVLC":
+        raise RuntimeError("The dial export lost the two rows of Latin sign initials")
     page.locator("#nGal").click()
     expect(page.locator("#view")).to_have_attribute("src", "render/styly/tisk/cech-1525-cifernik-en.svg")
     page.go_back()

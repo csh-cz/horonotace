@@ -244,6 +244,7 @@ class BundleTests(unittest.TestCase):
             self.assertIn('data-placeholder="dial"', placeholder)
             for name in ("cech-1525", "praga-orloj"):
                 dial = request("render", text=models[name], layer="D")["svg"]
+                self.assertEqual('data-scale="sunset"' in dial, name == "cech-1525")
                 self.assertNotIn("není šablona číselníku", dial)
                 self.assertNotIn("data-placeholder", dial)
 

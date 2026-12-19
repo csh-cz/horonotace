@@ -171,6 +171,17 @@ class FormTests(unittest.TestCase):
                     if line.lstrip().startswith("#"):
                         self.assertIn(line, changed)
 
+    def test_sunset_scale_on_the_degree_ring(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        ring = next(r for r in inspect(source)["records"] if r["values"].get("druh") == "stupne")
+        self.assertEqual(ring["values"]["stupnice_zapadu"], "true")
+        plain = apply(source, ring["path"], {"stupnice_zapadu": "false"})
+        self.assertNotIn('data-scale="sunset"', api.render(plain, "D"))
+        restored = apply(plain, ring["path"], {"stupnice_zapadu": "true"})
+        self.assertEqual(api.render(restored, "D"), api.render(source, "D"))
+        self.assertEqual(api.render(plain, "C"), api.render(source, "C"))
+        self.assertEqual(api.render(plain, "E"), api.render(source, "E"))
+
     def test_rename_and_validate(self):
         text = (EXAMPLES / "cech-1525.yaml").read_text()
         record = next(r for r in inspect(text)["records"] if r["values"].get("id") == "ukazatel-slunce")

@@ -2,6 +2,7 @@
 import itertools
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from fractions import Fraction
 from pathlib import Path
 from unittest.mock import patch
@@ -805,6 +806,20 @@ class CalculationTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_sunset_scale_pairs_opposite_seasons_at_the_same_angle(self):
+        source = (EXAMPLES / "cech-1525.yaml").read_text()
+        for lang, style in itertools.product(("cs", "en"), ("web", "tisk", "tisk-barva", "prezentace", "clanek")):
+            with self.subTest(lang=lang, style=style):
+                svg = ET.fromstring(api.render(source, "D", lang, style))
+                scale = svg.find(".//{*}g[@data-scale='sunset']")
+                self.assertIsNotNone(scale)
+                letters = scale.findall("{*}text")
+                self.assertEqual("".join(t.text for t in letters), "CAPATGSSLVLC")
+                angles = [float(t.get("transform").split()[0].removeprefix("rotate(")) for t in letters]
+                for outer, inner in zip(angles[:6], angles[6:]):
+                    self.assertAlmostEqual(inner - outer, 180)
+                self.assertTrue(-30 < angles[0] < angles[2] < 0 < angles[3] < angles[5] < 30)
+
     def test_integral_floats_preserve_linear_notation_drawings_and_hit_regions(self):
         for name in ("vezni-jici-bici", "cech-1525", "ukazka-rozvod", "ukazka-planetova"):
             model = example(name)

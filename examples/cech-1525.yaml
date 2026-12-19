@@ -105,9 +105,16 @@ stroj:
           pocet: 24
           hmatniky: true
           znacky: [ { u: 18, druh: ukazatel }, { u: 24, druh: dvojity-knoflik } ]
-          pozn: "otočný mosazný prstenec 1–24 se čtvrtěmi; u každé hodiny hmatový knoflík"
-        - { druh: stupne, prvek: zverokruh, vnejsi: 195, vnitrni: 175, pohyb: pevny, deleni: 5, pozn: "každé znamení děleno po 5° (5–30)" }
-        - { druh: zverokruh, prvek: zverokruh, vnejsi: 175, vnitrni: 131, pohyb: pevny, nahore: rak, smer: po-smeru, pozn: "obrazy znamení; spojnice obou XII prochází nahoře hranicí Blíženci/Rak, dole Střelec/Kozoroh. V polích Blíženců a Raka řady písmen C A P A T G / C L V L S S" }
+          pozn: "otočný mosazný prstenec 1–24 se čtvrtěmi a hmatníky. Podle výkladu D. Knespla se šipka u 18 staví podle znamení Slunce na stupnici západů. Dvojitý hmatník u 24 pak ukazuje hodinu západu."
+        - druh: stupne
+          prvek: zverokruh
+          vnejsi: 195
+          vnitrni: 175
+          pohyb: pevny
+          deleni: 5
+          stupnice_zapadu: true
+          pozn: "V polích Blíženců a Raka místo dělení po 5° dvě řady počátečních písmen latinských názvů znamení. Nahoře C A P A T G, dole vzhůru nohama C L V L S S čteno zprava doleva."
+        - { druh: zverokruh, prvek: zverokruh, vnejsi: 175, vnitrni: 131, pohyb: pevny, nahore: rak, smer: po-smeru, pozn: "obrazy znamení; spojnice obou XII prochází nahoře hranicí Blíženci/Rak, dole Střelec/Kozoroh" }
         - druh: napis
           prvek: zverokruh
           vnejsi: 131

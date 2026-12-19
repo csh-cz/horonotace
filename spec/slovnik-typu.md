@@ -257,7 +257,7 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 |---|---|---|
 | `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `znacky`, `hmatniky` |
 | `minuty` **[0.3]** | minutové dělení | `pocet` (výchozí 60), `cislovani` (číslo po kolika dílcích, výchozí 5; 0 = bez čísel) |
-| `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních) |
+| `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních), `stupnice_zapadu` (stupnice pro nastavení italských hodin) |
 | `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |
 | `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč) |
 | `lunace` | stupnice stáří Měsíce 1–29½ | `nosic` |
@@ -271,6 +271,17 @@ rukou · `hnany` = poháněný strojem), `nosic` (id ručky/ukazatele, se který
 otáčí), `prvek` (id prvku modelu, který prstenec zobrazuje). Znamení mají slugy `beran`,
 `byk`, `blizenci`, `rak`, `lev`, `panna`, `vahy`, `stir`, `strelec`, `kozoroh`, `vodnar`,
 `ryby`.
+
+U [hodin Jakuba Čecha](../examples/cech-1525.yaml) nahrazuje `stupnice_zapadu: true`
+dělení po 5° nad Blíženci a Rakem. Prstenec stupňů přiléhá k vnějšímu okraji
+zvěrokruhu. Vnější řada **C A P A T G** začíná Kozorohem a končí Blíženci.
+Vnitřní řada **C L V L S S** běží od Raka ke Střelci opačně a písmena jsou
+vzhůru nohama. Nad sebou jsou tak znamení se stejnou dobou západu Slunce.
+
+Podle výkladu Davida Knespla se šipka u 18 nastaví na znamení, ve kterém
+stojí Slunce. Dvojitý hmatník u 24 pak na pevném kruhu ukáže hodinu západu.
+[Nákres](../render/cech-1525-cifernik.svg) ukazuje jarní rovnodennost.
+Slunce je na začátku Berana, šipka uprostřed stupnice pod XII a 24 proti večerní VI.
 
 ## 7. Konstrukce (`stroj.konstrukce.typ`)
 

@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Číselník hodin Jakuba Čecha](render/cech-1525-cifernik.svg) má nad Blíženci
+  a Rakem dvě řady počátečních písmen znamení pro nastavení italských hodin.
+  Stupnici zapíná pole `stupnice_zapadu` na prstenci stupňů.
 - [Fáze 2 aplikace pro macOS](docs/macos-faze-2.md) propojuje výběr kol a pastorků
   v elevaci a čelním pohledu s řádky formuláře. Zvýraznění zůstává mimo export.
 - [Výpočty soukolí](tools/vypocty.py) pro Mac, webový editor a příkazovou řádku.

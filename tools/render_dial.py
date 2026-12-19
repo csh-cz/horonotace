@@ -355,6 +355,53 @@ def rings(doc, cif, cx, cy, R, lx):
         return max(max(nxt) if nxt else 0.0, ro - 0.16 * R) if it.get("druh") == "lunace" else (max(nxt) if nxt else 0.0)
 
     st = next((it for it in items if it.get("druh") == "stupne"), None)
+    sunset = False
+    if st and st.get("stupnice_zapadu") and st.get("vnejsi") and zod.get("vnejsi"):
+        outer = rpx(st["vnejsi"])
+        zodiac_outer = rpx(zod["vnejsi"])
+        zodiac_width = zodiac_outer - inner_default(items.index(zod), zodiac_outer)
+        sunset = (outer > zodiac_outer and zodiac_width > 0 and
+                  inner_default(items.index(st), outer) == zodiac_outer)
+    if sunset:
+        # Show the spring equinox. The setting arrow at 18 points to the
+        # Gemini/Cancer boundary, while the Sun points to the start of Aries.
+        centre = zang(SIGNS.index("rak"))
+        for item in items:
+            carrier = item.get("nosic") or item.get("prvek")
+            if carrier and item.get("druh") == "ukazatel" and item.get("znak") == "slunce":
+                ang[carrier] = zang(SIGNS.index("beran"))
+        inset = min(17.5, 0.43 * zodiac_width)
+
+    def sunset_scale(ro, ri):
+        # Approximate boundaries from Smyth's plate I (1849), centred on XII.
+        # Paired signs have equal solar declination. Read the inner row upside down.
+        edges = [centre + a for a in (-30, -22.9, -11.5, 0, 11.5, 22.9, 30)]
+        divider = ri - inset * 0.22
+        inner = ri - inset
+        s.append('<g data-scale="sunset">')
+        s.append('<title>' + T("Stupnice západů pro nastavení italských hodin",
+                               "Sunset scale for setting Italian hours") + '</title>')
+        for r in (divider, inner):
+            x, y = pol(cx, cy, r, edges[0])
+            u, v = pol(cx, cy, r, edges[-1])
+            s.append(f'<path d="M{x:.1f},{y:.1f} A{r:.1f},{r:.1f} 0 0 1 {u:.1f},{v:.1f}" '
+                     f'fill="none" stroke="{GOLD2}" stroke-width="0.8"/>')
+        for a in edges[1:-1]:
+            # The zodiac already draws the centre line up to the divider.
+            tick(a, ri if a == centre else inner, ro, 1.1 if a == centre else 0.7)
+        for left, right in zip(edges, edges[1:]):
+            for third in (1, 2):
+                tick(left + (right - left) * third / 3, divider, ri, 0.5)
+        for letters, r, rotation, size in (("CAPATG", (ro + ri) / 2, 0, min(13, (ro - ri) * 0.7)),
+                                           ("SSLVLC", (divider + inner) / 2, 180, min(11, inset * 0.63))):
+            for letter, left, right in zip(letters, edges, edges[1:]):
+                a = (left + right) / 2
+                x, y = pol(cx, cy, r, a)
+                s.append(f'<text x="{x:.1f}" y="{y:.1f}" transform="rotate({a + rotation:.1f} {x:.1f} {y:.1f})" '
+                         f'font-size="{size:.1f}" font-weight="600" fill="{INK}" text-anchor="middle" '
+                         f'dominant-baseline="central">{letter}</text>')
+        s.append('</g>')
+
     fixed_in = [rpx(it["vnitrni"]) for it in items
                 if it.get("pohyb", "pevny") != "hnany" and it.get("vnitrni") is not None]
     tip_default = rpx(st["vnitrni"]) if st and st.get("vnitrni") is not None else (min(fixed_in) if fixed_in else R * 0.8)
@@ -416,6 +463,9 @@ def rings(doc, cif, cx, cy, R, lx):
             top = int(it["nahore"]) if str(it.get("nahore", "")).isdigit() else n
             step = 360.0 / tot
             marks = {int(m["u"]): m.get("druh") for m in it.get("znacky", []) if "u" in m}
+            setting = sunset and it.get("pohyb") == "otocny" and n == 24 and marks.get(18) == "ukazatel"
+            if setting:
+                turn = centre - (18 - top) * step
             for j in range(tot):
                 a = turn + j * step
                 num = (top - 1 + j) % n + 1
@@ -431,7 +481,8 @@ def rings(doc, cif, cx, cy, R, lx):
                         x, y = pol(cx, cy, ro - 3.2, a + da)
                         over.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.9" fill="{INK}"/>')
                 elif mk == "ukazatel":
-                    p1 = pol(cx, cy, ro + 5, a); p2 = pol(cx, cy, ro - 2, a - 2.2); p3 = pol(cx, cy, ro - 2, a + 2.2)
+                    tip, base = (ri - 6, ri) if setting and num == 18 else (ro + 5, ro - 2)
+                    p1 = pol(cx, cy, tip, a); p2 = pol(cx, cy, base, a - 2.2); p3 = pol(cx, cy, base, a + 2.2)
                     over.append(f'<path d="M{p1[0]:.1f},{p1[1]:.1f} L{p2[0]:.1f},{p2[1]:.1f} L{p3[0]:.1f},{p3[1]:.1f} z" fill="{DUSK}" stroke="{GOLD2}" stroke-width="0.5"/>')
             rng = (f"{roman(1)}–{roman(n)}" if it.get("cislice") == "rimske" else f"1–{n}")
             main = T("číslice ", "numerals ") + rng
@@ -452,22 +503,32 @@ def rings(doc, cif, cx, cy, R, lx):
             ring(ro, ri)
             nn = int(round(30 / dd))
             for si in range(12):
+                if sunset and it is st and SIGNS[si] in ("blizenci", "rak"):
+                    if SIGNS[si] == "rak":
+                        tick(zang(si, 30), ri, ro, 0.9)
+                    continue
                 for q in range(nn):
                     a = zang(si, (q + 1) * dd)
                     tick(a, ri, ro if q == nn - 1 else ri + wid * 0.45, 0.9 if q == nn - 1 else 0.5)
                     if styly.keep("fine"):       # drobné číslice stupňů (prezentace je vynechá)
                         label(zang(si, (q + 0.5) * dd), ri + wid * 0.68, f"{(q + 1) * dd:g}", round(min(6.5, wid * 0.32), 1), THIN)
             main = T(f"dělení zvěrokruhu po {dd:g}°", f"zodiac divided every {dd:g}°")
+            if sunset and it is st:
+                sunset_scale(ro, ri)
+                main = T(f"dělení po {dd:g}° a stupnice západů", f"{dd:g}° divisions and sunset scale")
         elif d == "zverokruh":
             ring(ro, ri)
             for si in range(12):
                 tick(zang(si, 0), ri, ro, 0.9)
                 a = zang(si, 15)
+                compact = sunset and it is zod and SIGNS[si] in ("blizenci", "rak")
                 web = styly.is_web()             # větší písmo: značka a jméno od sebe dál, značka menší
-                label(a, mid + wid * (0.13 if web else 0.2), ZOD[si] + "\ufe0e",
-                      round(min(17.0, wid * (0.42 if web else 0.3)), 1), GOLD2,
+                symbol_r = ri + (wid - inset) * 0.7 if compact else mid + wid * (0.13 if web else 0.2)
+                symbol_size = (wid - inset) * 0.48 if compact else wid * (0.42 if web else 0.3)
+                label(a, symbol_r, ZOD[si] + "\ufe0e", round(min(17.0, symbol_size), 1), GOLD2,
                       font="'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2','DejaVu Sans',sans-serif")
-                label(a, mid - wid * (0.34 if web else 0.3), T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK)
+                name_r = ri + (wid - inset) * 0.25 if compact else mid - wid * (0.34 if web else 0.3)
+                label(a, name_r, T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK, along=compact)
             main = T("zvěrokruh — 12 znamení", "zodiac — 12 signs")
         elif d == "napis":
             ring(ro, ri)
@@ -549,6 +610,8 @@ def rings(doc, cif, cx, cy, R, lx):
         s.append(f'<text x="{lx + 8}" y="{y:.1f}" font-size="10" fill="{GOLD2}" text-anchor="middle">{q + 1}</text>')
         s.append(f'<text x="{lx + 24}" y="{y - 1:.1f}" font-size="11.5" fill="{INK}">{esc(main)}</text>')
         sub = " · ".join(x for x in (movement(it), dims(it)) if x)
+        if sunset and it is st:
+            sub += T(" · šipka u 18 pod XII při rovnodennosti", " · arrow at 18 under XII at the equinox")
         s.append(f'<text x="{lx + 24}" y="{y + 12:.1f}" font-size="9.5" fill="{THIN}">{esc(sub)}</text>')
     return s
 
