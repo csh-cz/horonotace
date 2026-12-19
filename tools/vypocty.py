@@ -23,7 +23,7 @@ def train_ratios(solver, machine):
     Keep missing counts in the graph: a broken train must not quietly turn
     into a shorter train. A moving carrier requires the period solver instead.
     """
-    incoming, driving, receiving = {}, set(), set()
+    incoming, outgoing = {}, {}
     ratios = {(edge["typ"], edge["z"], edge["do"]): abs(ratio) for _, _, ratio, _, edge in solver.edges}
     for edge in machine.get("vazby", []):
         if edge.get("typ") not in ("zaber", "spojka"):
@@ -33,15 +33,37 @@ def train_ratios(solver, machine):
         if edge["typ"] == "spojka" and a is not None and a == b:
             # A coupling within one arbor adds no step between arbors.
             continue
-        # A loose idler can transmit through its own meshes. A break between
-        # it and its support must not create new train endpoints on that support.
-        driving.add(solver.mounts.get(z))
-        receiving.add(solver.mounts.get(d))
+        ratio = ratios.get((edge["typ"], z, d))
+        if a:
+            outgoing.setdefault(a, []).append((b, ratio))
         if b:
-            key = edge["typ"], z, d
-            incoming.setdefault(b, []).append((a, ratios.get(key)))
+            incoming.setdefault(b, []).append((a, ratio))
+
+    def reachable(graph):
+        """Trace paths from real arbors through any number of loose wheels."""
+        seen = set(solver.arbors)
+        pending = list(seen)
+        while pending:
+            for other, _ in graph.get(pending.pop(), ()):
+                if other and other not in seen:
+                    seen.add(other)
+                    pending.append(other)
+        return seen
+
+    # A loose pinion at a break must not turn its support into a new input
+    # or output. A through idler, however, has no effect on a separate train
+    # using the same bearing. Check both directions, including loose chains.
+    blocked_starts, blocked_ends = set(), set()
+    if len(solver.H) > len(solver.arbors):
+        from_input, to_output = reachable(outgoing), reachable(incoming)
+        for part, axis in solver.on.items():
+            if axis in incoming and axis not in to_output:
+                blocked_starts.add(solver.mounts[part])
+            if axis in outgoing and axis not in from_input:
+                blocked_ends.add(solver.mounts[part])
+
     for end in incoming:
-        if end not in solver.arbors or end in driving:
+        if end not in solver.arbors or end in outgoing or end in blocked_ends:
             continue
         node, seen, product = end, set(), Fraction(1)
         while node in incoming:
@@ -53,7 +75,8 @@ def train_ratios(solver, machine):
                 break
             product *= ratio
         else:
-            if node in solver.arbors and node not in receiving and not solver.arm(node) and not solver.rocks(node):
+            if (node in solver.arbors and node not in blocked_starts
+                    and not solver.arm(node) and not solver.rocks(node)):
                 yield node, end, product
 
 

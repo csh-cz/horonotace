@@ -61,9 +61,17 @@ hřídeli. Pokud zabírá do dvou kol, funguje jako mezikolo. Pokud ho s kolem
 pevně spojeným s hřídelí spojuje `spojka`, otáčí se za chodu společně.
 Uložení `treci` přenáší za chodu pohyb a dovoluje ruční nastavení.
 
-U [Čechových hodin](../examples/cech-1525.yaml) mají šnek a hlavní kolo
-vlastní souosé hřídele. Jejich pohyb za chodu váže rohatka. Pořád tedy
-vychází 48 hodin při využití celé drážky šneku.
+Dvě kola na téže hřídeli nemohou být navzájem v záběru ani při volném
+uložení. Spojka mezi dvěma volnými koly přenáší pohyb mezi nimi. Sama
+o sobě je nespojí s jejich nosnými hřídelemi. Shodné označení `osa` slouží
+ke společnému vykreslení souosých hřídelí a výpočet neovlivní.
+
+U [Čechových hodin](../examples/cech-1525.yaml) má šnek vlastní čep
+`h-snek`. Údaj `ulozeni: pevne` se vztahuje k tomuto čepu. Vůči souosé
+hřídeli hlavního kola `h-hlavni` se šnek otáčí volně. Za chodu je spojuje
+rohatka se západkou. Při využití celé drážky tak vychází 48 hodin chodu.
+Ve starší kopii příkladu s `ulozeni: volne` u šneku změňte toto pole na
+`pevne`, pokud má šnek přebírat pohyb vlastního čepu.
 
 ### Časové údaje
 
@@ -356,6 +364,21 @@ horní XII. Testy kontrolují i obnovení původního nastavení a stažené SVG
   vzoru. Kontroluje zachování vloženého YAML i opakované načtení do prázdného
   pole při změně jazyka. Z přehledu ústrojí v galerii otevře editor, vloží
   Čechovy hodiny a stáhne čtyři různé výkresy SVG ze stejného zápisu.
+
+### Kontrola volných kol po dalším review PR č. 4
+
+- V záběru `p-stredni → stredni-kolo` leží obě kola na `h-stredni`.
+  Výpočet označí chybu i při volném uložení jednoho či obou kol.
+- Po spojení volného pastorku s dalším volným kolem na jiné hřídeli se
+  otáčejí oba prvky. Bez další vazby nelze z jejich pohybu odvodit otáčky
+  nosných hřídelí. Výsledek platí pro oba směry zápisu spojky
+  i při shodné hodnotě pole `osa`.
+- Když volné mezikolo jicího soukolí přesuneme na `h-barrel-b` nebo
+  `h-vetrnik`, oba převody zůstanou viditelné. Jicí soukolí v této úpravě
+  má převod 60 a krok vykoná 450 kyvů za hodinu. Bicí soukolí si zachová
+  převod 336. Při přerušení cesty výpočet nenabídne převod pouhého úseku.
+- Výstupy nástroje `vypocty.py` pro 11 příkladů v obou jazycích se shodují
+  s revizí `2572538`. Shoduje se i všech 103 publikovaných SVG.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

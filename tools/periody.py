@@ -143,7 +143,7 @@ class DirectionChoices:
         return list(dict.fromkeys(n for _, n in rows))
 
 
-def motion_axes(parts, arbors, mounts, links):
+def motion_axes(parts, mounts, links):
     """Match elements to rotating bodies, separating loose parts from their supports."""
     loose = {e for e in mounts if parts.get(e, {}).get("ulozeni") == "volne"}
     axes = dict(mounts)
@@ -151,8 +151,8 @@ def motion_axes(parts, arbors, mounts, links):
         return axes
 
     # A coupling locks a loose wheel to a fixed neighbour during operation.
-    # Follow chains in both directions. Two explicitly modelled coaxial arbors
-    # (e.g. the fusee and great wheel) already have separate rotational speeds.
+    # Only a chain on the same support can establish that attachment.
+    # Couplings between supports constrain the two bodies later in the solver.
     neighbours = {}
     anchors = set(mounts) - loose
     for edge in links:
@@ -161,12 +161,9 @@ def motion_axes(parts, arbors, mounts, links):
         a, b = edge.get("z"), edge.get("do")
         if a not in mounts or b not in mounts:
             continue
-        x, y = mounts[a], mounts[b]
-        if x == y:
+        if mounts[a] == mounts[b]:
             neighbours.setdefault(a, []).append(b)
             neighbours.setdefault(b, []).append(a)
-        elif arbors[x].get("osa") and arbors[x]["osa"] == arbors[y].get("osa"):
-            anchors.update((a, b))
     pending = list(anchors)
     while pending:
         for other in neighbours.get(pending.pop(), ()):
@@ -190,7 +187,7 @@ class Solver(DirectionChoices):
         self.P = {p["id"]: p for p in st.get("prvky") or []}
         self.arbors = {h["id"]: h for h in st.get("hridele") or []}
         self.mounts = {e: h["id"] for h in self.arbors.values() for e in h.get("nese", [])}
-        self.on = motion_axes(self.P, self.arbors, self.mounts, st.get("vazby") or [])
+        self.on = motion_axes(self.P, self.mounts, st.get("vazby") or [])
         self.H = dict(self.arbors)
         for e, axis in self.on.items():
             support = self.mounts[e]
@@ -208,11 +205,14 @@ class Solver(DirectionChoices):
             a, b = self.on.get(z), self.on.get(d)
             if not a or not b:
                 continue
+            # Mesh geometry depends on the physical arbor even when one
+            # wheel spins freely. Couplings instead operate on moving bodies.
+            if v.get("typ") == "zaber" and self.mounts[z] == self.mounts[d]:
+                message = ("obě kola záběru jsou na stejné hřídeli" if self.cs else
+                           "meshing gears share the same arbor")
+                self.problems.append(f"{z} → {d}: {message} ({self.mounts[z]})")
+                continue
             if a == b:
-                if v.get("typ") == "zaber":
-                    message = ("obě kola záběru jsou na stejné hřídeli" if self.cs else
-                               "meshing gears share the same arbor")
-                    self.problems.append(f"{z} → {d}: {message} ({a})")
                 continue
             if v.get("typ") == "zaber" and z in self.P and d in self.P:
                 pair = (self.P[z], self.P[d])

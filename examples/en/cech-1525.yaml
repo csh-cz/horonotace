@@ -56,7 +56,7 @@ stroj:
     - { id: rohatka-predpeti, typ: rohatka, ustroji: pohon, zuby: 25, zuby_nejistota: 1, vnejsi_prumer: 72, pozn: "spring set-up ratchet on the barrel arbor with a ring of drilled holes, 71–72.5 mm across the tips" }
     - { id: zapadka-predpeti, typ: zapadka, ustroji: pohon, pozn: "set-up click riveted to the frame" }
     - { id: struna, typ: struna-snekova, ustroji: pohon, material: "gut line", pozn: "gut line from barrel to fusee, replaced by a steel chain in the 18th century" }
-    - { id: snek, typ: snek, ustroji: pohon, ulozeni: volne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "fusee with 8 working turns, cone 46 mm, base diameter 31 mm, turning freely on the great wheel arbor" }
+    - { id: snek, typ: snek, ustroji: pohon, ulozeni: pevne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "fusee with 8 working turns, cone 46 mm, base diameter 31 mm, turning freely on the great wheel arbor" }
     - { id: rohatka-natahu, typ: rohatka, ustroji: pohon, zuby: 18, vnejsi_prumer: 45, pozn: "winding ratchet on the fusee" }
     - { id: zapadka-natahu, typ: zapadka, ustroji: pohon, pozn: "spring-loaded click on the great wheel" }
     - { id: ctyrhran, typ: natahovaci-ctyrhran, ustroji: pohon, pozn: "winding by key, 8 turns" }
@@ -147,8 +147,8 @@ stroj:
     - { id: aspekty, typ: indikace, druh: aspekty, ukazuje: "aspects", ustroji: astro, cte: { stupnice: ukazatel-slunce, ukazatel: ukazatel-mesic }, pozn: "aspect diagram (triangle, square, six-pointed star) on the solar disc, read by the Moon pointer" }
 
   hridele:
-    # The fusee turns freely on the great wheel arbor. The two are connected by a
-    # winding ratchet and click (link of type `spojka`).
+    # The fusee is fixed to its own pivot (h-snek). It turns freely on the
+    # great wheel arbor (h-hlavni). The ratchet and click engage during running.
     - { id: h-hlavni, osa: o-hlavni, nese: [hlavni-kolo, pastorek-a], perioda: "6 h", poloha: [-1.0, -51.5] }
     - { id: h-snek,   osa: o-hlavni, nese: [snek, rohatka-natahu, ctyrhran], perioda: "6 h", poloha: [-1.0, -51.5], pozn: "square on the upper fusee pivot (lid side)" }
     - { id: h-druhe,  nese: [p-druhe, druhe-kolo, kolo-signal-hnaci], perioda: "1 h", poloha: [-0.9, 13.4] }

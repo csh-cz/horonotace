@@ -122,6 +122,13 @@ class FormTests(unittest.TestCase):
         self.assertFalse(result["issues"])
         self.assertNotIn("3600 beats/h", str(result["calculations"]))
         self.assertNotIn("h-barrel-j → h-krokove", str(result["calculations"]))
+        mesh = dict(action="save", path="stroj/vazby",
+                    values=dict(typ="zaber", z="p-stredni", do="stredni-kolo"))
+        invalid = handle_form(dict(op="edit", text=source, lang="en", change=mesh))
+        self.assertFalse(invalid["issues"])
+        self.assertEqual(invalid["calculations"]["sections"], [])
+        self.assertIn("same arbor (h-stredni)", invalid["calculations"]["warnings"][0])
+        self.assertEqual(inspect(invalid["text"], "en")["calculations"], invalid["calculations"])
         change = dict(action="save", path="stroj/vazby",
                       values=dict(typ="spojka", druh="pevna", z="p-stredni", do="stredni-kolo"))
         proposal = handle_form(dict(op="edit", text=source, lang="en", change=change))

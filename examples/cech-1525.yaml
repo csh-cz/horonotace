@@ -56,7 +56,7 @@ stroj:
     - { id: rohatka-predpeti, typ: rohatka, ustroji: pohon, zuby: 25, zuby_nejistota: 1, vnejsi_prumer: 72, pozn: "rohatka předpětí pera na hřídeli perovníku (věnec vrtaných otvorů); přes hroty 71–72,5 mm" }
     - { id: zapadka-predpeti, typ: zapadka, ustroji: pohon, pozn: "západka předpětí, přinýtovaná k rámu" }
     - { id: struna, typ: struna-snekova, ustroji: pohon, material: "střívko", pozn: "střívková struna z perovníku na šnek; v 18. století ji nahradil ocelový řetízek" }
-    - { id: snek, typ: snek, ustroji: pohon, ulozeni: volne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "šnek (závitek), 8 pracovních závitů, kužel 46 mm, základna ⌀ 31 mm; otáčí se volně na hřídeli hlavního kola" }
+    - { id: snek, typ: snek, ustroji: pohon, ulozeni: pevne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "šnek (závitek), 8 pracovních závitů, kužel 46 mm, základna ⌀ 31 mm; otáčí se volně na hřídeli hlavního kola" }
     - { id: rohatka-natahu, typ: rohatka, ustroji: pohon, zuby: 18, vnejsi_prumer: 45, pozn: "natahovací rohatka na šneku" }
     - { id: zapadka-natahu, typ: zapadka, ustroji: pohon, pozn: "západka s pružinou na hlavním kole" }
     - { id: ctyrhran, typ: natahovaci-ctyrhran, ustroji: pohon, pozn: "natahování klíčkem, 8 otáček" }
@@ -147,8 +147,8 @@ stroj:
     - { id: aspekty, typ: indikace, druh: aspekty, ukazuje: "aspekty", ustroji: astro, cte: { stupnice: ukazatel-slunce, ukazatel: ukazatel-mesic }, pozn: "obrazec aspektů (trojúhelník, čtverec, šesticípá hvězda) na slunečním kotouči, čte ho ukazatel Měsíce" }
 
   hridele:
-    # Šnek se otáčí volně na hřídeli hlavního kola (společná osa); spojuje je
-    # natahovací rohatka se západkou (vazba `spojka`).
+    # Šnek je pevně spojen s vlastním čepem (h-snek). Vůči hřídeli hlavního
+    # kola (h-hlavni) se otáčí volně. Za chodu je spojuje rohatka se západkou.
     - { id: h-hlavni, osa: o-hlavni, nese: [hlavni-kolo, pastorek-a], perioda: "6 h", poloha: [-1.0, -51.5] }
     - { id: h-snek,   osa: o-hlavni, nese: [snek, rohatka-natahu, ctyrhran], perioda: "6 h", poloha: [-1.0, -51.5], pozn: "čtyřhran na horním čepu šneku (strana víka)" }
     - { id: h-druhe,  nese: [p-druhe, druhe-kolo, kolo-signal-hnaci], perioda: "1 h", poloha: [-0.9, 13.4] }

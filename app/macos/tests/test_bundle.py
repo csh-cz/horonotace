@@ -177,6 +177,10 @@ class BundleTests(unittest.TestCase):
             self.assertIn("missing teeth or period", str(report))
             self.assertNotIn("h-barrel-j → h-krokove", str(report))
             self.assertIn("h-barrel-b → h-vetrnik", str(report))
+            invalid = loose + "\n    - {typ: zaber, z: p-stredni, do: stredni-kolo}\n"
+            report = request("inspect", text=invalid, lang="en")["calculations"]
+            self.assertEqual(report["sections"], [])
+            self.assertIn("same arbor (h-stredni)", report["warnings"][0])
             for layer in ("C", "E"):
                 diagram = request("render", layer=layer, text=tower)
                 self.assertIn("hlavni-kolo", {r["id"] for r in diagram["regions"]})

@@ -191,6 +191,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočet soukolí](docs/macos-faze-2.md#volné-uložení) odmítne záběr kol
+  na stejné hřídeli i při volném uložení. Společný údaj `osa` u dvou
+  hřídelí už nemění přenos pohybu. Volné mezikolo na vstupu nebo výstupu
+  jiného soukolí už neskryje jeho celkový převod.
+- Český i anglický příklad Jakuba Čecha výslovně uvádí pevné spojení šneku
+  s vlastním čepem. Vůči hřídeli hlavního kola se šnek dál otáčí volně.
 - [Výpočty](docs/macos-faze-2.md#volné-uložení) rozlišují pohyb volného
   kola a jeho hřídele. Bez spojky se otáčky z pastorku na hřídel nepřenášejí.
   Volné mezikolo dál přenáší pohyb mezi koly, s nimiž zabírá.

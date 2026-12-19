@@ -649,6 +649,53 @@ class CalculationTests(unittest.TestCase):
                 self.assertEqual(sections(model), baseline)
                 st["vazby"].pop()
 
+    def test_loose_mesh_still_requires_two_physical_arbors(self):
+        for left, right in (("volne", "pevne"), ("pevne", "volne"), ("volne", "volne")):
+            model = example("vezni-jici-bici")
+            st = model["stroj"]
+            for part in st["prvky"]:
+                if part["id"] == "p-stredni":
+                    part["ulozeni"] = left
+                if part["id"] == "stredni-kolo":
+                    part["ulozeni"] = right
+            st["vazby"].append(dict(typ="zaber", z="p-stredni", do="stredni-kolo"))
+            self.assertFalse(api.validate(model)[0])
+            for lang, message in (("cs", "stejné hřídeli"), ("en", "same arbor")):
+                with self.subTest(left=left, right=right, lang=lang):
+                    result = vypocty.calculate(model, lang)
+                    self.assertFalse(result["sections"])
+                    self.assertIn(message, result["warnings"][0])
+                    self.assertIn("p-stredni → stredni-kolo", result["warnings"][0])
+                    self.assertIn("(h-stredni)", result["warnings"][0])
+
+    def test_loose_coupling_ignores_drawing_axis(self):
+        model = example("vezni-jici-bici")
+        st = model["stroj"]
+        for h in st["hridele"]:
+            if h["id"] != "h-barrel-j":
+                h.pop("perioda", None)
+        next(p for p in st["prvky"] if p["id"] == "p-stredni")["ulozeni"] = "volne"
+        st["prvky"].append(dict(id="extra", typ="kolo", ustroji="jdouci", zuby=12, ulozeni="volne"))
+        st["hridele"].append(dict(id="h-extra", nese=["extra"]))
+        for z, d in (("p-stredni", "extra"), ("extra", "p-stredni")):
+            st["vazby"].append(dict(typ="spojka", druh="pevna", z=z, do=d))
+            for axis in (None, "common"):
+                for h in st["hridele"]:
+                    if h["id"] in ("h-extra", "h-stredni"):
+                        h.pop("osa", None)
+                        if axis:
+                            h["osa"] = axis
+                with self.subTest(z=z, axis=axis):
+                    self.assertFalse(api.validate(model)[0])
+                    solver = periody.Solver(model)
+                    self.assertEqual(solver.local_rates(solver.on["extra"]), [24])
+                    self.assertIsNone(solver.relative("h-stredni"))
+                    self.assertIsNone(solver.relative("h-extra"))
+                    report = sections(model)
+                    self.assertEqual(report["Train ratio"], {"h-barrel-b → h-vetrnik": "336"})
+                    self.assertIn("missing", report["Escapement"]["krokove-kolo"])
+            st["vazby"].pop()
+
     def test_loose_idler_can_turn_on_a_stationary_arbor(self):
         model = example("vezni-jici-bici")
         st = model["stroj"]
@@ -659,7 +706,8 @@ class CalculationTests(unittest.TestCase):
                 arbor["pohyb"] = "pevny"
         pinion = next(p for p in st["prvky"] if p["id"] == "p-stredni")
         pinion["ulozeni"] = "volne"
-        next(e for e in st["vazby"] if e["z"] == "stredni-kolo" and e["typ"] == "zaber")["z"] = pinion["id"]
+        onward = next(e for e in st["vazby"] if e["z"] == "stredni-kolo" and e["typ"] == "zaber")
+        onward["z"] = pinion["id"]
         self.assertFalse(api.validate(model)[0])
         self.assertFalse(vypocty.calculate(model)["warnings"])
         result = sections(model)
@@ -667,6 +715,33 @@ class CalculationTests(unittest.TestCase):
         # 96/12 × 12/12 × 90/12 = 60. The barrel makes one turn every 8 hours.
         self.assertEqual(result["Train ratio"]["h-barrel-j → h-krokove"], "60")
         self.assertEqual(result["Escapement"]["krokove-kolo"], "450 beats/h")
+
+        # Move the bearing only. Neither endpoint of the striking train
+        # should disappear, even if the meshes are listed in reverse order.
+        shafts = {h["id"]: h for h in st["hridele"]}
+        shafts["h-stredni"]["nese"].remove("p-stredni")
+        for support in ("h-vetrnik", "h-barrel-b"):
+            shafts[support]["nese"].append("p-stredni")
+            for reverse in (False, True):
+                with self.subTest(support=support, reverse=reverse):
+                    if reverse:
+                        st["vazby"].reverse()
+                    self.assertFalse(api.validate(model)[0])
+                    self.assertEqual(sections(model)["Train ratio"],
+                                     {"h-barrel-j → h-krokove": "60", "h-barrel-b → h-vetrnik": "336"})
+                    if reverse:
+                        st["vazby"].reverse()
+            shafts[support]["nese"].remove("p-stredni")
+
+        # Both endpoints may also carry parts of the same loose train.
+        shafts["h-barrel-b"]["nese"].append("p-stredni")
+        st["prvky"].append(dict(id="extra", typ="kolo", ustroji="jdouci", zuby=12, ulozeni="volne"))
+        shafts["h-vetrnik"]["nese"].append("extra")
+        onward["z"] = "extra"
+        st["vazby"].append(dict(typ="spojka", druh="pevna", z="p-stredni", do="extra"))
+        self.assertFalse(api.validate(model)[0])
+        self.assertEqual(sections(model)["Train ratio"],
+                         {"h-barrel-j → h-krokove": "60", "h-barrel-b → h-vetrnik": "336"})
 
     def test_loose_parts_keep_their_own_motion(self):
         model = example("vezni-jici-bici")
