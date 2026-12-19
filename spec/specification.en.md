@@ -10,11 +10,11 @@
 | **Date** | 22 June 2026 |
 | **Author** | David Knespl (Czech Horological Society) |
 | **Intended for** | conservators, museum curators, clockmakers and researchers, for comment |
-| **Contact for comments** | see §14 |
+| **Contact for comments** | see §13 |
 
 ---
 
-## 0. Summary for the hurried
+## 0. Overview
 
 **Horonotace** is a proposed way to **record an entire clock movement in a uniform,
 machine-readable form** — drive, gear train, escapement, oscillator, striking work,
@@ -270,27 +270,27 @@ Schema ([schema/](../schema/)).
 
 ```yaml
 horonotace: "0.1"
-hlavicka:  { … }     # metadata, citace (§8.2)
+hlavicka:  { … }     # metadata, citation (§8.2)
 stroj:
-  konstrukce: { … }  # typ nosné konstrukce
-  ustroji: [ … ]     # úroveň 1: funkční bloky
-  prvky:   [ … ]     # úroveň 2: kola, pastorky, krok, kyvadlo, cimbály, ručky…
-  hridele: [ … ]     # sdílené osy (souosé prvky)
-  vazby:   [ … ]     # hrany: záběr, tok, spouštění, blokování, pohon, pohání
+  konstrukce: { … }  # frame or plate construction
+  ustroji: [ … ]     # level 1: assemblies
+  prvky:   [ … ]     # level 2: wheels, pinions, escapement, pendulum, bells, hands…
+  hridele: [ … ]     # shared axes (coaxial elements)
+  vazby:   [ … ]     # edges: mesh, flow, release, locking, power source, drive
 ```
 
 ### 8.2 Header (`hlavicka`, citation)
 
 ```yaml
 hlavicka:
-  nazev: "Věžní hodiny, kostel sv. …"
-  autor: "Jan Prokeš ze Sobotky"   # výrobce / firma
+  nazev: "Tower clock, church of St …"
+  autor: "Jan Prokeš ze Sobotky"   # maker / firm
   misto: "Sobotka"
-  datace: "1868"                    # rok nebo rozsah „1860–1870"
+  datace: "1868"                    # year or range “1860–1870”
   typ: vezni                        # vezni|stolni|nastenne|skrinove|astronomicke|orloj|jine
-  inv: "H-1234"                     # inventární číslo
+  inv: "H-1234"                     # inventory number
   sbirka: "Hodinárium ČSH"
-  wikidata: Q729370                 # volitelně (plán: i CIDOC-CRM)
+  wikidata: Q729370                 # optional (CIDOC CRM also planned)
   pozn: "…"
 ```
 
@@ -302,29 +302,29 @@ depend on the type (the model is extensible).
 ```yaml
 - id: stredni-kolo
   typ: kolo
-  role: minutove       # funkční role (volitelně)
-  ustroji: jdouci      # příslušnost k bloku úrovně 1
-  zuby: 96             # u kol/pastorků
-  pozn: "nese minutovou ručku"
+  role: minutove       # functional role (optional)
+  ustroji: jdouci      # membership of a level 1 assembly
+  zuby: 96             # for wheels and pinions
+  pozn: "carries the minute hand"
 ```
 
 ### 8.4 Arbor (`hridele[]`) — a shared axis
 
 ```yaml
 - id: h-stredni
-  nese: [p-stredni, stredni-kolo]  # kola/pastorky na téže ose
-  perioda: "1 h"                   # doba 1 otáčky (volitelně)
+  nese: [p-stredni, stredni-kolo]  # wheels and pinions on this arbor
+  perioda: "1 h"                   # time for one turn (optional)
 - id: h-slunce
-  osa: os-astrolab                 # soustředné trubky (Stützrohr) na společné ose →
-  nese: [kolo-slunce, rucka-slunce] #   vrstva C je kreslí v jednom sloupci nad sebou
-  poloha: [0, 0]                   # volitelně: skutečná poloha v plotně [x, y] v mm →
-                                   #   čelní pohled (vrstva E) ji použije pro věrný depthing plán
+  osa: os-astrolab                 # concentric tubes (Stützrohr) on a common axis →
+  nese: [kolo-slunce, rucka-slunce] #   layer C stacks these in a single column
+  poloha: [0, 0]                   # optional: actual position in the plate [x, y] in mm →
+                                   #   used in the front view (layer E) for accurate depthing
 ```
 
 ### 8.5 Links (`vazby[]`) — edges
 
 ```yaml
-- { typ: zaber, z: stredni-kolo, do: p-treti }   # převod = zuby(z)/zuby(do)
+- { typ: zaber, z: stredni-kolo, do: p-treti }   # ratio = zuby(z)/zuby(do)
 ```
 
 | `typ` | Meaning | `z` → `do` |
@@ -342,7 +342,7 @@ depend on the type (the model is extensible).
 Version **0.2 (draft)** only adds; every file valid for 0.1 stays valid and no existing
 field changes its meaning. A file that uses the new means states `horonotace: "0.2"`.
 The trigger was the table clock by Jakub Čech (1525,
-[examples/cech-1525.yaml](../examples/cech-1525.yaml)), which 0.1 could not describe
+[examples/cech-1525.yaml](../examples/en/cech-1525.yaml)), which 0.1 could not describe
 without improvisation. For the vocabulary values see [slovnik-typu.md](slovnik-typu.md)
 (items marked **[0.2]**).
 
@@ -429,9 +429,9 @@ assemblies** (`tools/render_prehled.py`) is a new drawing of level 1: assemblies
 flow and let-off as arrows, certainty shown by the line type.
 
 Examples with invented tooth counts:
-[ukazka-rozvod.yaml](../examples/ukazka-rozvod.yaml),
-[ukazka-planetova.yaml](../examples/ukazka-planetova.yaml) and
-[ukazka-prehled.yaml](../examples/ukazka-prehled.yaml).
+[ukazka-rozvod.yaml](../examples/en/ukazka-rozvod.yaml),
+[ukazka-planetova.yaml](../examples/en/ukazka-planetova.yaml) and
+[ukazka-prehled.yaml](../examples/en/ukazka-prehled.yaml).
 
 ![Elevation of a planetary train](../render/ukazka-planetova-en.svg)
 
@@ -553,20 +553,20 @@ anchor escapement, a seconds pendulum, and a minute and hour hand.
 ```yaml
 horonotace: "0.1"
 hlavicka:
-  nazev: "Ukázkový jicí stroj"
+  nazev: "Example going movement"
   typ: nastenne
-  datace: "ilustrativní"
+  datace: "illustrative"
 stroj:
-  konstrukce: { typ: desky, material: "mosaz" }
+  konstrukce: { typ: desky, material: "brass" }
   ustroji:
-    - { id: pohon,     typ: pohon,         nazev: "Závažový pohon" }
-    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Jicí soukolí" }
-    - { id: krok,      typ: krok,          nazev: "Krok" }
-    - { id: oscilator, typ: oscilator,     nazev: "Kyvadlo" }
-    - { id: ukazovaci, typ: ukazovaci,     nazev: "Ručky" }
+    - { id: pohon,     typ: pohon,         nazev: "Weight drive" }
+    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Going train" }
+    - { id: krok,      typ: krok,          nazev: "Escapement" }
+    - { id: oscilator, typ: oscilator,     nazev: "Pendulum" }
+    - { id: ukazovaci, typ: ukazovaci,     nazev: "Hands" }
   prvky:
     - { id: zavazi, typ: zavazi, ustroji: pohon }
-    - { id: buben,  typ: buben,  ustroji: pohon, prumer: "40 mm", otacky: 6, lano: "struna" }
+    - { id: buben,  typ: buben,  ustroji: pohon, prumer: "40 mm", otacky: 6, lano: "line" }
     - { id: hlavni-kolo, typ: kolo, role: hlavni,   ustroji: jdouci, zuby: 96 }
     - { id: p-stredni,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
     - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90 }
@@ -575,8 +575,8 @@ stroj:
     - { id: kotva,    typ: kotva,  ustroji: krok }
     - { id: krok-typ, typ: krok,   druh: kotvovy, ustroji: krok }
     - { id: kyvadlo,  typ: kyvadlo, ustroji: oscilator, perioda: "2 s" }
-    - { id: rucka-m,  typ: rucka, ukazuje: minuty,  ustroji: ukazovaci }
-    - { id: rucka-h,  typ: rucka, ukazuje: hodiny,  ustroji: ukazovaci }
+    - { id: rucka-m,  typ: rucka, ukazuje: minutes,  ustroji: ukazovaci }
+    - { id: rucka-h,  typ: rucka, ukazuje: hours,  ustroji: ukazovaci }
     - { id: kvadratura, typ: soukoli-rucek, ustroji: ukazovaci }
   hridele:
     - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }
@@ -584,8 +584,8 @@ stroj:
     - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva] }
   vazby:
     - { typ: pohon, z: zavazi, do: buben }
-    - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
-    - { typ: zaber, z: stredni-kolo, do: p-krokove }  # 90/12 = 7,5
+    - { typ: zaber, z: hlavni-kolo, do: p-stredni }
+    - { typ: zaber, z: stredni-kolo, do: p-krokove }
     - { typ: tok,    z: jdouci, do: krok }
     - { typ: tok,    z: krok,   do: oscilator }
     - { typ: pohani, z: stredni-kolo, do: rucka-m }
@@ -594,8 +594,8 @@ stroj:
 
 From this record both the gear ratio and the beat count are computed (§11), and both the
 elevation (layer C) and the hands (layer D) are drawn. Runnable form:
-[examples/ukazka-jednoduchy.yaml](../examples/ukazka-jednoduchy.yaml)
-→ [render/ukazka-jednoduchy.svg](../render/ukazka-jednoduchy.svg). For larger, documented
+[examples/ukazka-jednoduchy.yaml](../examples/en/ukazka-jednoduchy.yaml)
+→ [render/ukazka-jednoduchy.svg](../render/ukazka-jednoduchy-en.svg). For larger, documented
 examples see §10 and [examples/](../examples/).
 
 ---
@@ -634,13 +634,13 @@ Elevation (layer C):
 
 ![Elevation of the Prague astronomical dial](../render/praga-orloj-en.svg)
 
-Record: [examples/praga-orloj.yaml](../examples/praga-orloj.yaml). The tooth counts of the
+Record: [examples/praga-orloj.yaml](../examples/en/praga-orloj.yaml). The tooth counts of the
 *going* train of the astronomical dial are not unambiguously documented in the public
 sources — in the record they are marked as **undocumented**, and we do not invent them.
 
 A historical variant (the 16th-century state, four "sides" after Táborský's *Report on the
 Astronomical Dial* of 1570 and the burgomaster's Letter of 1410) is captured by
-[examples/praga-orloj-taborsky.yaml](../examples/praga-orloj-taborsky.yaml) — an example
+[examples/praga-orloj-taborsky.yaml](../examples/en/praga-orloj-taborsky.yaml) — an example
 of how the notation can also carry a record based on an archival source, where the author
 mostly does not give the tooth counts.
 

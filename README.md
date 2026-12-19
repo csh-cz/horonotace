@@ -2,7 +2,15 @@
 
 *Čeština · [English](README.en.md)*
 
-[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html)
+[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html) · [Specifikace na webu](https://csh-cz.github.io/horonotace/spec/index.html)
+
+V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
+zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
+a popisné údaje. V editoru se při přepnutí jazyka vymění jen neupravený vzor.
+
+Po změně české nebo anglické specifikace v Markdownu spusťte z kořene projektu
+`python3 tools/spec_html.py` s nainstalovaným Pandocem. Obě stránky v `spec/`
+jsou statické a ke čtení nepotřebují Python ani připojení ke GitHubu.
 
 Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
 má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším sloupci

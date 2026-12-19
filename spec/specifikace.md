@@ -10,11 +10,11 @@
 | **Datum** | 22. 6. 2026 |
 | **Autor** | David Knespl (Český spolek horologický) |
 | **Určeno** | restaurátorům, muzejníkům, hodinářům a badatelům k připomínkám |
-| **Kontakt na připomínky** | viz §14 |
+| **Kontakt na připomínky** | viz §13 |
 
 ---
 
-## 0. Shrnutí pro spěchající
+## 0. Stručný přehled
 
 **Horonotace** je navrhovaný způsob, jak **jednotně a strojově čitelně zapsat celý
 hodinový stroj** — pohon, soukolí, krok, oscilátor, bicí ústrojí, ukazovací prvky —

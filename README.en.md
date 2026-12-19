@@ -2,7 +2,16 @@
 
 *[Čeština](README.md) · English*
 
-[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en)
+[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en) · [Read the specification](https://csh-cz.github.io/horonotace/spec/en.html)
+
+Download the original YAML in the selected language below any clock in the gallery.
+The [English models](examples/en/) translate names, notes and comments while retaining
+keys, identifiers and controlled vocabulary. Changing language in the editor replaces
+only an untouched example. Your draft stays in the editor.
+
+After editing either Markdown specification, run `python3 tools/spec_html.py`
+from the project root with Pandoc installed. Both pages in `spec/` are static.
+Readers need neither Python nor access to GitHub.
 
 Choose a format above the preview and select **Download**. Vector **SVG** is up to
 155 mm wide. Insert it as a picture in Word. Word may scale it down to fit a narrower

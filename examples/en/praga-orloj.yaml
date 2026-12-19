@@ -1,0 +1,109 @@
+# Prague Old Town astronomical clock (Orloj) — astronomical dial (astrolabe)
+# Original mechanism of 1410 (Mikuláš of Kadaň, calculations by Jan Šindel). Restored 1864–66 by the city commission, chronometer by R. Božek in 1866.
+#
+# Sources for tooth counts and construction
+#   - Horský, Z. & Procházka, E. (1964): Prague's Astronomical Horloge.
+#   - orloj.eu (Otakar Zámečník) — http://www.orloj.eu/cs/zuby_kol_astrolabu.htm
+#   - cs/en Wikipedia (cross-check)
+# Documented tooth counts for the astrolabe, lunar sphere and calendar.
+# Sources omit exact counts for the going train from the weight to the pinion. See notes.
+# yaml-language-server: $schema=../../schema/horonotace.schema.json
+
+horonotace: "0.1"
+
+hlavicka:
+  nazev: "Prague Old-Town astronomical dial"
+  autor: "Mikuláš of Kadaň, calculations by Jan Šindel (1410). Chronometer by Romuald Božek (1866)"
+  misto: "Old Town Hall, Prague"
+  datace: "1410 (with later reconstructions)"
+  typ: orloj
+  wikidata: Q729370
+  pozn: "Models the astrolabe, Moon phase, calendar and Old Bohemian time. Documented tooth counts."
+
+stroj:
+  # A large wrought-iron posted frame with taper pins (birdcage construction).
+  # Wheels on square-section arbors. The striking train has a separate frame.
+  konstrukce: { typ: klecovy-ram, material: "hand-wrought iron", pozn: "corner posts and crossbars secured by taper pins, square-section arbors" }
+
+  ustroji:
+    - { id: pohon, typ: pohon, nazev: "Drive (weight)" }
+    - { id: jdouci, typ: soukoli-jdouci, nazev: "Going train" }
+    - { id: krok, typ: krok, nazev: "Escapement" }
+    - { id: oscilator, typ: oscilator, nazev: "Oscillator" }
+    - { id: astrolab, typ: komplikace, nazev: "Astrolabe (Sun / Moon / zodiac)" }
+    - { id: faze, typ: komplikace, umisteni: cifernik, nazev: "Moon phase (semi-silvered sphere)" }
+    - { id: kalendar, typ: komplikace, umisteni: cifernik, nazev: "Calendarium (plate)" }
+    - { id: staroceske, typ: komplikace, umisteni: cifernik, nazev: "Old Bohemian (Italian) time" }
+    - { id: bici, typ: soukoli-bici, nazev: "Striking train and apostles" }
+
+  prvky:
+    # --- drive and going train ---
+    - { id: zavazi, typ: zavazi, ustroji: pohon }
+    - { id: going, typ: kolo, role: jdouci, ustroji: jdouci, pozn: "sources omit the exact tooth counts of the going train, so zuby is left out" }
+    # originally a verge and foliot. The foliot was removed in 1866 and Božek’s chronometer releases the movement every minute (orloj.eu)
+    - { id: krok-orloj, typ: krok, druh: vretenovy, ustroji: krok, pozn: "originally a foliot. Since 1866 Božek’s chronometer releases the train every minute" }
+    - { id: lihyr, typ: lihyr, ustroji: oscilator, pozn: "original regulator, replaced by R. Božek’s chronometer in 1866" }
+
+    # --- ASTROLABE: common 24-tooth pinion → three coaxial wheels on concentric tubes ---
+    - { id: pastorek-spol, typ: pastorek, ustroji: astrolab, zuby: 24, pozn: "common driving pinion of the astrolabe" }
+    - { id: kolo-zverokruh, typ: kolo, role: ekliptika, ustroji: astrolab, zuby: 365, pozn: "zodiac wheel, one revolution per sidereal day" }
+    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: astrolab, zuby: 366, pozn: "solar wheel, one revolution per solar day (24 h)" }
+    - { id: kolo-mesic, typ: kolo, role: mesic, ustroji: astrolab, zuby: 379, pozn: "lunar wheel tracking mean lunar motion along the ecliptic" }
+    - { id: prsten-zverokruh, typ: indikace, druh: zverokruh, ustroji: astrolab, ukazuje: "zodiac" }
+    - { id: rucka-slunce, typ: rucka, ukazuje: "Sun", ustroji: astrolab }
+    - { id: rucka-mesic, typ: rucka, ukazuje: "Moon", ustroji: astrolab }
+
+    # --- MOON PHASE: 57-tooth internal ring driven by a two-start worm with a gravity weight ---
+    - { id: venec-koule, typ: kolo, role: venec, ustroji: faze, zuby: 57, pozn: "internal teeth in the sphere driven by a two-start worm and eccentric gravity weight. One revolution per synodic month (about 29.53 days)" }
+    - { id: koule-mesic, typ: indikace, druh: faze-mesice, ukazuje: "Moon phase", ustroji: faze }
+
+    # --- CALENDAR ---
+    - { id: kolo-kalendar, typ: kolo, role: kalendar, ustroji: kalendar, zuby: 365, pozn: "advances one tooth at midnight, one revolution per year" }
+    - { id: deska-kalendar, typ: cifernik, ustroji: kalendar, pozn: "calendar dial added around 1490 (Master Hanuš), formerly advanced by hand. Painted by Josef Mánes in 1865–66, replaced by a copy in 1880. Original in the Prague City Museum. Source: orloj.eu on the Mánes calendar. The date of automatic advancement remains unverified." }
+    - { id: indikace-kalendar, typ: indikace, druh: kalendar, ukazuje: "calendar", ustroji: kalendar }
+
+    # --- OLD BOHEMIAN TIME ---
+    - { id: prsten-staroceske, typ: indikace, druh: staroceske-hodiny, ukazuje: "Old Bohemian time", ustroji: staroceske, pozn: "rotating outer ring with Schwabacher numerals, hours counted from sunset, driven by a crank from the calendar" }
+
+    # --- STRIKING TRAIN ---
+    - { id: zavazi-bici, typ: zavazi, ustroji: bici }
+    - { id: zaverka, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "count-wheel striking with unevenly spaced notches" }
+    - { id: kladivko, typ: kladivko, ustroji: bici }
+    - { id: cimbal, typ: cimbal, pocet: 1, ustroji: bici }
+    - { id: apostolove, typ: indikace, druh: automat, ustroji: bici, pozn: "procession of the apostles (figures by V. Sucharda after 1945), rooster added in 1882" }
+
+  hridele:
+    - { id: h-pastorek, nese: [pastorek-spol] }
+    # three concentric tubes (Stützrohr) on the shared astrolabe axis
+    - { id: h-zverokruh, osa: os-astrolab, nese: [kolo-zverokruh, prsten-zverokruh], perioda: "sidereal day (≈ 23 h 56 min)", pozn: "outer concentric tube" }
+    - { id: h-slunce, osa: os-astrolab, nese: [kolo-slunce, rucka-slunce], perioda: "24 h (solar day)", pozn: "concentric tube" }
+    - { id: h-mesic, osa: os-astrolab, nese: [kolo-mesic, rucka-mesic], perioda: "sidereal month", pozn: "concentric tube also carrying the lunar sphere frame" }
+    - { id: h-koule, nese: [venec-koule, koule-mesic] }
+    - { id: h-kalendar, nese: [kolo-kalendar, indikace-kalendar] }
+
+  vazby:
+    # drive and regulation
+    - { typ: pohon, z: zavazi, do: going }
+    - { typ: tok, z: pohon, do: jdouci }
+    - { typ: tok, z: jdouci, do: krok }
+    - { typ: tok, z: krok, do: oscilator }
+    # astrolabe: common driving pinion → three coaxial driven wheels
+    - { typ: zaber, z: pastorek-spol, do: kolo-zverokruh, pozn: "i = 365/24" }
+    - { typ: zaber, z: pastorek-spol, do: kolo-slunce, pozn: "i = 366/24" }
+    - { typ: zaber, z: pastorek-spol, do: kolo-mesic, pozn: "i = 379/24" }
+    - { typ: pohani, z: kolo-zverokruh, do: prsten-zverokruh }
+    - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
+    - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
+    # Moon phase, 57-tooth ring driven from the lunar wheel by a two-start worm.
+    # differential: the sphere frame turns with the lunar hand (carrier) → V_abs = V_rel + V_carrier
+    - { typ: zaber, z: kolo-mesic, do: venec-koule, pozn: "via a two-start worm, one revolution per synodic month" }
+    - { typ: pohani, z: venec-koule, do: koule-mesic }
+    # calendar advanced one tooth at midnight by the going train
+    - { typ: spousteni, z: jdouci, do: kolo-kalendar, pozn: "advances one tooth at midnight" }
+    - { typ: pohani, z: kolo-kalendar, do: indikace-kalendar }
+    # Old Bohemian time driven by a crank from the calendar
+    - { typ: pohani, z: kolo-kalendar, do: prsten-staroceske, pozn: "crank linkage" }
+    # striking
+    - { typ: tok, z: jdouci, do: bici }
+    - { typ: spousteni, z: jdouci, do: bici }
+    - { typ: pohon, z: zavazi-bici, do: bici }

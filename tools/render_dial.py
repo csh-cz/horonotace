@@ -41,6 +41,13 @@ def indicators(doc):
     return out
 
 
+def celestial_hands(names):
+    words = " ".join(n.lower() for n, _ in names)
+    sun = "slun" in words or "sun" in words.split()
+    moon = any(term in words for term in ("měs", "mesic", "luna", "moon"))
+    return sun, moon
+
+
 def astrolabe(cx, cy, R, names):
     """Astroláb jako STEREOGRAFICKÁ PROJEKCE ZE SEVERNÍHO PÓLU (pražský orloj).
 
@@ -127,7 +134,7 @@ def astrolabe(cx, cy, R, names):
     for i in range(24):
         x1, y1 = pol(cx, cy, R - 4, i * 15); x2, y2 = pol(cx, cy, R + 4, i * 15)
         s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{PAPER}" stroke-width="1.1"/>')
-    if any("staro" in n.lower() for n, _ in names):
+    if any("staro" in n.lower() or "old bohemian" in n.lower() for n, _ in names):
         s.append(f'<text x="{cx}" y="{cy-R-8}" font-size="10" fill="{GOLD2}" text-anchor="middle" font-style="italic">staročeský čas (otočný prsten)</text>')
 
     # --- ručky (poloha na ekliptice = stereografická projekce délky) ---
@@ -149,9 +156,9 @@ def astrolabe(cx, cy, R, names):
         anc = "start" if dx >= 0 else "end"
         s.append(f'<text x="{lx:.1f}" y="{ly+3:.1f}" font-size="11" fill="{color}" text-anchor="{anc}">{esc(lab)}</text>')
 
-    has = " ".join(n.lower() for n, _ in names)
-    if "slun" in has: hand(48, "#b8801f", "Slunce", kind="sun")                # ~začátek května (ilustrativně)
-    if "měs" in has or "mesic" in has or "luna" in has: hand(232, GOLD2, "Měsíc", kind="moon")
+    sun, moon = celestial_hands(names)
+    if sun: hand(48, "#b8801f", "Slunce", kind="sun")                # ~začátek května (ilustrativně)
+    if moon: hand(232, GOLD2, "Měsíc", kind="moon")
     # hvězdná ručka s jarním bodem (počátek ekliptiky, λ=0 → rovník vlevo/vpravo)
     sx, sy = eclpt(0.0)
     dxh, dyh = sx - cx, sy - cy; dh = math.hypot(dxh, dyh) or 1
@@ -619,9 +626,9 @@ def rings(doc, cif, cx, cy, R, lx):
 def render(doc):
     names = indicators(doc)
     has = " ".join(n.lower() for n, _ in names)
-    astro = ("slun" in has) and ("měs" in has or "mesic" in has or "luna" in has)
+    astro = all(celestial_hands(names))
     ital = ("ital" in has) or ("koncentr" in has)
-    cal = "kalend" in has
+    cal = "kalend" in has or "calendar" in has
     sab, cif = dial_def(doc)                  # výslovná volba šablony modelem má přednost před odhadem
     if sab:
         astro, ital, cal = sab == "astrolab", sab == "koncentricky", sab == "kalendar"

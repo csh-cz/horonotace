@@ -163,6 +163,58 @@ def check_dial_availability(page):
     print("PASS: missing dial, all formats and recovery by model, example and layer")
 
 
+def check_specification(page, base):
+    page.goto(base + "?lang=cs")
+    page.locator("#nSpec").click()
+    expect(page).to_have_url(base + "spec/index.html")
+    page.locator('#contents [href="#sec-4"]').click()
+    for lang in ("cs", "en"):
+        expect(page.locator("html")).to_have_attribute("lang", lang)
+        expect(page.locator("#sec-4")).to_be_in_viewport()
+        expect(page.locator("article h2")).to_have_count(16)
+        expect(page.locator("article table").first).to_be_visible()
+        for img in page.locator("article img").all():
+            img.evaluate("img => img.decode()")
+        prefix = "../examples/en/" if lang == "en" else "../examples/"
+        expect(page.locator('article a[href$="cech-1525.yaml"]')).to_have_attribute(
+            "href", prefix + "cech-1525.yaml")
+        if lang == "cs":
+            page.locator("#switch").click()
+    expect(page).to_have_url(base + "spec/en.html#sec-4")
+    print("PASS: local specification, chapters, language, figures and model links")
+
+
+def check_models(page, base):
+    page.goto(base + "editor.html?lang=en")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    model = page.locator("#ed")
+    examples = ROOT / "examples"
+    names = {path.name for path in examples.glob("*.yaml")}
+    for option in page.locator("#ex option").all():
+        page.locator("#ex").select_option(option.get_attribute("value"))
+        expect(page.locator("#chip.ok")).to_be_visible()
+        name = parse_qs(urlsplit(page.url).query)["example"][0] + ".yaml"
+        names.remove(name)
+        expect(model).to_have_value((examples / "en" / name).read_text())
+        if name == "ukazka-prehled.yaml":
+            expect(page.locator("#tD")).to_be_hidden()
+            expect(page.locator("#stage svg")).to_be_visible()
+    if names:
+        raise RuntimeError(f"Examples missing from the editor: {names}")
+    page.locator("#ex").select_option("0")
+    expect(model).to_have_value((examples / "en/vezni-jici-bici.yaml").read_text())
+    page.locator('#lang [data-l="cs"]').click()
+    source = (examples / "vezni-jici-bici.yaml").read_text()
+    expect(model).to_have_value(source)
+    draft = source.replace("zuby: 96", "zuby: 97", 1)
+    model.fill(draft)
+    page.locator('#lang [data-l="en"]').click()
+    expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    expect(model).to_have_value(draft)
+    expect(page.locator("#nSpec")).to_have_attribute("href", "spec/en.html")
+    print("PASS: all English examples, clean language switch and edits preserved")
+
+
 def check_gallery(page, base):
     for lang in ("cs", "en"):
         page.goto(base + "gallery.html?lang=" + lang)
@@ -170,6 +222,12 @@ def check_gallery(page, base):
         seen = set()
         for option in page.locator("#ex option").all():
             page.locator("#ex").select_option(option.get_attribute("value"))
+            name = parse_qs(urlsplit(page.url).query)["example"][0]
+            if name == "__sym":
+                expect(page.locator("#yaml")).to_be_hidden()
+            else:
+                prefix = "examples/en/" if lang == "en" else "examples/"
+                expect(page.locator("#yaml")).to_have_attribute("href", prefix + name + ".yaml")
             for style in page.locator("#styl button:not(.dis)").all():
                 style.click()
                 # The symbol catalogue has a single view without layer tabs.
@@ -183,7 +241,7 @@ def check_gallery(page, base):
                     if not view.evaluate("img => img.decode().then(() => img.naturalWidth > 0, () => false)"):
                         raise RuntimeError(f"Cannot load or decode gallery image: {src}")
                     seen.add(src)
-        if len(seen) < 39:
+        if len(seen) < 46:
             raise RuntimeError(f"Missing gallery choices ({lang}): only {len(seen)} diagrams")
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
@@ -331,7 +389,7 @@ def check_site(page, base):
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
     expect(page.locator("#styl")).to_have_value("tisk")
-    expect(page.locator("#ed")).to_have_value(re.compile("Jakuba Čecha"))
+    expect(page.locator("#ed")).to_have_value(re.compile("Table clock by Jakub Čech"))
     page.locator("#nGal").click()
     diagram("styly/tisk/cech-1525-cifernik-en.svg")
     check_style_fallback(page)
@@ -451,6 +509,8 @@ def main():
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfailed", lambda request: print(request.url, request.failure))
+            check_specification(page, base)
+            check_models(page, base)
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)

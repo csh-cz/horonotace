@@ -1,4 +1,5 @@
 """Regression cases for the in-memory calculator and interactive renderers."""
+import hashlib
 import itertools
 import tempfile
 import unittest
@@ -803,6 +804,37 @@ class CalculationTests(unittest.TestCase):
         invalid = vypocty.calculate(model)
         self.assertTrue(invalid["warnings"])
         self.assertEqual(invalid["sections"], [])
+
+
+class SiteTests(unittest.TestCase):
+    def test_specification_pages_match_markdown(self):
+        spec = EXAMPLES.parent / "spec"
+        for source, target in [("specifikace.md", "index.html"), ("specification.en.md", "en.html")]:
+            digest = hashlib.sha256((spec / source).read_bytes()).hexdigest()
+            self.assertIn(digest, (spec / target).read_text().splitlines()[1], "Run python3 tools/spec_html.py")
+
+    def test_english_examples_keep_the_same_mechanisms(self):
+        def mechanism(value):
+            if isinstance(value, list):
+                return [mechanism(v) for v in value]
+            if isinstance(value, dict):
+                prose = {"nazev", "popis", "pozn", "ukazuje", "cil", "material", "lano",
+                         "autor", "misto", "datace", "sbirka", "reference", "doklad"}
+                return {k: (periody.period(v) if k == "perioda" else mechanism(v))
+                        for k, v in value.items() if k not in prose}
+            return value
+
+        for path in EXAMPLES.glob("*.yaml"):
+            with self.subTest(model=path.name):
+                cs = path.read_text()
+                en = (EXAMPLES / "en" / path.name).read_text()
+                original, translated = api.load_model(cs), api.load_model(en)
+                api.validator().validate(translated)
+                self.assertNotEqual(original["hlavicka"]["nazev"], translated["hlavicka"]["nazev"])
+                self.assertEqual(mechanism(original), mechanism(translated))
+                self.assertEqual(api.calculation_text(cs, "en"), api.calculation_text(en, "en"))
+                self.assertEqual(api.render(cs, "D", "en"), api.render(en, "D", "en"))
+                api.to_linear(en)
 
 
 class DiagramTests(unittest.TestCase):

@@ -1,0 +1,83 @@
+# Weight-driven tower clock with anchor escapement, seconds pendulum
+# and count-wheel (Schlossscheibe) hour striking.
+# Illustrative tooth counts chosen to show the structure of the model.
+# yaml-language-server: $schema=../../schema/horonotace.schema.json
+
+horonotace: "0.1"
+
+hlavicka:
+  nazev: "Tower clock — example movement"
+  typ: vezni
+  datace: "19th century"
+  pozn: "Illustrative example for specification 0.1."
+
+stroj:
+  # tower movement with wheels in a frame. A flatbed is the other common construction
+  konstrukce: { typ: klecovy-ram, material: "wrought iron" }
+
+  # --- LEVEL 1: functional assemblies (block diagram) ---
+  ustroji:
+    - { id: pohon-j, typ: pohon, nazev: "Going train drive" }
+    - { id: jdouci, typ: soukoli-jdouci, nazev: "Going train" }
+    - { id: krok, typ: krok, nazev: "Escapement" }
+    - { id: oscilator, typ: oscilator, nazev: "Oscillator" }
+    - { id: pohon-b, typ: pohon, nazev: "Striking train drive" }
+    - { id: bici, typ: soukoli-bici, nazev: "Striking train" }
+    - { id: ukazovaci, typ: ukazovaci, nazev: "Motion work" }
+
+  # --- LEVEL 2: wheels, pinions and other elements ---
+  prvky:
+    # drive
+    - { id: zavazi-j, typ: zavazi, ustroji: pohon-j }
+    # going train
+    - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 96 }
+    - { id: p-stredni, typ: pastorek, ustroji: jdouci, zuby: 12 }
+    - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90, pozn: "carries the minute hand, one turn per hour" }
+    - { id: p-treti, typ: pastorek, ustroji: jdouci, zuby: 10 }
+    - { id: treti-kolo, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 80 }
+    - { id: p-krokove, typ: pastorek, ustroji: jdouci, zuby: 8 }
+    # escapement
+    - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30 }
+    - { id: kotva, typ: kotva, ustroji: krok }
+    - { id: kroku, typ: krok, druh: kotvovy, ustroji: krok, pozn: "see /kroky/kotvovy" }
+    # oscillator
+    - { id: kyvadlo, typ: kyvadlo, ustroji: oscilator, perioda: "2 s", pozn: "seconds pendulum (full period 2 s)" }
+    # striking train (count-wheel hour strike)
+    - { id: zavazi-b, typ: zavazi, ustroji: pohon-b }
+    - { id: pocitadlo, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "count wheel (Schlossscheibe)" }
+    - { id: vetrnik, typ: vetrnik, ustroji: bici }
+    - { id: kladivko, typ: kladivko, ustroji: bici }
+    - { id: cimbal, typ: cimbal, ustroji: bici, pocet: 1 }
+    # motion work
+    - { id: cifernik, typ: cifernik, ustroji: ukazovaci }
+    - { id: rucka-h, typ: rucka, ukazuje: hours, ustroji: ukazovaci }
+    - { id: rucka-m, typ: rucka, ukazuje: minutes, ustroji: ukazovaci }
+    - { id: motion, typ: soukoli-rucek, ustroji: ukazovaci, pozn: "12:1 reduction to the hour hand" }
+
+  # --- ARBORS: coaxial elements (shared axes) ---
+  hridele:
+    - { id: h-hlavni, nese: [zavazi-j, hlavni-kolo], perioda: "12 h" }
+    - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
+    - { id: h-treti, nese: [p-treti, treti-kolo] }
+    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-bici, nese: [zavazi-b, pocitadlo] }
+
+  # --- LINKS: graph edges ---
+  vazby:
+    # drive
+    - { typ: pohon, z: zavazi-j, do: hlavni-kolo }
+    # meshes in the going train (level 2)
+    - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
+    - { typ: zaber, z: stredni-kolo, do: p-treti }    # 90/10 = 9
+    - { typ: zaber, z: treti-kolo, do: p-krokove }    # 80/8  = 10
+    # flow between assemblies (level 1, block diagram)
+    - { typ: tok, z: pohon-j, do: jdouci }
+    - { typ: tok, z: jdouci, do: krok }
+    - { typ: tok, z: krok, do: oscilator }
+    - { typ: tok, z: jdouci, do: ukazovaci }
+    # release of the striking train
+    - { typ: spousteni, z: jdouci, do: bici }
+    - { typ: tok, z: pohon-b, do: bici }
+    # drive to the indicators
+    - { typ: pohani, z: stredni-kolo, do: rucka-m }
+    - { typ: pohani, z: motion, do: rucka-h }

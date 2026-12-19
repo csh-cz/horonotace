@@ -64,8 +64,8 @@
 </head>
 <body>
 <header>
-  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">živý editor – po úpravě zápisu YAML se schéma překreslí</span>
-  <nav><a href="gallery.html" id="nGal">← galerie</a> <a href="https://github.com/csh-cz/horonotace" >GitHub</a></nav>
+  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML a sledujte schéma i výpočty. Změny se neukládají.</span>
+  <nav><a href="gallery.html" id="nGal">← galerie</a> <a id="nSpec" href="spec/index.html">Specifikace</a> <a href="https://github.com/csh-cz/horonotace">GitHub</a></nav>
 </header>
 <div class="controls">
   <label class="lbl" for="ex" id="lex">Příklad:</label>
@@ -86,7 +86,7 @@
       <summary id="calcLabel">Výpočty</summary>
       <pre id="results"></pre>
     </details>
-    <div class="bline"><a href="https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md" id="blab">B · lineární zápis</a><code id="bstr"></code></div>
+    <div class="bline"><a href="index.html?lang=cs#zapis" id="blab">B · lineární zápis</a><code id="bstr"></code></div>
   </div>
   <div class="pane">
     <div class="phead preview-head">
@@ -117,31 +117,22 @@
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const I = {
-  cs:{sub:"živý editor – po úpravě zápisu YAML se schéma překreslí", ex:"Příklad:", gal:"← galerie",
+  cs:{sub:"Upravte YAML a sledujte schéma i výpočty. Změny se neukládají.", ex:"Příklad:", gal:"← galerie",
       phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
       calculations:"Výpočty", insufficient:"Chybějí údaje pro výpočet.",
       format:"Formát", download:"Stáhnout", preparing:"Příprava…", exportError:"Soubor se nepodařilo připravit. Zkuste to znovu nebo zvolte jiný formát.",
       ok:"✓ vykresleno", unavailable:"Číselník není k dispozici", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
-      title:"Horonotace — živý editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/vrstva-b.md", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
+      title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
-  en:{sub:"live editor — edit the YAML and the diagram redraws", ex:"Example:", gal:"← gallery",
+  en:{sub:"Edit the YAML to update the diagram and calculations. Edits are not saved.", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       calculations:"Calculations", insufficient:"Insufficient data for calculations.",
       format:"Format", download:"Download", preparing:"Preparing…", exportError:"Could not create the file. Try again or choose a different format.",
       ok:"✓ rendered", unavailable:"Dial unavailable", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
-      title:"Horonotace — live editor", blHref:"https://github.com/csh-cz/horonotace/blob/main/spec/specification.en.md#4-how-the-notation-is-organized--five-layers", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
+      title:"Horonotace — live editor", blHref:"index.html?lang=en#zapis", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
       styl:"Style:", ST:{web:"web", tisk:"print (technical)", "tisk-barva":"print in colour", prezentace:"slides"}}
 };
-const EX = [
-  {id:"vezni-jici-bici", cs:"Věžní stroj (jicí + bicí)", en:"Tower clock (going + striking)"},
-  {id:"italske-vezni",   cs:"Italský stroj (imaginární)", en:"Italian clock (imaginary)"},
-  {id:"praga-orloj",     cs:"Pražský orloj", en:"Prague Orloj"},
-  {id:"ukazka-jednoduchy", cs:"Jednoduchý závažový stroj", en:"Simple weight-driven movement"},
-  {id:"vezni-pocitadlo", cs:"Věžní stroj — počitadlo", en:"Tower clock — count wheel"},
-  {id:"orloj-astrolab",  cs:"Astroláb (zjednodušený)", en:"Astrolabe (simplified)"},
-  {id:"praga-orloj-taborsky", cs:"Orloj — Táborský 1570", en:"Orloj — Táborský 1570"},
-  {id:"cech-1525", cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)"}
-];
+const EX = clockExamples.filter(e => e.id !== "__sym");
 const $=s=>document.querySelector(s);
 function pickStyl(){                      // ?styl=web|tisk|tisk-barva|prezentace, jinak naposledy zvolený styl
   let s=new URLSearchParams(location.search).get("styl"); try{ s=s||localStorage.getItem("horonotace-styl"); }catch(_){}
@@ -186,7 +177,7 @@ async function boot(){
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     await py.loadPackage("pyyaml");
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","gear_counts","render_svg","render_dial","render_front","symboly","terse","yaml_merge","periody","vypocty","api"]){
+    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","yaml_merge","periody","vypocty","api"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
@@ -206,6 +197,7 @@ from api import render as do_render, to_linear as do_terse, calculation_text
   }
 }
 
+let originalText = null;
 async function loadExample(i){
   const id=++requestId;
   clearTimeout(timer);
@@ -213,12 +205,15 @@ async function loadExample(i){
   chip("wait", I[lang].waiting);
   $("#ed").disabled=true;
   try{
-    const response=await fetch("examples/"+EX[i].id+".yaml");
+    const response=await fetch(modelPath(EX[i].id,lang));
     if(!response.ok) throw Error(response.statusText);
     const text=await response.text();
     if(id!==requestId) return;
     exi=i;
+    originalText=text;
     $("#ed").value=text;
+    if(EX[i].overview) layer="C";
+    applyTabs();
   }catch(error){
     if(id!==requestId) return;
     $("#stage").textContent=I[lang].bootErr+error;
@@ -244,7 +239,7 @@ function update(){
   const text = $("#ed").value;
   timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
-      const svg = doRender(text, layer, lang, styl);
+      const svg = doRender(text, EX[exi].overview ? "overview" : layer, lang, styl);
       $("#stage").innerHTML = svg;
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
@@ -282,6 +277,14 @@ function debounce(){
   chip("wait", I[lang].waiting);
   timer=setTimeout(update, 450);
 }
+function applyTabs(){
+  const overview=EX[exi].overview;
+  document.querySelectorAll(".tab").forEach(el=>{
+    el.hidden=overview && el.dataset.t!=="C";
+    el.classList.toggle("on",el.dataset.t===layer);
+    el.textContent=overview ? EX[exi][lang] : I[lang].L[el.dataset.t];
+  });
+}
 function applyI18n(){
   const t=I[lang];
   $("#calcLabel").textContent=t.calculations;
@@ -292,7 +295,9 @@ function applyI18n(){
   $("#blab").href=t.blHref; $("#nGal").href="gallery.html?lang="+lang;
   $("h1 a").href="index.html?lang="+lang; $("#bmsg").textContent=$("#bmsg").dataset.err?t.bootErr+$("#bmsg").dataset.err:t.boot;
   $("#lstyl").textContent=t.styl; [...$("#styl").options].forEach(o=>o.textContent=t.ST[o.value]);
-  $("#tC").textContent=t.L.C; $("#tD").textContent=t.L.D; $("#tE").textContent=t.L.E;
+  $("#nSpec").href=specPath(lang);
+  $("#nSpec").textContent=lang==="en"?"Specification":"Specifikace";
+  applyTabs();
   [...$("#ex").options].forEach((o,i)=>o.textContent=lang==="en"?EX[i].en:EX[i].cs);
   $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
   document.documentElement.lang=lang; document.title=t.title;
@@ -306,7 +311,6 @@ function init(){
   if(requested>=0) exi=requested;
   sel.value=exi;
   if(["C","D","E"].includes(params.get("layer"))) layer=params.get("layer");
-  document.querySelectorAll(".tab").forEach(el=>el.classList.toggle("on",el.dataset.t===layer));
   sel.onchange=()=>loadExample(+sel.value);
   $("#download").onclick=download;
   $("#format").onchange=()=>{ $("#exportError").textContent=""; };
@@ -316,9 +320,13 @@ function init(){
     update();
   });
   $("#lang").querySelectorAll("span").forEach(s=>s.onclick=()=>{
+    if(lang===s.dataset.l) return;
     lang=s.dataset.l;
-    $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
-    applyI18n(); update();
+    applyI18n();
+    // Switch the example only while pristine. Never replace a draft on a language change.
+    if(ready && (loading || originalText===null || $("#ed").value===originalText)) {
+      loadExample(+sel.value);
+    } else update();
   });
   $("#styl").value=styl;
   $("#styl").onchange=()=>{ styl=$("#styl").value; try{ localStorage.setItem("horonotace-styl", styl); }catch(_){} update(); };

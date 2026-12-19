@@ -6,6 +6,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu
+  s obsahem a přepínáním jazyka v téže kapitole. Úvod a galerie vysvětlují
+  čtení soukolí na příkladech z článku pro Zpravodaj.
+- [Anglické verze všech 11 příkladů YAML](examples/en/). V galerii lze zápis
+  stáhnout. Editor při změně jazyka zachová rozepsané úpravy.
 - [Číselník hodin Jakuba Čecha](render/cech-1525-cifernik.svg) má nad Blíženci
   a Rakem dvě řady počátečních písmen znamení pro nastavení italských hodin.
   Stupnici zapíná pole `stupnice_zapadu` na prstenci stupňů.
