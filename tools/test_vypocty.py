@@ -588,6 +588,32 @@ class CalculationTests(unittest.TestCase):
                 result = vypocty.calculate(model)
                 self.assertEqual(bool(result["sections"]), bool(model["stroj"].get("hridele")))
 
+    def test_estimate_warning_covers_all_record_types_once(self):
+        for lang, message in (("cs", "Výpočet používá jmenovité hodnoty včetně odhadů."),
+                              ("en", "Calculations use nominal values including estimates.")):
+            model = load_model_file(FIXTURES / "nested-drum.yaml")
+            machine = model["stroj"]
+            gear = machine["prvky"][2]
+            records = [gear, machine["hridele"][1], machine["vazby"][0], machine["ustroji"][0]]
+            original = vypocty.calculate(model, lang)
+            self.assertEqual(original["warnings"], [])
+            expected = dict(original, warnings=[message])
+            for record in records:
+                for certainty in ("predpoklad", "dolozeno", "odvozeno", "chybi"):
+                    with self.subTest(lang=lang, record=record, certainty=certainty):
+                        record["jistota"] = certainty
+                        self.assertEqual(vypocty.calculate(model, lang),
+                                         expected if certainty == "predpoklad" else original)
+                del record["jistota"]
+            gear["zuby_nejistota"] = 1
+            self.assertEqual(vypocty.calculate(model, lang), expected)
+            for record in records:
+                record["jistota"] = "predpoklad"
+            self.assertEqual(vypocty.calculate(model, lang), expected)
+
+    def test_estimated_assembly_without_calculations_needs_no_warning(self):
+        self.assertEqual(vypocty.calculate(example("ukazka-prehled")), dict(sections=[], warnings=[]))
+
     def test_two_independent_trains(self):
         report = sections(example("vezni-jici-bici"))
         self.assertEqual(report["Train ratio"], {"h-barrel-j → h-krokove": "480", "h-barrel-b → h-vetrnik": "336"})

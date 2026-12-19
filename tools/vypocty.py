@@ -86,9 +86,6 @@ def calculate(doc, lang="cs"):
     warnings.extend(solver.problems)
     if not solver.valid_topology:
         return report
-    if any(p.get("zuby_nejistota") or p.get("jistota") == "predpoklad" for p in solver.P.values()):
-        warnings.append("Výpočet používá jmenovité hodnoty včetně odhadů." if cs else
-                        "Calculations use nominal values including estimates.")
 
     def duration(speed):
         return periody.show(abs(1 / speed)) if speed else ("stojí" if cs else "fixed")
@@ -154,6 +151,13 @@ def calculate(doc, lang="cs"):
     add("Doba otáčky vůči ramenu" if cs else "Revolution time on the carrier", relative)
     add("Převody záběrů" if cs else "Mesh ratios",
         [(f"{v['z']} → {v['do']}", str(abs(r))) for _, _, r, _, v in solver.edges if v["typ"] == "zaber"])
+
+    # Warn once per report. An overview can contain assumptions without any calculations.
+    groups = (elements, arbors, machine.get("vazby", []), machine.get("ustroji", []))
+    if sections and (any(p.get("zuby_nejistota") for p in elements) or
+                     any(item.get("jistota") == "predpoklad" for group in groups for item in group)):
+        warnings.append("Výpočet používá jmenovité hodnoty včetně odhadů." if cs else
+                        "Calculations use nominal values including estimates.")
     return report
 
 

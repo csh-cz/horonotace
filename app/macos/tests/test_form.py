@@ -99,6 +99,21 @@ class FormTests(unittest.TestCase):
         conflict = apply(fixed, "stroj/hridele/3", {"smysl": "po-smeru"})
         self.assertIn("smysl otáčení", inspect(conflict)["calculations"]["warnings"][0])
 
+    def test_estimate_warning_follows_form_edits(self):
+        source = (APP.parents[1] / "tools/fixtures/nested-drum.yaml").read_text()
+        original = inspect(source)["calculations"]
+        for path in ("stroj/hridele/1", "stroj/vazby/0", "stroj/ustroji/0"):
+            with self.subTest(path=path):
+                change = dict(action="save", path=path, values={"jistota": "predpoklad"})
+                proposed = handle_form(dict(op="edit", text=source, lang="cs", change=change))
+                self.assertFalse(proposed["issues"])
+                report = proposed["calculations"]
+                self.assertEqual(report["warnings"], ["Výpočet používá jmenovité hodnoty včetně odhadů."])
+                self.assertEqual(report["sections"], original["sections"])
+                self.assertEqual(inspect(proposed["text"])["calculations"], report)
+                restored = apply(proposed["text"], path, {"jistota": "dolozeno"})
+                self.assertEqual(inspect(restored)["calculations"], original)
+
     def test_fixed_coupling_edit_preserves_train_ratios(self):
         source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
         change = dict(action="save", path="stroj/vazby",

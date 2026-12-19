@@ -183,6 +183,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Upozornění na odhady](docs/macos-faze-2.md#regrese-po-devátém-review)
+  se při výpočtu zobrazí i pro hřídele, vazby a ústrojí s údajem
+  `jistota: predpoklad`. Při více odhadech se zobrazí jen jednou.
 - [Pevná spojka na jedné hřídeli](docs/macos-faze-2.md#regrese-po-osmém-review)
   už v aplikaci, na webu ani v příkazové řádce neskryje celkový převod
   soukolí. U Čechových hodin se tak zobrazí i převod 6 k hodinovému signálu.

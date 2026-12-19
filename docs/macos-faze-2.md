@@ -36,6 +36,11 @@ zvýraznění není. Číselník a přehled ústrojí nemají výběr kol.
 Čte jen otevřený model. Neotevírá soubory uvedené v odkazech ani nehledá čísla
 v poznámkách. U odhadů počítá s uvedenou hodnotou, bez šíření nejistot.
 
+Pokud model obsahuje `jistota: predpoklad` u prvku, hřídele, vazby nebo
+ústrojí, zobrazí se u výsledků jedno společné upozornění na odhady.
+Stejné upozornění vyvolá i `zuby_nejistota` u prvku. Platí pro celý model
+a neoznačuje jednotlivé výsledky. U přehledu bez výpočtů se nezobrazuje.
+
 | Údaj | Výpočet a meze |
 |---|---|
 | Převod záběru | Počet otáček hnaného kola na jednu otáčku hnacího. U dvojice 90 a 12 zubů je to 90/12 = 15/2. U šroubu se místo zubů použijí `chody`. |
@@ -293,6 +298,17 @@ Výpisy period všech 11 publikovaných příkladů se shodují s revizí `d64c6
 
 Při porovnání výstupů `vypocty.py` pro všech 11 příkladů v češtině i angličtině
 oproti revizi `8e6d6b6` přibyl jen řádek převodu hodinového signálu.
+
+### Regrese po devátém review
+
+V kopii příkladu `vezni-jici-bici` jsme ponechali jedinou zadanou periodu
+hřídele, osm hodin u `h-barrel-j`. Postupně jsme jako předpoklad označili
+hlavní kolo, tuto hřídel, první záběr a celé jicí soukolí. Aplikace,
+webový editor i příkazová řádka ve všech čtyřech případech upozornily
+na odhad. Výsledky zůstaly stejné, **64 hodin chodu a 3 600 kyvů za hodinu**.
+
+Regresní testy kontrolují i souběh více odhadů, návrat k doloženému údaji
+ve formuláři a odstranění předpokladu v živém editoru.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.
