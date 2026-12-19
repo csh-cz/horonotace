@@ -114,6 +114,20 @@ class FormTests(unittest.TestCase):
                 restored = apply(proposed["text"], path, {"jistota": "dolozeno"})
                 self.assertEqual(inspect(restored)["calculations"], original)
 
+    def test_loose_endpoints_follow_form_changes(self):
+        source = (APP.parents[1] / "tools/fixtures/loose-endpoints.yaml").read_text()
+        expected = inspect(source, "en")["calculations"]
+        self.assertIn("drive → output", str(expected))
+        for index in (1, 2):
+            path = f"stroj/prvky/{index}"
+            change = dict(action="save", path=path, values={"ustroji": "strike"})
+            proposal = handle_form(dict(op="edit", text=source, lang="en", change=change))
+            self.assertFalse(proposal["issues"])
+            self.assertNotIn("Train ratio", str(proposal["calculations"]))
+            self.assertEqual(inspect(proposal["text"], "en")["calculations"], proposal["calculations"])
+            restored = apply(proposal["text"], path, {"ustroji": "going"})
+            self.assertEqual(inspect(restored, "en")["calculations"], expected)
+
     def test_loose_pinion_in_inspection_and_coupling_edit(self):
         source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
         source = source.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '')

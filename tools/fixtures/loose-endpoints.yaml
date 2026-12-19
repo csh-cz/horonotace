@@ -1,0 +1,22 @@
+horonotace: '0.3'
+hlavicka: {nazev: Loose terminal wheels on the bearings of an independent train}
+stroj:
+  ustroji:
+    - {id: going, typ: soukoli-jdouci}
+    - {id: strike, typ: soukoli-bici}
+  prvky:
+    - {id: main, typ: kolo, ustroji: going, zuby: 96}
+    - {id: loose-in, typ: kolo, ustroji: going, zuby: 24, ulozeni: volne}
+    - {id: loose-out, typ: kolo, ustroji: going, zuby: 24, ulozeni: volne}
+    - {id: last, typ: pastorek, ustroji: going, zuby: 12}
+    - {id: wheel, typ: kolo, ustroji: strike, zuby: 84}
+    - {id: pinion, typ: pastorek, ustroji: strike, zuby: 12}
+  hridele:
+    - {id: source, nese: [main]}
+    - {id: drive, nese: [wheel, loose-in]}
+    - {id: output, nese: [pinion, loose-out]}
+    - {id: target, nese: [last]}
+  vazby:
+    - {typ: zaber, z: main, do: loose-in}
+    - {typ: zaber, z: wheel, do: pinion}
+    - {typ: zaber, z: loose-out, do: last}

@@ -177,6 +177,10 @@ class BundleTests(unittest.TestCase):
             self.assertIn("missing teeth or period", str(report))
             self.assertNotIn("h-barrel-j → h-krokove", str(report))
             self.assertIn("h-barrel-b → h-vetrnik", str(report))
+            terminals = (REPO / "tools/fixtures/loose-endpoints.yaml").read_text()
+            report = request("inspect", text=terminals, lang="en")["calculations"]
+            train = next(s for s in report["sections"] if s["title"] == "Train ratio")
+            self.assertEqual(train["rows"], [{"label": "drive → output", "value": "7"}])
             invalid = loose + "\n    - {typ: zaber, z: p-stredni, do: stredni-kolo}\n"
             report = request("inspect", text=invalid, lang="en")["calculations"]
             self.assertEqual(report["sections"], [])

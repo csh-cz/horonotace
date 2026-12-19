@@ -33,11 +33,10 @@ def train_ratios(solver, machine):
         if edge["typ"] == "spojka" and a is not None and a == b:
             # A coupling within one arbor adds no step between arbors.
             continue
-        ratio = ratios.get((edge["typ"], z, d))
         if a:
-            outgoing.setdefault(a, []).append((b, ratio))
+            outgoing.setdefault(a, []).append((b, edge))
         if b:
-            incoming.setdefault(b, []).append((a, ratio))
+            incoming.setdefault(b, []).append((a, edge))
 
     def reachable(graph):
         """Trace paths from real arbors through any number of loose wheels."""
@@ -50,33 +49,62 @@ def train_ratios(solver, machine):
                     pending.append(other)
         return seen
 
-    # A loose pinion at a break must not turn its support into a new input
-    # or output. A through idler, however, has no effect on a separate train
-    # using the same bearing. Check both directions, including loose chains.
-    blocked_starts, blocked_ends = set(), set()
+    # Only the branch on the other side of a break can be truncated.
+    # A terminal wheel on the same bearing may belong to a different train.
+    start_breaks, end_breaks = {}, {}
     if len(solver.H) > len(solver.arbors):
         from_input, to_output = reachable(outgoing), reachable(incoming)
         for part, axis in solver.on.items():
+            support = solver.mounts[part]
+            if axis == support:
+                continue
+            assembly = solver.P[part].get("ustroji")
             if axis in incoming and axis not in to_output:
-                blocked_starts.add(solver.mounts[part])
+                start_breaks.setdefault(support, set()).add(assembly)
             if axis in outgoing and axis not in from_input:
-                blocked_ends.add(solver.mounts[part])
+                end_breaks.setdefault(support, set()).add(assembly)
+
+        # An actual drive or load establishes its own endpoint, even if the
+        # model omits assembly IDs. A loose part only identifies its own axis.
+        for part, axis in solver.on.items():
+            kind = solver.P.get(part, {}).get("typ")
+            if kind in ("vstup", "buben", "perovnik", "snek", "zavitek"):
+                start_breaks.pop(axis, None)
+            if kind in ("vystup", "vetrnik", "krokove-kolo", "korunove-kolo"):
+                end_breaks.pop(axis, None)
+        for edge in machine.get("vazby", []):
+            if edge.get("typ") == "pohon":
+                start_breaks.pop(solver.on.get(edge.get("do")), None)
+
+    def interrupted(breaks, axis, part):
+        groups = breaks.get(axis)
+        if not groups:
+            return False
+        # Without evidence of separate assemblies, avoid a partial ratio.
+        assembly = solver.P.get(part, {}).get("ustroji")
+        return not assembly or None in groups or assembly in groups
 
     for end in incoming:
-        if end not in solver.arbors or end in outgoing or end in blocked_ends:
+        if end not in solver.arbors or end in outgoing:
             continue
         node, seen, product = end, set(), Fraction(1)
         while node in incoming:
             if node in seen or len(incoming[node]) != 1 or solver.arm(node) or solver.rocks(node):
                 break
             seen.add(node)
-            node, ratio = incoming[node][0]
+            previous, edge = incoming[node][0]
+            z, d = edge.get("z"), edge.get("do")
+            if node == end and interrupted(end_breaks, end, d):
+                break
+            if previous not in incoming and interrupted(start_breaks, previous, z):
+                break
+            ratio = ratios.get((edge["typ"], z, d))
             if not ratio:
                 break
             product *= ratio
+            node = previous
         else:
-            if (node in solver.arbors and node not in blocked_starts
-                    and not solver.arm(node) and not solver.rocks(node)):
+            if node in solver.arbors and not solver.arm(node) and not solver.rocks(node):
                 yield node, end, product
 
 

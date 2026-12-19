@@ -743,6 +743,45 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(sections(model)["Train ratio"],
                          {"h-barrel-j → h-krokove": "60", "h-barrel-b → h-vetrnik": "336"})
 
+    def test_loose_terminal_wheels_do_not_hide_the_striking_train(self):
+        for support in ("h-pocitadlo", "h-barrel-b", "h-vetrnik"):
+            for driven in (True, False):
+                model = example("vezni-jici-bici")
+                st = model["stroj"]
+                expected = sections(model)["Train ratio"]
+                wheel = dict(id="extra", typ="kolo", zuby=24, ulozeni="volne")
+                st["prvky"].append(wheel)
+                next(h for h in st["hridele"] if h["id"] == support)["nese"].append("extra")
+                if driven:
+                    st["vazby"].append(dict(typ="zaber", z="hlavni-kolo-j", do="extra"))
+                else:
+                    st["prvky"].append(dict(id="next", typ="kolo", ustroji="jdouci", zuby=12))
+                    st["hridele"].append(dict(id="h-next", nese=["next"]))
+                    st["vazby"].append(dict(typ="zaber", z="extra", do="next"))
+                for assembly in (None, "jdouci", "bici"):
+                    with self.subTest(support=support, driven=driven, assembly=assembly):
+                        if assembly:
+                            wheel["ustroji"] = assembly
+                        self.assertFalse(api.validate(model)[0])
+                        self.assertEqual(sections(model)["Train ratio"], expected)
+
+    def test_breaks_are_local_to_the_branch_at_each_endpoint(self):
+        model = load_model_file(FIXTURES / "loose-endpoints.yaml")
+        self.assertFalse(api.validate(model)[0])
+        self.assertEqual(sections(model)["Train ratio"], {"drive → output": "7"})
+        parts = {p["id"]: p for p in model["stroj"]["prvky"]}
+        # An unresolved break in the same assembly must not produce a partial ratio.
+        for name in ("loose-in", "loose-out"):
+            parts[name]["ustroji"] = "strike"
+            self.assertNotIn("Train ratio", sections(model))
+            del parts[name]["ustroji"]
+            self.assertNotIn("Train ratio", sections(model))
+            parts[name]["ustroji"] = "going"
+        # Locking both wheels onto their supports restores the entire path.
+        for name in ("loose-in", "loose-out"):
+            parts[name]["ulozeni"] = "pevne"
+        self.assertEqual(sections(model)["Train ratio"], {"source → target": "56"})
+
     def test_loose_parts_keep_their_own_motion(self):
         model = example("vezni-jici-bici")
         st = model["stroj"]

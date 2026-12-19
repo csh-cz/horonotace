@@ -66,6 +66,17 @@ uložení. Spojka mezi dvěma volnými koly přenáší pohyb mezi nimi. Sama
 o sobě je nespojí s jejich nosnými hřídelemi. Shodné označení `osa` slouží
 ke společnému vykreslení souosých hřídelí a výpočet neovlivní.
 
+Volné kolo na konci jedné větve může mít ložisko na vstupní nebo výstupní
+hřídeli jiného soukolí. Při výpočtu celkového převodu se proto posuzuje
+ústrojí volného kola a ústrojí prvku, kterým sledovaná větev začíná nebo
+končí. Pokud patří do různých ústrojí, volné kolo převod této větve neovlivní.
+
+Vstup může být určen přímo pohonem nebo vstupním prvkem, výstup například
+větrníkem, krokovým kolem či výstupním prvkem. Rozhoduje, zda se příslušný
+prvek otáčí s hřídelí. Pokud nelze samostatný začátek či konec doložit
+a údaj `ustroji` chybí nebo je u obou prvků stejný, výpočet převod
+sporného úseku vynechá.
+
 U [Čechových hodin](../examples/cech-1525.yaml) má šnek vlastní čep
 `h-snek`. Údaj `ulozeni: pevne` se vztahuje k tomuto čepu. Vůči souosé
 hřídeli hlavního kola `h-hlavni` se šnek otáčí volně. Za chodu je spojuje
@@ -379,6 +390,19 @@ horní XII. Testy kontrolují i obnovení původního nastavení a stažené SVG
   převod 336. Při přerušení cesty výpočet nenabídne převod pouhého úseku.
 - Výstupy nástroje `vypocty.py` pro 11 příkladů v obou jazycích se shodují
   s revizí `2572538`. Shoduje se i všech 103 publikovaných SVG.
+
+### Volná koncová kola na hřídelích jiného soukolí
+
+V kopii věžních hodin jsme umístili volné kolo jicího soukolí postupně
+na hřídel počitadla, bubnu a větrníku. Kontrolovali jsme oba směry přenosu.
+Jicí soukolí si ve všech variantách zachovalo převod 480 a bicí soukolí 336.
+
+V [samostatném testovacím modelu](../tools/fixtures/loose-endpoints.yaml)
+leží na obou koncích převodu 84/12 volná kola jiného ústrojí. Při volném
+uložení vychází převod 7. Po pevném spojení obou kol s jejich hřídelemi
+se zapojí i krajní záběry a celkový převod je 96/24 × 84/12 × 24/12 = 56.
+Testy formuláře kontrolují i změnu přiřazení k ústrojí a návrat k původním
+hodnotám.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.
