@@ -53,6 +53,20 @@ Celkový převod sleduje přenos pohybu mezi hřídelemi. Spojka mezi dvěma
 prvky na téže hřídeli převod nemění. Spojka mezi různými hřídelemi přenáší
 při chodu pohyb v poměru 1 : 1.
 
+### Volné uložení
+
+U prvku s `ulozeni: volne` popisuje `nese` jeho umístění. Samotné uložení
+na hřídeli neurčuje jeho otáčky. Volný pastorek se může otáčet i na stojící
+hřídeli. Pokud zabírá do dvou kol, funguje jako mezikolo. Pokud ho s kolem
+pevně spojeným s hřídelí spojuje `spojka`, otáčí se za chodu společně.
+Uložení `treci` přenáší za chodu pohyb a dovoluje ruční nastavení.
+
+U [Čechových hodin](../examples/cech-1525.yaml) mají šnek a hlavní kolo
+vlastní souosé hřídele. Jejich pohyb za chodu váže rohatka. Pořád tedy
+vychází 48 hodin při využití celé drážky šneku.
+
+### Časové údaje
+
 Bez časového údaje lze určit převod, ale samotné počty zubů neurčují rychlost
 stroje. Pomlčka znamená, že pro danou hřídel nelze dobu otáčky odvodit.
 U hřídele na unášeči platí zadaná perioda vůči ramenu. Buben se šesti
@@ -325,6 +339,23 @@ Slunce a Měsíce zůstávají na jeho okraji.
 Po změně horního znamení z Raka na Lva ve formuláři nebo po odstranění šipky
 u 18 v editoru zůstává stupnice viditelná. Z legendy zmizí údaj o šipce pod
 horní XII. Testy kontrolují i obnovení původního nastavení a stažené SVG.
+
+### Ověření oprav v PR č. 4
+
+- V [příkladu věžních hodin](../examples/vezni-jici-bici.yaml) jsme ponechali
+  jen osmihodinovou periodu hřídele bubnu a změnili uložení pastorku
+  `p-stredni` na `volne`. Výpočet už neuvádí převod 480 ani 3 600 kyvů
+  za hodinu. Převod bicího soukolí zůstává 336. Po přidání pevné spojky
+  ke kolu `stredni-kolo` se obě hodnoty obnoví. Při výpočtu od kroku
+  přes volný pastorek nelze odvodit dobu chodu bubnu.
+- Při přímém záběru téhož volného pastorku do pastorku třetí hřídele
+  dostáváme převod 60 a 450 kyvů za hodinu i na pevné prostřední hřídeli.
+  Výstupy příkazové řádky pro 11 původních příkladů v obou jazycích se
+  proti revizi `0e4fbe9` nezměnily.
+- [Test Chromia](../app/macos/tests/run_web_editor.py) přeruší první načtení
+  vzoru. Kontroluje zachování vloženého YAML i opakované načtení do prázdného
+  pole při změně jazyka. Z přehledu ústrojí v galerii otevře editor, vloží
+  Čechovy hodiny a stáhne čtyři různé výkresy SVG ze stejného zápisu.
 
 Jde o místní sestavení. Pro distribuci stále zbývá podpis Developer ID,
 notarizace a zkouška na dalším Macu.

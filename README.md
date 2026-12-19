@@ -7,6 +7,13 @@
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
 zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
 a popisné údaje. V editoru se při přepnutí jazyka vymění jen neupravený vzor.
+Když se příklad nenačte, můžete vložit vlastní YAML. Přepnutí jazyka ho zachová.
+Pokud pole zůstalo prázdné, editor zkusí načíst příklad ve zvoleném jazyce.
+
+Nad stejným zápisem můžete přepínat elevaci **C**, číselník **D**, čelní pohled
+**E** a **Přehled ústrojí**. Přehled zachycuje vazby mezi ústrojími. Z příkladu
+„Přehled ústrojí“ tak můžete po vložení podrobnějšího YAML přejít rovnou
+na číselník. Stahuje se právě zobrazený pohled.
 
 Po změně české nebo anglické specifikace v Markdownu spusťte z kořene projektu
 `python3 tools/spec_html.py` s nainstalovaným Pandocem. Obě stránky v `spec/`

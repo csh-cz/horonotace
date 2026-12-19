@@ -23,21 +23,25 @@ def train_ratios(solver, machine):
     Keep missing counts in the graph: a broken train must not quietly turn
     into a shorter train. A moving carrier requires the period solver instead.
     """
-    incoming, driving = {}, set()
+    incoming, driving, receiving = {}, set(), set()
     ratios = {(edge["typ"], edge["z"], edge["do"]): abs(ratio) for _, _, ratio, _, edge in solver.edges}
     for edge in machine.get("vazby", []):
         if edge.get("typ") not in ("zaber", "spojka"):
             continue
-        a, b = solver.on.get(edge.get("z")), solver.on.get(edge.get("do"))
+        z, d = edge.get("z"), edge.get("do")
+        a, b = solver.on.get(z), solver.on.get(d)
         if edge["typ"] == "spojka" and a is not None and a == b:
             # A coupling within one arbor adds no step between arbors.
             continue
-        driving.add(a)
+        # A loose idler can transmit through its own meshes. A break between
+        # it and its support must not create new train endpoints on that support.
+        driving.add(solver.mounts.get(z))
+        receiving.add(solver.mounts.get(d))
         if b:
-            key = edge["typ"], edge.get("z"), edge.get("do")
+            key = edge["typ"], z, d
             incoming.setdefault(b, []).append((a, ratios.get(key)))
     for end in incoming:
-        if end in driving:
+        if end not in solver.arbors or end in driving:
             continue
         node, seen, product = end, set(), Fraction(1)
         while node in incoming:
@@ -49,7 +53,7 @@ def train_ratios(solver, machine):
                 break
             product *= ratio
         else:
-            if node and not solver.arm(node) and not solver.rocks(node):
+            if node in solver.arbors and node not in receiving and not solver.arm(node) and not solver.rocks(node):
                 yield node, end, product
 
 
@@ -92,7 +96,7 @@ def calculate(doc, lang="cs"):
 
     separator = " nebo " if cs else " or "
     periods, relative = [], []
-    for h in solver.H:
+    for h in solver.arbors:
         speeds = solver.absolute(h)
         if speeds is None:
             value = ("kývá" if cs else "rocks") if solver.rocks(h) else "—"

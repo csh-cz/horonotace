@@ -114,6 +114,21 @@ class FormTests(unittest.TestCase):
                 restored = apply(proposed["text"], path, {"jistota": "dolozeno"})
                 self.assertEqual(inspect(restored)["calculations"], original)
 
+    def test_loose_pinion_in_inspection_and_coupling_edit(self):
+        source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
+        source = source.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '')
+        source = source.replace('id: p-stredni,', 'id: p-stredni, ulozeni: volne,')
+        result = inspect(source, "en")
+        self.assertFalse(result["issues"])
+        self.assertNotIn("3600 beats/h", str(result["calculations"]))
+        self.assertNotIn("h-barrel-j → h-krokove", str(result["calculations"]))
+        change = dict(action="save", path="stroj/vazby",
+                      values=dict(typ="spojka", druh="pevna", z="p-stredni", do="stredni-kolo"))
+        proposal = handle_form(dict(op="edit", text=source, lang="en", change=change))
+        self.assertFalse(proposal["issues"])
+        self.assertIn("3600 beats/h", str(proposal["calculations"]))
+        self.assertEqual(inspect(proposal["text"], "en")["calculations"], proposal["calculations"])
+
     def test_fixed_coupling_edit_preserves_train_ratios(self):
         source = (EXAMPLES / "vezni-jici-bici.yaml").read_text()
         change = dict(action="save", path="stroj/vazby",

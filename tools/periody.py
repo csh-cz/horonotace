@@ -143,6 +143,44 @@ class DirectionChoices:
         return list(dict.fromkeys(n for _, n in rows))
 
 
+def motion_axes(parts, arbors, mounts, links):
+    """Match elements to rotating bodies, separating loose parts from their supports."""
+    loose = {e for e in mounts if parts.get(e, {}).get("ulozeni") == "volne"}
+    axes = dict(mounts)
+    if not loose:
+        return axes
+
+    # A coupling locks a loose wheel to a fixed neighbour during operation.
+    # Follow chains in both directions. Two explicitly modelled coaxial arbors
+    # (e.g. the fusee and great wheel) already have separate rotational speeds.
+    neighbours = {}
+    anchors = set(mounts) - loose
+    for edge in links:
+        if edge.get("typ") != "spojka":
+            continue
+        a, b = edge.get("z"), edge.get("do")
+        if a not in mounts or b not in mounts:
+            continue
+        x, y = mounts[a], mounts[b]
+        if x == y:
+            neighbours.setdefault(a, []).append(b)
+            neighbours.setdefault(b, []).append(a)
+        elif arbors[x].get("osa") and arbors[x]["osa"] == arbors[y].get("osa"):
+            anchors.update((a, b))
+    pending = list(anchors)
+    while pending:
+        for other in neighbours.get(pending.pop(), ()):
+            if other not in anchors:
+                anchors.add(other)
+                pending.append(other)
+
+    # A free element can still mesh or drive another element. It shares the
+    # bearing's frame and orientation, but not its period, direction or lock.
+    for e in sorted(loose - anchors):
+        axes[e] = "@" + e
+    return axes
+
+
 class Solver(DirectionChoices):
     """Keep local and absolute rates in the same consistent frames."""
 
@@ -150,8 +188,15 @@ class Solver(DirectionChoices):
         self.cs = lang == "cs"
         st = doc.get("stroj") or {}
         self.P = {p["id"]: p for p in st.get("prvky") or []}
-        self.H = {h["id"]: h for h in st.get("hridele") or []}
-        self.on = {e: h["id"] for h in self.H.values() for e in h.get("nese", [])}
+        self.arbors = {h["id"]: h for h in st.get("hridele") or []}
+        self.mounts = {e: h["id"] for h in self.arbors.values() for e in h.get("nese", [])}
+        self.on = motion_axes(self.P, self.arbors, self.mounts, st.get("vazby") or [])
+        self.H = dict(self.arbors)
+        for e, axis in self.on.items():
+            support = self.mounts[e]
+            if axis != support:
+                h = self.arbors[support]
+                self.H[axis] = {key: h[key] for key in ("unasec", "smer") if key in h}
         self.speed, self.problems = {}, []
         super().__init__()
         self.local = {}            # speeds relative to the parent, including unanchored trains
@@ -561,7 +606,7 @@ def report(path, *, cli=False):
             signs[abs(n)] = "±" if abs(n) in signs else sign
         return " nebo ".join(text(n, sign) for n, sign in signs.items())
 
-    for h in s.H:
+    for h in s.arbors:
         if h not in s.local:
             rows.append((h, s.arm(h) or "", "kývá" if s.rocks(h) else "–", "", ""))
             continue

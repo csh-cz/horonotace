@@ -7,7 +7,14 @@
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) translate names, notes and comments while retaining
 keys, identifiers and controlled vocabulary. Changing language in the editor replaces
-only an untouched example. Your draft stays in the editor.
+only an untouched example. If the example fails to load, you can paste your own
+YAML. Switching languages keeps that draft. With the field still empty, the
+editor retries the example in the selected language.
+
+Switch between **C · elevation**, **D · dial**, **E · front** and **Assembly
+overview** without replacing the YAML. The overview shows links between
+assemblies. If you start with that example and paste a detailed model, you
+can switch straight to its dial. Downloads use the current view.
 
 After editing either Markdown specification, run `python3 tools/spec_html.py`
 from the project root with Pandoc installed. Both pages in `spec/` are static.

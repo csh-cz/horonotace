@@ -119,7 +119,7 @@ function draw(){
   editor.searchParams.set("styl", shownStyle);
   if(e.id !== "__sym"){
     editor.searchParams.set("example", e.id);
-    editor.searchParams.set("layer", layer);
+    editor.searchParams.set("layer", e.overview ? "overview" : layer);
   }
   $("#nEd").href=editor.href;
   $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))

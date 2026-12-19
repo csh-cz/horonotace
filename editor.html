@@ -19,14 +19,16 @@
     padding:10px 18px; background:var(--panel); border-bottom:1px solid var(--line); }
   label.lbl { font-size:12px; color:var(--mut); }
   select { font-family:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; background:#fff; }
-  .tab { font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--mut); cursor:pointer; }
+  .tab { font-family:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--mut); cursor:pointer; }
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
   .seg span.on { background:#795817; color:#fff; }
   .chip { font-size:12px; padding:3px 10px; border-radius:12px; }
   .chip.ok { background:#e3efe4; color:#2f6b4f; } .chip.err { background:#f2ddd8; color:#9a3b2e; } .chip.wait, .chip.unavailable { background:#efe7d2; color:#6b6253; }
-  main { display:flex; height:calc(100% - 118px); min-height:320px; }
+  body { display:flex; flex-direction:column; }
+  header, .controls { flex:none; }
+  main { display:flex; flex:1; min-height:320px; }
   .pane { flex:1 1 50%; min-width:0; display:flex; flex-direction:column; }
   .pane.left { border-right:1px solid var(--line); }
   .phead { font-size:11px; color:var(--mut); padding:5px 12px; border-bottom:1px solid #eadfc8; background:var(--panel); }
@@ -56,7 +58,7 @@
   #boot .sp { width:26px; height:26px; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:s 1s linear infinite; }
   @keyframes s { to { transform:rotate(360deg); } }
   @media (max-width:720px) {
-    main { flex-direction:column; height:auto; }
+    main { flex:none; flex-direction:column; height:auto; }
     .pane { flex:none; height:52vh; }
     .pane.left { height:auto; min-height:52vh; border-right:0; border-bottom:1px solid var(--line); }
   }
@@ -70,9 +72,10 @@
 <div class="controls">
   <label class="lbl" for="ex" id="lex">Příklad:</label>
   <select id="ex" autocomplete="off"></select>
-  <div class="tab on" data-t="C" id="tC">C · elevace</div>
-  <div class="tab" data-t="D" id="tD">D · číselník</div>
-  <div class="tab" data-t="E" id="tE">E · čelní</div>
+  <button type="button" class="tab on" data-t="C" id="tC">C · elevace</button>
+  <button type="button" class="tab" data-t="D" id="tD">D · číselník</button>
+  <button type="button" class="tab" data-t="E" id="tE">E · čelní</button>
+  <button type="button" class="tab" data-t="overview" id="tOverview">Přehled ústrojí</button>
   <span class="seg" id="lang"><span data-l="cs" class="on">CS</span><span data-l="en">EN</span></span>
   <label class="lbl" for="styl" id="lstyl">Styl:</label>
   <select id="styl" autocomplete="off"><option value="web">web</option><option value="tisk">tisk</option><option value="tisk-barva">tisk-barva</option><option value="prezentace">prezentace</option></select>
@@ -122,14 +125,14 @@ const I = {
       calculations:"Výpočty", insufficient:"Chybějí údaje pro výpočet.",
       format:"Formát", download:"Stáhnout", preparing:"Příprava…", exportError:"Soubor se nepodařilo připravit. Zkuste to znovu nebo zvolte jiný formát.",
       ok:"✓ vykresleno", unavailable:"Číselník není k dispozici", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
-      title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{C:"C · elevace",D:"D · číselník",E:"E · čelní"},
+      title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{overview:"Přehled ústrojí",C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
   en:{sub:"Edit the YAML to update the diagram and calculations. Edits are not saved.", ex:"Example:", gal:"← gallery",
       phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       calculations:"Calculations", insufficient:"Insufficient data for calculations.",
       format:"Format", download:"Download", preparing:"Preparing…", exportError:"Could not create the file. Try again or choose a different format.",
       ok:"✓ rendered", unavailable:"Dial unavailable", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
-      title:"Horonotace — live editor", blHref:"index.html?lang=en#zapis", L:{C:"C · elevation",D:"D · dial",E:"E · front"},
+      title:"Horonotace — live editor", blHref:"index.html?lang=en#zapis", L:{overview:"Assembly overview",C:"C · elevation",D:"D · dial",E:"E · front"},
       styl:"Style:", ST:{web:"web", tisk:"print (technical)", "tisk-barva":"print in colour", prezentace:"slides"}}
 };
 const EX = clockExamples.filter(e => e.id !== "__sym");
@@ -197,7 +200,8 @@ from api import render as do_render, to_linear as do_terse, calculation_text
   }
 }
 
-let originalText = null;
+// Until a successful fetch, only the empty editor is pristine.
+let originalText = "";
 async function loadExample(i){
   const id=++requestId;
   clearTimeout(timer);
@@ -209,10 +213,13 @@ async function loadExample(i){
     if(!response.ok) throw Error(response.statusText);
     const text=await response.text();
     if(id!==requestId) return;
+    if(i!==exi){
+      if(EX[i].overview) layer="overview";
+      else if(layer==="overview") layer="C";
+    }
     exi=i;
-    originalText=text;
     $("#ed").value=text;
-    if(EX[i].overview) layer="C";
+    originalText=$("#ed").value;
     applyTabs();
   }catch(error){
     if(id!==requestId) return;
@@ -239,7 +246,7 @@ function update(){
   const text = $("#ed").value;
   timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
-      const svg = doRender(text, EX[exi].overview ? "overview" : layer, lang, styl);
+      const svg = doRender(text, layer, lang, styl);
       $("#stage").innerHTML = svg;
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
@@ -278,11 +285,10 @@ function debounce(){
   timer=setTimeout(update, 450);
 }
 function applyTabs(){
-  const overview=EX[exi].overview;
   document.querySelectorAll(".tab").forEach(el=>{
-    el.hidden=overview && el.dataset.t!=="C";
     el.classList.toggle("on",el.dataset.t===layer);
-    el.textContent=overview ? EX[exi][lang] : I[lang].L[el.dataset.t];
+    el.setAttribute("aria-pressed", el.dataset.t===layer);
+    el.textContent=I[lang].L[el.dataset.t];
   });
 }
 function applyI18n(){
@@ -310,13 +316,15 @@ function init(){
   const requested=EX.findIndex(e=>e.id===params.get("example"));
   if(requested>=0) exi=requested;
   sel.value=exi;
-  if(["C","D","E"].includes(params.get("layer"))) layer=params.get("layer");
+  const requestedLayer=params.get("layer");
+  if(["C","D","E","overview"].includes(requestedLayer)) layer=requestedLayer;
+  else if(EX[exi].overview) layer="overview";
   sel.onchange=()=>loadExample(+sel.value);
   $("#download").onclick=download;
   $("#format").onchange=()=>{ $("#exportError").textContent=""; };
   document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{
     layer=el.dataset.t;
-    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===el));
+    applyTabs();
     update();
   });
   $("#lang").querySelectorAll("span").forEach(s=>s.onclick=()=>{
@@ -324,7 +332,7 @@ function init(){
     lang=s.dataset.l;
     applyI18n();
     // Switch the example only while pristine. Never replace a draft on a language change.
-    if(ready && (loading || originalText===null || $("#ed").value===originalText)) {
+    if(ready && (loading || $("#ed").value===originalText)) {
       loadExample(+sel.value);
     } else update();
   });

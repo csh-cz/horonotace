@@ -197,7 +197,8 @@ def check_models(page, base):
         names.remove(name)
         expect(model).to_have_value((examples / "en" / name).read_text())
         if name == "ukazka-prehled.yaml":
-            expect(page.locator("#tD")).to_be_hidden()
+            expect(page.locator("#tOverview.on")).to_be_visible()
+            expect(page.locator("#tD")).to_be_visible()
             expect(page.locator("#stage svg")).to_be_visible()
     if names:
         raise RuntimeError(f"Examples missing from the editor: {names}")
@@ -213,6 +214,67 @@ def check_models(page, base):
     expect(model).to_have_value(draft)
     expect(page.locator("#nSpec")).to_have_attribute("href", "spec/en.html")
     print("PASS: all English examples, clean language switch and edits preserved")
+
+
+def check_initial_failure(page, base):
+    url = base + "editor.html?lang=cs&example=vezni-jici-bici&styl=web"
+    source = (ROOT / "examples/vezni-jici-bici.yaml").read_text()
+    model = page.locator("#ed")
+    for edited in (True, False):
+        page.route("**/examples/vezni-jici-bici.yaml", lambda route: route.abort(), times=1)
+        page.goto(url)
+        expect(page.locator("#chip.err")).to_be_visible(timeout=90_000)
+        expect(page.locator("#stage")).to_contain_text("Failed to fetch")
+        if edited:
+            draft = source.replace("id: p-stredni,", "id: p-stredni, ulozeni: volne,")
+            draft = draft.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '') + "\n# draft\n"
+            model.fill(draft)
+            expect(page.locator("#chip.ok")).to_be_visible()
+        page.locator('#lang [data-l="en"]').click()
+        expect(page.locator("#chip.ok")).to_be_visible()
+        if edited:
+            expect(model).to_have_value(draft)
+            page.locator("#calcLabel").click()
+            results = page.locator("#results")
+            expect(results).to_contain_text("missing teeth or period")
+            expect(results).not_to_contain_text("h-barrel-j → h-krokove")
+            model.fill(draft.replace("ulozeni: volne", "ulozeni: pevne"))
+            expect(results).to_contain_text("3600 beats/h")
+        else:
+            expect(model).to_have_value((ROOT / "examples/en/vezni-jici-bici.yaml").read_text())
+    print("PASS: failed first fetch, language retry, draft preservation and loose pinion")
+
+
+def check_overview_edit(page, base):
+    page.goto(base + "gallery.html?lang=cs&example=ukazka-prehled&styl=web")
+    page.locator("#nEd").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#tOverview.on")).to_be_visible()
+    model = page.locator("#ed")
+    draft = (ROOT / "examples/cech-1525.yaml").read_text() + "\n# imported\n"
+    model.fill(draft)
+    expect(page.locator("#chip.ok")).to_be_visible()
+    views = {}
+    for layer in ("D", "E", "C", "overview"):
+        page.locator(f'.tab[data-t="{layer}"]').click()
+        expect(page.locator("#chip.ok")).to_be_visible()
+        expect(model).to_have_value(draft)
+        if parse_qs(urlsplit(page.url).query)["layer"] != [layer]:
+            raise RuntimeError(f"Incorrect editor URL for {layer}")
+        svg = download(page, f"ukazka-prehled-{layer}-cs-web", "svg")
+        views[layer] = ET.fromstring(svg).get("viewBox")
+    if len(set(views.values())) != 4:
+        raise RuntimeError(f"Expected four distinct Čech drawings: {views}")
+    page.locator("#ex").select_option("0")
+    expect(page.locator("#tC.on")).to_be_visible()
+    page.locator("#tOverview").click()
+    page.locator('#lang [data-l="en"]').click()
+    expect(page.locator("#chip.ok")).to_be_visible()
+    expect(page.locator("#tOverview.on")).to_have_text("Assembly overview")
+    page.reload()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#tOverview.on")).to_be_visible()
+    print("PASS: overview, detailed views, exports and view restoration")
 
 
 def check_gallery(page, base):
@@ -545,6 +607,8 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.on("requestfailed", lambda request: print(request.url, request.failure))
             check_specification(page, base)
+            check_initial_failure(page, base)
+            check_overview_edit(page, base)
             check_models(page, base)
             check_gallery(page, base)
             check_site(page, base)

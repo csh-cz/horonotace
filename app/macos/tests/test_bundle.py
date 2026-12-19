@@ -170,6 +170,13 @@ class BundleTests(unittest.TestCase):
             tower = models["vezni-pocitadlo"]
             report = request("inspect", text=models["cech-1525"])["calculations"]
             self.assertIn("2352 kyvů/h", str(report))
+            self.assertIn("48 h", str(report))
+            loose = models["vezni-jici-bici"].replace("id: p-stredni,", "id: p-stredni, ulozeni: volne,")
+            loose = loose.replace('perioda: "1 h"', '').replace('perioda: "1 min"', '')
+            report = request("inspect", text=loose, lang="en")["calculations"]
+            self.assertIn("missing teeth or period", str(report))
+            self.assertNotIn("h-barrel-j → h-krokove", str(report))
+            self.assertIn("h-barrel-b → h-vetrnik", str(report))
             for layer in ("C", "E"):
                 diagram = request("render", layer=layer, text=tower)
                 self.assertIn("hlavni-kolo", {r["id"] for r in diagram["regions"]})

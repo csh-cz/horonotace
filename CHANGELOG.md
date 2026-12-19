@@ -191,6 +191,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- [Výpočty](docs/macos-faze-2.md#volné-uložení) rozlišují pohyb volného
+  kola a jeho hřídele. Bez spojky se otáčky z pastorku na hřídel nepřenášejí.
+  Volné mezikolo dál přenáší pohyb mezi koly, s nimiž zabírá.
+- Při změně jazyka po chybě načítání už [editor](editor.html) nepřepíše
+  ručně vložený YAML. Přehled ústrojí má vlastní tlačítko a lze z něj
+  přepnout na elevaci, číselník i čelní pohled bez výměny modelu.
 - [Stupnice západů](spec/slovnik-typu.md) se zobrazí i na druhém prstenci
   stupňů, pokud přiléhá ke zvěrokruhu a má zapnuté `stupnice_zapadu`.
   Po odstranění šipky u 18 nebo posunutí stupnice mimo horní XII už legenda

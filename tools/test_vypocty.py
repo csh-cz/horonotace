@@ -622,6 +622,64 @@ class CalculationTests(unittest.TestCase):
         self.assertEqual(report["Running time"], {"buben-j": "64 h", "buben-b": "missing revolution time"})
         self.assertEqual(report["Escapement"]["krokove-kolo"], "3600 beats/h")
 
+    def test_loose_pinion_does_not_drive_its_arbor_in_either_direction(self):
+        for seed in ("h-barrel-j", "h-krokove"):
+            model = example("vezni-jici-bici")
+            st = model["stroj"]
+            for arbor in st["hridele"]:
+                if arbor["id"] != seed:
+                    arbor.pop("perioda", None)
+            pinion = next(p for p in st["prvky"] if p["id"] == "p-stredni")
+            baseline = sections(model)
+            pinion["ulozeni"] = "treci"
+            self.assertEqual(sections(model), baseline)
+            pinion["ulozeni"] = "volne"
+            self.assertFalse(api.validate(model)[0])
+            result = sections(model)
+            self.assertEqual(result["Train ratio"], {"h-barrel-b → h-vetrnik": "336"})
+            self.assertEqual(result["Mesh ratios"], baseline["Mesh ratios"])
+            if seed == "h-barrel-j":
+                self.assertIn("missing", result["Escapement"]["krokove-kolo"])
+                self.assertIsNone(periody.Solver(model).relative("h-stredni"))
+            else:
+                self.assertIn("missing", result["Running time"]["buben-j"])
+                self.assertIsNone(periody.Solver(model).relative("h-barrel-j"))
+            for a, b in (("p-stredni", "stredni-kolo"), ("stredni-kolo", "p-stredni")):
+                st["vazby"].append(dict(typ="spojka", druh="pevna", z=a, do=b))
+                self.assertEqual(sections(model), baseline)
+                st["vazby"].pop()
+
+    def test_loose_idler_can_turn_on_a_stationary_arbor(self):
+        model = example("vezni-jici-bici")
+        st = model["stroj"]
+        for arbor in st["hridele"]:
+            if arbor["id"] != "h-barrel-j":
+                arbor.pop("perioda", None)
+            if arbor["id"] == "h-stredni":
+                arbor["pohyb"] = "pevny"
+        pinion = next(p for p in st["prvky"] if p["id"] == "p-stredni")
+        pinion["ulozeni"] = "volne"
+        next(e for e in st["vazby"] if e["z"] == "stredni-kolo" and e["typ"] == "zaber")["z"] = pinion["id"]
+        self.assertFalse(api.validate(model)[0])
+        self.assertFalse(vypocty.calculate(model)["warnings"])
+        result = sections(model)
+        self.assertEqual(result["Revolution time in the fixed frame"]["h-stredni"], "fixed")
+        # 96/12 × 12/12 × 90/12 = 60. The barrel makes one turn every 8 hours.
+        self.assertEqual(result["Train ratio"]["h-barrel-j → h-krokove"], "60")
+        self.assertEqual(result["Escapement"]["krokove-kolo"], "450 beats/h")
+
+    def test_loose_parts_keep_their_own_motion(self):
+        model = example("vezni-jici-bici")
+        st = model["stroj"]
+        for p in st["prvky"]:
+            if p["id"] in ("krokove-kolo", "buben-j"):
+                p["ulozeni"] = "volne"
+        result = sections(model)
+        self.assertIn("missing", result["Running time"]["buben-j"])
+        self.assertIn("missing", result["Escapement"]["krokove-kolo"])
+        self.assertEqual(set(result["Revolution time in the fixed frame"]),
+                         {h["id"] for h in st["hridele"]})
+
     def test_fixed_coupling_on_one_arbor_preserves_both_trains(self):
         model = example("vezni-jici-bici")
         edges = model["stroj"]["vazby"]
