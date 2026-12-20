@@ -194,6 +194,7 @@ footer span { margin-right:auto; }
 /* Keep chapter navigation available while reading long tables. */
 .spec header { position:sticky; top:0; background:var(--paper); z-index:3; padding-block:14px; }
 .spec [id] { scroll-margin-top:6rem; }
+.spec header [id] { scroll-margin-top:0; }
 .shortcuts { display:flex; gap:.35rem 1.4rem; flex-wrap:wrap; font-size:1rem; }
 .reference article { min-width:0; }
 .reference h3[id^=sec-] { font-size:1.55rem; margin-top:2em; }
@@ -245,9 +246,15 @@ footer span { margin-right:auto; }
   .stacked td:not(:first-child)::before { content:attr(data-label); float:left;
     margin-left:calc(.45em - var(--label)); width:calc(var(--label) - .9em); color:var(--mut); }
 }
-@media (max-height:500px) {
-  .spec header { position:static; }
-  #contents { top:0; max-height:80vh; }
+/* Keep the language switch reachable without scrolling out of the chapter. */
+@media (max-height:500px) and (min-width:640px) {
+  .spec header { padding-block:4px; gap:12px; }
+  .spec nav { order:0; width:auto; }
+  .spec [id] { scroll-margin-top:5rem; }
+  #contents { top:3rem; max-height:calc(100dvh - 4rem); }
+}
+@media (max-height:500px) and (min-width:640px) and (max-width:780px) {
+  .spec [id] { scroll-margin-top:7rem; }
 }
 @media print {
   .shortcuts { display:none; }

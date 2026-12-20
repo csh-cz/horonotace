@@ -7,7 +7,8 @@
 Na [úvodu](index.html#vrstvy) si porovnáte zápis YAML, lineární zápis a tři
 výkresy stejných věžních hodin. V [obrazovém přehledu](gallery.html#collection)
 vyberte příklad podle výkresu. Pod ním najdete odkaz na příslušný oddíl
-specifikace. Při změně jazyka zůstanete ve stejné kapitole či podkapitole.
+specifikace. Přepínač **CS / EN** zůstává při čtení specifikace na obrazovce
+i na telefonu na šířku. Přepnutím jazyka otevřete stejnou kapitolu či podkapitolu.
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
@@ -39,6 +40,8 @@ chybí ukázka, galerie zobrazí webovou verzi. Odkaz pod obrázkem otevře
 v editoru původně požadovaný styl.
 
 Galerie i editor průběžně zapisují do adresy příklad, vrstvu, jazyk a styl.
+Na úvodní stránce obnoví **Zpět** a **Vpřed** jazyk podle adresy i po přechodu
+na **Jak začít**. Vybraná vrstva ukázky zůstane otevřená.
 I po návštěvě obrazového přehledu obnoví tlačítka **Zpět** a **Vpřed**
 odpovídající výkres i odkazy na YAML a editor. Po výběru jiného
 výkresu můžete zkopírovat jeho adresu. Sdílený odkaz otevře původní příklad
@@ -163,8 +166,10 @@ CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy 
 
 **Web** se v GitHub Actions ověřuje ve dvou krocích na dočasných místních serverech.
 Test `tools/test_site.py` projde v Chromiu úvod, galerii a specifikaci v češtině
-i angličtině při osmi šířkách od 320 do 1 440 px. Ověří historii galerie, sdílené
-odkazy, popis počitadla podle výkresu a šířku tabulek včetně slovníku.
+i angličtině při deseti šířkách od 320 do 1 440 px. Na telefonu na šířku
+ověří, že lze jazyk přepnout dotykem přímo uprostřed čtení. Návrat k jazyku
+úvodu vyzkouší přes server i v místním HTML. Kontroluje také historii galerie,
+sdílené odkazy, popis počitadla podle výkresu a šířku tabulek včetně slovníku.
 
 Test živého editoru načte a dekóduje všechny obrázky galerie v obou jazycích
 a ověří odkazy do editoru.

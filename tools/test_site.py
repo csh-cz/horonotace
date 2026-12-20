@@ -39,6 +39,37 @@ def check_guide(page, base, lang):
         check_width(page)
 
 
+def check_guide_history(page, base, lang):
+    page.goto(base + "index.html?lang=" + lang)
+    page.locator('#layers [data-layer="B"]').click()
+
+    def check_language(code, fragment):
+        expect(page).to_have_url(base + "index.html?lang=" + code + fragment)
+        expect(page.locator("html")).to_have_attribute("lang", code)
+        expect(page.locator("#lang [aria-pressed=true]")).to_have_attribute("data-l", code)
+        en = code == "en"
+        expect(page.locator("#navod h2")).to_have_text("First steps" if en else "Jak začít")
+        expect(page.locator("#excerpt")).to_contain_text("Ru=minutes" if en else "Ru=minuty")
+        expect(page.locator(".detail img")).to_have_attribute(
+            "src", "render/cech-1525-cifernik" + ("-en" if en else "") + ".svg")
+        expect(page.locator("#nSpec")).to_have_attribute("href", "spec/en.html" if en else "spec/index.html")
+        for selector in ("#sheet", "#nEd", ".dial"):
+            href = page.locator(selector).get_attribute("href")
+            assert parse_qs(urlsplit(href).query)["lang"] == [code], href
+
+    check_language(lang, "")
+    page.locator('a[href="#navod"]').click()
+    other = "en" if lang == "cs" else "cs"
+    page.locator(f'#lang [data-l="{other}"]').click()
+    check_language(other, "#navod")
+    page.go_back()
+    check_language(lang, "")
+    page.go_forward()
+    check_language(other, "#navod")
+    page.locator(".brand").click()
+    check_language(other, "#top")
+
+
 def check_gallery(page, base, lang):
     page.goto(base + "gallery.html?lang=" + lang)
     sheets = page.locator("#sheets a")
@@ -124,7 +155,17 @@ def check_reference(page, base, lang):
         .filter(el => el.scrollWidth > el.clientWidth)
         .map(el => [el.previousElementSibling.innerText, el.scrollWidth - el.clientWidth])""")
     assert not overflow, (page.url, page.viewport_size, overflow)
-    page.locator("#switch").click()
+    # A locator click can scroll an offscreen switch into view and follow its
+    # old href before the scroll handler runs. A reader needs it in reach.
+    switch = page.locator("#switch")
+    expect(switch).to_be_in_viewport(ratio=1)
+    target = base + "spec/" + ("en.html" if lang == "cs" else "index.html")
+    expect(switch).to_have_js_property("href", target + "#sec-8-6")
+    if page.viewport_size["height"] <= 500:
+        switch.tap()
+    else:
+        switch.click()
+    expect(page).to_have_url(target + "#sec-8-6")
     expect(page.locator("html")).to_have_attribute("lang", "cs" if lang == "en" else "en")
     expect(page.locator("#sec-8-6")).to_be_in_viewport()
     check_width(page)
@@ -138,13 +179,18 @@ def main():
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            for width, height in ((320, 640), (390, 844), (667, 375), (768, 1024),
-                                  (781, 900), (1024, 840), (1280, 850), (1440, 940)):
+            for width, height in ((320, 640), (390, 844), (568, 320), (667, 375), (768, 1024),
+                                  (781, 900), (844, 390), (1024, 840), (1280, 850), (1440, 940)):
                 for lang in ("cs", "en"):
-                    tab = browser.new_page(viewport={"width": width, "height": height})
+                    mobile = width <= 844
+                    tab = browser.new_page(viewport={"width": width, "height": height},
+                                           is_mobile=mobile, has_touch=mobile)
                     errors = []
                     tab.on("pageerror", lambda error: errors.append(str(error)))
                     check_guide(tab, base, lang)
+                    check_guide_history(tab, base, lang)
+                    if width == 1280:
+                        check_guide_history(tab, ROOT.as_uri() + "/", lang)
                     check_gallery(tab, base, lang)
                     check_history(tab, base, lang)
                     check_count_wheel(tab, base, lang)

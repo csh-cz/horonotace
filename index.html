@@ -152,7 +152,8 @@ function showLayer(layer, lang) {
 for (const button of document.querySelectorAll("#layers button")) {
   button.onclick = () => showLayer(button.dataset.layer, document.documentElement.lang);
 }
-setupLanguage({
+let viewSearch;
+const applyLanguage = setupLanguage({
   one:"One movement, five views",
   audience:"Explore an imaginary Italian tower clock. Choose a layer to see how five different views describe the same movement.",
   layer0:"Parts and connections", layer1:"Linear notation", layer2:"Gear elevation", layer3:"Dial", layer4:"Front view",
@@ -179,14 +180,21 @@ setupLanguage({
   to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? Edits are not saved.",
 }, lang => {
   showLayer(document.querySelector('#layers [aria-pressed="true"]').dataset.layer, lang);
-  const url = new URL(location.href);
-  url.searchParams.set("lang", lang);
-  if (location.protocol !== "file:" && url.href !== location.href) history.replaceState(history.state, "", url);
+  rememberView({lang});
+  viewSearch = location.search;
   document.querySelector('meta[name="description"]').content = lang === "en"
     ? "Read a clock train, explore examples and try a change in the live editor. A proposed notation for mechanical clocks."
     : "Jak číst soukolí, prohlížet příklady a zkusit změnu v živém editoru. Návrh jednotného zápisu mechanických hodin.";
   document.title = lang === "en" ? "Horonotace — a notation for clock movements" : "Horonotace — zápis hodinových strojů";
   document.querySelector(".detail img").src = "render/cech-1525-cifernik" + (lang === "en" ? "-en" : "") + ".svg";
+});
+// In-page links create history entries that can have different languages.
+window.addEventListener("popstate", () => {
+  if (location.search === viewSearch) return;
+  const lang = new URLSearchParams(location.search).get("lang");
+  if ((lang === "cs" || lang === "en") && lang !== document.documentElement.lang) {
+    applyLanguage(lang);
+  }
 });
 </script>
 </body>

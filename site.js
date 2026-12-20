@@ -4,7 +4,7 @@ function rememberView({lang, styl, layer, example, hash = location.hash}) {
   const url = new URL(location.href);
   url.hash = hash;
   for (const [key, value] of Object.entries({lang, styl, layer, example})) {
-    url.searchParams.set(key, value);
+    if (value !== undefined) url.searchParams.set(key, value);
   }
   if (url.href === location.href) return;
   try {

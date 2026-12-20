@@ -195,6 +195,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Ve specifikaci zůstává přepínač jazyka dostupný i na telefonu na šířku.
+  Při změně jazyka se otevře stejná kapitola nebo podkapitola.
+- Po přechodu na „Jak začít“ a změně jazyka obnoví tlačítka Zpět a Vpřed
+  jazyk úvodu podle adresy včetně ukázky, obrázků a odkazů.
 - Po návštěvě obrazového přehledu obnoví galerie při pohybu historií výkres,
   jazyk, styl i odkazy podle adresy. Odkaz na nově vybraný výkres už čtenáře
   nepřesune k náhledům. Popis věžních hodin s počitadlem odkazuje na kladivo

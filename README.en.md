@@ -7,8 +7,9 @@
 The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
 and three drawings of the same tower clock. Choose an example from the
 [illustrated index](gallery.html?lang=en#collection). Each drawing links to
-the relevant section of the specification. Switching languages keeps your
-place in the same chapter or subsection. When a table has too little space
+the relevant section of the specification. The **CS / EN** switch stays visible
+as you read, even on a phone in landscape. Switching languages opens the same
+chapter or subsection. When a table has too little space
 beside the contents, each row stacks vertically with labels from the column
 headings. All three translations appear together under each vocabulary entry.
 
@@ -41,6 +42,8 @@ has no sample, the gallery shows the web version. The link under the diagram
 opens the originally requested style in the editor.
 
 The gallery and editor keep the example, layer, language and style in the URL.
+On the home page, **Back** and **Forward** restore the language from the URL
+even after following **First steps**. The selected example layer stays open.
 After visiting the illustrated index, **Back** and **Forward** restore the
 gallery drawing and its YAML and editor links. Selecting a different drawing
 updates the address so you can share that view. A shared link opens the
@@ -169,7 +172,9 @@ checking the preview snapshot and rendered layers without a performance threshol
 
 **Web tests** run in two GitHub Actions steps, each using a temporary local server.
 `tools/test_site.py` checks the guide, gallery and specification in Czech and
-English at eight viewport widths from 320 to 1,440 px in Chromium. It checks
+English at ten viewport widths from 320 to 1,440 px in Chromium. It tests
+switching languages by touch while reading in landscape and restoring the
+language of the home page over HTTP and from a local HTML file. It also checks
 gallery history, shared links, the count wheel description against the drawing
 and the width of every table, including the vocabulary.
 
