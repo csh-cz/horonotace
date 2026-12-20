@@ -101,7 +101,6 @@ def build(lang, source, target):
   const contents = document.querySelector("#contents");
   const compact = matchMedia("(max-width:780px)");
   const links = [...contents.querySelectorAll("a")];
-  const headings = links.map(a => document.getElementById(a.hash.slice(1)));
   // Use the source column names as row labels in narrow tables.
   for (const table of document.querySelectorAll("article table")) {{
     if (!table.tHead) continue;
@@ -111,9 +110,8 @@ def build(lang, source, target):
     }}
     table.classList.add("stacked");
   }}
-  function layout() {{ contents.open = !compact.matches; }}
-  layout();
-  compact.addEventListener("change", layout);
+  let narrow = compact.matches;
+  contents.open = !narrow;
   contents.addEventListener("click", event => {{
     if (compact.matches && event.target.closest("a")) contents.open = false;
   }});
@@ -123,11 +121,44 @@ def build(lang, source, target):
       contents.querySelector("summary").focus();
     }}
   }});
-  let previous;
+  // Keep the reading position relative to a paragraph, heading or table row.
+  // The URL may still point to a section the reader has scrolled past.
+  const blocks = [...document.querySelectorAll("article > :is(h2,h3,p,pre,blockquote), article li, article tr")];
+  const sections = new Map(links.map((a, i) => [a.hash.slice(1), i]));
+  let chapter = -1;
+  const chapters = blocks.map(el => {{
+    if (sections.has(el.id)) chapter = sections.get(el.id);
+    return chapter;
+  }});
+  const firstHeading = document.querySelector("article h2");
+  let previous, position;
   function keepChapter() {{
-    const limit = document.querySelector("header").offsetHeight + (compact.matches ? 76 : 48);
-    const current = headings.findLastIndex(h => h.getBoundingClientRect().top <= limit);
-    if (current === previous) return;
+    if (narrow !== compact.matches) {{
+      narrow = compact.matches;
+      contents.open = !narrow;
+    }}
+    const edge = parseFloat(getComputedStyle(firstHeading).scrollMarginTop);
+    // Both scroll and resize can arrive first during rotation. Restore before
+    // measuring the new chapter, without adding a browser history entry.
+    const reflow = position && (position.width !== innerWidth || position.edge !== edge);
+    if (reflow) {{
+      const rect = position.block.getBoundingClientRect();
+      window.scrollBy(0, rect.top + position.fraction * rect.height - edge);
+    }}
+    // The blocks are in reading order. Avoid measuring every row on scroll.
+    let low = 0, high = blocks.length;
+    while (low < high) {{
+      const mid = Math.floor((low + high) / 2);
+      if (blocks[mid].getBoundingClientRect().top <= edge + 1) low = mid + 1;
+      else high = mid;
+    }}
+    const current = chapters[low - 1] ?? -1;
+    if (current >= 0) {{
+      const block = blocks[low - 1], rect = block.getBoundingClientRect();
+      const fraction = Math.max(0, Math.min(1, (edge - rect.top) / Math.max(1, rect.height)));
+      position = {{block, fraction, edge, width:innerWidth}};
+    }} else position = null;
+    if (current === previous && !reflow) return;
     if (links[previous]) links[previous].removeAttribute("aria-current");
     previous = current;
     const link = links[current];

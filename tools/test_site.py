@@ -171,6 +171,46 @@ def check_reference(page, base, lang):
     check_width(page)
 
 
+def check_rotation(page, base, lang):
+    source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
+    target = base + "spec/" + ("index.html" if lang == "en" else "en.html")
+    page.goto(source)
+    if not page.locator("#contents").evaluate("el => el.open"):
+        page.locator("#contents summary").tap()
+    page.locator('#contents a[href="#sec-10"]').tap()
+    switch = page.locator("#switch")
+
+    def rotate(marker, section, translation):
+        expect(switch).to_have_js_property("href", translation + section)
+        url, entries = page.url, page.evaluate("history.length")
+        size = page.viewport_size
+        page.set_viewport_size({"width": size["height"], "height": size["width"]})
+        # Let both the resize and any resulting scroll event reach the page.
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        expect(page).to_have_url(url)
+        assert page.evaluate("history.length") == entries
+        expect(page.locator("#contents [aria-current]")).to_have_attribute("href", section)
+        expect(switch).to_have_js_property("href", translation + section)
+        expect(marker).to_be_in_viewport()
+        assert marker.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 4));
+        }"""), f"Reading position obscured after rotation: {section}, {page.viewport_size}"
+        check_width(page)
+        switch.tap()
+        expect(page).to_have_url(translation + section)
+        expect(page.locator(section)).to_be_in_viewport()
+
+    rotate(page.locator("#sec-10"), "#sec-10", target)
+    # Scroll without changing the fragment. The actual row, not the old URL
+    # or the start of this long vocabulary, must be visible after rotating back.
+    row = page.locator("article tr").filter(has=page.get_by_text("kyvadlo", exact=True))
+    row.evaluate("""el => window.scrollBy(0, el.getBoundingClientRect().top -
+        parseFloat(getComputedStyle(document.querySelector("#sec-8-6")).scrollMarginTop))""")
+    expect(page).to_have_url(target + "#sec-10")
+    rotate(row, "#sec-8-6", source)
+
+
 def main():
     handler = partial(SiteHandler, directory=ROOT)
     with ThreadingHTTPServer(("localhost", 0), handler) as server, sync_playwright() as playwright:
@@ -195,6 +235,9 @@ def main():
                     check_history(tab, base, lang)
                     check_count_wheel(tab, base, lang)
                     check_reference(tab, base, lang)
+                    if width in (390, 667, 844):
+                        check_rotation(tab, base, lang)
+                        print(f"PASS: rotate and return ({lang}, starting at {width}x{height})")
                     assert not errors, errors
                     tab.close()
                     print(f"PASS: guide, gallery and specification ({lang}, {width}x{height})")

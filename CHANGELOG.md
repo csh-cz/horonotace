@@ -195,6 +195,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Po otočení telefonu zůstane ve specifikaci vidět čtený odstavec nebo
+  řádek tabulky. Obsah a přepínač jazyka nadále ukazují na stejný oddíl.
+  Otočení nemění adresu ani historii prohlížeče.
 - Ve specifikaci zůstává přepínač jazyka dostupný i na telefonu na šířku.
   Při změně jazyka se otevře stejná kapitola nebo podkapitola.
 - Po přechodu na „Jak začít“ a změně jazyka obnoví tlačítka Zpět a Vpřed

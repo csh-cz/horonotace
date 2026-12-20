@@ -8,8 +8,9 @@ The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
 and three drawings of the same tower clock. Choose an example from the
 [illustrated index](gallery.html?lang=en#collection). Each drawing links to
 the relevant section of the specification. The **CS / EN** switch stays visible
-as you read, even on a phone in landscape. Switching languages opens the same
-chapter or subsection. When a table has too little space
+as you read, even on a phone in landscape. Rotating the phone keeps the
+current paragraph or vocabulary row in view. Switching languages opens the
+same chapter or subsection. When a table has too little space
 beside the contents, each row stacks vertically with labels from the column
 headings. All three translations appear together under each vocabulary entry.
 
@@ -173,10 +174,12 @@ checking the preview snapshot and rendered layers without a performance threshol
 **Web tests** run in two GitHub Actions steps, each using a temporary local server.
 `tools/test_site.py` checks the guide, gallery and specification in Czech and
 English at ten viewport widths from 320 to 1,440 px in Chromium. It tests
-switching languages by touch while reading in landscape and restoring the
-language of the home page over HTTP and from a local HTML file. It also checks
-gallery history, shared links, the count wheel description against the drawing
-and the width of every table, including the vocabulary.
+switching languages by touch while reading in landscape. It simulates rotation
+in both directions at chapter 10 and at the `kyvadlo` entry in the vocabulary,
+checking the reading position, active section, language link and browser history.
+It tests restoring the home page language over HTTP and from a local HTML file.
+It also checks gallery history, shared links, the count wheel description
+against the drawing and the width of every table, including the vocabulary.
 
 The live editor test decodes every gallery image in both languages and checks
 the links to the editor. After navigating **Back**, the test compares the
