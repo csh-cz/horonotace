@@ -5,11 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horonotace — Specification</title>
+<link rel="icon" href="../clock.svg">
 <link rel="stylesheet" href="../site.css">
 <link rel="alternate" hreflang="cs" href="index.html">
 <link rel="alternate" hreflang="en" href="en.html">
 </head>
-<body id="top">
+<body id="top" class="spec">
 <header>
   <a class="brand" href="../index.html?lang=en">Horonotace</a>
   <nav>
@@ -17,31 +18,50 @@
     <a href="../gallery.html?lang=en">Gallery</a>
     <a href="../editor.html?lang=en">Live editor</a>
   </nav>
-  <a id="switch" href="index.html" lang="cs">Čeština</a>
+  <div id="lang">
+    <a id="switch" href="index.html" lang="cs" aria-label="Čeština">CS</a>
+    <a aria-current="page" href="en.html" lang="en" aria-label="English">EN</a>
+  </div>
 </header>
 <main class="reference">
   <details open id="contents">
     <summary>Contents</summary>
-    <a href="#sec-0">0. Overview</a>
-<a href="#sec-1">1. Motivation</a>
-<a href="#sec-2">2. Scope — what the notation describes and what it does not</a>
-<a href="#sec-3">3. State of the art — why we are doing this</a>
-<a href="#sec-4">4. How the notation is organized — five layers</a>
-<a href="#sec-5">5. What the description is made of</a>
-<a href="#sec-6">6. How to read the movement diagram (layer C)</a>
-<a href="#sec-7">7. Dial view (layer D)</a>
-<a href="#sec-7b">7b. Front view of the gear train (layer E)</a>
-<a href="#sec-8">8. The complete notation</a>
-<a href="#sec-9">9. Component catalogue (symbols)</a>
-<a href="#sec-10">10. A detailed example — the gear train of the Prague Old Town astronomical dial</a>
-<a href="#sec-11">11. What is computed from the model</a>
-<a href="#sec-12">12. Questions for review</a>
-<a href="#sec-13">13. How to comment</a>
-<a href="#sec-14">14. References</a>
+    <a href="#sec-0"><span>0</span>Overview</a>
+    <a href="#sec-1"><span>1</span>Motivation</a>
+    <a href="#sec-2"><span>2</span>Scope — what the notation describes and what it does not</a>
+    <a href="#sec-3"><span>3</span>State of the art — why we are doing this</a>
+    <a href="#sec-4"><span>4</span>How the notation is organized — five layers</a>
+    <a href="#sec-5"><span>5</span>What the description is made of</a>
+    <a href="#sec-6"><span>6</span>How to read the movement diagram (layer C)</a>
+    <a href="#sec-7"><span>7</span>Dial view (layer D)</a>
+    <a href="#sec-7b"><span>7b</span>Front view of the gear train (layer E)</a>
+    <a href="#sec-7c" class="subchapter"><span>7c</span>Render styles</a>
+    <a href="#sec-8"><span>8</span>The complete notation</a>
+    <a href="#sec-8-1" class="subchapter"><span>8.1</span>File structure</a>
+    <a href="#sec-8-2" class="subchapter"><span>8.2</span>Header (hlavicka, citation)</a>
+    <a href="#sec-8-3" class="subchapter"><span>8.3</span>Element (prvky[])</a>
+    <a href="#sec-8-4" class="subchapter"><span>8.4</span>Arbor (hridele[]) — a shared axis</a>
+    <a href="#sec-8-5" class="subchapter"><span>8.5</span>Links (vazby[]) — edges</a>
+    <a href="#sec-8-5a" class="subchapter"><span>8.5a</span>Additions in 0.2 (draft)</a>
+    <a href="#sec-8-5b" class="subchapter"><span>8.5b</span>Additions in 0.3 (draft)</a>
+    <a href="#sec-8-6" class="subchapter"><span>8.6</span>The complete controlled vocabulary</a>
+    <a href="#sec-8-7" class="subchapter"><span>8.7</span>A complete example — a simple weight-driven movement with an escapement</a>
+    <a href="#sec-9"><span>9</span>Component catalogue (symbols)</a>
+    <a href="#sec-10"><span>10</span>A detailed example — the gear train of the Prague Old Town astronomical dial</a>
+    <a href="#sec-11"><span>11</span>What is computed from the model</a>
+    <a href="#sec-12"><span>12</span>Questions for review</a>
+    <a href="#sec-13"><span>13</span>How to comment</a>
+    <a href="#sec-14"><span>14</span>References</a>
   </details>
   <article>
     <h1>Horonotace — a notation for describing clock movements</h1>
-    <h3 id="specification-v01--working-draft-for-review">Specification v0.1 · working draft for review</h3>
+    <p class="shortcuts">
+      <a href="#sec-4">Five layers</a>
+      <a href="#sec-8-6">Vocabulary</a>
+      <a href="#sec-8-7">YAML example</a>
+      <a href="#sec-9">Symbols</a>
+    </p>
+    <p id="specification-v01--working-draft-for-review"><strong>Specification v0.1 · working draft for review</strong></p>
 <div class="scroll"><table>
 <tbody>
 <tr>
@@ -62,7 +82,7 @@
 </tr>
 <tr>
 <td><strong>Contact for comments</strong></td>
-<td>see §13</td>
+<td>see <a href="#sec-13">§13</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -74,12 +94,12 @@
 <li><strong>compute</strong> the gear ratio, the beat count, and where applicable the error of an astronomical indication,</li>
 <li><strong>cite</strong> it in scholarly text and store it in a collections database.</li>
 </ol>
-<p>The goal is something like "musical notation" or a "chemical formula" for clock movements: an unambiguous, economical and shareable description that today is <strong>missing</strong> (§3).</p>
-<p><strong>What we need from you:</strong> please review in particular the <strong>terminology</strong> (§9), the <strong>faithfulness of the construction description</strong> (§5–6) and the <strong>scope</strong> (§2), and tell us what is missing, what is named incorrectly, and whether you would use such a record in your own practice. Specific questions are in §12. The complete notation (vocabulary, model, example) is in §8.</p>
+<p>The goal is something like "musical notation" or a "chemical formula" for clock movements: an unambiguous, economical and shareable description that today is <strong>missing</strong> (<a href="#sec-3">§3</a>).</p>
+<p><strong>What we need from you:</strong> please review in particular the <strong>terminology</strong> (<a href="#sec-9">§9</a>), the <strong>faithfulness of the construction description</strong> (<a href="#sec-5">§5</a>–6) and the <strong>scope</strong> (<a href="#sec-2">§2</a>), and tell us what is missing, what is named incorrectly, and whether you would use such a record in your own practice. Specific questions are in <a href="#sec-12">§12</a>. The complete notation (vocabulary, model, example) is in <a href="#sec-8">§8</a>.</p>
 <hr />
 <h2 id="sec-1">1. Motivation</h2>
 <p>Today we describe clock movements either in <strong>free text</strong> (inconsistent, not convertible to computation), or with a <strong>technical drawing</strong> (precise, but laborious and not machine-readable), or with a <strong>photograph</strong> (which shows the state, not the function). For collection records, conservation documentation and comparative study, a <strong>middle layer</strong> is missing: a concise formal description of the <em>function and topology</em> of the movement — what drives what, how many teeth each has, how it strikes, what it indicates.</p>
-<p>Established notations from other fields serve as inspiration: <strong>SMILES</strong> in chemistry (a linear encoding of a molecule), <strong>PGN</strong> in chess, <strong>MEI/ABC</strong> in music. All of them separate <em>substance</em> from <em>rendering</em> and are readable by both human and machine (references §14).</p>
+<p>Established notations from other fields serve as inspiration: <strong>SMILES</strong> in chemistry (a linear encoding of a molecule), <strong>PGN</strong> in chess, <strong>MEI/ABC</strong> in music. All of them separate <em>substance</em> from <em>rendering</em> and are readable by both human and machine (references <a href="#sec-14">§14</a>).</p>
 <h2 id="sec-2">2. Scope — what the notation describes and what it does not</h2>
 <p><strong>Covered</strong> (by intent): <strong>tower clocks</strong> (both birdcage/posted and flatbed frames); <strong>table, wall and case</strong> interior movements (plated); <strong>astronomical clocks and astronomical dials</strong> (astrolabe, calendarium, planetary indication).</p>
 <p><strong>Not yet covered</strong> (out of scope for v0.1): pocket and wristwatches, purely electric/quartz movements, manufacturing/workshop drawings (tolerances, materials, ironwork).</p>
@@ -87,7 +107,7 @@
 <h2 id="sec-3">3. State of the art — why we are doing this</h2>
 <p>A review showed that a <strong>formal, machine-readable notation for a <em>whole</em> clock movement does not exist</strong>. There are only partial means:</p>
 <ul>
-<li><strong>mechanical kinematic diagrams</strong> — the international standard <strong>ISO 3952</strong> defines graphical symbols for kinematic diagrams of mechanisms; in Czech engineering practice "kinematic diagrams" (Reuleaux, Artobolevsky — references §14). These address mechanisms in general, not the clock's train as a whole (escapement, striking, astronomical indication).</li>
+<li><strong>mechanical kinematic diagrams</strong> — the international standard <strong>ISO 3952</strong> defines graphical symbols for kinematic diagrams of mechanisms; in Czech engineering practice "kinematic diagrams" (Reuleaux, Artobolevsky — references <a href="#sec-14">§14</a>). These address mechanisms in general, not the clock's train as a whole (escapement, striking, astronomical indication).</li>
 <li><strong>horological literature</strong> describes <em>individual</em> aspects (formulae for the beat count, catalogues of escapements) in text and drawing, not in a uniform format.</li>
 <li><strong>Ludwig Oechslin</strong> uses in his books (notably <em>Priestermechaniker</em>, 1996) his own <strong>graphical discipline</strong> — the "elevation between the plates": horizontal lines = plates, verticals = arbors, a bracket with a number = a wheel with its teeth, a horizontal = mesh, named outputs = indications. It is not a formalism, more a consistent draughting convention.</li>
 </ul>
@@ -141,7 +161,7 @@
 <h2 id="sec-5">5. What the description is made of</h2>
 <p>A movement is made up of five kinds of data:</p>
 <ul>
-<li><strong>elements</strong> — everything physical: wheels, pinions, escape wheel, anchor, pendulum, drums, weights, hammers, bells, hands, levers… Each has a <strong>type</strong> (from a controlled vocabulary, §8.6) and, depending on the type, further fields (a wheel has <code>zuby</code>, a drum has <code>prumer</code> and <code>otacky</code>).</li>
+<li><strong>elements</strong> — everything physical: wheels, pinions, escape wheel, anchor, pendulum, drums, weights, hammers, bells, hands, levers… Each has a <strong>type</strong> (from a controlled vocabulary, <a href="#sec-8-6">§8.6</a>) and, depending on the type, further fields (a wheel has <code>zuby</code>, a drum has <code>prumer</code> and <code>otacky</code>).</li>
 <li><strong>arbors</strong> — <em>axes</em>. Coaxial elements (a wheel + pinion on the same axis) share an arbor; a mesh arises between elements on <strong>different</strong> arbors. This also includes <strong>concentric tubes</strong> (Sun / Moon / zodiac hands stacked above one another).</li>
 <li><strong>links</strong> — <em>edges</em> between elements: gear mesh, drive, motion flow, striking release, locking, indicator drive.</li>
 <li><strong>trains</strong> — functional blocks (drive, going train, escapement, oscillator, striking train, motion work/indication, complication).</li>
@@ -191,12 +211,12 @@
 <p><strong>Example — a tower movement (going train above, striking train below):</strong></p>
 <p><a href="../render/vezni-jici-bici-front-en.svg"><img src="../render/vezni-jici-bici-front-en.svg" alt="Front view of the gear train of a tower movement" /></a></p>
 <p>Prototype: <code>tools/render_front.py</code>.</p>
-<h3 id="7c-render-styles">7c. Render styles</h3>
+<h3 id="sec-7c"><span id="7c-render-styles"></span>7c. Render styles</h3>
 <p>Layers C, D, E and the symbol sheet are drawn in four styles by purpose: <code>web</code> (gallery, cream paper), <code>tisk</code> (black-and-white print: thin sans-serif type, grey tones, the trains in layer E told apart by line type as well), <code>tisk-barva</code> (colour print: the technical style with the train colours) and <code>prezentace</code> (projector: larger type and symbols, heavy lines, high contrast, no secondary labels). Neither the notation nor the model changes with the style; only the look does. An overview and the commands are in the <a href="../gallery.html?lang=en">Gallery</a>, samples in <a href="../gallery.html?lang=en">render/styly/</a>.</p>
 <hr />
 <h2 id="sec-8">8. The complete notation</h2>
 <p>This chapter contains the <strong>complete notation record</strong>: the file structure, the vocabulary and a full example. The format is textual (YAML), validated against a JSON Schema (<a href="../schema/horonotace.schema.json">schema/</a>).</p>
-<h3 id="81-file-structure">8.1 File structure</h3>
+<h3 id="sec-8-1"><span id="81-file-structure"></span>8.1 File structure</h3>
 <pre class="yaml"><code>horonotace: &quot;0.1&quot;
 hlavicka:  { … }     # metadata, citation (§8.2)
 stroj:
@@ -205,7 +225,7 @@ stroj:
   prvky:   [ … ]     # level 2: wheels, pinions, escapement, pendulum, bells, hands…
   hridele: [ … ]     # shared axes (coaxial elements)
   vazby:   [ … ]     # edges: mesh, flow, release, locking, power source, drive</code></pre>
-<h3 id="82-header-hlavicka-citation">8.2 Header (<code>hlavicka</code>, citation)</h3>
+<h3 id="sec-8-2"><span id="82-header-hlavicka-citation"></span>8.2 Header (<code>hlavicka</code>, citation)</h3>
 <pre class="yaml"><code>hlavicka:
   nazev: &quot;Tower clock, church of St …&quot;
   autor: &quot;Jan Prokeš ze Sobotky&quot;   # maker / firm
@@ -216,7 +236,7 @@ stroj:
   sbirka: &quot;Hodinárium ČSH&quot;
   wikidata: Q729370                 # optional (CIDOC CRM also planned)
   pozn: &quot;…&quot;</code></pre>
-<h3 id="83-element-prvky">8.3 Element (<code>prvky[]</code>)</h3>
+<h3 id="sec-8-3"><span id="83-element-prvky"></span>8.3 Element (<code>prvky[]</code>)</h3>
 <p>Everything physical is a typed element. The common fields are <code>id</code>, <code>typ</code>; further fields depend on the type (the model is extensible).</p>
 <pre class="yaml"><code>- id: stredni-kolo
   typ: kolo
@@ -224,7 +244,7 @@ stroj:
   ustroji: jdouci      # membership of a level 1 assembly
   zuby: 96             # for wheels and pinions
   pozn: &quot;carries the minute hand&quot;</code></pre>
-<h3 id="84-arbor-hridele--a-shared-axis">8.4 Arbor (<code>hridele[]</code>) — a shared axis</h3>
+<h3 id="sec-8-4"><span id="84-arbor-hridele--a-shared-axis"></span>8.4 Arbor (<code>hridele[]</code>) — a shared axis</h3>
 <pre class="yaml"><code>- id: h-stredni
   nese: [p-stredni, stredni-kolo]  # wheels and pinions on this arbor
   perioda: &quot;1 h&quot;                   # time for one turn (optional)
@@ -233,7 +253,7 @@ stroj:
   nese: [kolo-slunce, rucka-slunce] #   layer C stacks these in a single column
   poloha: [0, 0]                   # optional: actual position in the plate [x, y] in mm →
                                    #   used in the front view (layer E) for accurate depthing</code></pre>
-<h3 id="85-links-vazby--edges">8.5 Links (<code>vazby[]</code>) — edges</h3>
+<h3 id="sec-8-5"><span id="85-links-vazby--edges"></span>8.5 Links (<code>vazby[]</code>) — edges</h3>
 <pre class="yaml"><code>- { typ: zaber, z: stredni-kolo, do: p-treti }   # ratio = zuby(z)/zuby(do)</code></pre>
 <div class="scroll"><table>
 <thead>
@@ -281,7 +301,7 @@ stroj:
 </tr>
 </tbody>
 </table></div>
-<h3 id="85a-additions-in-02-draft">8.5a Additions in 0.2 (draft)</h3>
+<h3 id="sec-8-5a"><span id="85a-additions-in-02-draft"></span>8.5a Additions in 0.2 (draft)</h3>
 <p>Version <strong>0.2 (draft)</strong> only adds; every file valid for 0.1 stays valid and no existing field changes its meaning. A file that uses the new means states <code>horonotace: "0.2"</code>. The trigger was the table clock by Jakub Čech (1525, <a href="../examples/en/cech-1525.yaml">examples/cech-1525.yaml</a>), which 0.1 could not describe without improvisation. For the vocabulary values see <a href="slovnik-typu.md">slovnik-typu.md</a> (items marked <strong>[0.2]</strong>).</p>
 <div class="scroll"><table>
 <thead>
@@ -385,7 +405,7 @@ stroj:
 </tbody>
 </table></div>
 <p>The renderers use the new data as follows: <strong>C</strong> draws a crown wheel as the escape wheel of a verge escapement with the verge and foliot, the motion work under the dial beyond the frame (the same arbor joined by a dashed line), a ring for a wheel held by friction and a dashed stepped transmission; <strong>D</strong> draws the <code>prstence</code> template from the list of rings, to scale, with a legend from the rim to the centre; <strong>E</strong> draws a faithful plan from the true diameters, the levels (between the plates × under the dial) in separate panels, an arbor parallel to the plates edge-on, and ratchets, pins and the star wheel unlike meshing wheels.</p>
-<h3 id="85b-additions-in-03-draft">8.5b Additions in 0.3 (draft)</h3>
+<h3 id="sec-8-5b"><span id="85b-additions-in-03-draft"></span>8.5b Additions in 0.3 (draft)</h3>
 <p>Version <strong>0.3 (draft)</strong> again only adds: 0.1 and 0.2 files stay valid and no field changes its meaning. A file that uses the new means states <code>horonotace: "0.3"</code>. New are planetary trains, the worm, bevel wheels and internal gearing, members that do not turn full circle (lever, sector, cam), links between files and the certainty of a datum. For the vocabulary values see <a href="slovnik-typu.md">slovnik-typu.md</a> (items marked <strong>[0.3]</strong>).</p>
 <div class="scroll"><table>
 <thead>
@@ -464,8 +484,8 @@ stroj:
 <p>Examples with invented tooth counts: <a href="../examples/en/ukazka-rozvod.yaml">ukazka-rozvod.yaml</a>, <a href="../examples/en/ukazka-planetova.yaml">ukazka-planetova.yaml</a> and <a href="../examples/en/ukazka-prehled.yaml">ukazka-prehled.yaml</a>.</p>
 <p><a href="../render/ukazka-planetova-en.svg"><img src="../render/ukazka-planetova-en.svg" alt="Elevation of a planetary train" /></a></p>
 <p><a href="../render/ukazka-prehled-ustroji-en.svg"><img src="../render/ukazka-prehled-ustroji-en.svg" alt="Overview of assemblies" /></a></p>
-<h3 id="86-the-complete-controlled-vocabulary">8.6 The complete controlled vocabulary</h3>
-<p>The <code>typ</code>/<code>role</code>/<code>druh</code> values are <strong>anchored to the horological glossary</strong> (sources §14). The slug is ASCII without diacritics; the Czech term is the preferred form from the glossary.</p>
+<h3 id="sec-8-6"><span id="86-the-complete-controlled-vocabulary"></span>8.6 The complete controlled vocabulary</h3>
+<p>The <code>typ</code>/<code>role</code>/<code>druh</code> values are <strong>anchored to the horological glossary</strong> (sources <a href="#sec-14">§14</a>). The slug is ASCII without diacritics; the Czech term is the preferred form from the glossary.</p>
 <p><strong>Drive and winding</strong></p>
 <div class="scroll"><table>
 <thead>
@@ -909,7 +929,7 @@ stroj:
 </tr>
 </tbody>
 </table></div>
-<h3 id="87-a-complete-example--a-simple-weight-driven-movement-with-an-escapement">8.7 A complete example — a simple weight-driven movement with an escapement</h3>
+<h3 id="sec-8-7"><span id="87-a-complete-example--a-simple-weight-driven-movement-with-an-escapement"></span>8.7 A complete example — a simple weight-driven movement with an escapement</h3>
 <p>A minimal but complete record: weight drive with a drum and winding, a going train, an anchor escapement, a seconds pendulum, and a minute and hour hand.</p>
 <pre class="yaml"><code>horonotace: &quot;0.1&quot;
 hlavicka:
@@ -950,7 +970,7 @@ stroj:
     - { typ: tok,    z: krok,   do: oscilator }
     - { typ: pohani, z: stredni-kolo, do: rucka-m }
     - { typ: pohani, z: kvadratura,   do: rucka-h }</code></pre>
-<p>From this record both the gear ratio and the beat count are computed (§11), and both the elevation (layer C) and the hands (layer D) are drawn. Runnable form: <a href="../examples/en/ukazka-jednoduchy.yaml">examples/ukazka-jednoduchy.yaml</a> → <a href="../render/ukazka-jednoduchy-en.svg">render/ukazka-jednoduchy.svg</a>. For larger, documented examples see §10 and <a href="../gallery.html?lang=en">examples/</a>.</p>
+<p>From this record both the gear ratio and the beat count are computed (<a href="#sec-11">§11</a>), and both the elevation (layer C) and the hands (layer D) are drawn. Runnable form: <a href="../examples/en/ukazka-jednoduchy.yaml">examples/ukazka-jednoduchy.yaml</a> → <a href="../render/ukazka-jednoduchy-en.svg">render/ukazka-jednoduchy.svg</a>. For larger, documented examples see <a href="#sec-10">§10</a> and <a href="../gallery.html?lang=en">examples/</a>.</p>
 <hr />
 <h2 id="sec-9">9. Component catalogue (symbols)</h2>
 <p>For each type there is a schematic <strong>symbol</strong>. The complete sheet (48 symbols):</p>
@@ -958,7 +978,7 @@ stroj:
 <p>In the diagrams the escapement is <strong>not assembled from separate pictures of each type</strong>, but from component symbols — <strong>escape-wheel types</strong> (saw-tooth <code>krokove-kolo</code>, crown <code>korunove-kolo</code> for the verge escapement with a foliot, pin <code>kolickove-kolo</code> for the Amant escapement, cylinder) and <strong>anchor/pallet types</strong> (recoil, deadbeat Graham, verge, lever, pin pallet, cylinder, detent). For the mapping <code>druh</code> → components see <a href="../docs/kroky.md">docs/kroky.md</a>.</p>
 <p>Documentation: <a href="../docs/symboly.md">docs/symboly.md</a>, <a href="../docs/kroky.md">docs/kroky.md</a>, <a href="../docs/bici-regulace.md">docs/bici-regulace.md</a>.</p>
 <h2 id="sec-10">10. A detailed example — the gear train of the Prague Old Town astronomical dial</h2>
-<p>As a real example of a <strong>gear train</strong> (notably the concentric tubes of the astrolabe), the Prague astronomical dial is recorded from documented sources (§14); its dial is not given here as a model (see §7):</p>
+<p>As a real example of a <strong>gear train</strong> (notably the concentric tubes of the astrolabe), the Prague astronomical dial is recorded from documented sources (<a href="#sec-14">§14</a>); its dial is not given here as a model (see <a href="#sec-7">§7</a>):</p>
 <ul>
 <li><strong>astrolabe</strong> — a common pinion of 24 teeth drives the concentric rings <strong>365 / 366 / 379</strong> (zodiac / Sun / Moon),</li>
 <li><strong>moon phase</strong> — a ring of 57 teeth,</li>
@@ -974,13 +994,13 @@ stroj:
 <li>the <strong>overall gear ratio</strong> of the train = the product of the tooth-count ratios along the path of meshes (<code>i = (Z₁/z₁)(Z₂/z₂)…</code>),</li>
 <li>the <strong>beat count per hour</strong> of the oscillator from the ratio between the center and escape wheels and the escape wheel's tooth count,</li>
 <li>the <strong>running duration / time</strong> from the drum diameter, the number of turns and the weight's travel,</li>
-<li><strong>astronomical ratios and error</strong> — the periods are stored as <strong>exact fractions</strong> with a sense of rotation; for an indication, optionally the target astronomical period and the computed <strong>drift</strong> (after the model of Oechslin's documentation practice, §14),</li>
-<li>the <strong>periods of all arbors</strong>, planetary trains included, relative to the arm and to the frame (<code>tools/periody.py</code>, §8.5b); a contradiction with a period stated in the model is reported.</li>
+<li><strong>astronomical ratios and error</strong> — the periods are stored as <strong>exact fractions</strong> with a sense of rotation; for an indication, optionally the target astronomical period and the computed <strong>drift</strong> (after the model of Oechslin's documentation practice, <a href="#sec-14">§14</a>),</li>
+<li>the <strong>periods of all arbors</strong>, planetary trains included, relative to the arm and to the frame (<code>tools/periody.py</code>, <a href="#sec-8-5b">§8.5b</a>); a contradiction with a period stated in the model is reported.</li>
 </ul>
 <h2 id="sec-12">12. Questions for review</h2>
 <p>We ask in particular for your opinion on:</p>
 <ol type="1">
-<li><strong>Terminology</strong> — are the Czech terms correct and in accordance with your practice? What is named wrongly? (notably §8.6: striking control, winding)</li>
+<li><strong>Terminology</strong> — are the Czech terms correct and in accordance with your practice? What is named wrongly? (notably <a href="#sec-8-6">§8.6</a>: striking control, winding)</li>
 <li><strong>Faithfulness of construction</strong> — does the distinction <em>plates / birdcage-posted frame / flatbed frame</em> and <em>dial side outside the frame</em> capture the reality of both tower and interior movements?</li>
 <li><strong>Scope</strong> — is a whole group of components missing (repeater, musical work, automaton figures, equation of time, seconds-stop…)?</li>
 <li><strong>Granularity</strong> — is the twofold level (block / wheels) enough, or do you need a finer one (pivots, bearings, materials) for conservation documentation?</li>
@@ -1023,7 +1043,7 @@ stroj:
 <li>Dietzschold, C. (1905): <em>Die Hemmungen der Uhren.</em> archive.org (escapements / Hemmungen)</li>
 <li>Further period sources in the glossary of the <code>horologicka-terminologie</code> skill: Saunier (1887), Gros (1913), Šumavský (1851).</li>
 </ul>
-<h3 id="the-prague-astronomical-dial-example-10">The Prague astronomical dial (example §10)</h3>
+<h3 id="the-prague-astronomical-dial-example-10">The Prague astronomical dial (example <a href="#sec-10">§10</a>)</h3>
 <ul>
 <li>Horský, Z. &amp; Procházka, E. (1964): <em>Pražský orloj</em> (the astrolabe tooth counts).</li>
 <li>orloj.eu — description of the gear train and indications.</li>
@@ -1043,12 +1063,50 @@ stroj:
 </footer>
 <script>
   try { localStorage.setItem("horonotace-lang", document.documentElement.lang); } catch (_) {}
-  if (matchMedia("(max-width:780px)").matches) document.querySelector("#contents").open = false;
+  const contents = document.querySelector("#contents");
+  const compact = matchMedia("(max-width:780px)");
+  const links = [...contents.querySelectorAll("a")];
+  const headings = links.map(a => document.getElementById(a.hash.slice(1)));
+  // Use the source column names as row labels on phones.
+  for (const table of document.querySelectorAll("article table")) {
+    if (!table.tHead) continue;
+    const columns = [...table.tHead.rows[0].cells].map(th => th.textContent);
+    for (const cell of table.querySelectorAll("tbody td")) {
+      cell.dataset.label = columns[cell.cellIndex];
+    }
+    table.classList.add("stacked");
+  }
+  function layout() { contents.open = !compact.matches; }
+  layout();
+  compact.addEventListener("change", layout);
+  contents.addEventListener("click", event => {
+    if (compact.matches && event.target.closest("a")) contents.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && compact.matches && contents.open) {
+      contents.open = false;
+      contents.querySelector("summary").focus();
+    }
+  });
+  let previous;
   function keepChapter() {
-    document.querySelector("#switch").hash = location.hash.startsWith("#sec-") ? location.hash : "";
+    const limit = document.querySelector("header").offsetHeight + (compact.matches ? 76 : 48);
+    const current = headings.findLastIndex(h => h.getBoundingClientRect().top <= limit);
+    if (current === previous) return;
+    if (links[previous]) links[previous].removeAttribute("aria-current");
+    previous = current;
+    const link = links[current];
+    for (const a of document.querySelectorAll("#lang a")) a.hash = link ? link.hash : "";
+    if (!link) return;
+    link.setAttribute("aria-current", "location");
+    if (contents.open && !contents.matches(":hover, :focus-within")) {
+      const top = link.offsetTop, bottom = top + link.offsetHeight;
+      if (top < contents.scrollTop || bottom > contents.scrollTop + contents.clientHeight)
+        contents.scrollTop = top - contents.clientHeight / 3;
+    }
   }
   keepChapter();
-  addEventListener("hashchange", keepChapter);
+  for (const event of ["scroll", "resize", "load", "pageshow"]) addEventListener(event, keepChapter);
 </script>
 </body>
 </html>

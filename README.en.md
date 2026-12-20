@@ -4,6 +4,12 @@
 
 [Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en) · [Read the specification](https://csh-cz.github.io/horonotace/spec/en.html)
 
+The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
+and three drawings of the same tower clock. Choose an example from the
+[illustrated index](gallery.html?lang=en#collection). Each drawing links to
+the relevant section of the specification. Switching languages keeps your
+place in the same chapter or subsection.
+
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) translate names, notes and comments while retaining
 keys, identifiers and controlled vocabulary. Changing language in the editor replaces
@@ -169,6 +175,7 @@ The editor needs internet access for Pyodide and for pdf-lib on the first PDF ex
 ```sh
 python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
 python3 -m playwright install --only-shell chromium
+python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
 ```
 

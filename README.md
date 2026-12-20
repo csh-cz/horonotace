@@ -4,6 +4,11 @@
 
 [Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html) · [Specifikace na webu](https://csh-cz.github.io/horonotace/spec/index.html)
 
+Na [úvodu](index.html#vrstvy) si porovnáte zápis YAML, lineární zápis a tři
+výkresy stejných věžních hodin. V [obrazovém přehledu](gallery.html#collection)
+vyberte příklad podle výkresu. Pod ním najdete odkaz na příslušný oddíl
+specifikace. Při změně jazyka zůstanete ve stejné kapitole či podkapitole.
+
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
 zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
 a popisné údaje. V editoru se při přepnutí jazyka vymění jen neupravený vzor.
@@ -164,6 +169,7 @@ potřebuje připojení k síti pro Pyodide a při prvním exportu PDF pro pdf-li
 ```sh
 python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
 python3 -m playwright install --only-shell chromium
+python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
 ```
 

@@ -6,6 +6,7 @@
 <title>Horonotace — zápis hodinových strojů</title>
 <meta name="description" content="Jak popsat mechanické hodiny a číst jejich schémata. Projděte si galerii, porovnejte pohledy na stroj a vyzkoušejte změnu v živém editoru.">
 <link rel="stylesheet" href="site.css">
+<link rel="icon" href="clock.svg">
 <script>
   // Keep old links to gallery styles working.
   if (new URLSearchParams(location.search).has("styl")) {
@@ -16,14 +17,7 @@
 <body id="top">
 <header>
   <a class="brand" href="#top">
-    <svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
-      <circle cx="18" cy="18" r="16.5" stroke-width="1.5"/>
-      <circle cx="18" cy="18" r="13" stroke-width="3" pathLength="120" stroke-dasharray="1 9"/>
-      <path d="M10 12 18 18 27 9" stroke-width="1.8"/>
-      <circle cx="18" cy="18" r="1.7" fill="currentColor"/>
-    </svg>
-    Horonotace
-  </a>
+    Horonotace</a>
   <nav>
     <a href="#navod" data-i18n="guide">Jak začít</a>
     <a href="gallery.html" data-i18n="gallery">Galerie</a>
@@ -39,10 +33,10 @@
   <section class="intro">
     <div>
       <h1><span data-i18n="heading">Jak popsat</span> <em data-i18n="subject">hodinový stroj?</em></h1>
-      <p data-i18n="description">Co pohání ručky a co spouští bití? Kolik zubů má každé kolo? Horonotace je návrh jednotného zápisu hodinových strojů. Z téhož popisu můžete nakreslit schéma, spočítat převody a citovat soukolí na jediném řádku.</p>
+      <p data-i18n="description">Které kolo pohání ručky a co spouští bití? Horonotace je návrh, jak mechanické hodiny zapisovat jednotně. Z jediného popisu získáte výkres, spočítáte převody a zapíšete soukolí na jeden řádek.</p>
       <div class="actions">
         <a class="action primary" href="gallery.html"><span data-i18n="browse">Prohlédnout galerii</span>
-          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
+          <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
         </a>
         <a class="action" href="editor.html"><span data-i18n="open">Otevřít editor</span>
           <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
@@ -56,17 +50,39 @@
       </span>
     </a>
   </section>
-  <section class="reading" id="zapis">
+  <section class="reading study" id="vrstvy">
     <div>
-      <h2 data-i18n="one">Jeden stroj, pět pohledů</h2>
-      <p data-i18n="audience">Jak porovnat hodiny ze dvou kostelních věží, když každý restaurátor popsal stroj po svém? V modelu A zapíšete do souboru YAML jednotlivé součásti, společné hřídele a vazby mezi nimi. Můžete rozlišit, co jste změřili, co jste odvodili z převodů a co zatím jen předpokládáte.</p>
-      <p data-i18n="axes">Pro článek stačí krátký zápis B. Elevace C ukazuje kola z boku a čelní pohled E ukáže, kde leží jejich hřídele. Z číselníku D vyčtete, co hodiny ukazují.</p>
+      <h2 id="layerTitle" data-i18n="one">Jeden stroj, pět pohledů</h2>
+      <p data-i18n="audience">Na příkladu smyšlených italských věžních hodin si vyberte, co vás zajímá. Všech pět vrstev popisuje tentýž stroj.</p>
+      <div id="layers" role="group" aria-labelledby="layerTitle">
+        <button data-layer="A" aria-pressed="false"><b>A</b><span data-i18n="layer0">Součásti a vazby</span></button>
+        <button data-layer="B" aria-pressed="false"><b>B</b><span data-i18n="layer1">Lineární zápis</span></button>
+        <button data-layer="C" aria-pressed="true"><b>C</b><span data-i18n="layer2">Elevace soukolí</span></button>
+        <button data-layer="D" aria-pressed="false"><b>D</b><span data-i18n="layer3">Číselník</span></button>
+        <button data-layer="E" aria-pressed="false"><b>E</b><span data-i18n="layer4">Čelní pohled</span></button>
+      </div>
       <a href="spec/index.html#sec-4" data-i18n="layers">Pět vrstev ve specifikaci</a>
     </div>
+    <figure id="sample">
+      <a id="sheet" href="gallery.html?example=italske-vezni&amp;layer=C">
+        <img src="render/italske-vezni.svg" alt="">
+        <pre id="excerpt" hidden></pre>
+        <span id="sampleLink">Zobrazit v galerii</span>
+      </a>
+      <figcaption id="sampleNote" aria-live="polite"></figcaption>
+    </figure>
+  </section>
+  <section class="reading" id="zapis">
+    <div>
+      <h2 data-i18n="record">Co si poznamenat u stroje</h2>
+      <p data-i18n="fieldwork">Představte si dvě restaurátorské zprávy z různých kostelních věží. Abyste mohli stroje porovnat, potřebujete u obou vědět, která kola spolu zabírají a která sedí na stejné hřídeli.</p>
+      <p data-i18n="certainty">Začněte u pohonu a sledujte cestu až ke kroku. U každého kola zapište počet zubů, pokud ho znáte. Rozlište, co jste změřili, co vychází z výpočtu a co zatím jen předpokládáte.</p>
+      <a href="gallery.html?example=vezni-jici-bici&amp;layer=C" data-i18n="trace">Sledovat soukolí věžních hodin</a>
+    </div>
     <div class="train">
-      <h3 data-i18n="line">Jak číst část jicího soukolí</h3>
+      <h3 data-i18n="line">Od minutového kola ke kroku</h3>
       <code>96/12-90/12-Kk30</code>
-      <p data-i18n="mesh">Kolo s 96 zuby zabírá do pastorku s 12 zuby. Záběr značí lomítko. Pomlčka spojuje pastorek s kolem o 90 zubech na téže hřídeli. Poslední pastorek nese krokové kolo s 30 zuby.</p>
+      <p data-i18n="mesh">Kolo s 96 zuby zabírá do pastorku s 12 zuby. Záběr značí lomítko. Pomlčka spojuje pastorek s kolem o 90 zubech na téže hřídeli. Druhý pastorek má společnou hřídel s krokovým kolem o 30 zubech.</p>
       <p data-i18n="beats">Minutové kolo se otočí jednou za hodinu. Krokové kolo se za tu dobu otočí 96/12 × 90/12 = 60krát. Při dvou kyvech na zub to dává 3 600 kyvů za hodinu.</p>
       <a href="editor.html?example=vezni-jici-bici&amp;layer=C" data-i18n="verify">Ověřit výpočet v editoru</a>
     </div>
@@ -103,12 +119,49 @@
 </footer>
 <script src="site.js"></script>
 <script>
+const samples = {
+  A: ["Buben a hlavní kolo jsou na stejné hřídeli. V zápisu YAML je najdete v seznamu nese. Hřídel se otočí jednou za osm hodin.",
+      "The barrel and great wheel share an arbor. The YAML field nese lists both parts. The arbor turns once every eight hours."],
+  B: ["Lomítko označuje záběr a pomlčka společnou hřídel. Na poslední hřídeli je pastorek s osmi zuby a korunové kolo s patnácti zuby.",
+      "In this excerpt a slash marks a mesh and a hyphen a shared arbor. The last pinion has eight leaves and shares an arbor with a 15-tooth crown wheel."],
+  C: ["Každá svislice představuje jednu hřídel. Od bubnu se závažím sledujte pohyb až ke korunovému kolu vřetenového kroku.",
+      "Each vertical line represents an arbor. Trace the movement from the weight-driven barrel to the crown wheel of the verge escapement."],
+  D: ["Najděte dvě stupnice. Jedna dělí den na dva dvanáctihodinové úseky, druhá počítá všech 24 hodin od západu Slunce.",
+      "Look for two scales. One divides the day into two periods of twelve hours. The other counts all 24 hours from sunset."],
+  E: ["Střed každé kružnice označuje osu hřídele. Všimněte si, kde se velké kolo dotýká malého pastorku na sousední hřídeli.",
+      "The centre of each circle marks the axis of an arbor. Find where a large wheel meets the small pinion on the next arbor."]
+};
+const arbor = "hridele:\n  - id: h-barrel\n    nese: [buben, hlavni-kolo]\n    perioda: \"8 h\"";
+const views = {C:"", D:"-cifernik", E:"-front"};
+function showLayer(layer, lang) {
+  const link = document.querySelector("#sheet"), image = link.querySelector("img");
+  const code = document.querySelector("#excerpt"), diagram = layer in views, en = lang === "en";
+  for (const button of document.querySelectorAll("#layers button")) {
+    button.setAttribute("aria-pressed", button.dataset.layer === layer);
+  }
+  image.hidden = !diagram;
+  code.hidden = diagram;
+  if (diagram) image.src = "render/italske-vezni" + views[layer] + (en ? "-en" : "") + ".svg";
+  else code.textContent = layer === "A" ? arbor :
+    "96.minutove(>Ru=" + (en ? "minutes" : "minuty") + ")/12-84.mezitimni/8-Kn15";
+  link.href = (diagram ? "gallery.html" : "editor.html") + "?example=italske-vezni&layer=" + (diagram ? layer : "C") + "&lang=" + lang;
+  document.querySelector("#sampleLink").textContent = diagram ? (en ? "View in gallery" : "Zobrazit v galerii")
+    : (en ? "See full model in editor" : "Zobrazit celý model v editoru");
+  document.querySelector("#sampleNote").textContent = samples[layer][en ? 1 : 0];
+}
+for (const button of document.querySelectorAll("#layers button")) {
+  button.onclick = () => showLayer(button.dataset.layer, document.documentElement.lang);
+}
 setupLanguage({
   one:"One movement, five views",
-  audience:"How do you compare clocks from two church towers when each conservator describes them differently? In layer A, a YAML file records the parts, the arbors they share and the links between them. You can distinguish measurements from values inferred from gear ratios and from assumptions.",
-  axes:"Use the short form B in an article. Elevation C shows the wheels from the side. Front view E shows where the arbors sit. Dial D shows what you can read from the clock.",
-  layers:"The five layers in the specification", line:"Reading part of a going train",
-  mesh:"A 96-tooth wheel meshes with a 12-leaf pinion. The slash marks the mesh. The hyphen puts the pinion and a 90-tooth wheel on the same arbor. The last pinion carries a 30-tooth escape wheel.",
+  audience:"Explore an imaginary Italian tower clock. Choose a layer to see how five different views describe the same movement.",
+  layer0:"Parts and connections", layer1:"Linear notation", layer2:"Gear elevation", layer3:"Dial", layer4:"Front view",
+  record:"What to record at the clock",
+  fieldwork:"Imagine comparing two conservation reports from different church towers. For each clock, you need to know which wheels mesh and which share an arbor.",
+  certainty:"Start at the power source and trace the train to the escapement. Record each tooth count you know. Distinguish what you measured from what you calculated or assumed.",
+  trace:"Trace the tower clock train",
+  layers:"The five layers in the specification", line:"From the minute wheel to the escapement",
+  mesh:"A 96-tooth wheel meshes with a 12-leaf pinion. The slash marks the mesh. The hyphen puts the pinion and a 90-tooth wheel on the same arbor. The second pinion shares its arbor with a 30-tooth escape wheel.",
   beats:"The minute wheel turns once an hour. In that time the escape wheel makes 96/12 × 90/12 = 60 turns. Two beats per tooth give 3,600 beats per hour.",
   verify:"Check the calculation in the editor",
   proposal:"A proposal for discussion",
@@ -125,6 +178,7 @@ setupLanguage({
   edit:"Change a tooth count", try:"Wait for the tower clock to load in the live editor. In the YAML text, change the first",
   to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? Edits are not saved.",
 }, lang => {
+  showLayer(document.querySelector('#layers [aria-pressed="true"]').dataset.layer, lang);
   const url = new URL(location.href);
   url.searchParams.set("lang", lang);
   if (location.protocol !== "file:" && url.href !== location.href) history.replaceState(history.state, "", url);

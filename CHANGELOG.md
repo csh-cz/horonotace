@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Na [úvodu](index.html#vrstvy) lze porovnat všech pět vrstev zápisu týchž
+  hodin. [Galerie](gallery.html#collection) nabízí obrazový přehled a průvodce
+  ke každému příkladu. Obsah specifikace vede i na podkapitoly a na telefonu
+  se údaje z širokých tabulek řadí pod sebe. Vše česky i anglicky.
 - [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu
   s obsahem a přepínáním jazyka v téže kapitole. Úvod a galerie vysvětlují
   čtení soukolí na příkladech z článku pro Zpravodaj.
