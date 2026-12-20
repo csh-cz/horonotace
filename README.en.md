@@ -10,9 +10,12 @@ and three drawings of the same tower clock. Choose an example from the
 the relevant section of the specification. The **CS / EN** switch stays visible
 as you read, even on a phone in landscape. Rotating the phone keeps the
 current paragraph or vocabulary row in view. Switching languages opens the
-same chapter or subsection. When a table has too little space
-beside the contents, each row stacks vertically with labels from the column
-headings. All three translations appear together under each vocabulary entry.
+same chapter or subsection. **Back to contents** in the specification footer
+opens the contents at the top of the list. Press Tab to reach the first chapter.
+
+When space beside the contents is limited, table cells stack vertically
+with labels from the column headings. Each vocabulary entry shows all three
+languages together.
 
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) translate names, notes and comments while retaining
@@ -177,6 +180,8 @@ English at ten viewport widths from 320 to 1,440 px in Chromium. It tests
 switching languages by touch while reading in landscape. It simulates rotation
 in both directions at chapter 10 and at the `kyvadlo` entry in the vocabulary,
 checking the reading position, active section, language link and browser history.
+It checks the “Back to contents” link by touch, mouse and keyboard, including
+a second return, selection of the first chapter and Back and Forward navigation.
 It tests restoring the home page language over HTTP and from a local HTML file.
 It also checks gallery history, shared links, the count wheel description
 against the drawing and the width of every table, including the vocabulary.

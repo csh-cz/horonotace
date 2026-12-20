@@ -1077,6 +1077,25 @@ stroj:
   }
   let narrow = compact.matches;
   contents.open = !narrow;
+  // A sticky target is already on screen at the footer. Reset both scroll
+  // positions and put the first chapter one Tab away from the summary.
+  function showContents() {
+    contents.open = true;
+    contents.scrollTop = 0;
+    window.scrollTo(0, 0);
+    contents.querySelector("summary").focus({preventScroll:true});
+  }
+  addEventListener("hashchange", () => {
+    if (location.hash === "#contents") showContents();
+    else if (compact.matches) contents.open = false;
+  });
+  if (location.hash === "#contents") showContents();
+  document.querySelector('footer a[href="#contents"]').addEventListener("click", event => {
+    // Reusing the same fragment does not fire hashchange.
+    if (location.hash !== "#contents" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    showContents();
+  });
   contents.addEventListener("click", event => {
     if (compact.matches && event.target.closest("a")) contents.open = false;
   });

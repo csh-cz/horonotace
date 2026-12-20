@@ -171,6 +171,54 @@ def check_reference(page, base, lang):
     check_width(page)
 
 
+def check_footer(page, base, lang, mobile):
+    source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
+    page.goto(source + "#sec-14")
+    contents = page.locator("#contents")
+    summary = contents.locator("summary")
+    first = contents.locator("a").first
+    back = page.locator('footer a[href="#contents"]')
+
+    # A sticky summary can be in the viewport even at the end of chapter 14.
+    # Return twice: the second activation must work with #contents already set.
+    for attempt in range(2):
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        expect(page.locator("#switch")).to_have_js_property("hash", "#sec-14")
+        if attempt:
+            back.press("Enter")
+        elif mobile:
+            back.tap()
+        else:
+            back.click()
+        expect(page).to_have_url(source + "#contents")
+        expect(contents).to_have_js_property("open", True)
+        expect(summary).to_be_focused()
+        expect(first).to_be_in_viewport(ratio=1)
+        expect(page.locator("#switch")).to_have_js_property("hash", "")
+        assert page.evaluate("window.scrollY") == 0
+        if not attempt:
+            summary.press("Enter")
+            expect(contents).to_have_js_property("open", False)
+
+    page.keyboard.press("Tab")
+    expect(first).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(source + "#sec-0")
+    expect(page.locator("#sec-0")).to_be_in_viewport()
+    if page.viewport_size["width"] <= 780:
+        expect(contents).to_have_js_property("open", False)
+
+    page.go_back()
+    expect(page).to_have_url(source + "#contents")
+    expect(summary).to_be_focused()
+    expect(first).to_be_in_viewport(ratio=1)
+    page.go_forward()
+    expect(page).to_have_url(source + "#sec-0")
+    expect(page.locator("#switch")).to_have_js_property("hash", "#sec-0")
+    if page.viewport_size["width"] <= 780:
+        expect(contents).to_have_js_property("open", False)
+
+
 def check_rotation(page, base, lang):
     source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
     target = base + "spec/" + ("index.html" if lang == "en" else "en.html")
@@ -235,6 +283,7 @@ def main():
                     check_history(tab, base, lang)
                     check_count_wheel(tab, base, lang)
                     check_reference(tab, base, lang)
+                    check_footer(tab, base, lang, mobile)
                     if width in (390, 667, 844):
                         check_rotation(tab, base, lang)
                         print(f"PASS: rotate and return ({lang}, starting at {width}x{height})")

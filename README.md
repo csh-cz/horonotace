@@ -10,7 +10,9 @@ vyberte příklad podle výkresu. Pod ním najdete odkaz na příslušný oddíl
 specifikace. Přepínač **CS / EN** zůstává při čtení specifikace na obrazovce
 i na telefonu na šířku. Po otočení telefonu zůstane na obrazovce čtený
 odstavec nebo řádek slovníku. Přepnutím jazyka otevřete stejnou kapitolu
-či podkapitolu.
+či podkapitolu. Odkaz **Zpět na obsah** v patičce specifikace rozbalí obsah
+a přesune vás na jeho začátek. Klávesou Tab přejdete na první kapitolu.
+
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
@@ -172,6 +174,8 @@ i angličtině při deseti šířkách od 320 do 1 440 px. Na telefonu na šíř
 ověří, že lze jazyk přepnout dotykem přímo uprostřed čtení. V obou směrech
 simuluje otočení telefonu u kapitoly 10 a u hesla `kyvadlo` ve slovníku.
 Kontroluje čtené místo, aktivní oddíl v obsahu, cíl přepínače jazyka a historii.
+Odkaz „Zpět na obsah“ vyzkouší dotykem, myší i klávesnicí. Ověří také
+opakovaný návrat, výběr první kapitoly a pohyb historií přes Zpět a Vpřed.
 Návrat k jazyku úvodu vyzkouší přes server i v místním HTML. Kontroluje také
 historii galerie, sdílené odkazy, popis počitadla podle výkresu a šířku tabulek
 včetně slovníku.

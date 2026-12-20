@@ -195,6 +195,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Odkaz „Zpět na obsah“ v patičce české i anglické specifikace nyní
+  rozbalí obsah a vrátí čtenáře na jeho začátek i při opakovaném použití
+  na telefonu. Klávesou Tab lze přejít na první kapitolu.
 - Po otočení telefonu zůstane ve specifikaci vidět čtený odstavec nebo
   řádek tabulky. Obsah a přepínač jazyka nadále ukazují na stejný oddíl.
   Otočení nemění adresu ani historii prohlížeče.
