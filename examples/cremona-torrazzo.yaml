@@ -1,0 +1,163 @@
+# Orloj na Torrazzu v Cremoně — astronomické ústrojí (astrario) a číselník.
+# Giovanni Battista a Francesco Divizioli, 1582–1583.
+#
+# Zdroje:
+#   - M. Margotti, Orologio del Torrazzo – Cremona. Studio delle frequenze dei ruotismi
+#     della sezione Astrario, A.R.A.S.S. – Brera, Milano 2013. Počty zubů (kola 1–17),
+#     schéma soukolí V. Ferraroniho (s. 7, hřídele ①–⑩), vyobrazení číselníku (L. Ghia).
+#   - L'orologio astronomico del Torrazzo, Noi in poche pagine XI, č. 01, únor 2010
+#     (třída 2.B, Via Trebbia). Průměr číselníku, šířky osmi prstenců, směry ruček.
+#
+# Co je doloženo: počty zubů, rozložení kol na hřídelích, pořadí soustředných hřídelí
+# a směry ruček. Kde údaj doložen není, stojí u položky `jistota` a `doklad`.
+# Hodinový stroj (pohon, jicí soukolí, krok, bití) prameny nepopisují. Uvádějí jen
+# hřídel, která od něj přichází a otočí se jednou za hodinu.
+#
+# Čísla kol R1–R17 v poznámkách jsou Margottiho, čísla hřídelí ①–⑩ Ferraroniho.
+# Malá hnací kola (7, 6, 6, 24, 8, 8, 18 zubů) kreslí Ferraroni jako cévková.
+#
+# Číselník je zapsán podle textu z roku 2010 a podle Ghiových vyobrazení: XII nahoře,
+# zvěrokruh začíná Beranem nahoře a běží proti směru hodinových ruček. Kresba původního
+# číselníku ze 16. století (Margotti, titulní list) má nahoře XVIII, XXIIII vpravo,
+# zkrácené názvy znamení s astrologickými údaji a uvnitř stupnice lunace obrazec aspektů.
+# Texty pramenů aspekty nepopisují, proto je zápis neobsahuje.
+# yaml-language-server: $schema=../schema/horonotace.schema.json
+
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Orloj na Torrazzu v Cremoně (1583)"
+  autor: "Giovanni Battista a Francesco Divizioli"
+  misto: "Cremona, Torrazzo (západní průčelí)"
+  datace: "1582–1583"
+  typ: orloj
+  funkce: [astronomicke, kalendarni]
+  pozn: "Astronomické ústrojí (astrario): čtyři soustředné hřídele nesou ručku hodin (Země), kotouč a ručku Měsíce, kotouč a ručku Slunce a dvojitou ručku Draka (uzly měsíční dráhy). Číselník ⌀ 8,44 m. Novoluní, úplněk, drakonický měsíc, drakonický rok a zatmění se čtou ze vzájemné polohy ruček. Stroj se natahuje ručně každý den."
+
+stroj:
+  konstrukce: { typ: jine, pozn: "nosnou konstrukci astronomického ústrojí prameny nepopisují" }
+
+  ustroji:
+    - { id: pohon, typ: pohon, nazev: "Pohon", jistota: chybi, doklad: "Noi in poche pagine 2010: natahuje se ručně každý den; druh pohonu neuvádí" }
+    - { id: stroj, typ: soukoli-jdouci, nazev: "Hodinový stroj", popis: "1 ot./h", jistota: chybi, doklad: "Margotti 2013, s. 10: hřídel od hodin uprostřed strojovny, 24 otáček za 24 h; stroj sám nepopisuje" }
+    - { id: zeme,   typ: ukazovaci,  pohon: odvozeny, nazev: "Země (hodinová ručka)", popis: "1 ot./d" }
+    - { id: nahon,  typ: komplikace, pohon: odvozeny, nazev: "Společný náhon", popis: "1 ot./d" }
+    - { id: mesic,  typ: komplikace, pohon: odvozeny, nazev: "Měsíc", popis: "27,2875 d" }
+    - { id: slunce, typ: komplikace, pohon: odvozeny, nazev: "Slunce a datum", popis: "365 d" }
+    - { id: drak,   typ: komplikace, pohon: odvozeny, nazev: "Drak (uzly měsíční dráhy)", popis: "7200 d" }
+
+  prvky:
+    # --- Země: 7/168, hřídel času se otočí jednou za 24 h ---
+    - { id: p-stroj,   typ: pastorek, ustroji: zeme, zuby: 7, pozn: "R1: na hřídeli od hodinového stroje, 1 ot./h" }
+    - { id: kolo-zeme, typ: kolo, role: hodinove, ustroji: zeme, zuby: 168, pozn: "R2: na hřídeli času (Asse del Tempo), 1 ot. / 24 h. Jeho otočením se staví celé ústrojí." }
+    - { id: rucka-hodin, typ: rucka, ustroji: zeme, ukazuje: "hodiny (24 h)", pozn: "ručka Země (T): vychází ze středového kotouče Země a ukazuje hodinu na vnějším prstenci; po směru hodinových ruček" }
+
+    # --- společný náhon Měsíce, Slunce a Draka: 40/40 ---
+    - { id: kolo-hnaci,   typ: kolo, ustroji: nahon, zuby: 40, pozn: "R3: hnací kolo na hřídeli času, společné Měsíci, Slunci a Draku" }
+    - { id: kolo-vlozene, typ: kolo, role: vlozene, ustroji: nahon, zuby: 40, pozn: "R4 (folle): vložené kolo, 1 ot./d. Zabírá s R3 i s R5; na téže hřídeli sedí pastorek R8." }
+
+    # --- Měsíc: 40/37 · 6/177, oběh 27,2875 d ---
+    - { id: kolo-mesic-37, typ: kolo, ustroji: mesic, zuby: 37, pozn: "R5: hnané vloženým kolem R4" }
+    - { id: p-mesic,       typ: pastorek, ustroji: mesic, zuby: 6, pozn: "R6" }
+    - { id: kolo-mesic,    typ: kolo, role: mesic, ustroji: mesic, zuby: 177, pozn: "R7: na duté hřídeli Měsíce. Jeden zub odpovídá 4 h pohybu Měsíce vůči Slunci. Margotti: kolo posunout o zub zpět přibližně každých 272,6 d." }
+    - { id: rucka-mesic, typ: rucka, ustroji: mesic, ukazuje: "Měsíc ve zvěrokruhu", cil: "27,32166 d (siderický měsíc)", pozn: "ručka Měsíce (L) na měsíčním kotouči; proti směru hodinových ruček. Ze soukolí 27,2875 d: za rok předběhne o 11 h." }
+    - { id: stari-mesice, typ: indikace, druh: lunace, ustroji: mesic, ukazuje: "stáří Měsíce", cte: { stupnice: rucka-slunce, ukazatel: rucka-mesic }, cil: "29,53059 d (synodický měsíc)", pozn: "stupnice 29½ dílku na obvodu slunečního kotouče, čte ji ručka Měsíce. Novoluní: ručky Měsíce a Slunce se kryjí; úplněk: stojí proti sobě. Ze soukolí 29,4924 d." }
+    - { id: faze-mesice, typ: indikace, druh: faze-mesice, ustroji: mesic, ukazuje: "fáze Měsíce", cte: { stupnice: rucka-slunce, ukazatel: rucka-mesic }, jistota: odvozeno, doklad: "prameny: otvor v měsíčním kotouči ukazuje fázi; co leží pod otvorem, neuvádějí", pozn: "kruhový otvor (oculus) v měsíčním kotouči" }
+
+    # --- Slunce: 6/180 · 24/292, oběh 365 d ---
+    - { id: p-vlozeny,   typ: pastorek, ustroji: slunce, zuby: 6, pozn: "R8: na hřídeli vloženého kola, společný Slunci a Draku" }
+    - { id: kolo-30d,    typ: kolo, ustroji: slunce, zuby: 180, pozn: "R9: 1 ot. / 30 d, společné Slunci a Draku" }
+    - { id: p-slunce,    typ: pastorek, ustroji: slunce, zuby: 24, pozn: "R10" }
+    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: slunce, zuby: 292, pozn: "R11: na duté hřídeli Slunce, 1 ot. / 365 d" }
+    - { id: rucka-slunce, typ: rucka, ustroji: slunce, ukazuje: "Slunce ve zvěrokruhu", cil: "365,2422 d (tropický rok)", pozn: "ručka Slunce (S) na slunečním kotouči; proti směru hodinových ruček. Ze soukolí 365 d: o přestupném 29. únoru se ústrojí na 24 h zastaví nebo se otočí o jednu otáčku hřídele času zpět." }
+    - { id: zverokruh, typ: indikace, druh: zverokruh, ustroji: slunce, pozn: "pevné prstence zvěrokruhu: názvy a značky, stupně po 1° a po 10°, obrazy znamení" }
+    - { id: kalendar,  typ: indikace, druh: kalendar, ustroji: slunce, ukazuje: "datum (měsíc a den)", pozn: "pevné prstence měsíců, dnů a dekád; datum čte ručka Slunce" }
+
+    # --- Drak: 8/8 · 18/24 · 1/180, oběh 7200 d ---
+    - { id: p-drak-a,     typ: pastorek, ustroji: drak, zuby: 8, pozn: "pastorek 12: na hřídeli kola R9" }
+    - { id: p-drak-b,     typ: pastorek, ustroji: drak, zuby: 8, pozn: "pastorek 13: na příčné hřídeli, kolmé k hřídeli kola R9" }
+    - { id: p-drak-18,    typ: pastorek, ustroji: drak, zuby: 18, pozn: "R14" }
+    - { id: kolo-drak-24, typ: kolo, ustroji: drak, zuby: 24, pozn: "R15: 1 ot. / 40 d" }
+    - { id: sroub-drak,   typ: sroub-bez-konce, chody: 1, ustroji: drak, pozn: "šroub bez konce 16" }
+    - { id: kolo-drak,    typ: kolo, ozubeni: snekove, ustroji: drak, zuby: 180, pozn: "R17: na duté hřídeli Draka. Jeden zub = 40 d. Margotti: kolo posunout o zub vpřed přibližně každých 669 d." }
+    - { id: rucka-drak, typ: rucka, ustroji: drak, ukazuje: "uzly měsíční dráhy", cil: "6798 d (oběh uzlů měsíční dráhy)", pozn: "ručka Draka: jediná ručka souměrná podle středu. Hlava = výstupný uzel, ocas = sestupný uzel; po směru hodinových ruček. Ze soukolí 7200 d, tedy o 402 d déle." }
+    - { id: drakonicky-mesic, typ: indikace, druh: drakonicky-mesic, ustroji: drak, ukazuje: "drakonický měsíc", cte: { stupnice: rucka-drak, ukazatel: rucka-mesic }, cil: "27,21222 d (drakonický měsíc)", pozn: "ručka Měsíce se kryje s hlavou Draka; ze soukolí 27,1845 d" }
+    - { id: drakonicky-rok, typ: indikace, druh: drakonicky-rok, ustroji: drak, ukazuje: "drakonický rok", cte: { stupnice: rucka-drak, ukazatel: rucka-slunce }, cil: "346,62 d (drakonický rok)", pozn: "ručka Slunce se kryje s hlavou Draka; ze soukolí 347,3893 d" }
+    - { id: zatmeni, typ: indikace, druh: zatmeni, ustroji: drak, ukazuje: "zatmění Slunce a Měsíce", pozn: "Margotti: zatmění Slunce, když ručky Slunce i Měsíce stojí obě u hlavy nebo obě u ocasu Draka; zatmění Měsíce, když jedna stojí u hlavy a druhá u ocasu. Text z roku 2010 spojuje hlavu se zatměním Slunce a ocas se zatměním Měsíce." }
+
+    - id: cifernik
+      typ: cifernik
+      ustroji: zeme
+      sablona: prstence
+      pozn: "⌀ 8,44 m. Průměry pevných prstenců jsou dopočtené z doložených šířek (40, 33, 6, 10, 120, 21, 6 a 9 cm) za předpokladu, že 8,44 m je vnější průměr hodinového prstence. Průměry kotoučů uprostřed jsou odhad z vyobrazení (±10 %). Nápisy jsou čtené z Ghiových vyobrazení."
+      prstence:                       # od okraje ke středu
+        - { druh: hodiny, vnejsi: 8440, vnitrni: 7640, pohyb: pevny, cislice: rimske, pocet: 24, nahore: "12", pozn: "1. prstenec, šířka 40 cm: hodiny I–XXIV" }
+        - druh: napis
+          prvek: zverokruh
+          vnejsi: 7640
+          vnitrni: 6980
+          pohyb: pevny
+          texty: { beran: ARIES, byk: TAVRVS, blizenci: GEMINI, rak: CANCER, lev: LEO, panna: VIRGO, vahy: LIBRA, stir: SCORPIVS, strelec: SAGITTARIVS, kozoroh: CAPRICORNVS, vodnar: ACQVARIVS, ryby: PISCES }
+          pozn: "2. prstenec, šířka 33 cm: latinské názvy souhvězdí zvěrokruhu se značkami"
+        - { druh: stupne, prvek: zverokruh, vnejsi: 6980, vnitrni: 6860, pohyb: pevny, deleni: 1, pozn: "3. prstenec, šířka 6 cm: bílé a černé dílky, 30 na znamení" }
+        - { druh: stupne, prvek: zverokruh, vnejsi: 6860, vnitrni: 6660, pohyb: pevny, deleni: 10, pozn: "4. prstenec, šířka 10 cm: desítky stupňů" }
+        - { druh: zverokruh, prvek: zverokruh, vnejsi: 6660, vnitrni: 4260, pohyb: pevny, nahore: beran, smer: proti-smeru, pozn: "5. prstenec, šířka 120 cm: obrazy znamení s hlavními hvězdami, proti směru hodinových ruček" }
+        - druh: napis
+          prvek: kalendar
+          vnejsi: 4260
+          vnitrni: 3540
+          pohyb: pevny
+          smer: proti-smeru
+          texty: { ianuarius: IANVARIVS, februarius: FEBRVARIVS, martius: MARTIVS, aprilis: APRILIS, maius: MAIVS, iunius: IVNIVS, iulius: IVLIVS, augustus: AVGVSTVS, september: SEPTEMBER, october: OCTOBER, november: NOVEMBER, december: DECEMBER }
+          pozn: "6.–8. prstenec, dohromady kalendář: latinské názvy měsíců srovnané se zvěrokruhem (šířka 21 cm), šedé a červené dílky dnů po dvou dnech (6 cm) a dekády měsíců (9 cm)"
+        - { druh: rucka, prvek: rucka-drak, nosic: rucka-drak, pohyb: hnany, pozn: "dvojitá ručka Draka, nejdál od diváka" }
+        - { druh: lunace, prvek: stari-mesice, nosic: rucka-slunce, pohyb: hnany, vnejsi: 2550, vnitrni: 2150, smer: proti-smeru, pozn: "obvod slunečního kotouče: 29½ dílku, čísla rostou proti směru hodinových ruček" }
+        - { druh: ukazatel, prvek: rucka-slunce, nosic: rucka-slunce, pohyb: hnany, znak: slunce }
+        - { druh: kotouc, prvek: faze-mesice, nosic: rucka-mesic, pohyb: hnany, vnejsi: 2050, pozn: "měsíční kotouč s kruhovým otvorem" }
+        - { druh: ukazatel, prvek: rucka-mesic, nosic: rucka-mesic, pohyb: hnany, znak: mesic }
+        - { druh: kotouc, nosic: rucka-hodin, pohyb: hnany, vnejsi: 750, pozn: "středový kotouč Země" }
+        - { druh: rucka, prvek: rucka-hodin, nosic: rucka-hodin, pohyb: hnany }
+
+  hridele:
+    - { id: h-stroj, nese: [p-stroj], perioda: "1 h", pozn: "①: hřídel od hodinového stroje, 24 otáček za 24 h" }
+    # Střed: hřídel času a na ní tři duté hřídele. Od středu ven: hodiny · Měsíc · Slunce · Drak.
+    - { id: h-cas,    osa: stred, nese: [kolo-zeme, kolo-hnaci, rucka-hodin], perioda: "1 d", smysl: po-smeru, pozn: "②: hřídel času (Asse del Tempo), nejvnitřnější a nejdelší" }
+    - { id: h-mesic,  osa: stred, nese: [kolo-mesic, rucka-mesic], perioda: "27,2875 d", smysl: proti-smeru, pozn: "⑦: dutá hřídel s kotoučem Měsíce" }
+    - { id: h-slunce, osa: stred, nese: [kolo-slunce, rucka-slunce], perioda: "365 d", smysl: proti-smeru, pozn: "⑤: dutá hřídel s kotoučem Slunce" }
+    - { id: h-drak,   osa: stred, nese: [kolo-drak, rucka-drak], perioda: "7200 d", smysl: po-smeru, pozn: "⑩: vnější dutá hřídel s ručkou Draka" }
+    - { id: h-vlozena,  nese: [kolo-vlozene, p-vlozeny], perioda: "1 d", pozn: "③" }
+    - { id: h-predloha, nese: [kolo-mesic-37, p-mesic], perioda: "37/40 d", pozn: "⑥" }
+    - { id: h-30d,      nese: [kolo-30d, p-slunce, p-drak-a], perioda: "30 d", pozn: "④" }
+    # Hřídele ⑧ a ⑨ leží kolmo k hřídeli ④, tedy rovnoběžně s číselníkem.
+    - { id: h-pricna, nese: [p-drak-b, p-drak-18], perioda: "30 d", smer: rovnobezna, pozn: "⑧" }
+    - { id: h-sroub,  nese: [kolo-drak-24, sroub-drak], perioda: "40 d", smer: rovnobezna, pozn: "⑨" }
+
+  vazby:
+    - { typ: tok, z: pohon,  do: stroj }
+    - { typ: tok, z: stroj,  do: zeme }
+    - { typ: tok, z: zeme,   do: nahon }
+    - { typ: tok, z: nahon,  do: mesic }
+    - { typ: tok, z: nahon,  do: slunce }
+    - { typ: tok, z: slunce, do: drak }
+    # Země
+    - { typ: zaber, z: p-stroj, do: kolo-zeme }                    # 7 : 168 → 24 h
+    - { typ: pohani, z: kolo-zeme, do: rucka-hodin }
+    # společný náhon
+    - { typ: zaber, z: kolo-hnaci, do: kolo-vlozene }              # 40 : 40
+    # Měsíc
+    - { typ: zaber, z: kolo-vlozene, do: kolo-mesic-37 }           # 40 : 37
+    - { typ: zaber, z: p-mesic, do: kolo-mesic }                   # 6 : 177 → 27,2875 d
+    - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
+    # Slunce
+    - { typ: zaber, z: p-vlozeny, do: kolo-30d }                   # 6 : 180 → 30 d
+    - { typ: zaber, z: p-slunce, do: kolo-slunce }                 # 24 : 292 → 365 d
+    - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
+    # Drak
+    - { typ: zaber, z: p-drak-a, do: p-drak-b, uhel: 90 }          # 8 : 8, osy kolmo
+    - { typ: zaber, z: p-drak-18, do: kolo-drak-24 }               # 18 : 24 → 40 d
+    - { typ: zaber, z: sroub-drak, do: kolo-drak, uhel: 90 }       # 1 chod : 180 zubů → 7200 d
+    - { typ: pohani, z: kolo-drak, do: rucka-drak }
+
+reference:
+  - "M. Margotti, Orologio del Torrazzo – Cremona. Costruito nel 1583 da Giovanni e Francesco Divizioli. Studio delle frequenze dei ruotismi della sezione Astrario, A.R.A.S.S. – Brera, Milano 2013."
+  - "L'orologio astronomico del Torrazzo, Noi in poche pagine, roč. XI, č. 01, únor 2010 (třída 2.B, Via Trebbia)."

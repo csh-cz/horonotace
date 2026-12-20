@@ -241,6 +241,16 @@ Hodnoty `indikace.druh` (řízené, rozšiřitelné): `kalendar`, `lunace`, `faz
 **[0.2]** `aspekty` (obrazec aspektů: trojúhelník, čtverec, šesticípá hvězda). `lunace`
 je stáří Měsíce (dny od novu), `faze-mesice` jeho zobrazená fáze.
 
+Indikace vázané na ukazatel uzlů měsíční dráhy („dračí ručku“; cs „drakonický měsíc“,
+en *draconic month*, it. *mese draconitico* u Margottiho 2013). Poprvé je používá
+[orloj na Torrazzu v Cremoně](../examples/cremona-torrazzo.yaml):
+
+| `druh` | cs | en | poznámka |
+|---|---|---|---|
+| `drakonicky-mesic` | drakonický měsíc | draconic month | návrat Měsíce k výstupnému uzlu; čte se polohou ukazatele Měsíce vůči hlavě Draka (`cte`) |
+| `drakonicky-rok` | drakonický rok | draconic year | návrat Slunce k výstupnému uzlu; čte se polohou ukazatele Slunce vůči hlavě Draka (`cte`) |
+| `zatmeni` | zatmění Slunce a Měsíce | eclipses | ukazatele Slunce a Měsíce stojí oba u uzlů; pole `cte` pojme jen dva prvky, proto se podmínka popisuje v `pozn` |
+
 **Pole indikace [0.2]:**
 
 | pole | význam |
@@ -260,7 +270,7 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 | `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních), `stupnice_zapadu` (stupnice pro nastavení italských hodin) |
 | `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |
 | `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč) |
-| `lunace` | stupnice stáří Měsíce 1–29½ | `nosic` |
+| `lunace` | stupnice stáří Měsíce 1–29½ | `nosic`, `smer` (kterým směrem čísla rostou) |
 | `aspekty` | obrazec aspektů | `nosic` |
 | `kotouc` | hladký kotouč | `nosic` |
 | `ukazatel` | ukazatel nesený kotoučem | `prvek`, `delka`, `znak` (`slunce` · `mesic`) |

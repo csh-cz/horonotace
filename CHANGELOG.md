@@ -6,6 +6,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Orloj na Torrazzu v Cremoně (1583)](examples/cremona-torrazzo.yaml) česky
+  i [anglicky](examples/en/cremona-torrazzo.yaml), s elevací, čelním pohledem a číselníkem
+  v galerii. Soukolí podle studie M. Margottiho (2013) a schématu V. Ferraroniho: hodiny,
+  Měsíc, Slunce a uzly měsíční dráhy na čtyřech soustředných hřídelích. Nové druhy indikace
+  `drakonicky-mesic`, `drakonicky-rok` a `zatmeni` ve [slovníku typů](spec/slovnik-typu.md).
+- Číselník (vrstva D): stupnice lunace respektuje pole `smer`, takže čísla mohou růst
+  proti směru hodinových ruček. Dlouhý výčet nápisů se v legendě zkrátí.
 - [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu
   s obsahem a přepínáním jazyka v téže kapitole. Úvod a galerie vysvětlují
   čtení soukolí na příkladech z článku pro Zpravodaj.
