@@ -161,8 +161,9 @@ def build(lang, source, target):
   function keepChapter(event) {{
     if (narrow !== compact.matches) {{
       narrow = compact.matches;
-      // Do not hide the link being used when the sidebar becomes a disclosure.
-      contents.open = !narrow || (contents.open && contents.matches(":focus-within"));
+      // A focused chapter needs the list open, but closing it leaves focus
+      // on the summary. Preserve either state while focus stays inside.
+      if (!contents.matches(":focus-within")) contents.open = !narrow;
     }}
     if (event?.type === "resize" && contents.open) {{
       const focused = contents.querySelector(":focus");
@@ -180,7 +181,10 @@ def build(lang, source, target):
     let low = 0, high = blocks.length;
     while (low < high) {{
       const mid = Math.floor((low + high) / 2);
-      if (blocks[mid].getBoundingClientRect().top <= edge + 1) low = mid + 1;
+      // Opening the contents can shift a heading by a fractional pixel
+      // after the browser rounds the scroll position to preserve the anchor.
+      const offset = blocks[mid].getBoundingClientRect().top - edge;
+      if (Math.round(offset) <= 1) low = mid + 1;
       else high = mid;
     }}
     const current = chapters[low - 1] ?? -1;

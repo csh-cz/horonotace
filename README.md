@@ -14,6 +14,8 @@ odstavec nebo řádek slovníku. Přepnutím jazyka otevřete stejnou kapitolu
 a přesune vás na jeho začátek. Klávesou Tab přejdete na první kapitolu.
 Při procházení obsahu klávesnicí zůstane po otočení telefonu stejný odkaz
 viditelný a vybraný. Dalším stiskem Tab přejdete na následující položku.
+Když obsah zavřete klepnutím na záhlaví nebo klávesou Escape, zůstane
+při otočení telefonu zavřený a čtená kapitola bude dál vidět.
 
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
@@ -172,7 +174,7 @@ CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy 
 
 **Web** se v GitHub Actions ověřuje ve dvou krocích na dočasných místních serverech.
 Test `tools/test_site.py` projde v Chromiu úvod, galerii a specifikaci v češtině
-i angličtině při deseti šířkách od 320 do 1 440 px. Na telefonu na šířku
+i angličtině při jedenácti šířkách od 320 do 1 440 px. Na telefonu na šířku
 ověří, že lze jazyk přepnout dotykem přímo uprostřed čtení. V obou směrech
 simuluje otočení telefonu u kapitoly 10 a u hesla `kyvadlo` ve slovníku.
 Kontroluje čtené místo, aktivní oddíl v obsahu, cíl přepínače jazyka a historii.
@@ -180,6 +182,9 @@ Odkaz „Zpět na obsah“ vyzkouší dotykem, myší i klávesnicí. Ověří t
 opakovaný návrat, výběr první kapitoly a pohyb historií přes Zpět a Vpřed.
 Při otáčení telefonu s otevřeným obsahem kontroluje viditelnost a fokus
 odkazů na oddíly 0, 8.6 a 14 i pořadí při pohybu klávesami Tab a Shift+Tab.
+U kapitoly 10 ověřuje také zavření obsahu dotykem i klávesou Escape.
+Po otočení tam a zpět musí zůstat obsah zavřený, nadpis viditelný
+a přepínač jazyka musí stále odkazovat na kapitolu 10.
 Návrat k jazyku úvodu vyzkouší přes server i v místním HTML. Kontroluje také
 historii galerie, sdílené odkazy, popis počitadla podle výkresu a šířku tabulek
 včetně slovníku.

@@ -219,12 +219,16 @@ def check_footer(page, base, lang, mobile):
         expect(contents).to_have_js_property("open", False)
 
 
+def settle_layout(page):
+    # Let the layout change and any resulting scroll event reach the page.
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+
+
 def turn_phone(page):
     url, entries = page.url, page.evaluate("history.length")
     size = page.viewport_size
     page.set_viewport_size({"width": size["height"], "height": size["width"]})
-    # Let both the resize and any resulting scroll event reach the page.
-    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    settle_layout(page)
     expect(page).to_have_url(url)
     assert page.evaluate("history.length") == entries
 
@@ -258,6 +262,51 @@ def check_contents_rotation(page, base, lang):
     expect(contents).to_have_js_property("open", page.viewport_size["width"] > 780)
 
 
+def check_reading_position(page, marker, section):
+    expect(page.locator("#contents [aria-current]")).to_have_attribute("href", section)
+    expect(page.locator("#switch")).to_have_js_property("hash", section)
+    expect(marker).to_be_in_viewport()
+    assert marker.evaluate("""el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 4));
+    }"""), f"Reading position obscured after rotation: {section}, {page.viewport_size}"
+    check_width(page)
+
+
+def check_closed_contents_rotation(page, base, lang, method):
+    source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
+    page.goto(source + "#sec-10")
+    contents = page.locator("#contents")
+    summary = contents.locator("summary")
+    expect(page.locator("#switch")).to_have_js_property("hash", "#sec-10")
+    if not contents.evaluate("el => el.open"):
+        summary.tap()
+    expect(contents).to_have_js_property("open", True)
+    settle_layout(page)
+    expect(contents.locator("[aria-current]")).to_have_attribute("href", "#sec-10")
+    expect(page.locator("#switch")).to_have_js_property("hash", "#sec-10")
+    if method == "Escape":
+        page.keyboard.press("Tab")
+        page.keyboard.press("Escape")
+    else:
+        summary.tap()
+    expect(contents).to_have_js_property("open", False)
+    expect(summary).to_be_focused()
+
+    # A closed summary still has focus. Crossing the sidebar breakpoint twice
+    # must not turn it into an open menu covering the chapter.
+    for _ in range(2):
+        turn_phone(page)
+        expect(contents).to_have_js_property("open", False)
+        expect(summary).to_be_focused()
+        check_reading_position(page, page.locator("#sec-10"), "#sec-10")
+
+    summary.press("Enter")
+    expect(contents).to_have_js_property("open", True)
+    page.keyboard.press("Tab")
+    expect(contents.locator("a").first).to_be_focused()
+
+
 def check_rotation(page, base, lang):
     source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
     target = base + "spec/" + ("index.html" if lang == "en" else "en.html")
@@ -270,14 +319,8 @@ def check_rotation(page, base, lang):
     def rotate(marker, section, translation):
         expect(switch).to_have_js_property("href", translation + section)
         turn_phone(page)
-        expect(page.locator("#contents [aria-current]")).to_have_attribute("href", section)
+        check_reading_position(page, marker, section)
         expect(switch).to_have_js_property("href", translation + section)
-        expect(marker).to_be_in_viewport()
-        assert marker.evaluate("""el => {
-            const r = el.getBoundingClientRect();
-            return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 4));
-        }"""), f"Reading position obscured after rotation: {section}, {page.viewport_size}"
-        check_width(page)
         switch.tap()
         expect(page).to_have_url(translation + section)
         expect(page.locator(section)).to_be_in_viewport()
@@ -300,7 +343,7 @@ def main():
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            for width, height in ((320, 640), (390, 844), (568, 320), (667, 375), (768, 1024),
+            for width, height in ((320, 640), (390, 844), (430, 932), (568, 320), (667, 375), (768, 1024),
                                   (781, 900), (844, 390), (1024, 840), (1280, 850), (1440, 940)):
                 for lang in ("cs", "en"):
                     mobile = width <= 844
@@ -317,6 +360,10 @@ def main():
                     check_count_wheel(tab, base, lang)
                     check_reference(tab, base, lang)
                     check_footer(tab, base, lang, mobile)
+                    if width in (320, 390, 430, 768, 844):
+                        for method in (("tap", "Escape") if width <= 780 else ("tap",)):
+                            check_closed_contents_rotation(tab, base, lang, method)
+                            print(f"PASS: contents closed by {method} ({lang}, starting at {width}x{height})")
                     if width in (390, 568, 667, 844):
                         check_contents_rotation(tab, base, lang)
                         print(f"PASS: contents focus on rotation ({lang}, starting at {width}x{height})")
