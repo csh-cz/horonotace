@@ -8,6 +8,8 @@ Na [úvodu](index.html#vrstvy) si porovnáte zápis YAML, lineární zápis a t�
 výkresy stejných věžních hodin. V [obrazovém přehledu](gallery.html#collection)
 vyberte příklad podle výkresu. Pod ním najdete odkaz na příslušný oddíl
 specifikace. Při změně jazyka zůstanete ve stejné kapitole či podkapitole.
+Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
+s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
 zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
@@ -37,8 +39,10 @@ chybí ukázka, galerie zobrazí webovou verzi. Odkaz pod obrázkem otevře
 v editoru původně požadovaný styl.
 
 Galerie i editor průběžně zapisují do adresy příklad, vrstvu, jazyk a styl.
-Po otevření obrázku nebo přechodu mezi stránkami vás tlačítko **Zpět**
-vrátí ke zvolenému pohledu. Sdílený odkaz otevře původní příklad bez vašich úprav YAML.
+I po návštěvě obrazového přehledu obnoví tlačítka **Zpět** a **Vpřed**
+odpovídající výkres i odkazy na YAML a editor. Po výběru jiného
+výkresu můžete zkopírovat jeho adresu. Sdílený odkaz otevře původní příklad
+bez vašich úprav YAML.
 
 Notace pro schématický popis celých hodinových strojů — pohonu, soukolí, kroku,
 oscilátoru, bicího ústrojí a ukazovacích (indikačních) prvků. Cílem je zápis, který
@@ -157,8 +161,13 @@ podpisem. [Postup pro macOS](docs/macos-faze-1.md#sestavení-a-kontrola) zahrnuj
 testy přibaleného Pythonu, podpisů, dokumentů, formuláře, exportů a přírůstkového sestavení.
 CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy bez limitu rychlosti.
 
-**Web** běží při testu na dočasném místním serveru. Chromium projde návod,
-načte a dekóduje všechny obrázky galerie v obou jazycích a ověří odkazy do editoru.
+**Web** se v GitHub Actions ověřuje ve dvou krocích na dočasných místních serverech.
+Test `tools/test_site.py` projde v Chromiu úvod, galerii a specifikaci v češtině
+i angličtině při osmi šířkách od 320 do 1 440 px. Ověří historii galerie, sdílené
+odkazy, popis počitadla podle výkresu a šířku tabulek včetně slovníku.
+
+Test živého editoru načte a dekóduje všechny obrázky galerie v obou jazycích
+a ověří odkazy do editoru.
 Po návratu přes **Zpět** test porovná zvolený pohled, náhled a stažené SVG.
 Po změně počtu zubů test zkontroluje nový údaj v SVG, porovná PNG s náhledem
 a ověří obrázek i jeho umístění na jediné stránce A4 v PDF. Kontroluje také,

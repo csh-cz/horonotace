@@ -97,8 +97,8 @@ const descriptions = {
     "This simplified model separates the drive for three concentric wheels from the lunar phase mechanism. Look for its 59-tooth wheel."],
   "ukazka-jednoduchy": ["Začněte u závaží a sledujte jediné jicí soukolí až ke kyvadlu. Úplný zápis tohoto příkladu najdete také v oddílu 8.7 specifikace.",
     "Start at the weight and follow a single going train to the pendulum. Section 8.7 of the specification gives the full notation for this example."],
-  "vezni-pocitadlo": ["V jicím soukolí najděte tři dvojice kol a pastorků v záběru. U bicího soukolí si všimněte, co má s počitadlem společnou hřídel.",
-    "Find the three wheel and pinion pairs in the going train. In the striking train, see what shares an arbor with the count wheel."],
+  "vezni-pocitadlo": ["V jicím soukolí najděte tři dvojice kol a pastorků v záběru. V elevaci (C) je vpravo u rámu kladivo a pod ním cimbál. Vlevo od cimbálu je počitadlo.",
+    "Find the three wheel and pinion pairs in the going train. In the elevation (C), look for the hammer above the bell on the right. The count wheel is to the left of the bell."],
   "ukazka-rozvod": ["Z jednoho pohonu vzniká denní a týdenní údaj. Všimněte si kuželových kol, šroubu bez konce a věnce s vnitřním ozubením.",
     "One drive produces daily and weekly indications. Look for the bevel gears, worm and internally toothed ring."],
   "ukazka-planetova": ["Rameno se otočí jednou za den. Zkuste odlišit pohyb kola vůči ramenu od jeho pohybu vůči rámu stroje.",
@@ -109,11 +109,16 @@ const descriptions = {
     "How do you recognise a pinion, an escape wheel or a lever? Use this sheet as a key to the symbols in the elevations."]
 };
 const EXAMPLES = clockExamples;
-const params = new URLSearchParams(location.search);
-const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
-let lang, exi = requested < 0 ? 0 : requested;
-let layer = params.get("layer") || "C";
-let styl = ["tisk","tisk-barva","prezentace"].includes(params.get("styl")) ? params.get("styl") : "web";
+let lang, exi, layer, styl, viewSearch;
+function readView() {
+  const params = new URLSearchParams(location.search);
+  const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
+  exi = requested < 0 ? 0 : requested;
+  layer = params.get("layer") || "C";
+  styl = ["tisk","tisk-barva","prezentace"].includes(params.get("styl")) ? params.get("styl") : "web";
+  sel.value = exi;
+  return params.get("lang");
+}
 const $=s=>document.querySelector(s);
 function file(style, e=EXAMPLES[exi], view=layer){
   const s=lang==="en"?"-en":"";
@@ -137,11 +142,14 @@ function renderTabs(){
     d.onclick=()=>{ layer=L; draw(); box.querySelector(".on").focus({preventScroll:true}); }; box.appendChild(d);
   });
 }
-function draw(){
+function draw({keepAnchor = false} = {}){
   renderTabs();
   const img=$("#view"), e=EXAMPLES[exi];
   // Keep the requested alternative in history even when the displayed sample is web.
-  rememberView({lang, styl, layer, example:e.id});
+  // An explicit drawing selection should open at the drawing, not the index.
+  const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
+  rememberView({lang, styl, layer, example:e.id, hash});
+  viewSearch = location.search;
   const shownStyle=e.st ? styl : "web";
   img.src=file(shownStyle);
   $(".stage").href=img.src;
@@ -214,12 +222,12 @@ function advance(step) {
 }
 $("#prev").onclick=()=>advance(-1);
 $("#next").onclick=()=>advance(1);
-sel.value = exi;
+readView();
 sel.onchange = () => { exi = +sel.value; draw(); };
 $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
-setupLanguage({
+const applyLanguage = setupLanguage({
   evidence:"What do we know about the Orloj?",
   orloj:"On Prague’s Old Town astronomical clock a single pinion drives three concentric wheels. The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",
@@ -235,7 +243,14 @@ setupLanguage({
   [...sel.options].forEach((o,i) => o.textContent = EXAMPLES[i][lang]);
   $("#styl").title = T[lang].stTip;
   $("#styl").querySelectorAll("button").forEach(x => x.textContent = T[lang].ST[x.dataset.s]);
-  draw();
+  draw({keepAnchor:true});
+});
+// The illustrated index creates a history entry without reloading the document.
+window.addEventListener("popstate", () => {
+  if (location.search === viewSearch) return;
+  const restored = readView();
+  if (restored === "cs" || restored === "en") applyLanguage(restored);
+  else draw({keepAnchor:true});
 });
 </script>
 </body>

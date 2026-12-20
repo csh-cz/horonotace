@@ -195,6 +195,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Po návštěvě obrazového přehledu obnoví galerie při pohybu historií výkres,
+  jazyk, styl i odkazy podle adresy. Odkaz na nově vybraný výkres už čtenáře
+  nepřesune k náhledům. Popis věžních hodin s počitadlem odkazuje na kladivo
+  a cimbál, které jsou v elevaci vidět.
+- Rozložení tabulek ve specifikaci se řídí šířkou textu vedle obsahu.
+  GitHub Actions při každém pull requestu do `main` ověřují také úvod,
+  galerii a specifikaci v obou jazycích na telefonu, tabletu a počítači
+  v simulovaných rozměrech obrazovky.
 - [Výpočet soukolí](docs/macos-faze-2.md#volné-uložení) odmítne záběr kol
   na stejné hřídeli i při volném uložení. Společný údaj `osa` u dvou
   hřídelí už nemění přenos pohybu. Volné mezikolo ani koncové kolo na vstupu

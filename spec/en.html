@@ -1067,7 +1067,7 @@ stroj:
   const compact = matchMedia("(max-width:780px)");
   const links = [...contents.querySelectorAll("a")];
   const headings = links.map(a => document.getElementById(a.hash.slice(1)));
-  // Use the source column names as row labels on phones.
+  // Use the source column names as row labels in narrow tables.
   for (const table of document.querySelectorAll("article table")) {
     if (!table.tHead) continue;
     const columns = [...table.tHead.rows[0].cells].map(th => th.textContent);

@@ -8,7 +8,9 @@ The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
 and three drawings of the same tower clock. Choose an example from the
 [illustrated index](gallery.html?lang=en#collection). Each drawing links to
 the relevant section of the specification. Switching languages keeps your
-place in the same chapter or subsection.
+place in the same chapter or subsection. When a table has too little space
+beside the contents, each row stacks vertically with labels from the column
+headings. All three translations appear together under each vocabulary entry.
 
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) translate names, notes and comments while retaining
@@ -39,8 +41,10 @@ has no sample, the gallery shows the web version. The link under the diagram
 opens the originally requested style in the editor.
 
 The gallery and editor keep the example, layer, language and style in the URL.
-After opening an image or switching pages, use **Back** to return to the selected
-view. A shared link opens the original example without your YAML edits.
+After visiting the illustrated index, **Back** and **Forward** restore the
+gallery drawing and its YAML and editor links. Selecting a different drawing
+updates the address so you can share that view. A shared link opens the
+original example without your YAML edits.
 
 A notation for the schematic description of complete mechanical clock movements — drive,
 gear trains, escapement, oscillator, striking work, and indication (display) elements.
@@ -163,9 +167,15 @@ The [macOS instructions](docs/macos-faze-1.md#sestavení-a-kontrola) cover the b
 Python, signatures, documents, forms, exports and incremental builds. CI launches the app once,
 checking the preview snapshot and rendered layers without a performance threshold.
 
-**The web test** starts a temporary local server. Chromium follows the guide, decodes
-every gallery image in both languages and checks the links to the editor. After
-navigating **Back**, the test compares the selected view, preview and downloaded SVG.
+**Web tests** run in two GitHub Actions steps, each using a temporary local server.
+`tools/test_site.py` checks the guide, gallery and specification in Czech and
+English at eight viewport widths from 320 to 1,440 px in Chromium. It checks
+gallery history, shared links, the count wheel description against the drawing
+and the width of every table, including the vocabulary.
+
+The live editor test decodes every gallery image in both languages and checks
+the links to the editor. After navigating **Back**, the test compares the
+selected view, preview and downloaded SVG.
 After a tooth count edit, it checks the new value in the SVG, compares the PNG with
 the preview and verifies the bitmap and its placement on a single A4 page in the PDF.
 It also checks that invalid input, missing dial templates and empty ring lists disable

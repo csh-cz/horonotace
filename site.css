@@ -138,7 +138,7 @@ footer span { margin-right:auto; }
 .reference pre { padding:1em; background:var(--panel); line-height:1.4; }
 .reference code { white-space:normal; }
 .reference pre code { white-space:pre; }
-.reference table { width:100%; border-collapse:collapse; font-size:1rem; line-height:1.42; overflow-wrap:break-word; }
+.reference table { width:100%; border-collapse:collapse; font-size:1rem; line-height:1.42; overflow-wrap:anywhere; }
 .reference th, .reference td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.48em .65em; }
 .reference th { background:var(--panel); }
 .reference th:empty { padding:0; }
@@ -228,7 +228,11 @@ footer span { margin-right:auto; }
   #contents summary { padding:.65em 0; margin:0; color:var(--accent); }
   #contents a { padding-block:.62em; }
 }
-@media screen and (max-width:640px) {
+/* The contents sidebar can leave less room than a phone in landscape. */
+@media screen {
+  .reference .scroll { container-type:inline-size; }
+}
+@container (max-width:46rem) {
   .reference :is(th,td) { padding:.42em; }
   .stacked { --label:6.5em; }
   .stacked:has(td[data-label="cs"]) { --label:2.8em; }
