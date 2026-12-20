@@ -125,6 +125,7 @@ footer span { margin-right:auto; }
 #contents a.subchapter { font-size:.92em; padding-left:1.65em; grid-template-columns:2.7em 1fr; }
 #contents a[aria-current] { color:var(--accent); background:#e9dfc5; font-weight:bold; }
 #contents a:focus-visible { outline-offset:-2px; }
+#contents a:last-child { margin-bottom:.25rem; }
 #contents a:hover { text-decoration:underline; }
 #contents summary { cursor:pointer; font-weight:bold; margin-bottom:.55em; }
 .reference article { font-size:1.1rem; overflow-wrap:anywhere; }
@@ -252,6 +253,10 @@ footer span { margin-right:auto; }
   .spec nav { order:0; width:auto; }
   .spec [id] { scroll-margin-top:5rem; }
   #contents { top:3rem; max-height:calc(100dvh - 4rem); }
+}
+/* Leave room for the entire sidebar below the header at the top of the page. */
+@media (max-height:500px) and (min-width:781px) {
+  .reference { padding-top:.75rem; }
 }
 @media (max-height:500px) and (min-width:640px) and (max-width:780px) {
   .spec [id] { scroll-margin-top:7rem; }

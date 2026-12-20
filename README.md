@@ -12,6 +12,8 @@ i na telefonu na šířku. Po otočení telefonu zůstane na obrazovce čtený
 odstavec nebo řádek slovníku. Přepnutím jazyka otevřete stejnou kapitolu
 či podkapitolu. Odkaz **Zpět na obsah** v patičce specifikace rozbalí obsah
 a přesune vás na jeho začátek. Klávesou Tab přejdete na první kapitolu.
+Při procházení obsahu klávesnicí zůstane po otočení telefonu stejný odkaz
+viditelný a vybraný. Dalším stiskem Tab přejdete na následující položku.
 
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
@@ -176,6 +178,8 @@ simuluje otočení telefonu u kapitoly 10 a u hesla `kyvadlo` ve slovníku.
 Kontroluje čtené místo, aktivní oddíl v obsahu, cíl přepínače jazyka a historii.
 Odkaz „Zpět na obsah“ vyzkouší dotykem, myší i klávesnicí. Ověří také
 opakovaný návrat, výběr první kapitoly a pohyb historií přes Zpět a Vpřed.
+Při otáčení telefonu s otevřeným obsahem kontroluje viditelnost a fokus
+odkazů na oddíly 0, 8.6 a 14 i pořadí při pohybu klávesami Tab a Shift+Tab.
 Návrat k jazyku úvodu vyzkouší přes server i v místním HTML. Kontroluje také
 historii galerie, sdílené odkazy, popis počitadla podle výkresu a šířku tabulek
 včetně slovníku.

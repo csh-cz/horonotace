@@ -110,11 +110,14 @@ def build(lang, source, target):
     }}
     table.classList.add("stacked");
   }}
+  let previous, position;
   let narrow = compact.matches;
   contents.open = !narrow;
   // A sticky target is already on screen at the footer. Reset both scroll
   // positions and put the first chapter one Tab away from the summary.
   function showContents() {{
+    // A resize can precede the scroll event that clears the old chapter.
+    position = null;
     contents.open = true;
     contents.scrollTop = 0;
     window.scrollTo(0, 0);
@@ -150,11 +153,20 @@ def build(lang, source, target):
     return chapter;
   }});
   const firstHeading = document.querySelector("article h2");
-  let previous, position;
-  function keepChapter() {{
+  function revealItem(item) {{
+    const top = item.offsetTop, bottom = top + item.offsetHeight;
+    if (top < contents.scrollTop || bottom > contents.scrollTop + contents.clientHeight)
+      contents.scrollTop = top - Math.max(0, (contents.clientHeight - item.offsetHeight) / 3);
+  }}
+  function keepChapter(event) {{
     if (narrow !== compact.matches) {{
       narrow = compact.matches;
-      contents.open = !narrow;
+      // Do not hide the link being used when the sidebar becomes a disclosure.
+      contents.open = !narrow || (contents.open && contents.matches(":focus-within"));
+    }}
+    if (event?.type === "resize" && contents.open) {{
+      const focused = contents.querySelector(":focus");
+      if (focused) revealItem(focused);
     }}
     const edge = parseFloat(getComputedStyle(firstHeading).scrollMarginTop);
     // Both scroll and resize can arrive first during rotation. Restore before
@@ -185,9 +197,7 @@ def build(lang, source, target):
     if (!link) return;
     link.setAttribute("aria-current", "location");
     if (contents.open && !contents.matches(":hover, :focus-within")) {{
-      const top = link.offsetTop, bottom = top + link.offsetHeight;
-      if (top < contents.scrollTop || bottom > contents.scrollTop + contents.clientHeight)
-        contents.scrollTop = top - contents.clientHeight / 3;
+      revealItem(link);
     }}
   }}
   keepChapter();

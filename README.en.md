@@ -12,6 +12,8 @@ as you read, even on a phone in landscape. Rotating the phone keeps the
 current paragraph or vocabulary row in view. Switching languages opens the
 same chapter or subsection. **Back to contents** in the specification footer
 opens the contents at the top of the list. Press Tab to reach the first chapter.
+If you rotate the phone while navigating the contents with the keyboard,
+the focused link stays visible. Press Tab again to move to the next item.
 
 When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
@@ -182,6 +184,9 @@ in both directions at chapter 10 and at the `kyvadlo` entry in the vocabulary,
 checking the reading position, active section, language link and browser history.
 It checks the “Back to contents” link by touch, mouse and keyboard, including
 a second return, selection of the first chapter and Back and Forward navigation.
+With the contents open, it checks that links to sections 0, 8.6 and 14 stay
+visible and focused across rotations and that Tab and Shift+Tab follow the list
+in both directions.
 It tests restoring the home page language over HTTP and from a local HTML file.
 It also checks gallery history, shared links, the count wheel description
 against the drawing and the width of every table, including the vocabulary.

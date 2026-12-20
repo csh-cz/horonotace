@@ -219,6 +219,45 @@ def check_footer(page, base, lang, mobile):
         expect(contents).to_have_js_property("open", False)
 
 
+def turn_phone(page):
+    url, entries = page.url, page.evaluate("history.length")
+    size = page.viewport_size
+    page.set_viewport_size({"width": size["height"], "height": size["width"]})
+    # Let both the resize and any resulting scroll event reach the page.
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    expect(page).to_have_url(url)
+    assert page.evaluate("history.length") == entries
+
+
+def check_contents_rotation(page, base, lang):
+    source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
+    page.goto(source + "#sec-14")
+    page.locator('footer a[href="#contents"]').tap()
+    contents = page.locator("#contents")
+    expect(contents.locator("summary")).to_be_focused()
+    page.keyboard.press("Tab")
+
+    # Check both ends of the list and an intermediate link after scrolling.
+    for current, key, following in (("0", "Tab", "1"), ("14", "Shift+Tab", "13"), ("8-6", "Tab", "8-7")):
+        link = contents.locator(f'a[href="#sec-{current}"]')
+        if current != "0":
+            link.focus()
+        expect(link).to_be_focused()
+        for _ in range(2):
+            turn_phone(page)
+            expect(contents).to_have_js_property("open", True)
+            expect(link).to_be_focused()
+            expect(link).to_be_in_viewport(ratio=1)
+            assert page.evaluate("window.scrollY") == 0
+        page.keyboard.press(key)
+        expect(contents.locator(f'a[href="#sec-{following}"]')).to_be_focused()
+
+    page.keyboard.press("Enter")
+    expect(page).to_have_url(source + "#sec-8-7")
+    expect(page.locator("#sec-8-7")).to_be_in_viewport()
+    expect(contents).to_have_js_property("open", page.viewport_size["width"] > 780)
+
+
 def check_rotation(page, base, lang):
     source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
     target = base + "spec/" + ("index.html" if lang == "en" else "en.html")
@@ -230,13 +269,7 @@ def check_rotation(page, base, lang):
 
     def rotate(marker, section, translation):
         expect(switch).to_have_js_property("href", translation + section)
-        url, entries = page.url, page.evaluate("history.length")
-        size = page.viewport_size
-        page.set_viewport_size({"width": size["height"], "height": size["width"]})
-        # Let both the resize and any resulting scroll event reach the page.
-        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-        expect(page).to_have_url(url)
-        assert page.evaluate("history.length") == entries
+        turn_phone(page)
         expect(page.locator("#contents [aria-current]")).to_have_attribute("href", section)
         expect(switch).to_have_js_property("href", translation + section)
         expect(marker).to_be_in_viewport()
@@ -284,6 +317,9 @@ def main():
                     check_count_wheel(tab, base, lang)
                     check_reference(tab, base, lang)
                     check_footer(tab, base, lang, mobile)
+                    if width in (390, 568, 667, 844):
+                        check_contents_rotation(tab, base, lang)
+                        print(f"PASS: contents focus on rotation ({lang}, starting at {width}x{height})")
                     if width in (390, 667, 844):
                         check_rotation(tab, base, lang)
                         print(f"PASS: rotate and return ({lang}, starting at {width}x{height})")
