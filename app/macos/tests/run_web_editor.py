@@ -946,6 +946,10 @@ def check_documents(page, base):
         converted = model.input_value()
         assert "# vlastní komentář" in converted
         page.locator(f'#lang [data-l="{other}"]').click()
+        expect(page.locator("html")).to_have_attribute("lang", other)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        if lang == "en":
+            page.evaluate("history.replaceState(null, '', location.href)")
         page.reload()
         expect(model).to_have_value(converted, timeout=90_000)
         page.once("dialog", lambda dialog: dialog.dismiss())

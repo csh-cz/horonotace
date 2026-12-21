@@ -250,7 +250,7 @@ from api import render as do_render, to_linear as do_terse, calculation_text, li
     doCalculate = py.globals.get("calculation_text");
     ready = true;
     $("#boot").style.display="none";
-    if(!restoreDraft(history.state?.draftKey)) await loadExample(exi);
+    if(!resumeDraft()) await loadExample(exi);
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }

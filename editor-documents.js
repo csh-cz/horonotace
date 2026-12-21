@@ -46,10 +46,23 @@ function documentControls(){
   status.classList.toggle("warning", unsaved);
   for(const button of document.querySelectorAll("#documents button")) button.disabled = loading;
 }
+// Some browsers drop history state on an immediate reload. Only resume a
+// tab's fallback on reload, never when following a new example link.
+const resumeKey = "horonotace:resume";
+function resumeDraft(){
+  if(restoreDraft(history.state?.draftKey)) return true;
+  if(performance.getEntriesByType("navigation")[0]?.type !== "reload") return false;
+  try { return restoreDraft(sessionStorage.getItem(resumeKey)); }
+  catch { return false; }
+}
 function setDraft(key, raw){
   draftKey = key;
   lastSnapshot = raw;
   unsaved = false;
+  try {
+    if(key) sessionStorage.setItem(resumeKey, key);
+    else sessionStorage.removeItem(resumeKey);
+  } catch {}
   if(history.state?.draftKey !== key){
     try { history.replaceState({...history.state, draftKey:key}, ""); } catch {}
   }
