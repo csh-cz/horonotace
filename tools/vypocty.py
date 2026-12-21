@@ -119,7 +119,7 @@ def calculate(doc, lang="cs"):
         if rows:
             sections.append(dict(title=title, rows=[dict(label=k, value=v) for k, v in rows]))
 
-    # The browser runs without jsonschema. Reject ambiguous identities and
+    # Callers may skip schema validation. Reject ambiguous identities and
     # impossible tooth counts before the solver builds its dictionaries.
     elements = machine.get("prvky", [])
     arbors = machine.get("hridele", [])

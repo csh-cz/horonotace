@@ -194,7 +194,7 @@ class Solver(DirectionChoices):
             if axis != support:
                 h = self.arbors[support]
                 self.H[axis] = {key: h[key] for key in ("unasec", "smer") if key in h}
-        self.speed, self.problems = {}, []
+        self.speed, self.problems, self.problem_sources = {}, [], []
         super().__init__()
         self.local = {}            # speeds relative to the parent, including unanchored trains
         self.seeds = {}            # given local speeds, including those with an unknown frame
@@ -210,7 +210,7 @@ class Solver(DirectionChoices):
             if v.get("typ") == "zaber" and self.mounts[z] == self.mounts[d]:
                 message = ("obě kola záběru jsou na stejné hřídeli" if self.cs else
                            "meshing gears share the same arbor")
-                self.problems.append(f"{z} → {d}: {message} ({self.mounts[z]})")
+                self.problem(f"{z} → {d}: {message} ({self.mounts[z]})", v, "do")
                 continue
             if a == b:
                 continue
@@ -230,8 +230,8 @@ class Solver(DirectionChoices):
                 self.edges.append((a, b, F(1), False, v))
         for h in self.H:
             if self.depth(h) is None:
-                self.problems.append(f"{h}: neznámý unášeč nebo cyklus mezi unášeči" if self.cs else
-                                     f"{h}: `unasec` points to a missing arbor or in a circle")
+                self.problem(f"{h}: neznámý unášeč nebo cyklus mezi unášeči" if self.cs else
+                             f"{h}: missing carrier or cycle of carriers", self.H[h], "unasec")
         self.valid_topology = not self.problems
         if self.valid_topology:
             try:
@@ -240,8 +240,13 @@ class Solver(DirectionChoices):
                 self.valid_topology = False
                 self.speed.clear()
                 self.local.clear()
-                self.problems.append("Příliš mnoho kombinací směrů. Doplňte smysl otáčení." if self.cs else
-                                     "Too many direction combinations. Specify the sense of rotation.")
+                self.problem("Příliš mnoho kombinací směrů. Doplňte smysl otáčení." if self.cs else
+                             "Too many direction combinations. Specify the sense of rotation.", st, "hridele")
+
+    def problem(self, message, record, field):
+        """Keep the original record for editors without changing CLI messages."""
+        self.problems.append(message)
+        self.problem_sources.append((record, field))
 
     def count(self, e):
         p = self.P.get(e, {})
@@ -391,7 +396,7 @@ class Solver(DirectionChoices):
         """A missing tooth count leaves the sign and joint standstill testable."""
         if not self.require([(c, x * y * sign > 0 or x == y == 0) for c, x, y in joined(left, right)]):
             problem = ("neslučitelný smysl otáčení" if self.cs else "incompatible sense of rotation")
-            self.problems.append(f"{a} → {b}: {problem}")
+            self.problem(f"{a} → {b}: {problem}", self.H[b], "smysl")
 
     def check_uncounted(self, partial, conflicts):
         # Express the outside wheel in the frame of the mesh. Its direction
@@ -464,23 +469,25 @@ class Solver(DirectionChoices):
             if not self.require(checks):
                 problem = ("záběr neodpovídá rychlostem hřídelí" if self.cs else
                            "the mesh contradicts the speeds of its arbors")
-                self.problems.append(f"{v.get('z')} → {v.get('do')}: {problem}")
+                self.problem(f"{v.get('z')} → {v.get('do')}: {problem}", v, "do")
         for h in self.H:
             if self.rocks(h):
                 continue
             rel, st = self.local.get(h), self.stated(h)
             if rel and st is not None and not self.require([(c, near(abs(n), st)) for c, n in rel]):
                 actual = " / ".join(text(abs(n)) if n or self.cs else "fixed" for n in self.local_rates(h))
-                given = self.H[h].get("perioda") or "pevny"
-                self.problems.append(f"{h}: výpočet dává {actual}, v modelu je {given}" if self.cs else
-                                     f"{h}: computed {actual}, the model states {given}")
+                given = self.H[h].get("perioda") or ("pevný" if self.cs else "fixed")
+                self.problem(f"{h}: výpočet dává {actual}, v modelu je {given}" if self.cs else
+                             f"{h}: computed {actual}, the model states {given}", self.H[h],
+                             "perioda" if "perioda" in self.H[h] else "pohyb")
             sense = SENSE.get(self.H[h].get("smysl"))
             if not sense:
                 continue
             directions = rel or [({}, self.senses[h])]
             if not self.require([(c, n * sense >= 0) for c, n in directions]):
-                problem = "smysl otáčení neodpovídá údaji" if self.cs else "computed sense of rotation differs from"
-                self.problems.append(f"{h}: {problem} `smysl: {self.H[h]['smysl']}`")
+                direction = "clockwise" if sense > 0 else "counterclockwise"
+                self.problem(f"{h}: smysl otáčení neodpovídá údaji `smysl: {self.H[h]['smysl']}`" if self.cs else
+                             f"{h}: computed sense of rotation differs from {direction}", self.H[h], "smysl")
 
         self.check_uncounted(partial, conflicts)
 
@@ -492,7 +499,7 @@ class Solver(DirectionChoices):
                                  for h in component if h in self.local):
                 problem = ("neslučitelné směry otáčení v uzavřeném soukolí" if self.cs else
                            "inconsistent directions in a closed train")
-                self.problems.append(f"{a} → {b}: {problem}")
+                self.problem(f"{a} → {b}: {problem}", self.H[b], "smysl")
 
     def relative(self, h):
         if h not in self.local:

@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Živý editor ověřuje český i anglický YAML podle schématu a kontroluje odkazy
+  v dokumentu, periody a směry otáčení. Hlášení v panelu Diagnostika vedou
+  přímo na příslušné řádky zápisu.
 - [Čelní pohled Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)
   v galerii a editoru umožňuje zvýraznit jednotlivé záběry astrolábu, obou
   stupňů opravy Měsíce z roku 1866 a jicího soukolí. Vybranou dvojici lze
