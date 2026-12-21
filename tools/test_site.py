@@ -76,7 +76,7 @@ def check_guide_history(page, base, lang):
 def check_gallery(page, base, lang):
     page.goto(base + "gallery.html?lang=" + lang)
     sheets = page.locator("#sheets a")
-    expect(sheets).to_have_count(12)
+    expect(sheets).to_have_count(14)
     page.locator("#prev").click()
     expect(sheets.last).to_have_attribute("aria-current", "true")
     page.locator("#next").click()

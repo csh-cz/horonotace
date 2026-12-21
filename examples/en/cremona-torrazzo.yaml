@@ -45,157 +45,157 @@
 # Verticale the original figure (trine, square, sextile) was on the lunar disc and Amicino
 # Ravizza (1757–1815) removed the astrological data when he repainted the dial. The last
 # restoration took place in 1974.
-# yaml-language-server: $schema=../../schema/horonotace.schema.json
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
 horonotace: "0.3"
 
-hlavicka:
-  nazev: "Astronomical clock of the Torrazzo, Cremona (1583)"
-  autor: "Giovanni Battista and Francesco Divizioli"
-  misto: "Cremona, Torrazzo (west front)"
-  datace: "1582–1583"
-  typ: orloj
-  funkce: [astronomicke, kalendarni, bici]
-  pozn: "Astronomical train (astrario): four concentric arbors carry the hour hand (Earth), the disc and hand of the Moon, the disc and hand of the Sun and the double hand of the Dragon (lunar nodes). The painted dial is about 8.2 m in diameter, over 8.4 m with its copper frame. New Moon, full Moon, the draconic month, the draconic year and eclipses are read from the mutual position of the hands. The clock consists of three machines with their own weights: going, striking and astronomical, the last only released by the going train. They are wound by hand every day. The top rail of the cage is engraved: IO. BAPTISTA DIVITIOLVS CREM. ET IO. FRANCISCVS F. FACIEBANT. M.D.LXXXIII. V. CAL. AVG. (28 July 1583)."
+header:
+  name: "Astronomical clock of the Torrazzo, Cremona (1583)"
+  author: "Giovanni Battista and Francesco Divizioli"
+  place: "Cremona, Torrazzo (west front)"
+  date: "1582–1583"
+  type: orloj
+  functions: [astronomical, calendar, striking]
+  note: "Astronomical train (astrario): four concentric arbors carry the hour hand (Earth), the disc and hand of the Moon, the disc and hand of the Sun and the double hand of the Dragon (lunar nodes). The painted dial is about 8.2 m in diameter, over 8.4 m with its copper frame. New Moon, full Moon, the draconic month, the draconic year and eclipses are read from the mutual position of the hands. The clock consists of three machines with their own weights: going, striking and astronomical, the last only released by the going train. They are wound by hand every day. The top rail of the cage is engraved: IO. BAPTISTA DIVITIOLVS CREM. ET IO. FRANCISCVS F. FACIEBANT. M.D.LXXXIII. V. CAL. AVG. (28 July 1583)."
 
-stroj:
-  konstrukce: { typ: jine, pozn: "The wheels recorded here belong to the astronomical train, which has no cage. The going and striking trains stand in a wrought-iron cage in the middle of the room (A.R.A.S.S. 2022). The astronomical train is separate, in a recess behind the dial; in the photographs it hangs on horizontal iron bars between wooden posts. The sources give no dimensions." }
+movement:
+  construction: { type: other, note: "The wheels recorded here belong to the astronomical train, which has no cage. The going and striking trains stand in a wrought-iron cage in the middle of the room (A.R.A.S.S. 2022). The astronomical train is separate, in a recess behind the dial; in the photographs it hangs on horizontal iron bars between wooden posts. The sources give no dimensions." }
 
-  ustroji:
-    - { id: pohon, typ: pohon, nazev: "Drive", jistota: chybi, doklad: "Museo Verticale 2019: a weight on a rope wound on a drum; the going train, the striking and the astronomical train each have their own weight; no dimensions or counts are given. Noi in poche pagine 2010 and A.R.A.S.S. 2022: the going and striking trains are wound by hand every day. Photographs: wooden rope drums in the cage and winding squares with a crank; the astronomical train has its own wooden drum with a cord on the time arbor." }
-    - { id: stroj, typ: soukoli-jdouci, nazev: "Clock movement", popis: "1 turn/h", jistota: chybi, doklad: "Margotti 2013, p. 10: arbor from the clock in the middle of the clock room, 24 turns in 24 h. Museo Verticale 2019: the train leads to a wheel with pins (ruota coronata), the escapement is governed by a pendulum that replaced the original foliot. A.R.A.S.S. 2022: the going train (sezione Tempo) stands with the striking train in a cage in the middle of the room; the long arbor from it to the astrario turns once an hour. No source gives tooth counts." }
-    - { id: krok,      typ: krok,      nazev: "Pin-wheel escapement" }
-    - { id: oscilator, typ: oscilator, nazev: "Pendulum" }
-    - { id: bici, typ: soukoli-bici, nazev: "Striking train", jistota: chybi, doklad: "A.R.A.S.S. 2022: the striking train (sezione Suoneria) is at the opposite end of the cage from the going train and acts on the bell through pull rods and bell cranks; no tooth counts are given." }
-    - { id: zeme,   typ: ukazovaci,  pohon: odvozeny, nazev: "Earth (hour hand)", popis: "1 turn/d" }
-    - { id: nahon,  typ: komplikace, pohon: odvozeny, nazev: "Common drive", popis: "1 turn/d" }
-    - { id: mesic,  typ: komplikace, pohon: odvozeny, nazev: "Moon", popis: "27.2875 d" }
-    - { id: slunce, typ: komplikace, pohon: odvozeny, nazev: "Sun and date", popis: "365 d" }
-    - { id: drak,   typ: komplikace, pohon: odvozeny, nazev: "Dragon (lunar nodes)", popis: "7200 d" }
+  assemblies:
+    - { id: pohon, type: drive, name: "Drive", certainty: missing, evidence: "Museo Verticale 2019: a weight on a rope wound on a drum; the going train, the striking and the astronomical train each have their own weight; no dimensions or counts are given. Noi in poche pagine 2010 and A.R.A.S.S. 2022: the going and striking trains are wound by hand every day. Photographs: wooden rope drums in the cage and winding squares with a crank; the astronomical train has its own wooden drum with a cord on the time arbor." }
+    - { id: stroj, type: going-train, name: "Clock movement", description: "1 turn/h", certainty: missing, evidence: "Margotti 2013, p. 10: arbor from the clock in the middle of the clock room, 24 turns in 24 h. Museo Verticale 2019: the train leads to a wheel with pins (ruota coronata), the escapement is governed by a pendulum that replaced the original foliot. A.R.A.S.S. 2022: the going train (sezione Tempo) stands with the striking train in a cage in the middle of the room; the long arbor from it to the astrario turns once an hour. No source gives tooth counts." }
+    - { id: krok,      type: escapement,      name: "Pin-wheel escapement" }
+    - { id: oscilator, type: oscillator, name: "Pendulum" }
+    - { id: bici, type: striking-train, name: "Striking train", certainty: missing, evidence: "A.R.A.S.S. 2022: the striking train (sezione Suoneria) is at the opposite end of the cage from the going train and acts on the bell through pull rods and bell cranks; no tooth counts are given." }
+    - { id: zeme,   type: indication,  drive: derived, name: "Earth (hour hand)", description: "1 turn/d" }
+    - { id: nahon,  type: complication, drive: derived, name: "Common drive", description: "1 turn/d" }
+    - { id: mesic,  type: complication, drive: derived, name: "Moon", description: "27.2875 d" }
+    - { id: slunce, type: complication, drive: derived, name: "Sun and date", description: "365 d" }
+    - { id: drak,   type: complication, drive: derived, name: "Dragon (lunar nodes)", description: "7200 d" }
 
-  prvky:
+  elements:
     # --- escapement and pendulum of the going train, count wheel of the striking train ---
-    - { id: kolickove-kolo, typ: kolickove-kolo, ustroji: krok, jistota: odvozeno, doklad: "photograph in A.R.A.S.S. 2022 captioned Sezione Tempo – Ancora e ruota a caviglie: a ring on four arms with pins on its face; about 30 of them in the picture", pozn: "pin escape wheel outside the cage on the side towards the dial; no source gives the number of pins" }
-    - { id: kotva, typ: kotva, ustroji: krok, jistota: odvozeno, doklad: "the same photograph: an anchor of two flat arms with a crossbar, pivoted above the top rail of the cage; one pallet meets the pins from outside, the other inside their circle" }
-    - { id: krok-typ, typ: krok, druh: amantuv, ustroji: krok, jistota: odvozeno, doklad: "A.R.A.S.S. 2022 only names the escapement (ancora e ruota a caviglie); its classification as a pin-wheel escapement of Amant's type follows from the photograph" }
-    - { id: kyvadlo, typ: kyvadlo, ustroji: oscilator, pozn: "replaced the original foliot (Museo Verticale). In the photograph it hangs outside the cage on the side towards the dial, the bob reaching below the bottom rail. The sources give neither its length nor its period." }
-    - { id: pocitadlo, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "count wheel (ruota partitora) in front of the end of the cage. A.R.A.S.S. 2022: made when French hours were introduced in 1786, it strikes both systems. From one to six two equal lands follow each other, from seven the French count goes on to twelve and the Italian count starts again from one; two mirrored halves give twice 12 and four times 6 hours in 24 h. This makes 240 blows per turn (calculated)." }
+    - { id: kolickove-kolo, type: pin-wheel, assembly: krok, certainty: inferred, evidence: "photograph in A.R.A.S.S. 2022 captioned Sezione Tempo – Ancora e ruota a caviglie: a ring on four arms with pins on its face; about 30 of them in the picture", note: "pin escape wheel outside the cage on the side towards the dial; no source gives the number of pins" }
+    - { id: kotva, type: anchor, assembly: krok, certainty: inferred, evidence: "the same photograph: an anchor of two flat arms with a crossbar, pivoted above the top rail of the cage; one pallet meets the pins from outside, the other inside their circle" }
+    - { id: krok-typ, type: escapement, kind: amant, assembly: krok, certainty: inferred, evidence: "A.R.A.S.S. 2022 only names the escapement (ancora e ruota a caviglie); its classification as a pin-wheel escapement of Amant's type follows from the photograph" }
+    - { id: kyvadlo, type: pendulum, assembly: oscilator, note: "replaced the original foliot (Museo Verticale). In the photograph it hangs outside the cage on the side towards the dial, the bob reaching below the bottom rail. The sources give neither its length nor its period." }
+    - { id: pocitadlo, type: locking-plate, kind: count-wheel, assembly: bici, note: "count wheel (ruota partitora) in front of the end of the cage. A.R.A.S.S. 2022: made when French hours were introduced in 1786, it strikes both systems. From one to six two equal lands follow each other, from seven the French count goes on to twelve and the Italian count starts again from one; two mirrored halves give twice 12 and four times 6 hours in 24 h. This makes 240 blows per turn (calculated)." }
 
     # --- Earth: 7/168, the time arbor turns once in 24 h ---
-    - { id: p-stroj,   typ: pastorek, ustroji: zeme, zuby: 7, pozn: "R1: at the end of the long arbor from the going train, 1 turn/h" }
-    - { id: kolo-zeme, typ: kolo, role: hodinove, ustroji: zeme, zuby: 168, pozn: "R2: on the time arbor (Asse del Tempo), 1 turn in 24 h. Turning it sets the whole train. On the side towards the room it carries white painted ticks and the numbers 1–24; a fixed white pointer above the wheel shows the hour (photograph)." }
-    - { id: rucka-hodin, typ: rucka, ustroji: zeme, ukazuje: "hours (24 h)", pozn: "hand of the Earth (T): it leaves the central Earth disc and shows the hour on the outer ring; clockwise" }
+    - { id: p-stroj,   type: pinion, assembly: zeme, teeth: 7, note: "R1: at the end of the long arbor from the going train, 1 turn/h" }
+    - { id: kolo-zeme, type: wheel, role: hour, assembly: zeme, teeth: 168, note: "R2: on the time arbor (Asse del Tempo), 1 turn in 24 h. Turning it sets the whole train. On the side towards the room it carries white painted ticks and the numbers 1–24; a fixed white pointer above the wheel shows the hour (photograph)." }
+    - { id: rucka-hodin, type: hand, assembly: zeme, shows: "hours (24 h)", note: "hand of the Earth (T): it leaves the central Earth disc and shows the hour on the outer ring; clockwise" }
 
     # --- common drive of the Moon, Sun and Dragon: 40/40 ---
-    - { id: kolo-hnaci,   typ: kolo, ustroji: nahon, zuby: 40, pozn: "R3: driving wheel on the time arbor, common to the Moon, Sun and Dragon" }
-    - { id: kolo-vlozene, typ: kolo, role: vlozene, ustroji: nahon, zuby: 40, pozn: "R4 (folle): idle wheel, 1 turn/d. It meshes with R3 and with R5; pinion R8 sits on the same arbor." }
+    - { id: kolo-hnaci,   type: wheel, assembly: nahon, teeth: 40, note: "R3: driving wheel on the time arbor, common to the Moon, Sun and Dragon" }
+    - { id: kolo-vlozene, type: wheel, role: idler, assembly: nahon, teeth: 40, note: "R4 (folle): idle wheel, 1 turn/d. It meshes with R3 and with R5; pinion R8 sits on the same arbor." }
 
     # --- Moon: 40/37 · 6/177, revolution 27.2875 d ---
-    - { id: kolo-mesic-37, typ: kolo, ustroji: mesic, zuby: 37, pozn: "R5: driven by the idle wheel R4" }
-    - { id: p-mesic,       typ: pastorek, ustroji: mesic, zuby: 6, pozn: "R6" }
-    - { id: kolo-mesic,    typ: kolo, role: mesic, ustroji: mesic, zuby: 177, pozn: "R7: on the hollow arbor of the Moon. One tooth equals 4 h of the Moon's motion relative to the Sun. Margotti: move the wheel back by one tooth about every 272.6 d." }
-    - { id: rucka-mesic, typ: rucka, ustroji: mesic, ukazuje: "Moon in the zodiac", cil: "27.32166 d (sidereal month)", pozn: "hand of the Moon (L) on the lunar disc; anticlockwise. The train gives 27.2875 d: it gains 11 h a year." }
-    - { id: stari-mesice, typ: indikace, druh: lunace, ustroji: mesic, ukazuje: "age of the Moon", cte: { stupnice: rucka-slunce, ukazatel: rucka-mesic }, cil: "29.53059 d (synodic month)", pozn: "scale of 29½ divisions on the rim of the solar disc, read by the hand of the Moon. New Moon: the hands of the Moon and Sun coincide; full Moon: they stand opposite. The train gives 29.4924 d." }
-    - { id: faze-mesice, typ: indikace, druh: faze-mesice, ustroji: mesic, ukazuje: "Moon phase", cte: { stupnice: rucka-slunce, ukazatel: rucka-mesic }, jistota: odvozeno, doklad: "sources: an opening in the lunar disc shows the phase; the photograph: the opening lies on the axis of the Moon hand and shows the surface of the solar disc beneath it", pozn: "circular opening (oculus) in the lunar disc" }
+    - { id: kolo-mesic-37, type: wheel, assembly: mesic, teeth: 37, note: "R5: driven by the idle wheel R4" }
+    - { id: p-mesic,       type: pinion, assembly: mesic, teeth: 6, note: "R6" }
+    - { id: kolo-mesic,    type: wheel, role: moon, assembly: mesic, teeth: 177, note: "R7: on the hollow arbor of the Moon. One tooth equals 4 h of the Moon's motion relative to the Sun. Margotti: move the wheel back by one tooth about every 272.6 d." }
+    - { id: rucka-mesic, type: hand, assembly: mesic, shows: "Moon in the zodiac", target: "27.32166 d (sidereal month)", note: "hand of the Moon (L) on the lunar disc; anticlockwise. The train gives 27.2875 d: it gains 11 h a year." }
+    - { id: stari-mesice, type: indication, kind: lunation, assembly: mesic, shows: "age of the Moon", reads: { scale: rucka-slunce, pointer: rucka-mesic }, target: "29.53059 d (synodic month)", note: "scale of 29½ divisions on the rim of the solar disc, read by the hand of the Moon. New Moon: the hands of the Moon and Sun coincide; full Moon: they stand opposite. The train gives 29.4924 d." }
+    - { id: faze-mesice, type: indication, kind: moon-phase, assembly: mesic, shows: "Moon phase", reads: { scale: rucka-slunce, pointer: rucka-mesic }, certainty: inferred, evidence: "sources: an opening in the lunar disc shows the phase; the photograph: the opening lies on the axis of the Moon hand and shows the surface of the solar disc beneath it", note: "circular opening (oculus) in the lunar disc" }
 
     # --- Sun: 6/180 · 24/292, revolution 365 d ---
-    - { id: p-vlozeny,   typ: pastorek, ustroji: slunce, zuby: 6, pozn: "R8: on the arbor of the idle wheel, common to the Sun and Dragon" }
-    - { id: kolo-30d,    typ: kolo, ustroji: slunce, zuby: 180, pozn: "R9: 1 turn in 30 d, common to the Sun and Dragon" }
-    - { id: p-slunce,    typ: pastorek, ustroji: slunce, zuby: 24, pozn: "R10" }
-    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: slunce, zuby: 292, pozn: "R11: on the hollow arbor of the Sun, 1 turn in 365 d" }
-    - { id: rucka-slunce, typ: rucka, ustroji: slunce, ukazuje: "Sun in the zodiac", cil: "365.2422 d (tropical year)", pozn: "hand of the Sun (S) on the solar disc; anticlockwise. The train gives 365 d: on 29 February of a leap year the train is stopped for 24 h or turned back by one turn of the time arbor." }
-    - { id: zverokruh, typ: indikace, druh: zverokruh, ustroji: slunce, pozn: "fixed rings of the zodiac: names and symbols, degrees by 1° and by 10°, figures of the signs" }
-    - { id: kalendar,  typ: indikace, druh: kalendar, ustroji: slunce, ukazuje: "date (month and day)", pozn: "fixed rings of months, days and decades; the hand of the Sun reads the date" }
+    - { id: p-vlozeny,   type: pinion, assembly: slunce, teeth: 6, note: "R8: on the arbor of the idle wheel, common to the Sun and Dragon" }
+    - { id: kolo-30d,    type: wheel, assembly: slunce, teeth: 180, note: "R9: 1 turn in 30 d, common to the Sun and Dragon" }
+    - { id: p-slunce,    type: pinion, assembly: slunce, teeth: 24, note: "R10" }
+    - { id: kolo-slunce, type: wheel, role: sun, assembly: slunce, teeth: 292, note: "R11: on the hollow arbor of the Sun, 1 turn in 365 d" }
+    - { id: rucka-slunce, type: hand, assembly: slunce, shows: "Sun in the zodiac", target: "365.2422 d (tropical year)", note: "hand of the Sun (S) on the solar disc; anticlockwise. The train gives 365 d: on 29 February of a leap year the train is stopped for 24 h or turned back by one turn of the time arbor." }
+    - { id: zverokruh, type: indication, kind: zodiac, assembly: slunce, note: "fixed rings of the zodiac: names and symbols, degrees by 1° and by 10°, figures of the signs" }
+    - { id: kalendar,  type: indication, kind: calendar, assembly: slunce, shows: "date (month and day)", note: "fixed rings of months, days and decades; the hand of the Sun reads the date" }
 
     # --- Dragon: 8/8 · 18/24 · 1/180, revolution 7200 d ---
-    - { id: p-drak-a,     typ: pastorek, ustroji: drak, zuby: 8, pozn: "pinion 12: on the arbor of wheel R9" }
-    - { id: p-drak-b,     typ: pastorek, ustroji: drak, zuby: 8, pozn: "pinion 13: on the cross arbor, at right angles to the arbor of wheel R9" }
-    - { id: p-drak-18,    typ: pastorek, ustroji: drak, zuby: 18, pozn: "R14" }
-    - { id: kolo-drak-24, typ: kolo, ustroji: drak, zuby: 24, pozn: "R15: 1 turn in 40 d" }
-    - { id: sroub-drak,   typ: sroub-bez-konce, chody: 1, ustroji: drak, pozn: "worm 16" }
-    - { id: kolo-drak,    typ: kolo, ozubeni: snekove, ustroji: drak, zuby: 180, pozn: "R17: on the hollow arbor of the Dragon. One tooth = 40 d. Margotti: move the wheel forward by one tooth about every 669 d." }
-    - { id: rucka-drak, typ: rucka, ustroji: drak, ukazuje: "lunar nodes", cil: "6798 d (revolution of the lunar nodes)", pozn: "hand of the Dragon: a single hand symmetrical about the centre. Head = ascending node, tail = descending node; clockwise. The train gives 7200 d, that is 402 d longer. The sources give the revolution differently: 18 years and 265 d (text of 2010), 18 years and 214 d (Museo Verticale), 18 years and 11 d (cathedral website, that is the saros)." }
-    - { id: drakonicky-mesic, typ: indikace, druh: drakonicky-mesic, ustroji: drak, ukazuje: "draconic month", cte: { stupnice: rucka-drak, ukazatel: rucka-mesic }, cil: "27.21222 d (draconic month)", pozn: "the hand of the Moon coincides with the head of the Dragon; the train gives 27.1845 d" }
-    - { id: drakonicky-rok, typ: indikace, druh: drakonicky-rok, ustroji: drak, ukazuje: "draconic year", cte: { stupnice: rucka-drak, ukazatel: rucka-slunce }, cil: "346.62 d (draconic year)", pozn: "the hand of the Sun coincides with the head of the Dragon; the train gives 347.3893 d" }
-    - { id: zatmeni, typ: indikace, druh: zatmeni, ustroji: drak, ukazuje: "eclipses of the Sun and Moon", pozn: "Margotti: a solar eclipse when the hands of the Sun and Moon both stand at the head or both at the tail of the Dragon; a lunar eclipse when one stands at the head and the other at the tail. The text of 2010 links the head with solar and the tail with lunar eclipses." }
+    - { id: p-drak-a,     type: pinion, assembly: drak, teeth: 8, note: "pinion 12: on the arbor of wheel R9" }
+    - { id: p-drak-b,     type: pinion, assembly: drak, teeth: 8, note: "pinion 13: on the cross arbor, at right angles to the arbor of wheel R9" }
+    - { id: p-drak-18,    type: pinion, assembly: drak, teeth: 18, note: "R14" }
+    - { id: kolo-drak-24, type: wheel, assembly: drak, teeth: 24, note: "R15: 1 turn in 40 d" }
+    - { id: sroub-drak,   type: worm, starts: 1, assembly: drak, note: "worm 16" }
+    - { id: kolo-drak,    type: wheel, toothing: worm, assembly: drak, teeth: 180, note: "R17: on the hollow arbor of the Dragon. One tooth = 40 d. Margotti: move the wheel forward by one tooth about every 669 d." }
+    - { id: rucka-drak, type: hand, assembly: drak, shows: "lunar nodes", target: "6798 d (revolution of the lunar nodes)", note: "hand of the Dragon: a single hand symmetrical about the centre. Head = ascending node, tail = descending node; clockwise. The train gives 7200 d, that is 402 d longer. The sources give the revolution differently: 18 years and 265 d (text of 2010), 18 years and 214 d (Museo Verticale), 18 years and 11 d (cathedral website, that is the saros)." }
+    - { id: drakonicky-mesic, type: indication, kind: drakonicky-mesic, assembly: drak, shows: "draconic month", reads: { scale: rucka-drak, pointer: rucka-mesic }, target: "27.21222 d (draconic month)", note: "the hand of the Moon coincides with the head of the Dragon; the train gives 27.1845 d" }
+    - { id: drakonicky-rok, type: indication, kind: drakonicky-rok, assembly: drak, shows: "draconic year", reads: { scale: rucka-drak, pointer: rucka-slunce }, target: "346.62 d (draconic year)", note: "the hand of the Sun coincides with the head of the Dragon; the train gives 347.3893 d" }
+    - { id: zatmeni, type: indication, kind: zatmeni, assembly: drak, shows: "eclipses of the Sun and Moon", note: "Margotti: a solar eclipse when the hands of the Sun and Moon both stand at the head or both at the tail of the Dragon; a lunar eclipse when one stands at the head and the other at the tail. The text of 2010 links the head with solar and the tail with lunar eclipses." }
 
     - id: cifernik
-      typ: cifernik
-      ustroji: zeme
-      sablona: prstence
-      pozn: "The visible painting is about 8.2 m in diameter (it.wikipedia: 8.20 m, 8.40 m with the copper frame; the text of 2010: 8.44 m). The diameters of the fixed rings are computed from 8.2 m and the documented widths (40, 33, 6, 10, 120, 21, 6 and 9 cm); the proportions measured from the photograph agree. The diameters of the central discs are measured from the same photograph (±5%). The inscriptions are read from the photograph."
-      prstence:                       # from the rim to the centre
-        - { druh: hodiny, vnejsi: 8200, vnitrni: 7400, pohyb: pevny, cislice: rimske, pocet: 24, nahore: "12", pozn: "ring 1, width 40 cm: hours I–XXIV" }
-        - druh: napis
-          prvek: zverokruh
-          vnejsi: 7400
-          vnitrni: 6740
-          pohyb: pevny
-          texty: { beran: ARIES, byk: TAVRVS, blizenci: GEMINI, rak: CANCER, lev: LEO, panna: VIRGO, vahy: LIBRA, stir: SCORPIVS, strelec: SAGITTARIVS, kozoroh: CAPRICORNVS, vodnar: AQVARIVS, ryby: PISCES }
-          pozn: "ring 2, width 33 cm: Latin names of the zodiac constellations with their symbols"
-        - { druh: stupne, prvek: zverokruh, vnejsi: 6740, vnitrni: 6620, pohyb: pevny, deleni: 1, pozn: "ring 3, width 6 cm: white and black divisions, 30 to a sign" }
-        - { druh: stupne, prvek: zverokruh, vnejsi: 6620, vnitrni: 6420, pohyb: pevny, deleni: 10, pozn: "ring 4, width 10 cm: tens of degrees" }
-        - { druh: zverokruh, prvek: zverokruh, vnejsi: 6420, vnitrni: 4020, pohyb: pevny, nahore: beran, smer: proti-smeru, pozn: "ring 5, width 120 cm: figures of the signs with their main stars, anticlockwise" }
-        - druh: napis
-          prvek: kalendar
-          vnejsi: 4020
-          vnitrni: 3300
-          pohyb: pevny
-          smer: proti-smeru
-          texty: { ianuarius: IANVARIVS, februarius: FEBRVARIVS, martius: MARTIVS, aprilis: APRILIS, maius: MAIVS, iunius: IVNIVS, iulius: IVLIVS, augustus: AVGVSTVS, september: SEPTEMBER, october: OCTOBER, november: NOVEMBER, december: DECEMBER }
-          pozn: "rings 6–8, together the calendar: Latin names of the months aligned with the zodiac (width 21 cm), grey and red day divisions of two days each (6 cm) and the decades of the months (9 cm)"
-        - { druh: rucka, prvek: rucka-drak, nosic: rucka-drak, pohyb: hnany, pozn: "double hand of the Dragon, furthest from the viewer" }
-        - { druh: lunace, prvek: stari-mesice, nosic: rucka-slunce, pohyb: hnany, vnejsi: 2600, vnitrni: 2250, smer: proti-smeru, pozn: "rim of the solar disc: 29½ divisions, the numbers increase anticlockwise" }
-        - { druh: ukazatel, prvek: rucka-slunce, nosic: rucka-slunce, pohyb: hnany, znak: slunce }
-        - { druh: kotouc, prvek: faze-mesice, nosic: rucka-mesic, pohyb: hnany, vnejsi: 2000, pozn: "lunar disc with a circular opening" }
-        - { druh: ukazatel, prvek: rucka-mesic, nosic: rucka-mesic, pohyb: hnany, znak: mesic }
-        - { druh: kotouc, nosic: rucka-hodin, pohyb: hnany, vnejsi: 630, pozn: "central disc of the Earth" }
-        - { druh: rucka, prvek: rucka-hodin, nosic: rucka-hodin, pohyb: hnany }
+      type: dial
+      assembly: zeme
+      template: rings
+      note: "The visible painting is about 8.2 m in diameter (it.wikipedia: 8.20 m, 8.40 m with the copper frame; the text of 2010: 8.44 m). The diameters of the fixed rings are computed from 8.2 m and the documented widths (40, 33, 6, 10, 120, 21, 6 and 9 cm); the proportions measured from the photograph agree. The diameters of the central discs are measured from the same photograph (±5%). The inscriptions are read from the photograph."
+      rings:                       # from the rim to the centre
+        - { kind: hours, outer: 8200, inner: 7400, motion: fixed, numerals: roman, count: 24, top: "12", note: "ring 1, width 40 cm: hours I–XXIV" }
+        - kind: inscription
+          element: zverokruh
+          outer: 7400
+          inner: 6740
+          motion: fixed
+          texts: { aries: ARIES, taurus: TAVRVS, gemini: GEMINI, cancer: CANCER, leo: LEO, virgo: VIRGO, libra: LIBRA, scorpio: SCORPIVS, sagittarius: SAGITTARIVS, capricorn: CAPRICORNVS, aquarius: AQVARIVS, pisces: PISCES }
+          note: "ring 2, width 33 cm: Latin names of the zodiac constellations with their symbols"
+        - { kind: degrees, element: zverokruh, outer: 6740, inner: 6620, motion: fixed, division: 1, note: "ring 3, width 6 cm: white and black divisions, 30 to a sign" }
+        - { kind: degrees, element: zverokruh, outer: 6620, inner: 6420, motion: fixed, division: 10, note: "ring 4, width 10 cm: tens of degrees" }
+        - { kind: zodiac, element: zverokruh, outer: 6420, inner: 4020, motion: fixed, top: aries, direction: counterclockwise, note: "ring 5, width 120 cm: figures of the signs with their main stars, anticlockwise" }
+        - kind: inscription
+          element: kalendar
+          outer: 4020
+          inner: 3300
+          motion: fixed
+          direction: counterclockwise
+          texts: { ianuarius: IANVARIVS, februarius: FEBRVARIVS, martius: MARTIVS, aprilis: APRILIS, maius: MAIVS, iunius: IVNIVS, iulius: IVLIVS, augustus: AVGVSTVS, september: SEPTEMBER, october: OCTOBER, november: NOVEMBER, december: DECEMBER }
+          note: "rings 6–8, together the calendar: Latin names of the months aligned with the zodiac (width 21 cm), grey and red day divisions of two days each (6 cm) and the decades of the months (9 cm)"
+        - { kind: hand, element: rucka-drak, carrier: rucka-drak, motion: driven, note: "double hand of the Dragon, furthest from the viewer" }
+        - { kind: lunation, element: stari-mesice, carrier: rucka-slunce, motion: driven, outer: 2600, inner: 2250, direction: counterclockwise, note: "rim of the solar disc: 29½ divisions, the numbers increase anticlockwise" }
+        - { kind: pointer, element: rucka-slunce, carrier: rucka-slunce, motion: driven, symbol: sun }
+        - { kind: disc, element: faze-mesice, carrier: rucka-mesic, motion: driven, outer: 2000, note: "lunar disc with a circular opening" }
+        - { kind: pointer, element: rucka-mesic, carrier: rucka-mesic, motion: driven, symbol: moon }
+        - { kind: disc, carrier: rucka-hodin, motion: driven, outer: 630, note: "central disc of the Earth" }
+        - { kind: hand, element: rucka-hodin, carrier: rucka-hodin, motion: driven }
 
-  hridele:
-    - { id: h-stroj, nese: [p-stroj], perioda: "1 h", pozn: "①: long inclined arbor from the going train to the astrario, 24 turns in 24 h" }
+  arbors:
+    - { id: h-stroj, carries: [p-stroj], period: "1 h", note: "①: long inclined arbor from the going train to the astrario, 24 turns in 24 h" }
     # Centre: the time arbor with three hollow arbors on it. From the centre outwards: hours · Moon · Sun · Dragon.
-    - { id: h-cas,    osa: stred, nese: [kolo-zeme, kolo-hnaci, rucka-hodin], perioda: "1 d", smysl: po-smeru, pozn: "②: time arbor (Asse del Tempo), the innermost and longest" }
-    - { id: h-mesic,  osa: stred, nese: [kolo-mesic, rucka-mesic], perioda: "27.2875 d", smysl: proti-smeru, pozn: "⑦: hollow arbor with the disc of the Moon" }
-    - { id: h-slunce, osa: stred, nese: [kolo-slunce, rucka-slunce], perioda: "365 d", smysl: proti-smeru, pozn: "⑤: hollow arbor with the disc of the Sun" }
-    - { id: h-drak,   osa: stred, nese: [kolo-drak, rucka-drak], perioda: "7200 d", smysl: po-smeru, pozn: "⑩: outer hollow arbor with the hand of the Dragon" }
-    - { id: h-vlozena,  nese: [kolo-vlozene, p-vlozeny], perioda: "1 d", pozn: "③" }
-    - { id: h-predloha, nese: [kolo-mesic-37, p-mesic], perioda: "37/40 d", pozn: "⑥" }
-    - { id: h-30d,      nese: [kolo-30d, p-slunce, p-drak-a], perioda: "30 d", pozn: "④" }
+    - { id: h-cas,    axis: stred, carries: [kolo-zeme, kolo-hnaci, rucka-hodin], period: "1 d", sense: clockwise, note: "②: time arbor (Asse del Tempo), the innermost and longest" }
+    - { id: h-mesic,  axis: stred, carries: [kolo-mesic, rucka-mesic], period: "27.2875 d", sense: counterclockwise, note: "⑦: hollow arbor with the disc of the Moon" }
+    - { id: h-slunce, axis: stred, carries: [kolo-slunce, rucka-slunce], period: "365 d", sense: counterclockwise, note: "⑤: hollow arbor with the disc of the Sun" }
+    - { id: h-drak,   axis: stred, carries: [kolo-drak, rucka-drak], period: "7200 d", sense: clockwise, note: "⑩: outer hollow arbor with the hand of the Dragon" }
+    - { id: h-vlozena,  carries: [kolo-vlozene, p-vlozeny], period: "1 d", note: "③" }
+    - { id: h-predloha, carries: [kolo-mesic-37, p-mesic], period: "37/40 d", note: "⑥" }
+    - { id: h-30d,      carries: [kolo-30d, p-slunce, p-drak-a], period: "30 d", note: "④" }
     # Arbors ⑧ and ⑨ lie at right angles to arbor ④, that is parallel to the dial.
-    - { id: h-pricna, nese: [p-drak-b, p-drak-18], perioda: "30 d", smer: rovnobezna, pozn: "⑧" }
-    - { id: h-sroub,  nese: [kolo-drak-24, sroub-drak], perioda: "40 d", smer: rovnobezna, pozn: "⑨" }
+    - { id: h-pricna, carries: [p-drak-b, p-drak-18], period: "30 d", direction: parallel, note: "⑧" }
+    - { id: h-sroub,  carries: [kolo-drak-24, sroub-drak], period: "40 d", direction: parallel, note: "⑨" }
 
-  vazby:
-    - { typ: tok, z: pohon,  do: stroj }
-    - { typ: tok, z: stroj,  do: krok }
-    - { typ: tok, z: krok,   do: oscilator }
-    - { typ: tok, z: pohon,  do: bici }
-    - { typ: tok, z: stroj,  do: zeme }
-    - { typ: tok, z: zeme,   do: nahon }
-    - { typ: tok, z: nahon,  do: mesic }
-    - { typ: tok, z: nahon,  do: slunce }
-    - { typ: tok, z: slunce, do: drak }
+  links:
+    - { type: flow, from: pohon,  to: stroj }
+    - { type: flow, from: stroj,  to: krok }
+    - { type: flow, from: krok,   to: oscilator }
+    - { type: flow, from: pohon,  to: bici }
+    - { type: flow, from: stroj,  to: zeme }
+    - { type: flow, from: zeme,   to: nahon }
+    - { type: flow, from: nahon,  to: mesic }
+    - { type: flow, from: nahon,  to: slunce }
+    - { type: flow, from: slunce, to: drak }
     # Earth
-    - { typ: zaber, z: p-stroj, do: kolo-zeme }                    # 7 : 168 → 24 h
-    - { typ: pohani, z: kolo-zeme, do: rucka-hodin }
+    - { type: mesh, from: p-stroj, to: kolo-zeme }                    # 7 : 168 → 24 h
+    - { type: drives, from: kolo-zeme, to: rucka-hodin }
     # common drive
-    - { typ: zaber, z: kolo-hnaci, do: kolo-vlozene }              # 40 : 40
+    - { type: mesh, from: kolo-hnaci, to: kolo-vlozene }              # 40 : 40
     # Moon
-    - { typ: zaber, z: kolo-vlozene, do: kolo-mesic-37 }           # 40 : 37
-    - { typ: zaber, z: p-mesic, do: kolo-mesic }                   # 6 : 177 → 27.2875 d
-    - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
+    - { type: mesh, from: kolo-vlozene, to: kolo-mesic-37 }           # 40 : 37
+    - { type: mesh, from: p-mesic, to: kolo-mesic }                   # 6 : 177 → 27.2875 d
+    - { type: drives, from: kolo-mesic, to: rucka-mesic }
     # Sun
-    - { typ: zaber, z: p-vlozeny, do: kolo-30d }                   # 6 : 180 → 30 d
-    - { typ: zaber, z: p-slunce, do: kolo-slunce }                 # 24 : 292 → 365 d
-    - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
+    - { type: mesh, from: p-vlozeny, to: kolo-30d }                   # 6 : 180 → 30 d
+    - { type: mesh, from: p-slunce, to: kolo-slunce }                 # 24 : 292 → 365 d
+    - { type: drives, from: kolo-slunce, to: rucka-slunce }
     # Dragon
-    - { typ: zaber, z: p-drak-a, do: p-drak-b, uhel: 90 }          # 8 : 8, axes at right angles
-    - { typ: zaber, z: p-drak-18, do: kolo-drak-24 }               # 18 : 24 → 40 d
-    - { typ: zaber, z: sroub-drak, do: kolo-drak, uhel: 90 }       # 1 start : 180 teeth → 7200 d
-    - { typ: pohani, z: kolo-drak, do: rucka-drak }
+    - { type: mesh, from: p-drak-a, to: p-drak-b, angle: 90 }          # 8 : 8, axes at right angles
+    - { type: mesh, from: p-drak-18, to: kolo-drak-24 }               # 18 : 24 → 40 d
+    - { type: mesh, from: sroub-drak, to: kolo-drak, angle: 90 }       # 1 start : 180 teeth → 7200 d
+    - { type: drives, from: kolo-drak, to: rucka-drak }
 
-reference:
+references:
   - "M. Margotti, Orologio del Torrazzo – Cremona. Costruito nel 1583 da Giovanni e Francesco Divizioli. Studio delle frequenze dei ruotismi della sezione Astrario, A.R.A.S.S. – Brera, Milan 2013."
   - "L'orologio astronomico del Torrazzo, Noi in poche pagine, vol. XI, no. 01, February 2010 (class 2B, Via Trebbia)."
   - "Museo Verticale del Torrazzo, Sala del quadrante. La misura del tempo sul Torrazzo, information sheet, Cremona 2019; page Sala del meccanismo, museoverticale.it."
