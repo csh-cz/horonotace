@@ -22,6 +22,13 @@ When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
 languages together.
 
+In the [front view of the Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=E&pair=correction-1),
+highlight any of the eight meshes. Follow the two **Lunar correction** stages
+(**157 → 26**, **28 → 169**), then choose **Moon** (**24 → 379**).
+The arrow points from driver to follower. The small ring marks the point of contact.
+The selection carries over to the editor and its SVG, PNG and PDF exports.
+Choose **All** to see the complete train again.
+
 In the [3D Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=3D),
 choose **Lunar correction** to follow the pair of coupled pinions added to
 the Moon drive in 1866. On the dial, watch a month or a year in 48 seconds.

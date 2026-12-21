@@ -164,7 +164,9 @@ function draw({keepAnchor = false} = {}){
   // An explicit drawing selection should open at the drawing, not the index.
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
   const astro3D = e.id === "orloj-astrolab" && layer === "3D";
-  const pair = meshes.show(lang, astro3D || (e.id === "orloj-astrolab" && layer === "E"));
+  const pragueFront = e.id === "praga-orloj" && layer === "E";
+  const pair = meshes.show(lang, astro3D || pragueFront || (e.id === "orloj-astrolab" && layer === "E"),
+                           pragueFront ? {...astroMeshes, ...pragueMeshes} : astroMeshes);
   if(astro3D) $("#meshes").hidden=true; // The viewer owns its own controls.
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
@@ -213,6 +215,8 @@ function draw({keepAnchor = false} = {}){
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts."],
     D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
        "Follow each hand to the scale it points to. The positions of the hands are illustrative."],
+    pragueFront:["Vyberte záběr. Šipka vede od hnacího kola k hnanému, kroužek označuje místo dotyku. Pohon Měsíce sledujte od 157 → 26 přes 28 → 169 až k měsíčnímu pastorku 24 → 379.",
+                 "Select a mesh. The arrow runs from driver to follower and the small ring marks their contact. Follow the Moon drive from 157 → 26 through 28 → 169 to the Moon pinion at 24 → 379."],
     E:["Středy kružnic označují polohy hřídelí. Kola v záběru se dotýkají na roztečných kružnicích. Bez zadaných rozměrů je rozložení schematické.",
        "Circle centres locate the arbors. Meshing wheels meet at their pitch circles. Where dimensions are missing the layout is schematic."],
     S:["Porovnejte značky kroků, kol a pák s jejich podobou v elevaci.", "Compare the symbols for escapements, wheels and levers with those in the elevation."],
@@ -221,7 +225,7 @@ function draw({keepAnchor = false} = {}){
             "Look above Gemini and Cancer for two rows of initials. In David Knespl’s interpretation the arrow at 18 is set to the Sun’s zodiac sign. At the equinox it lies under XII and the double pin at 24 points to VI in the evening."]
   };
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
-  $("#reading").textContent=notes[model ? e.id : key][lang==="en"?1:0];
+  $("#reading").textContent=notes[model ? e.id : pragueFront ? "pragueFront" : key][lang==="en"?1:0];
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").firstChild.textContent + (pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];

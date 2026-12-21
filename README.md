@@ -21,6 +21,13 @@ Znovu ho otevřete klepnutím na záhlaví nebo odkazem v patičce.
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
+V [čelním pohledu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)
+lze zvýraznit každý z osmi záběrů. Projděte oba stupně **Opravy Měsíce**
+(**157 → 26**, **28 → 169**) a potom zvolte **Měsíc** (**24 → 379**).
+Šipka vede od hnacího kola k hnanému. Kroužek označuje místo dotyku.
+Výběr se zachová při přechodu do editoru a v exportech SVG, PNG a PDF.
+Tlačítko **Všechny** vrátí celé soukolí.
+
 V [3D modelu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=3D)
 vyberte **Oprava Měsíce**. Sledujte, jak přes dva spojené pastorky dostává
 měsíční kolo od roku 1866 vlastní pohon. Na číselníku si můžete během

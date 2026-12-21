@@ -642,6 +642,84 @@ def check_astrolabe_pairs(page, base):
         page.set_viewport_size(initial)
 
 
+def check_prague_pairs(page, base):
+    initial = page.viewport_size
+    picker = page.locator("#meshes")
+    selected = page.locator("#stage .astro-mesh")
+    pairs = {
+        "sun": "24 → 366", "zodiac": "24 → 365", "moon": "24 → 379",
+        "going-1": "112 → 7", "going-2": "72 → 12", "going-3": "60 → 61",
+        "correction-1": "157 → 26", "correction-2": "28 → 169",
+    }
+
+    def button(key):
+        return picker.locator(f'[data-pair="{key}"]')
+
+    try:
+        for lang, width in (("cs", 360), ("en", 1280)):
+            page.set_viewport_size({"width": width, "height": 880})
+            url = base + f"gallery.html?example=praga-orloj&layer=E&lang={lang}&styl=web"
+            page.goto(url + "&pair=correction-1")
+            expect(button("correction-1")).to_have_attribute("aria-pressed", "true")
+            expect(picker).to_contain_text("Oprava Měsíce" if lang == "cs" else "Lunar correction")
+            expect(picker).to_contain_text("Jicí soukolí" if lang == "cs" else "Going train")
+            expect(picker.locator("button:visible")).to_have_count(9)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            drawings = set()
+            view = page.locator("#view")
+            for key in ["", *pairs]:
+                button(key).press("Enter")
+                expect(button(key)).to_have_attribute("aria-pressed", "true")
+                if "-" in key:
+                    expect(button(key)).to_have_text(pairs[key])
+                fragment = "#mesh-" + key if key else ""
+                assert view.get_attribute("src").endswith(".svg" + fragment)
+                assert page.locator(".stage").get_attribute("href") == base + view.get_attribute("src")
+                view.evaluate("img => img.decode()")
+                drawings.add(view.screenshot())
+            assert len(drawings) == len(pairs) + 1
+            other = "en" if lang == "cs" else "cs"
+            for language in (other, lang):
+                page.locator(f'#lang [data-l="{language}"]').click()
+                expect(button("correction-2")).to_have_attribute("aria-pressed", "true")
+                expect(view).to_have_attribute("src", re.compile("#mesh-correction-2$"))
+            page.locator("#nEd").click()
+            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            expect(selected).to_have_id("mesh-correction-2")
+            source = page.locator("#ed").input_value()
+            for key, counts in pairs.items():
+                button(key).click()
+                expect(selected).to_have_count(1)
+                expect(selected).to_have_id("mesh-" + key)
+                expect(selected).to_be_visible()
+                expect(selected).to_contain_text(counts)
+                expect(page.locator("#nGal")).to_have_attribute("href", re.compile("pair=" + key))
+            expect(page.locator("#ed")).to_have_value(source)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            stem = f"praga-orloj-E-{lang}-web-correction-2"
+            svg = ET.fromstring(download(page, stem, "svg"))
+            assert [g.get("id") for g in svg.findall(".//{*}g[@class='astro-mesh']")] == ["mesh-correction-2"]
+            assert svg.find(".//{*}style[@class='mesh-switch']") is None
+            if lang == "en":
+                png = check_png(download(page, stem, "png"), preview_pixels(page))
+                check_pdf(download(page, stem, "pdf"), png)
+            field = "teeth" if lang == "en" else "zuby"
+            page.locator("#ed").fill(source.replace(f"{field}: 169", f"{field}: 170"))
+            expect(selected).to_contain_text("28 → 170")
+            expect(button("correction-2")).to_have_text("28 → 170")
+            button("").click()
+            expect(selected).to_have_count(0)
+            assert "pair=" not in page.url
+            button("going-1").click()
+            page.locator("#tC").click()
+            expect(picker).to_be_hidden()
+            expect(page.locator("#chip.ok")).to_be_visible()
+            assert "pair=" not in page.url
+            print(f"PASS: eight Prague meshes, lunar correction, live counts and export ({lang})")
+    finally:
+        page.set_viewport_size(initial)
+
+
 def check_style_fallback(page):
     # Moving from an available print sample to a web-only example preserves
     # the print request exclusively in the caption's alternative link.
@@ -1072,6 +1150,7 @@ def main():
             check_yaml_conversion(page, base)
             check_notation_inputs(page, base)
             check_astrolabe_pairs(page, base)
+            check_prague_pairs(page, base)
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)

@@ -1,22 +1,31 @@
 /* Pair controls sit outside the drawing, including on narrow screens. */
 .mesh-picker:not([hidden]) {
-  display:flex; flex-wrap:wrap; align-items:center; gap:6px; flex:none;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; flex:none;
   padding:10px 0; font-size:15px; color:var(--ink);
 }
 .pane .mesh-picker:not([hidden]) { padding:8px 12px; border-bottom:1px solid var(--line); }
+.mesh-picker > div:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px; max-width:100%;
+}
 .mesh-picker span { color:var(--mut); margin-right:6px; }
 .mesh-picker button {
   background:transparent; color:inherit; border:1px solid var(--line); border-radius:5px;
-  min-height:36px; padding:4px 11px; font:inherit; cursor:pointer;
+  min-height:36px; padding:4px 8px; font:inherit; cursor:pointer;
 }
 .mesh-picker button[data-pair="sun"] { --tone:#96530d; }
 .mesh-picker button[data-pair="zodiac"] { --tone:#5b4b8a; }
+.mesh-picker button[data-pair="correction-1"] { --tone:#a34a24; }
+.mesh-picker button[data-pair="correction-2"],
 .mesh-picker button[data-pair="moon"] { --tone:#166666; }
 .mesh-picker button:hover { border-color:var(--tone,var(--accent)); }
 .mesh-picker button[aria-pressed="true"] { color:white; background:var(--tone,var(--accent)); border-color:transparent; }
 .mesh-picker button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 .mesh-picker button:disabled { opacity:.5; cursor:default; }
+@media (min-width:900px) {
+  .pane .mesh-picker span { min-width:7em; }
+}
 @media (max-width:640px) {
+  .mesh-picker > div:not([hidden]) { width:100%; }
   .mesh-picker span { width:100%; }
   .mesh-picker button { flex:auto; padding:4px; font-size:14px; min-height:40px; }
   .pane:has(.mesh-picker:not([hidden])) { height:auto; min-height:52vh; }

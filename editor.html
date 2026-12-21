@@ -363,7 +363,8 @@ let overlays = [];
 function showMesh(){
   const svg = $("#stage svg");
   $("#exportError").textContent="";
-  const pair = meshes.show(lang, overlays.length > 0, overlays.map(g => g.id.slice(5)));
+  const available = Object.fromEntries(overlays.map(g => [g.id.slice(5), g.dataset.teeth]));
+  const pair = meshes.show(lang, overlays.length > 0, available);
   // Only the active overlay belongs in the preview and in SVG, PNG and PDF exports.
   for(const g of overlays) {
     if(g.id === "mesh-" + pair) svg.append(g);
