@@ -23,25 +23,35 @@ EQUATOR = R * cos(EPS)
 
 def gearing():
     data = yaml.safe_load((HERE.parents[1] / "examples/praga-orloj.yaml").read_text())
-    teeth = {p["id"]: p["zuby"] for p in data["stroj"]["prvky"] if "zuby" in p}
-    pinion = teeth["pastorek-spol"]
-    rates = {"drive": Fraction(teeth["kolo-slunce"], pinion)}
+    movement = data["stroj"]
+    parts = {p["id"]: p for p in movement["prvky"]}
+    driven = {v["z"]: v["do"] for v in movement["vazby"] if v["typ"] == "zaber"}
+    nodes = {
+        "h-pastorek": "drive", "h-oprava": "idler", "h-trubka": "sleeve",
+        "h-slunce": "sun", "h-zverokruh": "zodiac", "h-mesic": "moon",
+        "h-koruna": "crown", "h-mezi": "intermediate", "h-vetrnik": "fly",
+    }
+    node = {e: nodes[h["id"]] for h in movement["hridele"] if h["id"] in nodes for e in h["nese"]}
+    rates = {"drive": Fraction(parts[driven["p-slunce"]]["zuby"], parts["p-slunce"]["zuby"])}
     pairs = []
 
-    def mesh(source, a, dest, b, depth, branch):
+    def mesh(driver, depth, branch):
+        follower = driven[driver]
+        source, dest = node[driver], node[follower]
+        a, b = parts[driver]["zuby"], parts[follower]["zuby"]
         rates[dest] = -rates[source] * a / b
         pairs.append([source, a, dest, b, depth, branch])
 
-    # Erben, report on the restoration (pp. 29–33). Only the Moon pinion is loose.
-    mesh("drive", pinion, "zodiac", teeth["kolo-zverokruh"], -1270, "zodiac")
-    mesh("drive", pinion, "sun", teeth["kolo-slunce"], -1120, "sun")
-    mesh("drive", 157, "idler", 26, -1195, "moon")
-    mesh("idler", 28, "sleeve", 169, -1045, "moon")
-    mesh("sleeve", pinion, "moon", teeth["kolo-mesic"], -970, "moon")
-    mesh("drive", 112, "crown", 7, -1570, "release")
-    mesh("crown", 72, "intermediate", 12, -1670, "release")
-    mesh("intermediate", 60, "fly", 61, -1770, "release")
-    rates["globe"] = -rates["moon"] * 2 / teeth["venec-koule"]
+    # The scene supplies depths and selection groups. YAML supplies the train.
+    mesh("p-zverokruh", -1270, "zodiac")
+    mesh("p-slunce", -1120, "sun")
+    mesh("kolo-w", -1195, "moon")
+    mesh("p-x", -1045, "moon")
+    mesh("p-mesic", -970, "moon")
+    mesh("going", -1570, "release")
+    mesh("kolo-koruna", -1670, "release")
+    mesh("kolo-mezi", -1770, "release")
+    rates["globe"] = -rates["moon"] * parts["sroub-koule"]["chody"] / parts[driven["sroub-koule"]]["zuby"]
     assert rates["fly"] == -1440 and rates["sun"] == -1
     print(
         "Lunar hand, sidereal month, phase (days):",

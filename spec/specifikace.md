@@ -686,23 +686,31 @@ Dokumentace: [docs/symboly.md](../docs/symboly.md), [docs/kroky.md](../docs/krok
 
 ## 10. Podrobný příklad — soukolí Staroměstského orloje
 
-Jako reálný příklad **soukolí** (zejm. soustředných trubek astrolábu) je zapsán
-pražský orloj z doložených pramenů (§14); jeho číselník zde jako vzorový neuvádíme
-(viz §7):
+[Zápis YAML](../examples/praga-orloj.yaml) a [3D model](../gallery.html?example=praga-orloj&layer=3D)
+zachycují hlavní stroj po opravě z roku 1866. Při pohledu z náměstí se tři kola
+o průměru 116 cm překrývají. Každé má vlastní pastorek s 24 zuby a otáčí se jinou rychlostí.
 
-- **astroláb** — společný pastorek 24 zubů pohání soustředné kruhy **365 / 366 / 379**
-  (zvěrokruh / Slunce / Měsíc),
-- **fáze Měsíce** — věnec 57 zubů,
-- **kalendárium** — kolo 365 zubů,
-- **kovaný klecový rám**; fáze a kalendárium jsou na straně ciferníku, mimo rám.
-
-Elevace (vrstva C):
+- **Zvěrokruh** na plné hřídeli má 365 zubů, **Slunce** na prostřední trubce 366.
+  Oba pastorky jsou pevné na závažní hřídeli, která se otočí 15,25krát za den.
+- **Měsíc** na vnější trubce má 379 zubů. Kolo se 157 zuby pohání dvojici
+  spojených pastorků na spodním čepu. První má 26 zubů, druhý 28. Ten zabírá
+  do kola se 169 zuby na volné trubce, která nese i měsíční pastorek.
+  Poměr (157 × 28) / (26 × 169) zrychluje pastorek o necelých 0,046 %.
+  Ručka oběhne číselník za 24 h 50 min 28 s a zvěrokruh za 27,321685 dne.
+- **Fáze Měsíce** ukazuje polostříbřená koule. Závaží drží dvouchodý šroub
+  ve stálém směru. Při jedné otáčce ručky se vůči ní věnec s 57 zuby pootočí
+  o dva zuby. Cyklus trvá 29,498868 dne.
+- **Jicí soukolí** vede přes záběry 112 → 7, 72 → 12 a 60 → 61 k větrníku.
+  Božkův chronometr jej uvolní jednou za minutu. Poslední hnací kolo má podle
+  [Erbenovy rovnice](https://orloj.eu/download/rkp.3412_Erben.pdf#page=30) 60 zubů,
+  ve slovním popisu je uvedeno 72.
 
 ![Elevace pražského orloje](../render/praga-orloj.svg)
 
-Zápis: [examples/praga-orloj.yaml](../examples/praga-orloj.yaml). Počty zubů *jicího*
-soukolí orloje nejsou ve veřejných pramenech jednoznačně doloženy — v zápisu jsou
-označeny jako **nedoložené** a nevymýšlíme je.
+[Čelní pohled](../render/praga-orloj-front.svg) odděluje oba stupně
+[opravy Měsíce](https://orloj.eu/download/rkp.3412_Erben.pdf#page=32).
+Rozteče os a roztečné průměry jsou ilustrativní. Na [číselníku](../render/praga-orloj-cifernik.svg)
+je vedle astrolábu také kalendárium s kolem o 365 zubech.
 
 Historickou variantu (stav 16. století, čtyři „strany" podle Táborského *Zprávy o orloji*
 1570 a Listu purkmistra 1410) zachycuje

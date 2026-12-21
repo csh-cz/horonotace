@@ -154,7 +154,8 @@ Soukolí je graf, ne řetěz. Zápis proto přebírá dva prostředky ze SMILES.
 24(/365->Ru=hvezdy)(/366->Ru=Slunce)/379->Ru=Měsíc
 ```
 
-Společný pastorek 24 zabírá do tří kol. Poslední větev se nezávorkuje.
+V tomto příkladu větvení zabírá jediný pastorek do tří kol. Poslední větev se nezávorkuje.
+U pražského orloje níže má každé kolo svůj pastorek.
 
 **Křížový odkaz** spojí prvky, které v řetězu nestojí vedle sebe – jiné sekce, druhý
 vstup do téhož prvku, smyčku. Cílový prvek dostane návěští `^1`, odkaz na něj se
@@ -318,15 +319,17 @@ faze: K59^1->In:faze-mesice
 **Staroměstský orloj** – `praga-orloj.yaml`
 
 ```
-[klecovy-ram] J: Zv>>K.jdouci, Kr:vretenovy, Li, &J(~!&B)!^1;
+[klecovy-ram] J: Zv>>Bu@1^1-112.hlavni/Cp7-72/Cp12-K60/61{1 min}-Ve^2, &J(~!&B)!^3, &J.oscilator(!&staroceske)!^2;
 B: Zv>>&B, Ci, Kd, Za:pocitadlo, In:automat;
-astrolab: 24(/365.ekliptika{hvězdný den (≈ 23 h 56 min)}@1->In:zverokruh=zvěrokruh)(/366.slunce{24 h (sluneční den)}@1->Ru=Slunce)/379.mesic{hvězdný měsíc}@1(/^2)->Ru=Měsíc;
-faze: K57.venec^2->In:faze-mesice="fáze Měsíce";
-kalendar: 365.kalendar^1(>^3)->In:kalendar=kalendář, Cf;
-staroceske: In:staroceske-hodiny="staročeský čas"^3
+astrolab: 24(-^1)(/365.hvezdny@2->In:zverokruh=zvěrokruh)-24/366.slunecni{+24 h}@2->Ru=Slunce, 24@1^4/379.mesicni@2^5->Ru=Měsíc, In="Měsíc ve zvěrokruhu";
+faze: Sk2{0}/57.venec{-}*5->In:faze-mesice="fáze Měsíce";
+kalendar: 365.kalendar^3->In:kalendar=kalendář, Cf;
+oprava: 157(-^1)/26-28/169-^4;
+staroceske: In:staroceske-hodiny="staročeský čas"
 ```
 
-Zkráceně jádro astrolábu: `24(/365@1->In:zverokruh)(/366@1->Ru=Slunce)/379@1->Ru=Měsíc`.
+Větev `oprava` spojuje závažní hřídel s volnou trubkou měsíčního pastorku.
+Odkaz `^4` vede od kola se 169 zuby k pastorku s 24 zuby, který pohání kolo s 379 zuby.
 
 **Orloj podle Táborského (1570)** – `praga-orloj-taborsky.yaml`
 

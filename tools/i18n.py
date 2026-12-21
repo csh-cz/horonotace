@@ -20,6 +20,13 @@ TR = {
     # --- nadpisy / podtituly ---
     "Věžní hodiny — typický stroj (jicí + bicí)": "Tower clock — typical movement (going + striking)",
     "Italský věžní stroj (imaginární)": "Italian tower movement (imaginary)",
+    "buben": "drum",
+    "barva = jednotlivá dráha (osa/trubka) · délka úsečky v rámu podle roztečného průměru":
+        "colour = individual path (arbor/tube) · bars in the frame scaled by pitch diameter",
+    "Astroláb": "Astrolabe", "Kalendárium": "Calendar",
+    "Oprava Měsíce (1866)": "Lunar correction (1866)",
+    "Mikuláš z Kadaně, výpočet Jan Šindel (1410). Chronometr Romuald Božek (1866) · 1410 (s pozdějšími rekonstrukcemi)":
+        "Mikuláš of Kadaň, calculations by Jan Šindel (1410). Romuald Božek’s chronometer (1866) · 1410 (with later restorations)",
     "Staroměstský orloj — astronomický číselník": "Prague Old-Town astronomical dial",
     "Horonotace — list symbolů (vrstva C)": "Horonotace — sheet of symbols (layer C)",
     "19. století": "19th century",

@@ -1,61 +1,69 @@
-# Staroměstský orloj (Pražský orloj) — astronomický číselník (astroláb)
-# Jádro 1410 (Mikuláš z Kadaně, výpočet Jan Šindel); oprava 1864–66 (městská komise; chronometr R. Božek 1866).
-#
-# Zdroje počtů zubů a konstrukce:
-#   - Horský, Z. & Procházka, E. (1964): Prague's Astronomical Horloge. [Zotero R68FP2W8]
-#   - orloj.eu (Otakar Zámečník) — http://www.orloj.eu/cs/zuby_kol_astrolabu.htm
-#   - cs/en Wikipedia (cross-check)
-# Počty zubů ASTROLÁBU, MĚSÍČNÍ KOULE a KALENDÁŘE jsou doložené.
-# Přesné zuby jicího soukolí (závaží → pastorek) literatura NEUVÁDÍ — viz pozn.
+# Staroměstský orloj — hlavní stroj po opravě z let 1864–1866.
+# K. J. Erben (1867), rukopis 3412, část III, zejména výpočty na s. 30–33.
+# https://orloj.eu/download/rkp.3412_Erben.pdf#page=30
+# https://www.orloj.eu/cs/orloj_jici.htm — fotografie převodu, hřídelí a kol Ø 116 cm.
+# https://www.orloj.eu/cs/orloj_mesic.htm — gravitační strojek v kouli.
 # yaml-language-server: $schema=../schema/horonotace.schema.json
 
-horonotace: "0.1"
+horonotace: "0.3"
 
 hlavicka:
   nazev: "Staroměstský orloj — astronomický číselník"
-  autor: "Mikuláš z Kadaně; výpočet Jan Šindel (1410). Chronometr Romuald Božek (1866)"
+  autor: "Mikuláš z Kadaně, výpočet Jan Šindel (1410). Chronometr Romuald Božek (1866)"
   misto: "Praha, Staroměstská radnice"
   datace: "1410 (s pozdějšími rekonstrukcemi)"
   typ: orloj
   wikidata: Q729370
-  pozn: "Modeluje astroláb, fázi Měsíce, kalendárium a staročeský čas. Doložené zuby."
+  pozn: "Stav po opravě z roku 1866. Polohy os a roztečné průměry v mm jsou ilustrační hodnoty z 3D modelu."
 
 stroj:
-  # Velký kovaný ŽELEZNÝ rám se stojkami a závlačkami (posted/klecový), ne plotny.
-  # Kola na hranolových hřídelích; bicí stroj v samostatném rámu.
-  konstrukce: { typ: klecovy-ram, material: "ručně kované železo", pozn: "rohové stojky + příčníky spojené závlačkami; hranolové hřídele" }
+  konstrukce: { typ: klecovy-ram, material: "ručně kované železo", pohled: zepredu, pozn: "Pohled z náměstí. Bicí stroj má vlastní rám." }
 
   ustroji:
     - { id: pohon, typ: pohon, nazev: "Pohon (závaží)" }
     - { id: jdouci, typ: soukoli-jdouci, nazev: "Jicí soukolí" }
-    - { id: krok, typ: krok, nazev: "Krok" }
-    - { id: oscilator, typ: oscilator, nazev: "Oscilátor" }
-    - { id: astrolab, typ: komplikace, nazev: "Astroláb (Slunce / Měsíc / zvěrokruh)" }
-    - { id: faze, typ: komplikace, umisteni: cifernik, nazev: "Fáze Měsíce (polostříbřená koule)" }
-    - { id: kalendar, typ: komplikace, umisteni: cifernik, nazev: "Kalendárium (deska)" }
-    - { id: staroceske, typ: komplikace, umisteni: cifernik, nazev: "Staročeský (italský) čas" }
-    - { id: bici, typ: soukoli-bici, nazev: "Bicí stroj + apoštolové" }
+    - { id: regulator, typ: oscilator, nazev: "Božkův chronometr", pozn: "Samostatný stroj uvolňuje větrník jednou za minutu." }
+    - { id: astrolab, typ: komplikace, nazev: "Astroláb" }
+    - { id: oprava, typ: komplikace, nazev: "Oprava Měsíce (1866)" }
+    - { id: faze, typ: komplikace, umisteni: cifernik, nazev: "Fáze Měsíce" }
+    - { id: kalendar, typ: komplikace, umisteni: cifernik, nazev: "Kalendárium" }
+    - { id: staroceske, typ: komplikace, umisteni: cifernik, pohon: vlastni, nazev: "Staročeský čas" }
+    - { id: bici, typ: soukoli-bici, nazev: "Bicí stroj a apoštolové" }
 
   prvky:
-    # --- pohon a jicí soukolí ---
+    # Větrník se otočí 1 440krát za den. Poslední hnací kolo má podle Erbenovy rovnice 60 zubů.
     - { id: zavazi, typ: zavazi, ustroji: pohon }
-    - { id: going, typ: kolo, role: jdouci, ustroji: jdouci, pozn: "přesné počty zubů jicího soukolí literatura neuvádí (proto bez 'zuby')" }
-    # původně vřetenový krok s lihýřem; 1866 lihýř odstraněn, stroj spouští á 1 min Božkův chronometr (orloj.eu)
-    - { id: krok-orloj, typ: krok, druh: vretenovy, ustroji: krok, pozn: "původně lihýř/foliot; od 1866 spouštěn á 1 min Božkovým chronometrem" }
-    - { id: lihyr, typ: lihyr, ustroji: oscilator, pozn: "původní regulátor; od 1866 chronometr R. Božka" }
+    - { id: buben, typ: buben, ustroji: pohon }
+    - { id: going, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 112, roztecny_prumer: 729.411765 }
+    - { id: p-koruna, typ: cevkovy-pastorek, ustroji: jdouci, zuby: 7, roztecny_prumer: 45.588235 }
+    - { id: kolo-koruna, typ: kolo, ustroji: jdouci, zuby: 72, roztecny_prumer: 540 }
+    - { id: p-mezi, typ: cevkovy-pastorek, ustroji: jdouci, zuby: 12, roztecny_prumer: 90 }
+    - { id: kolo-mezi, typ: kolo, ustroji: jdouci, zuby: 60, roztecny_prumer: 330.247934 }
+    - { id: kolo-vetrnik, typ: kolo, ustroji: jdouci, zuby: 61, roztecny_prumer: 335.752066 }
+    - { id: vetrnik, typ: vetrnik, ustroji: jdouci }
 
-    # --- ASTROLÁB: společný pastorek 24 z → tři souosá kola na soustředných trubkách ---
-    - { id: pastorek-spol, typ: pastorek, ustroji: astrolab, zuby: 24, pozn: "společný hnací pastorek astrolábu" }
-    - { id: kolo-zverokruh, typ: kolo, role: ekliptika, ustroji: astrolab, zuby: 365, pozn: "kolo zvěrokruhu — 1 ot./hvězdný den" }
-    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: astrolab, zuby: 366, pozn: "sluneční kolo — 1 ot./sluneční den (24 h)" }
-    - { id: kolo-mesic, typ: kolo, role: mesic, ustroji: astrolab, zuby: 379, pozn: "měsíční kolo — střední pohyb Měsíce po ekliptice" }
+    # Tři kladnice po 24 zubech. Jen první dvě jsou pevné na závažní hřídeli.
+    - { id: p-zverokruh, typ: pastorek, ustroji: astrolab, zuby: 24, roztecny_prumer: 75 }
+    - { id: p-slunce, typ: pastorek, ustroji: astrolab, zuby: 24, roztecny_prumer: 75 }
+    - { id: p-mesic, typ: pastorek, ustroji: astrolab, zuby: 24, roztecny_prumer: 75 }
+    - { id: kolo-zverokruh, typ: kolo, role: hvezdny, ustroji: astrolab, zuby: 365, vnejsi_prumer: 1160, roztecny_prumer: 1148 }
+    - { id: kolo-slunce, typ: kolo, role: slunecni, ustroji: astrolab, zuby: 366, vnejsi_prumer: 1160, roztecny_prumer: 1148 }
+    - { id: kolo-mesic, typ: kolo, role: mesicni, ustroji: astrolab, zuby: 379, vnejsi_prumer: 1160, roztecny_prumer: 1148 }
     - { id: prsten-zverokruh, typ: indikace, druh: zverokruh, ustroji: astrolab, ukazuje: "zvěrokruh" }
     - { id: rucka-slunce, typ: rucka, ukazuje: "Slunce", ustroji: astrolab }
     - { id: rucka-mesic, typ: rucka, ukazuje: "Měsíc", ustroji: astrolab }
+    - { id: mesic-ve-zverokruhu, typ: indikace, ustroji: astrolab, ukazuje: "Měsíc ve zvěrokruhu", cte: { stupnice: prsten-zverokruh, ukazatel: rucka-mesic }, pozn: "Oběh vůči zvěrokruhu trvá 27,321685 dne." }
 
-    # --- FÁZE MĚSÍCE: 57zubý vnitřní věnec, hnaný dvouchodým šnekem s grav. závažím ---
-    - { id: venec-koule, typ: kolo, role: venec, ustroji: faze, zuby: 57, pozn: "vnitřní ozubení v kouli; hnáno dvouchodým šnekem + excentrickým gravitačním závažím; 1 ot. koule / synodický měsíc ≈ 29,53 dne" }
-    - { id: koule-mesic, typ: indikace, druh: faze-mesice, ukazuje: "fáze Měsíce", ustroji: faze }
+    # Schmidtův výpočet, Daňkovo provedení. Písmena odpovídají Erbenovu popisu.
+    - { id: kolo-w, typ: kolo, ustroji: oprava, zuby: 157, roztecny_prumer: 444.404372 }
+    - { id: p-y, typ: pastorek, ustroji: oprava, zuby: 26, roztecny_prumer: 73.595628 }
+    - { id: p-x, typ: pastorek, ustroji: oprava, zuby: 28, roztecny_prumer: 73.624365 }
+    - { id: kolo-v, typ: kolo, ustroji: oprava, zuby: 169, roztecny_prumer: 444.375635 }
+
+    # Gravitační závaží drží orientaci šroubu. Za oběh ručky se plášť koule posune o dva zuby.
+    - { id: sroub-koule, typ: sroub-bez-konce, chody: 2, ustroji: faze }
+    - { id: venec-koule, typ: kolo, role: venec, ozubeni: vnitrni, ustroji: faze, zuby: 57 }
+    - { id: koule-mesic, typ: indikace, druh: faze-mesice, ukazuje: "fáze Měsíce", ustroji: faze, pozn: "Jedna otáčka polostříbřené koule za 29,498868 dne vůči ručce." }
 
     # --- KALENDÁRIUM ---
     - { id: kolo-kalendar, typ: kolo, role: kalendar, ustroji: kalendar, zuby: 365, pozn: "posun 1 zub o půlnoci; 1 ot./rok" }
@@ -63,7 +71,7 @@ stroj:
     - { id: indikace-kalendar, typ: indikace, druh: kalendar, ukazuje: "kalendář", ustroji: kalendar }
 
     # --- STAROČESKÝ ČAS ---
-    - { id: prsten-staroceske, typ: indikace, druh: staroceske-hodiny, ukazuje: "staročeský čas", ustroji: staroceske, pozn: "otočný vnější prsten, schwabachské číslice, počítáno od západu Slunce; pohon klikovým převodem z kalendáře" }
+    - { id: prsten-staroceske, typ: indikace, druh: staroceske-hodiny, ukazuje: "staročeský čas", ustroji: staroceske, pozn: "otočný vnější prsten, schwabachské číslice, počítáno od západu Slunce; dnes samostatný pohon s vačkou" }
 
     # --- BICÍ STROJ ---
     - { id: zavazi-bici, typ: zavazi, ustroji: bici }
@@ -73,37 +81,46 @@ stroj:
     - { id: apostolove, typ: indikace, druh: automat, ustroji: bici, pozn: "průvod apoštolů (figury V. Sucharda po 1945); kohout 1882" }
 
   hridele:
-    - { id: h-pastorek, nese: [pastorek-spol] }
-    # tři SOUSTŘEDNÉ trubky (Stützrohr) na společné ose astrolábu
-    - { id: h-zverokruh, osa: os-astrolab, nese: [kolo-zverokruh, prsten-zverokruh], perioda: "hvězdný den (≈ 23 h 56 min)", pozn: "vnější soustředná trubka" }
-    - { id: h-slunce, osa: os-astrolab, nese: [kolo-slunce, rucka-slunce], perioda: "24 h (sluneční den)", pozn: "soustředná trubka" }
-    - { id: h-mesic, osa: os-astrolab, nese: [kolo-mesic, rucka-mesic], perioda: "hvězdný měsíc", pozn: "soustředná trubka; nese i rám měsíční koule" }
-    - { id: h-koule, nese: [venec-koule, koule-mesic] }
+    - { id: h-pastorek, osa: os-pohon, poloha: [0, -611.5], nese: [going, buben, p-zverokruh, kolo-w, p-slunce], pozn: "Závažní hřídel, 15,25 otáčky za den." }
+    - { id: h-trubka, osa: os-pohon, poloha: [0, -611.5], nese: [kolo-v, p-mesic], pozn: "Volně otočná trubka na závažní hřídeli. Kolo i pastorek jsou pevné na trubce." }
+
+    # Od hřídele k vnější trubce. Stejná osa neznamená stejné otáčky.
+    - { id: h-zverokruh, osa: os-astrolab, poloha: [0, 0], nese: [kolo-zverokruh, prsten-zverokruh], pozn: "Plná vnitřní hřídel. Jedna otáčka za 365/366 dne." }
+    - { id: h-slunce, osa: os-astrolab, poloha: [0, 0], nese: [kolo-slunce, rucka-slunce], perioda: "24 h", smysl: po-smeru, pozn: "Prostřední trubka." }
+    - { id: h-mesic, osa: os-astrolab, poloha: [0, 0], nese: [kolo-mesic, rucka-mesic], pozn: "Vnější trubka. Jedna otáčka vůči číselníku za 24 h 50 min 28 s." }
+
+    - { id: h-oprava, poloha: [0, -870.5], nese: [p-y, p-x], pozn: "Obě kladnice se otáčejí společně na spodním čepu." }
+
+    - { id: h-koruna, poloha: [0, -224], nese: [p-koruna, kolo-koruna] }
+    - { id: h-mezi, poloha: [0, 91], nese: [p-mezi, kolo-mezi] }
+    - { id: h-vetrnik, poloha: [0, 424], nese: [kolo-vetrnik, vetrnik], perioda: "1 min" }
+
+    - { id: h-sroub, nese: [sroub-koule], pohyb: pevny, pozn: "Pevná orientace vůči svislici, nikoli pevná poloha středu." }
+    - { id: h-koule, nese: [venec-koule, koule-mesic], unasec: h-mesic, smysl: proti-smeru }
     - { id: h-kalendar, nese: [kolo-kalendar, indikace-kalendar] }
 
   vazby:
-    # pohon a regulace
-    - { typ: pohon, z: zavazi, do: going }
+    - { typ: pohon, z: zavazi, do: buben }
     - { typ: tok, z: pohon, do: jdouci }
-    - { typ: tok, z: jdouci, do: krok }
-    - { typ: tok, z: krok, do: oscilator }
-    # astroláb: společný pastorek (hnací) → tři souosá kola (hnaná)
-    - { typ: zaber, z: pastorek-spol, do: kolo-zverokruh, pozn: "i = 365/24" }
-    - { typ: zaber, z: pastorek-spol, do: kolo-slunce, pozn: "i = 366/24" }
-    - { typ: zaber, z: pastorek-spol, do: kolo-mesic, pozn: "i = 379/24" }
+    - { typ: zaber, z: going, do: p-koruna }
+    - { typ: zaber, z: kolo-koruna, do: p-mezi }
+    - { typ: zaber, z: kolo-mezi, do: kolo-vetrnik }
+    - { typ: spousteni, z: regulator, do: vetrnik, pozn: "Jedna otáčka při každém minutovém spuštění." }
+
+    - { typ: zaber, z: p-zverokruh, do: kolo-zverokruh }
+    - { typ: zaber, z: kolo-w, do: p-y }
+    - { typ: zaber, z: p-slunce, do: kolo-slunce }
+    - { typ: zaber, z: p-x, do: kolo-v }
+    - { typ: zaber, z: p-mesic, do: kolo-mesic }
     - { typ: pohani, z: kolo-zverokruh, do: prsten-zverokruh }
     - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
     - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
-    # fáze Měsíce — věnec 57 hnaný z měsíčního kola přes dvouchodý šnek.
-    # diferenciál: rám koule se otáčí s měsíční ručkou (unášeč) → V_abs = V_rel + V_carrier
-    - { typ: zaber, z: kolo-mesic, do: venec-koule, pozn: "přes dvouchodý šnek; 1 ot./synodický měsíc" }
+    - { typ: zaber, z: sroub-koule, do: venec-koule, uhel: 90 }
     - { typ: pohani, z: venec-koule, do: koule-mesic }
-    # kalendárium: jicí soukolí posune kolo o 1 zub o půlnoci
-    - { typ: spousteni, z: jdouci, do: kolo-kalendar, pozn: "krok 1 zub/půlnoc" }
+
+    - { typ: spousteni, z: jdouci, do: kolo-kalendar, pozn: "Jeden zub o půlnoci." }
     - { typ: pohani, z: kolo-kalendar, do: indikace-kalendar }
-    # staročeský čas: klikový převod z kalendáře
-    - { typ: pohani, z: kolo-kalendar, do: prsten-staroceske, pozn: "klikový převod" }
-    # bití
+    - { typ: spousteni, z: regulator, do: staroceske, pozn: "Samostatný pohon čtyřiadvacetníku." }
     - { typ: tok, z: jdouci, do: bici }
     - { typ: spousteni, z: jdouci, do: bici }
     - { typ: pohon, z: zavazi-bici, do: bici }

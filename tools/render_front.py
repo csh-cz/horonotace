@@ -960,7 +960,130 @@ def plan(B, regions=None):
     return sh.svg(W, H, name)
 
 
+def train_panels(B, regions):
+    """Show the positioned frame by assembly when the dial has no coordinates.
+
+    Coincident astronomical wheels share one outline. Split a return train
+    into stages so its two almost identical pitch circles remain readable.
+    """
+    st, parts = B["doc"]["stroj"], B["P"]
+    axes = {e: h for h in st["hridele"] for e in h.get("nese", [])}
+    dial = {u["id"] for u in st.get("ustroji", []) if u.get("umisteni") == "cifernik"}
+    gears = {e for e in parts if B["is_gear"](e)}
+    frame = {e for e in gears if parts[e].get("ustroji") not in dial}
+    if not frame or not (gears - frame) or any("poloha" in axes.get(e, {}) for e in gears - frame):
+        return None
+    circles = {}
+    for e in sorted(frame):
+        pos = axes.get(e, {}).get("poloha")
+        diameter = parts[e].get("roztecny_prumer")
+        if not pos or not diameter or not parts[e].get("zuby") or diameter <= 0:
+            return None
+        circles[e] = (*pos, diameter / 2)
+    groups = defaultdict(list)
+    for a, b in B["meshes"]:
+        if a in frame or b in frame:
+            u = parts[a].get("ustroji")
+            if a not in frame or b not in frame or u != parts[b].get("ustroji") or u not in B["ust_name"]:
+                return None
+            groups[u].append((a, b))
+    if {e for pairs in groups.values() for pair in pairs for e in pair} != frame:
+        return None
+    roles = {"hvezdny": T("Zvěrokruh", "Zodiac"), "slunecni": T("Slunce", "Sun"),
+             "mesicni": T("Měsíc", "Moon")}
+    columns = []
+    for i, u in enumerate(B["ust_name"]):
+        pairs = groups.get(u)
+        if not pairs:
+            continue
+        # A reversal between two axes returns power to a coaxial sleeve.
+        split = (len(pairs) == 2 and B["col_of"](pairs[0][0]) == B["col_of"](pairs[1][1])
+                 and axes[pairs[0][1]] == axes[pairs[1][0]])
+        columns.append((u, PAL[i % len(PAL)], [[p] for p in pairs] if split else [pairs]))
+
+    sh = Sheet()
+    name = B["doc"].get("hlavicka", {}).get("nazev", "")
+    width = max(270, max(tw(B["ust_name"][u], 16) for u, _, _ in columns) + 32)
+    W = 40 + sum(width * len(stages) for _, _, stages in columns)
+    styly.canvas(W)
+    if styly.keep("title"):
+        sh.text(25, 30, name, 20, INK)
+    if styly.keep("subtitle"):
+        sh.text(25, 53, T("Čelní pohled · shodné roztečné kružnice splývají · každé ústrojí má vlastní měřítko",
+                          "Front view · coincident pitch circles share an outline · each assembly has its own scale"), 13, THIN)
+    x = 20
+    rows = max(3, max(len(stage) for _, _, stages in columns for stage in stages))
+    for u, color, stages in columns:
+        mid = x + width * len(stages) / 2
+        sh.text(mid, 87, B["ust_name"][u], 16, color, "middle")
+        sh.draw(f'<path d="M{x+8} 98 H{2*mid-x-8}" stroke="{color}" stroke-width="1.5"/>')
+        def extent(stage):
+            discs = [circles[e] for pair in stage for e in pair]
+            return (min(x-r for x,y,r in discs), max(x+r for x,y,r in discs),
+                    min(y-r for x,y,r in discs), max(y+r for x,y,r in discs))
+        bounds = [extent(stage) for stage in stages]
+        scale = min(min((width-36)/(r-l), 266/(t-b)) for l,r,b,t in bounds)
+        if len(stages) == 2:
+            sh.text(mid, 440, T("Obě kladnice na společném čepu se otáčejí spolu.",
+                                "The two pinions on the lower pivot turn together."), 14, color, "middle")
+            output = stages[1][0][1]
+            onward = [(a, b) for a, b in B["meshes"] if axes.get(a) == axes[output]]
+            if len(onward) == 1:
+                a, b = onward[0]
+                msg = T("Volná trubka nese pastorek", "The free sleeve carries the pinion")
+                sh.text(mid, 462, f'{msg}  ·  {parts[a]["zuby"]} → {parts[b]["zuby"]}', 14, color, "middle")
+        for stage, (left, right, bottom, top) in zip(stages, bounds):
+            cx = x + width / 2
+            seen = set()
+            for j, (a, b) in enumerate(stage):
+                for e in (a, b):
+                    px, py, radius = circles[e]
+                    X = round(cx + (px - (left+right)/2)*scale, 2)
+                    Y = round(251 - (py - (bottom+top)/2)*scale, 2)
+                    R = round(radius * scale, 2)
+                    if regions is not None:
+                        regions.append(dict(id=e, x=X, y=Y, rx=R))
+                    if (X,Y,R) in seen:
+                        continue
+                    seen.add((X,Y,R))
+                    sh.draw(f'<circle cx="{X}" cy="{Y}" r="{R}" stroke="{color}" stroke-width="1.8" '
+                            f'fill="{color}" fill-opacity="0.05"/>')
+                    sh.draw(f'<circle cx="{X}" cy="{Y}" r="2.6" fill="{INK}"/>')
+                    counts = [str(parts[g]["zuby"]) for pair in stage for g in pair if circles[g] == circles[e]]
+                    label = " / ".join(counts) if len(set(counts)) > 1 else (
+                        f"{len(counts)} × {counts[0]}" if len(counts) > 1 else counts[0])
+                    if R < 24:
+                        sh.text(X-R-8, Y+5, label, 14, color, "end")
+                    else:
+                        sh.text(X+11, Y+5, label, 14, color)
+                pair = f'{parts[a]["zuby"]} → {parts[b]["zuby"]}'
+                role = roles.get(parts[b].get("role"))
+                sh.text(cx, 416+j*22, f"{role}   {pair}" if role else pair, 15, INK, "middle")
+            x += width
+    y = 425 + rows*22
+    # Keep unpositioned dial parts in the key without inventing their locations.
+    notes = []
+    for u, label in B["ust_name"].items():
+        if u not in dial:
+            continue
+        counts = [str(p.get("chody") or p.get("zuby")) for e, p in parts.items()
+                  if e in gears and p.get("ustroji") == u]
+        if counts:
+            if LANG == "en":
+                label = i18n.TR.get(label, label)
+            notes.append(f"{label}  " + " → ".join(counts))
+    sh.text(25, y, T("Na straně číselníku", "Dial side"), 13, THIN)
+    sh.text(215, y, "     ·     ".join(notes), 13, INK)
+    if styly.keep("stamp"):
+        sh.text(W-25, y, T("horonotace · vrstva E", "horonotace · layer E"), 12, THIN, "end")
+    return sh.svg(W, y+22, name)
+
+
 def front(B, regions=None):
+    if B.get("stacked"):
+        panels = train_panels(B, regions)
+        if panels:
+            return panels
     if is_faithful(B):
         return plan(B, regions)
     doc = B["doc"]

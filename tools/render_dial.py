@@ -62,7 +62,9 @@ def astrolabe(cx, cy, R, names):
     EPS = math.radians(23.44)              # sklon ekliptiky
     PHI = math.radians(50.087)             # zeměpisná šířka Prahy
     s = []
-    rOut = R - 34                          # vnější obratník = obratník RAKA
+    double_hours = any(kind == "staroceske-hodiny" for _, kind in names)
+    inset = 10 if double_hours else 0
+    rOut = R - 34 - inset                          # vnější obratník = obratník RAKA
     rE = rOut / math.tan(math.pi / 4 + EPS / 2)   # poloměr rovníku = měřítko projekce
 
     def rdel(d):                           # stereografický poloměr deklinace d — projekce ze SEV. pólu
@@ -111,11 +113,41 @@ def astrolabe(cx, cy, R, names):
     s.append(f'<text x="{cx}" y="{twiY+tR*0.55:.0f}" font-size="9.5" fill="#9fb0c4" text-anchor="middle" font-style="italic">nox</text>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="1.8" fill="{GOLD2}"/>')   # střed = jižní pól (osa rotace réteu)
 
+    if double_hours:
+        # Fixed Earth behind the hands, using the same orthographic projection as the 3D dial.
+        radius = rCan * 240 / 1130
+        s.append('<g id="earth" stroke="#f9c966" stroke-width="0.55" fill="none">')
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{radius:.1f}" fill="#25688b"/>')
+
+        def grid(points):
+            path = []
+            command = "M"
+            for lon, lat in points:
+                lon, lat = math.radians(lon), math.radians(lat)
+                z = math.cos(lat) * math.cos(lon)
+                if math.sin(PHI)*math.sin(lat) + math.cos(PHI)*z < 0:
+                    command = "M"
+                    continue
+                x = cx + radius * math.cos(lat) * math.sin(lon)
+                y = cy - radius * (math.cos(PHI)*math.sin(lat) - math.sin(PHI)*z)
+                path.append(f"{command}{x:.1f},{y:.1f}")
+                command = "L"
+            if path:
+                s.append(f'<path d="{" ".join(path)}"/>')
+
+        for lon in range(-180, 180, 18):
+            grid((lon, lat) for lat in range(-90, 91, 4))
+        for lat in range(-72, 73, 18):
+            grid((lon, lat) for lon in range(-180, 181, 4))
+        s.append('</g>')
+
     # --- ekliptika (zvěrokruh): excentrická kružnice, znamení v projekci ---
     s.append(f'<circle cx="{cx}" cy="{eclY:.1f}" r="{Recl:.1f}" fill="none" stroke="{GOLD}" stroke-width="6" stroke-opacity="0.9"/>')
     s.append(f'<circle cx="{cx}" cy="{eclY:.1f}" r="{Recl+5:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.8"/>')
     s.append(f'<circle cx="{cx}" cy="{eclY:.1f}" r="{Recl-5:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.8"/>')
     for i, z in enumerate(ZOD):
+        if double_hours:
+            z += "\ufe0e"  # Prefer monochrome zodiac symbols to emoji on the painted dial.
         px, py = eclpt(i * 30)             # hranice znamení (stejné délkové úseky → nestejné na kružnici)
         ddx, ddy = px - cx, py - eclY
         dd = math.hypot(ddx, ddy) or 1
@@ -124,25 +156,34 @@ def astrolabe(cx, cy, R, names):
         s.append(f'<text x="{gx:.1f}" y="{gy+4:.1f}" font-size="11" fill="{GOLD2}" text-anchor="middle">{z}</text>')
 
     # --- prstenec římských (německých) hodin ---
-    for i, n in enumerate(ROM):
-        tx, ty = pol(cx, cy, R - 18, i * 30)
+    hours = ROM * 2 if double_hours else ROM
+    for i, n in enumerate(hours):
+        tx, ty = pol(cx, cy, R - 18 - inset, i * 360 / len(hours))
         s.append(f'<text x="{tx:.1f}" y="{ty+4:.1f}" font-size="12" fill="{INK}" text-anchor="middle">{n}</text>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="{R-8}" fill="none" stroke="{GOLD2}" stroke-width="0.8"/>')
 
     # --- vnější prstenec staročeského času (24 dílků, otočný) ---
-    s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{GOLD}" stroke-width="9" stroke-opacity="0.85"/>')
-    for i in range(24):
-        x1, y1 = pol(cx, cy, R - 4, i * 15); x2, y2 = pol(cx, cy, R + 4, i * 15)
-        s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{PAPER}" stroke-width="1.1"/>')
+    if double_hours:
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{NIGHT}" stroke-width="14"/>')
+        for i in range(24):
+            tx, ty = pol(cx, cy, R, i * 15)
+            s.append(f'<text x="{tx:.1f}" y="{ty+3.5:.1f}" font-size="10" fill="#f9c966" '
+                     f'text-anchor="middle">{(i-6) % 24 or 24}</text>')
+    else:
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{GOLD}" stroke-width="9" stroke-opacity="0.85"/>')
+        for i in range(24):
+            x1, y1 = pol(cx, cy, R - 4, i * 15); x2, y2 = pol(cx, cy, R + 4, i * 15)
+            s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{PAPER}" stroke-width="1.1"/>')
     if any("staro" in n.lower() or "old bohemian" in n.lower() for n, _ in names):
-        s.append(f'<text x="{cx}" y="{cy-R-8}" font-size="10" fill="{GOLD2}" text-anchor="middle" font-style="italic">staročeský čas (otočný prsten)</text>')
+        s.append(f'<text x="{cx}" y="{cy-R-(11 if double_hours else 8)}" font-size="10" fill="{GOLD2}" text-anchor="middle" font-style="italic">staročeský čas (otočný prsten)</text>')
 
     # --- ručky (poloha na ekliptice = stereografická projekce délky) ---
+    reach = rOut + 5 if double_hours else R - 6
     def hand(lon, color, lab, kind=None):
         px, py = eclpt(lon)
         dx, dy = px - cx, py - cy
         d = math.hypot(dx, dy) or 1
-        ex, ey = cx + dx / d * (R - 6), cy + dy / d * (R - 6)
+        ex, ey = cx + dx / d * reach, cy + dy / d * reach
         s.append(f'<line x1="{cx}" y1="{cy}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{color}" stroke-width="2.2"/>')
         if kind == "sun":
             s.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6.5" fill="{SUN}" stroke="{GOLD2}"/>')
@@ -162,9 +203,9 @@ def astrolabe(cx, cy, R, names):
     # hvězdná ručka s jarním bodem (počátek ekliptiky, λ=0 → rovník vlevo/vpravo)
     sx, sy = eclpt(0.0)
     dxh, dyh = sx - cx, sy - cy; dh = math.hypot(dxh, dyh) or 1
-    s.append(f'<line x1="{cx}" y1="{cy}" x2="{cx+dxh/dh*(R-6):.1f}" y2="{cy+dyh/dh*(R-6):.1f}" stroke="{GOLD2}" stroke-width="1.6"/>')
+    s.append(f'<line x1="{cx}" y1="{cy}" x2="{cx+dxh/dh*reach:.1f}" y2="{cy+dyh/dh*reach:.1f}" stroke="{GOLD2}" stroke-width="1.6"/>')
     # popisek uvnitř prstence pod ručkou (vně by se kryl s číslicí a se sousedním kalendáriem)
-    s.append(f'<text x="{cx+dxh/dh*(R-36):.1f}" y="{cy+dyh/dh*(R-36)+13:.1f}" font-size="10" fill="{INK}" '
+    s.append(f'<text x="{cx+dxh/dh*(rOut-2):.1f}" y="{cy+dyh/dh*(rOut-2)+13:.1f}" font-size="10" fill="{INK}" '
              f'text-anchor="{"end" if dxh >= 0 else "start"}" font-style="italic">jarní bod</text>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="4.5" fill="{GOLD2}"/>')
     return s

@@ -728,24 +728,33 @@ Documentation: [docs/symboly.md](../docs/symboly.md), [docs/kroky.md](../docs/kr
 
 ## 10. A detailed example — the gear train of the Prague Old Town astronomical dial
 
-As a real example of a **gear train** (notably the concentric tubes of the astrolabe),
-the Prague astronomical dial is recorded from documented sources (§14); its dial is not
-given here as a model (see §7):
+The [YAML record](../examples/en/praga-orloj.yaml) and [3D model](../gallery.html?example=praga-orloj&layer=3D&lang=en)
+show the main movement after the 1866 repair. Seen from the square, the three
+116 cm wheels line up on a single axis. Each has its own 24-tooth pinion and turns at a different speed.
 
-- **astrolabe** — a common pinion of 24 teeth drives the concentric rings **365 / 366 /
-  379** (zodiac / Sun / Moon),
-- **moon phase** — a ring of 57 teeth,
-- **calendarium** — a wheel of 365 teeth,
-- **wrought birdcage/posted frame**; the moon phase and calendarium are on the dial side,
-  outside the frame.
-
-Elevation (layer C):
+- The **zodiac** wheel on the solid arbor has 365 teeth and the **Sun** wheel
+  on the middle tube has 366. Both pinions are fixed to the weight arbor,
+  which makes 15.25 turns a day.
+- The **Moon** wheel on the outer tube has 379 teeth. A 157-tooth wheel drives
+  two pinions fixed together on the lower pivot. The first has 26 teeth and
+  the second has 28. The latter drives a 169-tooth wheel on a free sleeve
+  carrying the Moon pinion. The ratio (157 × 28) / (26 × 169) increases the
+  pinion speed by just under 0.046%. The hand completes a turn in 24 h 50 min 28 s
+  relative to the dial and in 27.321685 days relative to the zodiac.
+- The half-silvered globe shows the **Moon phase**. A weight holds a two-start
+  worm upright. The 57-tooth ring advances two teeth relative to the hand on
+  each turn of the hand. The cycle lasts 29.498868 days.
+- The **going train** drives the fly through 112 → 7, 72 → 12 and 60 → 61.
+  Božek’s chronometer releases it once a minute. The final driving wheel has
+  60 teeth in [Erben’s equation](https://orloj.eu/download/rkp.3412_Erben.pdf#page=30)
+  although his prose gives 72.
 
 ![Elevation of the Prague astronomical dial](../render/praga-orloj-en.svg)
 
-Record: [examples/praga-orloj.yaml](../examples/en/praga-orloj.yaml). The tooth counts of the
-*going* train of the astronomical dial are not unambiguously documented in the public
-sources — in the record they are marked as **undocumented**, and we do not invent them.
+The [front view](../render/praga-orloj-front-en.svg) separates the two stages
+of the [lunar correction](https://orloj.eu/download/rkp.3412_Erben.pdf#page=32).
+Arbor spacing and pitch diameters are illustrative. The [dial view](../render/praga-orloj-cifernik-en.svg)
+also shows the calendar with its 365-tooth wheel beside the astrolabe.
 
 A historical variant (the 16th-century state, four "sides" after Táborský's *Report on the
 Astronomical Dial* of 1570 and the burgomaster's Letter of 1410) is captured by
