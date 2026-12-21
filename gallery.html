@@ -45,6 +45,13 @@
   <a class="stage" href="render/vezni-jici-bici.svg">
     <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
   </a>
+  <div id="model" hidden>
+    <div id="player"></div>
+    <div class="grp">
+      <a id="openModel" target="_blank" rel="noopener" data-i18n="openModel">Otevřít model v nové kartě</a>
+      <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
+    </div>
+  </div>
   <div class="caption"><div class="cap" id="cap" aria-live="polite"></div>
     <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
   </div>
@@ -65,13 +72,13 @@
 <script>
 const T = {
   cs:{
-      L:{C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
+      L:{C:"C · elevace", D:"D · číselník", E:"E · čelní pohled", "3D":"3D model"},
       ST:{web:"web", tisk:"tisk", "tisk-barva":"tisk-barva", prezentace:"prezentace"},
       stTip:"Styl: web · tisk (technický, černobílý) · tisk-barva (technický, barevný) · prezentace (větší písmo a značky)",
       noSt:"Ukázky stylů tisk, tisk-barva a prezentace jsou u příkladů Jakub Čech (1525), Jednoduchý závažový stroj a u katalogu symbolů; ostatní vykreslí živý editor:",
       edSt:"otevřít v editoru"},
   en:{
-      L:{C:"C · elevation", D:"D · dial", E:"E · front view"},
+      L:{C:"C · elevation", D:"D · dial", E:"E · front view", "3D":"3D model"},
       ST:{web:"web", tisk:"print", "tisk-barva":"print-colour", prezentace:"slides"},
       stTip:"Style: web · print (technical, black and white) · print-colour (technical, in colour) · slides (larger type and symbols)",
       noSt:"The print, print-colour and slides styles have samples for Jakub Čech (1525), the simple weight-driven movement and the symbol catalogue; the live editor draws the rest:",
@@ -98,8 +105,9 @@ function renderTabs(){
   const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
   if(e.id==="__sym"){ layer="S"; return; }
   if(e.overview){ layer="C"; return; }
-  if(!e.L.includes(layer)) layer=e.L[0];
-  e.L.forEach(L=>{
+  const views=e.id==="cremona-torrazzo" ? [...e.L,"3D"] : e.L;
+  if(!views.includes(layer)) layer=views[0];
+  views.forEach(L=>{
     const d=document.createElement("button");
     d.setAttribute("aria-pressed", L===layer);
     d.className="tab"+(L===layer?" on":""); d.textContent=T[lang].L[L];
@@ -112,14 +120,29 @@ function draw(){
   // Keep the requested alternative in history even when the displayed sample is web.
   rememberView({lang, styl, layer, example:e.id});
   const shownStyle=e.st ? styl : "web";
-  img.src=file(shownStyle);
-  $(".stage").href=img.src;
+  const model=layer==="3D";
+  $(".stage").hidden=model;
+  $("#styl").hidden=model;
+  $("#model").hidden=!model;
+  // Unmount the viewer on exit so its render loop and WebGL context stop.
+  $("#player").replaceChildren();
+  if(model){
+    const frame=document.createElement("iframe");
+    frame.title=e[lang]+" — "+T[lang].L[layer];
+    frame.src=`model3d/${e.id}/viewer.html?lang=${lang}`;
+    $("#openModel").href=frame.src;
+    $("#glb").href=`model3d/${e.id}/${e.id}.glb`;
+    $("#player").append(frame);
+  }else{
+    img.src=file(shownStyle);
+    $(".stage").href=img.src;
+  }
   const editor = new URL("editor.html", location.href);
   editor.searchParams.set("lang", lang);
   editor.searchParams.set("styl", shownStyle);
   if(e.id !== "__sym"){
     editor.searchParams.set("example", e.id);
-    editor.searchParams.set("layer", e.overview ? "overview" : layer);
+    editor.searchParams.set("layer", e.overview ? "overview" : model ? "C" : layer);
   }
   $("#nEd").href=editor.href;
   $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))
@@ -127,6 +150,8 @@ function draw(){
   $("#yaml").hidden=e.id==="__sym";
   $("#yaml").href=modelPath(e.id,lang);
   const notes = {
+    "3D":["Zvolte pohled Astrárium a sledujte, jak se pohyb přenáší na čtyři soustředné hřídele. Převody jicího a bicího stroje v kleci nejsou doložené, proto jsou tyto části v klidu.",
+          "Choose Astronomical train to follow the motion to the four concentric arbors. The going and striking trains in the cage remain stationary because their gear ratios are undocumented."],
     C:["V elevaci čtěte jednu svislici jako hřídel. Čísla u kol udávají počty zubů. U věžních hodin s bitím sledujte obě cesty od závaží až ke kroku a ke kladivu.",
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts. In the striking tower clock you can trace the two paths from the weights to the escapement and the hammer."],
     D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
@@ -147,7 +172,7 @@ function draw(){
     x.setAttribute("aria-pressed", x.classList.contains("on"));
     x.classList.toggle("dis", x.dataset.s!=="web" && !e.st);
   });
-  if(styl!==shownStyle){              // styl bez ukázky: odkaz do editoru, který ho vykreslí
+  if(!model && styl!==shownStyle){              // styl bez ukázky: odkaz do editoru, který ho vykreslí
     const p=document.createElement("div"), a=document.createElement("a");
     p.textContent=T[lang].noSt+" "; a.textContent=T[lang].edSt;
     editor.searchParams.set("styl", styl);
@@ -162,6 +187,7 @@ $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
 setupLanguage({
+  openModel:"Open model in a new tab", glb:"Download animated GLB model",
   evidence:"What do we know about the Orloj?",
   orloj:"On Prague’s Old Town astronomical clock a single pinion drives three concentric wheels. The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",

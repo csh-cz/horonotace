@@ -66,6 +66,9 @@ select { border:1px solid var(--line); background:#fffaf0; max-width:100%; }
 .stage { display:block; border:1px solid var(--line); padding:8px; }
 .stage:hover { border-color:var(--accent); }
 .stage img { display:block; width:100%; }
+#galerie [hidden] { display:none; }
+#player iframe { display:block; width:100%; height:clamp(490px,74dvh,840px); border:0; }
+#model .grp { gap:.25rem 1.5rem; margin-top:.75rem; }
 .cap { color:var(--mut); font-size:.94rem; margin:10px 0 0; }
 footer { flex-wrap:wrap; gap:12px 24px; padding:22px 0 32px; color:var(--mut); font-size:.9rem; border-top:1px solid var(--line); }
 footer span { margin-right:auto; }
