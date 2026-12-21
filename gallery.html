@@ -124,11 +124,6 @@ const descriptions = {
     "How do you recognise a pinion, an escape wheel or a lever? Use this sheet as a key to the symbols in the elevations."]
 };
 const EXAMPLES = clockExamples;
-// These selections belong only to the 3D models. The editor has no matching SVG overlays.
-const modelPairs = {
-  "cremona-torrazzo":["r1-2","r3-4","r4-5","r6-7","r8-9","r10-11","r12-13","r14-15","r16-17"],
-  "clusone-fanzago":["c1-2","c3-5","c3-4","c6-7","c8-9","c10-11","c-fg"]
-};
 let lang, exi, layer, styl, viewSearch;
 function readView() {
   const params = new URLSearchParams(location.search);
@@ -170,12 +165,9 @@ function draw({keepAnchor = false} = {}){
   // Keep the requested alternative in history even when the displayed sample is web.
   // An explicit drawing selection should open at the drawing, not the index.
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
-  const pair3D = ["orloj-astrolab","praga-orloj"].includes(e.id) && layer === "3D";
-  const pragueFront = e.id === "praga-orloj" && layer === "E";
-  const requested = meshes.value;
-  let pair = meshes.show(lang, pair3D || pragueFront || (e.id === "orloj-astrolab" && layer === "E"),
-                           e.id === "praga-orloj" ? {...astroMeshes, ...pragueMeshes} : astroMeshes);
-  if(layer==="3D" && modelPairs[e.id]?.includes(requested)) pair=meshes.value=requested;
+  const available = publishedMeshes[e.id];
+  const pair3D = !!available && layer === "3D";
+  const pair = meshes.show(lang, pair3D || (!!available && layer === "E"), available);
   if(pair3D) $("#meshes").hidden=true; // The viewer owns its own controls.
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
@@ -206,7 +198,7 @@ function draw({keepAnchor = false} = {}){
     editor.searchParams.set("example", e.id);
     editor.searchParams.set("layer", e.overview ? "overview" : pair3D ? "E" : model ? "C" : layer);
   }
-  if (pair && !modelPairs[e.id]) editor.searchParams.set("pair", pair);
+  if (pair) editor.searchParams.set("pair", pair);
   $("#nEd").href=editor.href;
   $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))
     +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
@@ -225,6 +217,8 @@ function draw({keepAnchor = false} = {}){
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts."],
     D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
        "Follow each hand to the scale it points to. The positions of the hands are illustrative."],
+    italyFront:["Zvolte záběr. Zlatá část pohání tyrkysovou. Vpravo je dvojice v samostatném měřítku. Stejný záběr si můžete přehrát ve 3D.",
+                "Select a mesh. The gold part drives the teal part. The diagram on the right shows the pair at its own scale. Switch to 3D to see the same pair in motion."],
     pragueFront:["Vyberte záběr. Šipka vede od hnacího kola k hnanému, kroužek označuje místo dotyku. Pohon Měsíce sledujte od 157 → 26 přes 28 → 169 až k měsíčnímu pastorku 24 → 379.",
                  "Select a mesh. The arrow runs from driver to follower and the small ring marks their contact. Follow the Moon drive from 157 → 26 through 28 → 169 to the Moon pinion at 24 → 379."],
     E:["Středy kružnic označují polohy hřídelí. Kola v záběru se dotýkají na roztečných kružnicích. Bez zadaných rozměrů je rozložení schematické.",
@@ -235,7 +229,8 @@ function draw({keepAnchor = false} = {}){
             "Look above Gemini and Cancer for two rows of initials. In David Knespl’s interpretation the arrow at 18 is set to the Sun’s zodiac sign. At the equinox it lies under XII and the double pin at 24 points to VI in the evening."]
   };
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
-  $("#reading").textContent=notes[model ? e.id : pragueFront ? "pragueFront" : key][lang==="en"?1:0];
+  const frontNote = e.id === "praga-orloj" ? "pragueFront" : italianMeshes[e.id] ? "italyFront" : "E";
+  $("#reading").textContent=notes[model ? e.id : key === "E" ? frontNote : key][lang==="en"?1:0];
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").firstChild.textContent + (!model && pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];
@@ -272,17 +267,16 @@ window.addEventListener("message", event => {
   const frame = $("#player iframe");
   if(!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
   const id = EXAMPLES[exi].id;
-  const local = modelPairs[id];
+  const local = italianMeshes[id];
   const type = local ? "gear-pair" : id === "praga-orloj" ? "prague-pair" : id === "orloj-astrolab" ? "astrolabe-pair" : null;
   if(!type || event.data?.type !== type) return;
   const pair = event.data.pair;
   if(typeof pair !== "string") return;
-  if(pair && !(local ? local.includes(pair) : Object.hasOwn(astroMeshes,pair) ||
-      (id === "praga-orloj" && Object.hasOwn(pragueMeshes,pair)))) return;
+  if(pair && !Object.hasOwn(publishedMeshes[id], pair)) return;
   meshes.value = pair;
   rememberView({pair});
   viewSearch = location.search;
-  for(const a of local ? [$("#openModel")] : [$("#openModel"), $("#nEd")]){
+  for(const a of [$("#openModel"), $("#nEd")]){
     const url = new URL(a.href);
     if(pair) url.searchParams.set("pair",pair);
     else url.searchParams.delete("pair");

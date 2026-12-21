@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- V čelních pohledech [Cremony](gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
+  a [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
+  lze zvýraznit všech 16 záběrů. Výběr se zachová při přechodu mezi galerií,
+  3D modelem a editorem i v exportech SVG, PNG a PDF.
 - V galerii a živém editoru lze přibližovat a posouvat výkresy, přizpůsobit
   je oknu a prohlížet je na celé obrazovce. Ovládání podporuje myš, dotyk
   i klávesnici v češtině a angličtině.

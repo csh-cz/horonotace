@@ -63,9 +63,33 @@ const pragueMeshes = {
 };
 const astroMeshes = {sun: "", zodiac: "", moon: ""};
 
+const italianMeshes = {
+  "cremona-torrazzo": {
+    "r1-2": "7 → 168", "r3-4": "40 → 40", "r4-5": "40 → 37",
+    "r6-7": "6 → 177", "r8-9": "6 → 180", "r10-11": "24 → 292",
+    "r12-13": "8 → 8", "r14-15": "18 → 24", "r16-17": "1 → 180"
+  },
+  "clusone-fanzago": {
+    "c1-2": "8 → 32", "c3-5": "19 → 57", "c3-4": "19 → 59",
+    "c6-7": "20 → 40", "c8-9": "15 → 36", "c10-11": "26 → 67", "c-fg": "40 → 40"
+  }
+};
+const meshNames = {
+  "r1-2": ["Vstup", "Input"], "r3-4": ["Mezikolo", "Idler"], "r4-5": ["Předloha", "Countershaft"],
+  "r6-7": ["Měsíc", "Moon"], "r8-9": ["30 dní", "30 days"], "r10-11": ["Slunce", "Sun"],
+  "r12-13": ["Drak 1", "Dragon 1"], "r14-15": ["Drak 2", "Dragon 2"], "r16-17": ["Šnek", "Worm"],
+  "c1-2": ["Vstup", "Input"], "c3-5": ["Slunce", "Sun"], "c3-4": ["Měsíc", "Moon"],
+  "c6-7": ["Planeta A", "Planet A"], "c8-9": ["A → B", "A → B"],
+  "c10-11": ["Zvěrokruh", "Zodiac"], "c-fg": ["Fáze Měsíce", "Moon phase"]
+};
+const publishedMeshes = {
+  "orloj-astrolab": astroMeshes, "praga-orloj": {...astroMeshes, ...pragueMeshes},
+  ...italianMeshes
+};
+
 function meshPicker(box, change) {
   const groups = [
-    [["Zvýraznit záběr", "Highlight a mesh"], ["", "sun", "zodiac", "moon"]],
+    [["Zvýraznit záběr", "Highlight a mesh"], ["", "sun", "zodiac", "moon", ...Object.keys(meshNames)]],
     [["Oprava Měsíce", "Lunar correction"], ["correction-1", "correction-2"]],
     [["Jicí soukolí", "Going train"], ["going-1", "going-2", "going-3"]]
   ];
@@ -97,6 +121,7 @@ function meshPicker(box, change) {
       const has = key => Object.hasOwn(available, key);
       if (!enabled || !buttons.has(this.value) || !has(this.value)) this.value = "";
       if (enabled) {
+        box.classList.toggle("named-meshes", Object.keys(meshNames).some(has));
         for (const {section, prompt, names, keys} of sections) {
           section.hidden = !keys.some(key => !key || has(key));
           prompt.textContent = names[lang === "en" ? 1 : 0];
@@ -104,8 +129,14 @@ function meshPicker(box, change) {
           for (const key of keys) {
             const button = buttons.get(key);
             button.hidden = !!key && !has(key);
-            button.textContent = labels[lang][key] || available[key] || "";
             button.setAttribute("aria-pressed", key === this.value);
+            if (button.hidden) continue;
+            if (meshNames[key]) {
+              button.textContent = meshNames[key][lang === "en" ? 1 : 0] + " ";
+              button.appendChild(document.createElement("small")).textContent = available[key];
+            } else {
+              button.textContent = labels[lang][key] || available[key] || "";
+            }
           }
         }
         box.setAttribute("aria-label", sections[0].prompt.textContent);

@@ -51,6 +51,13 @@ v soukolí oddělíte zlatou hnací a tyrkysovou hnanou část. Přepínejte mez
 **Celou dvojicí** a **Detailem zubů**. Posuvníkem můžete procházet pohyb
 v obou směrech. Odkaz na zvolený záběr funguje i po přepnutí jazyka.
 
+V čelním pohledu [Cremony](gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
+nebo [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
+vyberte záběr podle názvu a počtů zubů. U šneku udává první číslo počet chodů.
+Vlevo najdete dvojici v soukolí, vpravo ji vidíte samostatně v jiném měřítku.
+Výběr zůstane při přechodu do 3D i do editoru. V editoru se popisky mění
+podle YAML. Do SVG, PNG i PDF se přenese právě zobrazené zvýraznění.
+
 V [čelním pohledu zjednodušeného astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=E)
 zvolte **Slunce**, **Zvěrokruh** nebo **Měsíc**. Zvýrazní se obě kola v záběru
 a místo dotyku. Popisek ukáže počty zubů, identifikátory z YAML a polohu
