@@ -30,6 +30,20 @@ Verze k veřejnému stažení zatím není připravená.
    náhledu je export vypnutý. Pokud se u platného výkresu nezdaří jen převod
    na lineární zápis, pod náhledem uvidíte důvod a výkres můžete dál exportovat.
 
+## Jazyk dokumentu
+
+V aplikaci lze otevřít i [anglické příklady](../examples/en/). Podle klíčů
+`stroj` a `movement` rozliší aplikace český a anglický zápis. Při změně
+jazyka rozhraní zůstane dokument ve svém jazyce. Formulář dál nabízí
+hodnoty odpovídající jeho schématu. Do anglického stroje vkládejte soukolí
+anglickými zkratkami, třeba `G: 96/12-90/12-Ew30`.
+
+Pokud v anglickém souboru stojí `mounting: volne`, ve formuláři vyberte
+`loose`. Cesta k chybě vede přes `movement/elements` k poli `mounting`.
+Dokud údaj neopravíte, výpočty ani export nejsou k dispozici. V českém
+souboru použijte `ulozeni: volne`. Kontrola při zápisu porovnává změny
+přímo s původním YAML včetně pořadí nápisů.
+
 ## Nový model
 
 V **Hlavičce** zvolte **Upravit**. Doplňte název, druh hodin a verzi notace.

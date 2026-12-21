@@ -8,8 +8,9 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "core"))
 from model_yaml import load_model
 import api
+import notation
 import render_svg
-from form import handle_form, rows, display
+from form import handle_form, rows, display, field_specs, fields
 
 EXAMPLES = APP.parents[1] / "examples"
 BLANK = '''horonotace: "0.1"
@@ -45,6 +46,35 @@ def build_simple():
 
 
 class FormTests(unittest.TestCase):
+    def test_evidence_suggestions_follow_the_document_and_allow_free_text(self):
+        for folder, key, expected in ((EXAMPLES, "doklad", ["výkres", "popis", "předmět", "fotografie", "výkres, list 3"]),
+                                      (EXAMPLES / "en", "evidence", ["drawing", "description", "object", "photograph",
+                                                                     "drawing, sheet 3"])):
+            text = (folder / "ukazka-prehled.yaml").read_text()
+            for ui in ("en", "cs"):
+                result = inspect(text, ui)
+                for kind in ("prvek", "hridel", "ustroji", "vazba"):
+                    field = next(f for f in result["fields"][kind] if f["sourceKey"] == key)
+                    self.assertEqual(field["options"], expected)
+            for value in (expected[-1], "Archiv, fol. 2"):
+                edited = apply(text, "stroj/vazby/0", {"doklad": value})
+                self.assertIn(f'{key}: "{value}"', edited)
+                self.assertFalse(inspect(edited)["issues"])
+
+    def test_controlled_choices_match_schema_in_both_languages(self):
+        enums = {(kind, key): set(spec["enum"])
+                 for kind, group in field_specs().items()
+                 for key, (spec, _) in group.items() if "enum" in spec}
+        self.assertEqual(enums, {slot: set(notation.VALUES[slot]) for slot in notation.CLOSED_SLOTS})
+        for lang in ("cs", "en"):
+            for english in (False, True):
+                for kind, group in fields(lang, english).items():
+                    for field in group:
+                        slot = kind, field["key"]
+                        if slot in enums:
+                            expected = set(notation.VALUES[slot].values()) if english else enums[slot]
+                            self.assertEqual(set(field["options"]), expected, (lang, english, slot))
+
     def test_carrier_variants_and_closing_mesh_in_inspection(self):
         def calculations(name):
             source = (APP.parents[1] / "tools/fixtures" / (name + ".yaml")).read_text()
@@ -396,6 +426,66 @@ class FormTests(unittest.TestCase):
         ring = apply(dial, path, {"druh": "hodiny", "pocet": "12"})
         mark = apply(ring, path + "/0/znacky", {"u": "3", "druh": "bod"})
         self.assertEqual(inspect(mark)["records"][-1]["values"]["druh"], "bod")
+
+    def test_edit_all_published_models_in_their_source_language(self):
+        for folder, name in ((EXAMPLES, "nazev"), (EXAMPLES / "en", "name")):
+            paths = sorted(folder.glob("*.yaml"))
+            self.assertEqual(len(paths), 11)
+            for path in paths:
+                with self.subTest(path=path):
+                    source = path.read_text()
+                    updated = apply(source, "hlavicka", {"nazev": "Updated"})
+                    self.assertIn(name + ': "Updated"', updated)
+                    self.assertFalse(inspect(updated, "en")["issues"])
+                    expected = load_model(source)
+                    expected["hlavicka"]["nazev"] = "Updated"
+                    self.assertEqual(load_model(updated), expected)
+                    self.assertEqual([x for x in source.splitlines() if not x.strip().startswith(name + ":")],
+                                     [x for x in updated.splitlines() if not x.strip().startswith(name + ":")])
+
+    def test_source_diagnostics_and_repairs_in_both_interfaces(self):
+        for ui in ("en", "cs"):
+            for value in ("loosee", "volne"):
+                src = ('horonotace: "0.3"\nmovement: {elements: [{id: foo, type: wheel, '
+                       f'mounting: {value}, teeth: 96' + '}]} # note\n')
+                result = inspect(src, ui)
+                self.assertEqual(result["issues"], api.validate_text(src, ui)[0])
+                self.assertIsNone(result["calculations"])
+                options = next(f for f in result["fields"]["prvek"] if f["key"] == "ulozeni")
+                self.assertEqual(options["sourceKey"], "mounting")
+                self.assertEqual(options["options"], ["fixed", "friction", "loose"])
+                self.assertEqual(result["records"][2]["values"]["ulozeni"], value)
+                fixed = apply(src, "stroj/prvky/0", {"ulozeni": "loose"})
+                self.assertEqual(fixed, src.replace(value, '"loose"'))
+                self.assertFalse(inspect(fixed, ui)["issues"])
+                with self.assertRaisesRegex(ValueError, "loose"):
+                    apply(fixed, "stroj/prvky/0", {"ulozeni": value})
+                self.assertEqual(apply(fixed, "stroj/prvky/0", {"zuby": "97"}), fixed.replace("96", "97"))
+
+    def test_english_edits_preserve_paths_comments_and_inscriptions(self):
+        src = """horonotace: "0.3"
+movement:
+  elements:
+    - {id: wheel, type: wheel, teeth: 96, extra: {type: clock}} # gear
+    - {id: face, type: dial, rings: [{kind: inscription, texts: {aries: A, beran: B}}]} # dial
+  arbors: [{id: shaft, carries: [wheel]}]
+"""
+        text = apply(src, "stroj/prvky/0", {"id": "gear"})
+        self.assertIn("carries: [\"gear\"]", text)
+        self.assertIn("extra: {type: clock}", text)
+        text = apply(text, "stroj/prvky/1", action="up")
+        self.assertLess(text.index("# dial"), text.index("# gear"))
+        text = apply(text, "stroj/prvky/0/prstence/0", {"texty": "beran = B\naries = A"})
+        self.assertIn("texts: {beran: B, aries: A}", text)
+        text = apply(text, "stroj/prvky", {"typ": "pinion", "zuby": "12"})
+        self.assertIn("type: pinion", text)
+        text = apply(text, "stroj/prvky/2", action="remove")
+        self.assertNotIn("pinion", text)
+        self.assertFalse(inspect(text)["issues"])
+        text = apply(text, "", action="linear", line="G: Wo2/96")
+        self.assertIn("type: worm", text)
+        self.assertIn("starts: 2", text)
+        self.assertFalse(inspect(text)["issues"])
 
     def test_localized_schema_errors(self):
         broken = BLANK.replace("prvky: []", "prvky: [{id: a, typ: kolo, zuby: 0}]")

@@ -67,11 +67,11 @@ class BundleTests(unittest.TestCase):
 
     def test_resources(self):
         self.assertEqual((ROOT / "slovnik-typu.md").read_bytes(), (REPO / "spec/slovnik-typu.md").read_bytes())
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge gear_counts periody vypocty api".split()
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse notation yaml_merge gear_counts periody vypocty api".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),
-            "schema": [REPO / "schema/horonotace.schema.json"],
+            "schema": [REPO / "schema/horonotace.schema.json", REPO / "schema/horonotace.en.schema.json"],
             "examples": list((REPO / "examples").glob("*.yaml")),
         }
         for folder, files in sources.items():
@@ -160,6 +160,9 @@ class BundleTests(unittest.TestCase):
             self.assertTrue(info["dont_write_bytecode"])
             request("render", text="[", success=False)
             self.assertTrue(request("validate", text="{}")["errors"])
+            mixed = 'horonotace: "0.1"\nmovement: {elements: [{id: foo, typ: kolo}]}'
+            self.assertIn("movement/elements/0/type", request("validate", text=mixed)["errors"][0])
+            self.assertEqual(request("validate", text=mixed.replace("typ: kolo", "type: wheel"))["errors"], [])
             models = {}
             for file in sorted((REPO / "examples").glob("*.yaml")):
                 text = file.read_text()

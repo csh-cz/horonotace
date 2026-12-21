@@ -4,9 +4,57 @@
 
 [Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en) · [Read the specification](https://csh-cz.github.io/horonotace/spec/en.html)
 
+The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
+and three drawings of the same tower clock. Choose an example from the
+[illustrated index](gallery.html?lang=en#collection). Each drawing links to
+the relevant section of the specification. The **CS / EN** switch stays visible
+as you read, even on a phone in landscape. Rotating the phone keeps the
+current paragraph or vocabulary row in view. Switching languages opens the
+same chapter or subsection. **Back to contents** in the specification footer
+opens the contents at the top of the list. Press Tab to reach the first chapter.
+If you rotate the phone while navigating the contents with the keyboard,
+the focused link stays visible. Press Tab again to move to the next item.
+If you close the contents by tapping the heading or pressing Escape, they
+stay closed when you rotate the phone, even after you move focus to the
+text or another link. Reopen them with the heading or the footer link.
+
+When space beside the contents is limited, table cells stack vertically
+with labels from the column headings. Each vocabulary entry shows all three
+languages together.
+
 Download the original YAML in the selected language below any clock in the gallery.
-The [English models](examples/en/) translate names, notes and comments while retaining
-keys, identifiers and controlled vocabulary. Changing language in the editor replaces
+The [English models](examples/en/) use [English YAML](schema/horonotace.en.schema.json)
+including keys and controlled vocabulary. Both spellings share identifiers and links.
+The editor shows English linear notation for English and Czech notation for Czech.
+Use `python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml` to print it or
+`python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"` to generate YAML.
+See §8.6 of the [specification](spec/specification.en.md) for all abbreviations.
+Regenerate the English schema with `python3 tools/schema_en.py` and check both
+languages with `python3 tools/test_notation.py`.
+
+Use `api.validate_text(text, lang)` to check the original YAML. The document
+keys select the schema and field paths. The `lang` argument sets the message
+language. Czech custom type `worm` becomes English `x-worm` to avoid a keyword
+collision. Tooth counts and worm starts must be positive. Omit unknown counts
+in YAML and linear notation. A zero count blocks the preview and download
+until you correct it.
+
+Use the document language for fields with a fixed set of choices. For
+example, a loose wheel uses `mounting: loose` in English and `ulozeni: volne`
+in Czech. A typo or a value from the other language clears the calculations
+and preview and disables downloads until corrected. Custom element types
+are still allowed.
+
+Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
+element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
+the specification explains how free keys in dial inscriptions work.
+
+Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
+starts from the current YAML. Once edited, it stays a separate draft until you
+load another example or leave the page. Linear edits do not overwrite the YAML
+because the short form omits details such as notes and dimensions.
+
+Changing language in the editor replaces
 only an untouched example. If the example fails to load, you can paste your own
 YAML. Switching languages keeps that draft. With the field still empty, the
 editor retries the example in the selected language.
@@ -33,8 +81,12 @@ has no sample, the gallery shows the web version. The link under the diagram
 opens the originally requested style in the editor.
 
 The gallery and editor keep the example, layer, language and style in the URL.
-After opening an image or switching pages, use **Back** to return to the selected
-view. A shared link opens the original example without your YAML edits.
+On the home page, **Back** and **Forward** restore the language from the URL
+even after following **First steps**. The selected example layer stays open.
+After visiting the illustrated index, **Back** and **Forward** restore the
+gallery drawing and its YAML and editor links. Selecting a different drawing
+updates the address so you can share that view. A shared link opens the
+original example without your YAML edits.
 
 A notation for the schematic description of complete mechanical clock movements — drive,
 gear trains, escapement, oscillator, striking work, and indication (display) elements.
@@ -50,7 +102,7 @@ Version **0.1** — draft. The core is a structured data model (layer A, YAML + 
 Schema). The **0.2** and **0.3** extensions (drafts) only add; older files stay valid.
 The rendering layers exist as **prototypes**: **C** gear elevation, **D** dial
 face, **E** gear front view (wheels as circles). A linear "terse" notation (layer **B**,
-e.g. `96/12-96/12-90/12-Kk30-Ko`) is a **draft** with a reference canonicaliser — see
+e.g. `96/12-96/12-90/12-Ew30-An`) is a **draft** with a reference canonicaliser — see
 [spec/vrstva-b.md](spec/vrstva-b.md) (Czech only for now). Overview of the layers: [spec/horonotace-0.1.md](spec/horonotace-0.1.md); the
 reviewer-facing specification (Czech): [spec/specifikace.md](spec/specifikace.md), English:
 [spec/specification.en.md](spec/specification.en.md).
@@ -61,6 +113,10 @@ The [local Mac build](docs/macos-faze-1.md) lets you edit a movement in a form o
 in YAML, with an offline preview alongside. Try **From Template → ukazka-jednoduchy**.
 The app builds from source on Apple silicon. Public distribution still requires
 Developer ID signing and notarization.
+
+Form edits preserve the YAML language, comments and formatting outside
+the edited fields. The keys, available values, diagnostic paths and linear
+notation follow the document language even if you switch the interface language.
 
 In [phase 2](docs/macos-faze-2.md), select a wheel in either the elevation or the
 front view to find its form row. Open **Calculations** below the preview for gear
@@ -84,7 +140,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 |---|---|
 | [spec/specifikace.md](spec/specifikace.md) / [spec/specification.en.md](spec/specification.en.md) | Reviewer-facing specification v0.1 + `spec/specifikace.docx` |
 | [spec/horonotace-0.1.md](spec/horonotace-0.1.md) | Technical model — layers, data model, computations |
-| [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `typ`/`role`/`druh` (cs/en/de) |
+| [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `type`/`role`/`kind` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) for validation |
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570, the Jakub Čech clock of 1525, invented examples of a planetary train and a take-off) |
 | [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (overview of assemblies), `symboly.py` (symbol sheet); `periody.py` (arbor periods as exact fractions and a check of links between files); `terse.py` — layer B canonicaliser and parser; `styly.py` (render styles web / print / colour print / slides); `check.py` (example validation and render regression against `render/` and the style samples), `overlaps.py` (overlapping labels in SVG), `spec_docx.py` (Word copies of the specification via pandoc) |
@@ -157,9 +213,28 @@ The [macOS instructions](docs/macos-faze-1.md#sestavení-a-kontrola) cover the b
 Python, signatures, documents, forms, exports and incremental builds. CI launches the app once,
 checking the preview snapshot and rendered layers without a performance threshold.
 
-**The web test** starts a temporary local server. Chromium follows the guide, decodes
-every gallery image in both languages and checks the links to the editor. After
-navigating **Back**, the test compares the selected view, preview and downloaded SVG.
+**Web tests** run in two GitHub Actions steps, each using a temporary local server.
+`tools/test_site.py` checks the guide, gallery and specification in Czech and
+English at eleven viewport widths from 320 to 1,440 px in Chromium. It tests
+switching languages by touch while reading in landscape. It simulates rotation
+in both directions at chapter 10 and at the `kyvadlo` entry in the vocabulary,
+checking the reading position, active section, language link and browser history.
+It checks the “Back to contents” link by touch, mouse and keyboard, including
+a second return, selection of the first chapter and Back and Forward navigation.
+With the contents open, it checks that links to sections 0, 8.6 and 14 stay
+visible and focused across rotations and that Tab and Shift+Tab follow the list
+in both directions. At chapter 10, the test closes the contents by touch
+and with Escape. It also moves focus outside the contents by touch and
+keyboard and checks both ways to reopen them. After a round trip, the contents
+must stay closed, the heading must remain visible and the language link
+must still point to chapter 10.
+It tests restoring the home page language over HTTP and from a local HTML file.
+It also checks gallery history, shared links, the count wheel description
+against the drawing and the width of every table, including the vocabulary.
+
+The live editor test decodes every gallery image in both languages and checks
+the links to the editor. After navigating **Back**, the test compares the
+selected view, preview and downloaded SVG.
 After a tooth count edit, it checks the new value in the SVG, compares the PNG with
 the preview and verifies the bitmap and its placement on a single A4 page in the PDF.
 It also checks that invalid input, missing dial templates and empty ring lists disable
@@ -169,6 +244,7 @@ The editor needs internet access for Pyodide and for pdf-lib on the first PDF ex
 ```sh
 python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
 python3 -m playwright install --only-shell chromium
+python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
 ```
 

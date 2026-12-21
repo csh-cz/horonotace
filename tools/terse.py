@@ -16,7 +16,8 @@ qualifiers, and drops ids, notes, names, materials and positions.
     @1         concentric axis (osa)   {1 h}   period
     *1         arbor carried by the arm of ^1 (planetary train, 0.3 draft)
     {0} {~}    arbor that stands / only rocks; {+1 d} {-1 d} sense of rotation (0.3 draft)
-    J: B: Z:   going / striking / chiming train; lowercase label = komplikace
+    J: B: Z:   going / striking / chiming train; lowercase label = complication
+    G: S: C:   English equivalents (--lang=en), e.g. G: W96/P12-Ew30-An
 
 Grammar and rules: spec/vrstva-b.md.  This file is the reference canonicaliser.
 
@@ -26,6 +27,8 @@ Usage:
     python3 tools/terse.py --parse 'J: 96/12-96/12-90/12-Kk30-Ko'   # B -> A (YAML)
     python3 tools/terse.py --canon '96/12 - 90/12-Kk30'       # B -> canonical B
     python3 tools/terse.py --all                              # every example
+    python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml
+    python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"
     python3 tools/terse.py --check                            # round-trip self-test
 """
 import sys, os, re, json, glob
@@ -33,11 +36,13 @@ from collections import defaultdict
 from typing import NoReturn
 
 if __package__:
-    from .gear_counts import with_integer_counts
+    from . import notation
+    from .gear_counts import check_counts, with_integer_counts
 else:
     if __name__ == "__main__":
         sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-    from gear_counts import with_integer_counts
+    import notation
+    from gear_counts import check_counts, with_integer_counts
 
 VERSION = "B/0.1"
 
@@ -108,7 +113,7 @@ DEFAULT_TOK = {("pohon", None), (None, "krok"), ("krok", "oscilator"),
                (None, "oscilator"), (None, "ukazovaci")}
 
 SLUG = r"[a-z0-9][a-z0-9-]*"
-LABEL_RE = re.compile(r"(?:[JBZ]\d*|[a-z][a-z0-9-]*)")
+LABEL_PATTERN = r"(?:[{}]\d*|[a-z][a-z0-9-]*)"
 MAIN_RE = re.compile(r"[JBZ]\d*\Z")
 # bare value: a hyphen belongs to the value only when a lowercase letter follows,
 # otherwise it is the same-arbor operator
@@ -147,8 +152,36 @@ class _Node:
         self.kids, self.rest, self.intra, self.anchor = [], [], {}, False
 
 
+class _Language:
+    """Map tokens at grammar boundaries, never inside labels or literals."""
+    def __init__(self, lang):
+        if lang not in ("cs", "en"):
+            raise ValueError(f"Unknown notation language {lang!r}")
+        self.en = lang == "en"
+        self.symbols = notation.SYMBOLS_EN if self.en else dict(SYMBOLS, kolo="K", pastorek="P")
+        self.types = notation.inverse(self.symbols)
+        self.trains = notation.TRAINS if self.en else {}
+        self.sections_cs = notation.inverse(self.trains)
+        self.labels_re = LABEL_PATTERN.format("".join(self.trains.values()) if self.en else "JBZ")
+        self.subs = {notation.ASSEMBLIES[s] if self.en else s: s for s in SUBS}
+
+    def word(self, obj, field, value, *, read=False):
+        if not self.en:
+            return value
+        return notation.vocabulary_word(obj, field, value, english=not read)
+
+    def label(self, label, *, read=False):
+        names = self.sections_cs if read else self.trains
+        return names.get(label[0], label[0]) + label[1:]
+
+    def blockref(self, label, sub):
+        return _blockref(self.label(label), self.word("ustroji", "typ", sub))
+
+
 class _Canon:
-    def __init__(self, doc, short=False):
+    def __init__(self, doc, short=False, lang="cs"):
+        self.language = _Language(lang)
+        check_counts(doc or {}, lang)
         st = (doc or {}).get("stroj") or {}
         self.short = short
         self.warnings = []
@@ -285,15 +318,15 @@ class _Canon:
         t, z = p.get("typ"), p.get("chody" if p.get("typ") == WORM else "zuby")
         z = z if isinstance(z, int) and not isinstance(z, bool) else None
         if t in ("kolo", "pastorek"):
-            letter = "K" if t == "kolo" else "P"
+            letter = self.language.symbols[t]
             if z is None:
                 return letter
             inferred = "pastorek" if infer_pinion(z, self.partners.get(e, [])) else "kolo"
             return str(z) if inferred == t else letter + str(z)
         if t in SYMBOLS:
-            sym = SYMBOLS[t]
+            sym = self.language.symbols[t]
         elif isinstance(t, str) and re.fullmatch(SLUG, t):
-            sym = "<" + t + ">"
+            sym = "<" + self.language.word("prvek", "typ", t) + ">"
         else:
             raise ValueError(f"prvek {e!r}: typ {t!r} is not a slug")
         return sym + (str(z) if z is not None else "")
@@ -304,9 +337,9 @@ class _Canon:
             p = self.P[e]
             s = self.core(e)
             if p.get("role") and not self.short:
-                s += "." + _value(p["role"])
+                s += "." + _value(self.language.word("prvek", "role", p["role"]))
             if p.get("druh"):
-                s += ":" + _value(p["druh"])
+                s += ":" + _value(self.language.word("prvek", "druh", p["druh"]))
             if p.get("ukazuje"):
                 s += "=" + _value(p["ukazuje"])
             self._key[e] = s
@@ -400,7 +433,7 @@ class _Canon:
         if n.kind == "ref":
             return "^\x01R" + n.eid + "\x02", 0, self.idx[n.eid]
         if n.kind == "blk":
-            return _blockref(*n.blk), 0, -1
+            return self.language.blockref(*n.blk), 0, -1
         rest = sorted(n.rest, key=lambda r: (self._own(r), self.key(r.eid), self.idx[r.eid]))
         for r in rest:                               # keep `a->b` adjacent when possible
             if (n.eid, r.eid) in n.intra:
@@ -469,18 +502,18 @@ class _Canon:
                     s = ops + "^\x01R" + b[1] + "\x02"
                     items.append((self.key(b[1]), self.idx[b[1]], s))
                 else:
-                    items.append((_blockref(b[1], b[2]), -1, ops + _blockref(b[1], b[2])))
+                    items.append((_blockref(b[1], b[2]), -1, ops + self.language.blockref(b[1], b[2])))
             items.sort()
-            comps.append(_blockref(label, sub) + "".join("(" + t[2] + ")" for t in items[:-1])
+            comps.append(self.language.blockref(label, sub) + "".join("(" + t[2] + ")" for t in items[:-1])
                          + items[-1][2])
         return comps
 
-    def run(self):
+    def run(self, lines=False):
         parts = []
         for label in self.labels:
             comps = self._section(label)
-            parts.append(label + ":" + (" " + ", ".join(comps) if comps else ""))
-        s = "; ".join(parts)
+            parts.append(self.language.label(label) + ":" + (" " + ", ".join(comps) if comps else ""))
+        s = (";\n" if lines else "; ").join(parts)
         labs, axes = {}, {}
 
         def repl(m):
@@ -493,14 +526,13 @@ class _Canon:
             return ("^%d" if kind == "D" else "%d") % n
         s = _PH.sub(repl, s)
         if self.konstrukce and not self.short:
-            s = "[" + str(self.konstrukce) + "]" + (" " + s if s else "")
+            s = "[" + self.language.word("konstrukce", "typ", str(self.konstrukce)) + "]" + (" " + s if s else "")
         return s
 
 
-def to_terse(doc, short=False, lines=False):
+def to_terse(doc, short=False, lines=False, lang="cs"):
     """Layer A document (dict) -> canonical layer B string."""
-    s = _Canon(doc, short).run()
-    return s.replace("; ", ";\n") if lines else s
+    return _Canon(notation.normalize(doc), short, lang).run(lines)
 
 
 # ================================================================ B -> A
@@ -510,7 +542,8 @@ class ParseError(ValueError):
 
 
 class _Parser:
-    def __init__(self, text):
+    def __init__(self, text, lang="cs"):
+        self.language = _Language(lang)
         self.s, self.i = text, 0
         self.elems, self.coax, self.edges = [], [], []
         self.sections, self.labels, self.konstrukce = [], {}, None
@@ -544,17 +577,22 @@ class _Parser:
         self.ws()
         if self.peek() == "[":
             m = self.take(r"\[\s*(" + SLUG + r")\s*\]")
-            if not m:
-                self.err("expected [konstrukce]")
-            self.konstrukce = m.group(1)
+            # Reject foreign spellings before mapping to the internal Czech model.
+            vocabulary = notation.CS_VALUES if self.language.en else notation.VALUES
+            choices = vocabulary["konstrukce", "typ"]
+            if not m or m.group(1) not in choices:
+                expected = ", ".join(f"[{name}]" for name in choices)
+                self.err(f"expected construction {expected}" if self.language.en
+                         else f"očekávána konstrukce {expected}")
+            self.konstrukce = choices[m.group(1)] if self.language.en else m.group(1)
         while True:
             self.ws()
             if not self.peek():
                 break
-            m = re.compile(r"(" + LABEL_RE.pattern + r")\s*:").match(self.s, self.i)
+            m = re.compile(r"(" + self.language.labels_re + r")\s*:").match(self.s, self.i)
             if m:
                 self.i = m.end()
-                self.cur = m.group(1)
+                self.cur = self.language.label(m.group(1), read=True)
             else:
                 self.cur = "J"
             if self.cur not in self.sections:
@@ -637,12 +675,13 @@ class _Parser:
                 self.err("expected a label number")
             return ("ref", int(m.group(1)))
         if c == "&":
-            m = self.take(r"&(" + LABEL_RE.pattern + r")(?:\.(" + "|".join(SUBS) + r"))?")
+            m = self.take(r"&(" + self.language.labels_re + r")(?:\.(" + "|".join(self.language.subs) + r"))?")
             if not m:
                 self.err("expected a block reference")
-            if m.group(1) not in self.sections:
-                self.sections.append(m.group(1))
-            return ("blk", m.group(1), m.group(2))
+            section = self.language.label(m.group(1), read=True)
+            if section not in self.sections:
+                self.sections.append(section)
+            return ("blk", section, self.language.subs.get(m.group(2)))
         el = dict(kind=None, typ=None, zuby=None, section=self.cur)
         if c.isdigit():
             el["kind"] = "auto"
@@ -650,28 +689,34 @@ class _Parser:
             m = self.take(r"<(" + SLUG + r")>")
             if not m:
                 self.err("expected <typ>")
-            el["kind"], el["typ"] = "typ", m.group(1)
+            el["kind"], el["typ"] = "typ", self.language.word("prvek", "typ", m.group(1), read=True)
         elif c.isupper() and self.s[self.i + 1:self.i + 2].islower():
             sym = self.s[self.i:self.i + 2]
-            if sym not in SYM2TYP:
+            if sym not in self.language.types:
                 self.err(f"unknown symbol {sym!r}")
             self.i += 2
-            el["kind"], el["typ"] = "typ", SYM2TYP[sym]
-        elif c in ("K", "P"):
+            el["kind"], el["typ"] = "typ", self.language.types[sym]
+        elif c in self.language.types:
             self.i += 1
-            el["kind"], el["typ"] = "typ", "kolo" if c == "K" else "pastorek"
+            el["kind"], el["typ"] = "typ", self.language.types[c]
         else:
             self.err("expected an element")
         m = self.take(r"\d+")
         if m:
-            el["chody" if el["typ"] == WORM else "zuby"] = int(m.group(0))
+            count = int(m.group(0))
+            if count == 0:
+                self.err("Tooth counts and worm starts must be positive" if self.language.en
+                         else "Počet zubů a chodů musí být kladný")
+            el["chody" if el["typ"] == WORM else "zuby"] = count
         idx = len(self.elems)
         self.elems.append(el)
         while True:
             c = self.peek()
             if c in (".", ":", "="):
                 self.i += 1
-                el[{".": "role", ":": "druh", "=": "ukazuje"}[c]] = self.value()
+                field = {".": "role", ":": "druh", "=": "ukazuje"}[c]
+                value = self.value()
+                el[field] = value if c == "=" else self.language.word("prvek", field, value, read=True)
             elif c == "{":
                 self.i += 1
                 out = []
@@ -793,7 +838,7 @@ class _Parser:
             if el.get("druh"): p["druh"] = el["druh"]
             p["ustroji"] = el["ustroji"]
             if el["zuby"] is not None: p["zuby"] = el["zuby"]
-            if el.get("chody"): p["chody"] = el["chody"]
+            if "chody" in el: p["chody"] = el["chody"]
             if el.get("ukazuje"): p["ukazuje"] = el["ukazuje"]
             if el.get("period") and el["typ"] in OSC: p["perioda"] = el["period"]
             prvky.append(p)
@@ -877,14 +922,14 @@ class _Parser:
         return {"horonotace": "0.3" if new else "0.1", "stroj": stroj}
 
 
-def parse(text):
+def parse(text, lang="cs"):
     """Layer B string -> layer A document (dict).  Raises ParseError."""
-    return _Parser(text).model()
+    return _Parser(text, lang).model()
 
 
-def canon(text, short=False, lines=False):
+def canon(text, short=False, lines=False, lang="cs"):
     """Layer B string -> canonical layer B string."""
-    return to_terse(parse(text), short, lines)
+    return to_terse(parse(text, lang), short, lines, lang)
 
 
 # ---------------------------------------------------------------- YAML output
@@ -905,7 +950,7 @@ def _scalar(v):
     return json.dumps(s, ensure_ascii=False)
 
 
-def to_yaml(doc, comment=None):
+def to_yaml(doc, comment=None, lang="cs"):
     """Layer A document -> YAML text in the style of examples/*.yaml."""
     def flow(d):
         return "{ " + ", ".join(f"{k}: {_scalar(v)}" for k, v in d.items()) + " }"
@@ -913,14 +958,16 @@ def to_yaml(doc, comment=None):
     if comment:
         out += ["# " + line for line in comment.splitlines()]
     out.append(f'horonotace: "{doc.get("horonotace", "0.1")}"')
-    st = doc.get("stroj") or {}
+    movement, construction = ("movement", "construction") if lang == "en" else ("stroj", "konstrukce")
+    st = (notation.english_model(doc) if lang == "en" else doc).get(movement) or {}
     if not st:
-        out.append("stroj: {}")
+        out.append(movement + ": {}")
         return "\n".join(out) + "\n"
-    out.append("stroj:")
-    if "konstrukce" in st:
-        out.append("  konstrukce: " + flow(st["konstrukce"]))
-    for k in ("ustroji", "prvky", "hridele", "vazby"):
+    out.append(movement + ":")
+    if construction in st:
+        out.append("  " + construction + ": " + flow(st[construction]))
+    for field in ("ustroji", "prvky", "hridele", "vazby"):
+        k = notation.FIELDS["stroj"][field] if lang == "en" else field
         if st.get(k):
             out.append(f"  {k}:")
             out += ["    - " + flow(d) for d in st[k]]
@@ -953,16 +1000,17 @@ def _signature(doc):
     return els, edges, blocky, arbors, arms
 
 
-def _read_model(path):
+def _read_model(path, *, cli=False):
     # Keep --parse and --canon usable without PyYAML.
     if __package__:
         from .yaml_merge import load_model_file
     else:
         from yaml_merge import load_model_file
-    return load_model_file(path, cli=__name__ == "__main__")
+    return load_model_file(path, cli=cli)
 
 
-def _check(paths):
+def _check(paths, lang="cs"):
+    import yaml
     try:
         import jsonschema
         schema = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -971,12 +1019,21 @@ def _check(paths):
         jsonschema = schema = None
     bad = 0
     for path in paths:
-        doc = _read_model(path)
         name, problems = os.path.basename(path), []
+        try:
+            doc = _read_model(path)
+        except (ValueError, yaml.YAMLError, OSError) as error:
+            print(f"FAIL {name}\n       {error}")
+            bad += 1
+            continue
         for short in (False, True):
-            s = to_terse(doc, short)
-            m = parse(s)
-            if to_terse(m, short) != s:
+            try:
+                s = to_terse(doc, short, lang=lang)
+                m = parse(s, lang)
+            except ValueError as error:
+                problems.append(str(error))
+                break
+            if to_terse(m, short, lang=lang) != s:
                 problems.append(("short " if short else "") + "form is not a fixed point")
             if schema is not None:
                 try:
@@ -999,33 +1056,41 @@ def _check(paths):
 def main(argv):
     flags = {a for a in argv if a.startswith("--")}
     args = [a for a in argv if not a.startswith("--")]
+    lang = next((flag[7:] for flag in flags if flag.startswith("--lang=")), "cs")
+    if lang not in ("cs", "en"):
+        print("Use --lang=cs or --lang=en", file=sys.stderr)
+        return 2
     short, lines = "--short" in flags, "--lines" in flags
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-    examples = sorted(glob.glob(os.path.join(root, "examples", "*.yaml")))
+    examples = sorted(glob.glob(os.path.join(root, "examples", "en" if lang == "en" else "", "*.yaml")))
     if "--help" in flags or (not args and not flags & {"--all", "--check"}):
         print(__doc__)
         return 0
     if "--check" in flags:
-        return 1 if _check(args or examples) else 0
+        return 1 if _check(args or examples, lang) else 0
     if "--parse" in flags or "--canon" in flags:
         text = sys.stdin.read() if args in ([], ["-"]) else " ".join(args)
         try:
-            doc = parse(text)
+            doc = parse(text, lang)
         except ParseError as e:
-            print("chyba zápisu: " + str(e), file=sys.stderr)
+            print(("notation error: " if lang == "en" else "chyba zápisu: ") + str(e), file=sys.stderr)
             return 2
         if "--canon" in flags:
-            print(to_terse(doc, short, lines))
+            print(to_terse(doc, short, lines, lang))
         else:
             print(to_yaml(doc, f"Generated from layer B ({VERSION}) by tools/terse.py\n"
-                               + to_terse(doc)), end="")
+                               + to_terse(doc, lang=lang), lang=lang), end="")
         return 0
     for path in (examples if "--all" in flags else args):
-        c = _Canon(_read_model(path), short)
-        s = c.run()
+        try:
+            c = _Canon(_read_model(path, cli=True), short, lang)
+            s = c.run(lines or "--all" in flags)
+        except ValueError as error:
+            print(f"{path}: {error}", file=sys.stderr)
+            return 1
         if "--all" in flags:
             print("# " + os.path.basename(path))
-        print(s.replace("; ", ";\n") if lines or "--all" in flags else s)
+        print(s)
         for w in c.warnings:
             print("warning: " + w, file=sys.stderr)
         if "--all" in flags:

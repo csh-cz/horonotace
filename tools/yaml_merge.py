@@ -1,6 +1,11 @@
 """Shared, safe YAML reader for the command-line tools and both editors."""
 import yaml
 
+if __package__:
+    from .notation import normalize
+else:
+    from notation import normalize
+
 TAG = "tag:yaml.org,2002:"
 MERGE = TAG + "merge"
 
@@ -98,8 +103,13 @@ class MergeLoader(yaml.SafeLoader):
         return inherited
 
 
-def load_model(stream):
+def load_document(stream):
+    """Resolve YAML safely while retaining source spellings for validation."""
     return yaml.load(stream, Loader=MergeLoader)
+
+
+def load_model(stream):
+    return normalize(load_document(stream))
 
 
 def load_model_file(path, *, cli=False):

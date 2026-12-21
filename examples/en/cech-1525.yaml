@@ -14,193 +14,193 @@
 # gearing and mounting types, numeric diameters, coupling, intermittent drive, axis orientation,
 # differential indication and a dial described by concentric rings.
 #
-# CAD coordinates in `poloha` have their origin at the centre of the plates, x to the right,
-# y upwards, viewed from the lid (movement side, as in Vulliamy’s drawing), `pohled: zezadu`.
+# CAD coordinates in `position` have their origin at the centre of the plates, x to the right,
+# y upwards, viewed from the lid (movement side, as in Vulliamy’s drawing), `view: back`.
 # The dial side gives a mirror image.
-# yaml-language-server: $schema=../../schema/horonotace.schema.json
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
 horonotace: "0.2"
 
-hlavicka:
-  nazev: "Table clock by Jakub Čech (1525)"
-  autor: "Jakub Čech (Jacob Zech)"
-  misto: "Prague"
-  datace: "1525"
-  typ: stolni
-  funkce: [astronomicke, hodinovy-signal]
-  inv: "LDSAL 131"
-  sbirka: "Society of Antiquaries of London (on loan to the British Museum)"
-  pozn: "Cylindrical case, 242 mm in diameter and 125 mm high, with horizontal dial. Spring and fusee, verge and foliot, hour signal driven by the going train, Sun and Moon in the zodiac. Running time 8 × 6 h = 48 h."
+header:
+  name: "Table clock by Jakub Čech (1525)"
+  author: "Jakub Čech (Jacob Zech)"
+  place: "Prague"
+  date: "1525"
+  type: table
+  functions: [astronomical, hour-signal]
+  inventory: "LDSAL 131"
+  collection: "Society of Antiquaries of London (on loan to the British Museum)"
+  note: "Cylindrical case, 242 mm in diameter and 125 mm high, with horizontal dial. Spring and fusee, verge and foliot, hour signal driven by the going train, Sun and Moon in the zodiac. Running time 8 × 6 h = 48 h."
 
-stroj:
+movement:
   # Two iron plates 217 mm in diameter, four pillars, about 57 mm between plates. The dial plate
   # is solid, the other plate cut away to form a frame. The motion work lies outside the plates
   # on the dial side under a cross-shaped bridge about 22 mm above the plate. The foliot swings
   # on the lid side, opposite the dial.
-  konstrukce: { typ: desky, pohled: zezadu, material: "iron", prumer: "217 mm", pozn: "two plates, four pillars, approx. 57 mm between plates. Solid dial plate, opposite plate cut out to form a frame" }
+  construction: { type: plates, view: back, material: "iron", diameter: "217 mm", note: "two plates, four pillars, approx. 57 mm between plates. Solid dial plate, opposite plate cut out to form a frame" }
 
-  ustroji:
-    - { id: pohon,     typ: pohon,          nazev: "Drive" }
-    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Going train" }
-    - { id: krok,      typ: krok,           nazev: "Verge escapement" }
-    - { id: oscilator, typ: oscilator,      nazev: "Foliot" }
+  assemblies:
+    - { id: pohon,     type: drive,          name: "Drive" }
+    - { id: jdouci,    type: going-train, name: "Going train" }
+    - { id: krok,      type: escapement,           name: "Verge escapement" }
+    - { id: oscilator, type: oscillator,      name: "Foliot" }
     # One blow per hour with no separate drive or counting mechanism.
-    - { id: signal,    typ: soukoli-bici, pohon: odvozeny, nazev: "Hour signal" }
-    - { id: ukazovaci, typ: ukazovaci,  umisteni: cifernik, nazev: "Motion work" }
-    - { id: astro,     typ: komplikace, umisteni: cifernik, nazev: "Sun and Moon" }
+    - { id: signal,    type: striking-train, drive: derived, name: "Hour signal" }
+    - { id: ukazovaci, type: indication,  location: dial, name: "Motion work" }
+    - { id: astro,     type: complication, location: dial, name: "Sun and Moon" }
 
-  prvky:
+  elements:
     # --- drive from barrel spring via gut line, fusee, ratchet and click to great wheel ---
-    - { id: pero,     typ: pero,     ustroji: pohon, material: "brass", zavity: 13.5, pozn: "brass mainspring, 13½ coils" }
-    - { id: perovnik, typ: perovnik, ustroji: pohon, material: "brass", vnejsi_prumer: 92.4, pozn: "shell diameter 92.4 mm, cover diameter 101 mm, height 40 mm" }
-    - { id: rohatka-predpeti, typ: rohatka, ustroji: pohon, zuby: 25, zuby_nejistota: 1, vnejsi_prumer: 72, pozn: "spring set-up ratchet on the barrel arbor with a ring of drilled holes, 71–72.5 mm across the tips" }
-    - { id: zapadka-predpeti, typ: zapadka, ustroji: pohon, pozn: "set-up click riveted to the frame" }
-    - { id: struna, typ: struna-snekova, ustroji: pohon, material: "gut line", pozn: "gut line from barrel to fusee, replaced by a steel chain in the 18th century" }
-    - { id: snek, typ: snek, ustroji: pohon, ulozeni: pevne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "fusee with 8 working turns, cone 46 mm, base diameter 31 mm, turning freely on the great wheel arbor" }
-    - { id: rohatka-natahu, typ: rohatka, ustroji: pohon, zuby: 18, vnejsi_prumer: 45, pozn: "winding ratchet on the fusee" }
-    - { id: zapadka-natahu, typ: zapadka, ustroji: pohon, pozn: "spring-loaded click on the great wheel" }
-    - { id: ctyrhran, typ: natahovaci-ctyrhran, ustroji: pohon, pozn: "winding by key, 8 turns" }
-    - { id: klicek,   typ: klicek,              ustroji: pohon }
-    - { id: zarazka-natahu, typ: zarazka-natahu, ustroji: pohon, pozn: "hooked lever on the frame beside the fusee" }
+    - { id: pero,     type: mainspring,     assembly: pohon, material: "brass", coils: 13.5, note: "brass mainspring, 13½ coils" }
+    - { id: perovnik, type: barrel, assembly: pohon, material: "brass", outer_diameter: 92.4, note: "shell diameter 92.4 mm, cover diameter 101 mm, height 40 mm" }
+    - { id: rohatka-predpeti, type: ratchet, assembly: pohon, teeth: 25, teeth_uncertainty: 1, outer_diameter: 72, note: "spring set-up ratchet on the barrel arbor with a ring of drilled holes, 71–72.5 mm across the tips" }
+    - { id: zapadka-predpeti, type: click, assembly: pohon, note: "set-up click riveted to the frame" }
+    - { id: struna, type: fusee-line, assembly: pohon, material: "gut line", note: "gut line from barrel to fusee, replaced by a steel chain in the 18th century" }
+    - { id: snek, type: fusee, assembly: pohon, mounting: fixed, coils: 8, diameter: "23,6 → 11,2 mm", note: "fusee with 8 working turns, cone 46 mm, base diameter 31 mm, turning freely on the great wheel arbor" }
+    - { id: rohatka-natahu, type: ratchet, assembly: pohon, teeth: 18, outer_diameter: 45, note: "winding ratchet on the fusee" }
+    - { id: zapadka-natahu, type: click, assembly: pohon, note: "spring-loaded click on the great wheel" }
+    - { id: ctyrhran, type: winding-square, assembly: pohon, note: "winding by key, 8 turns" }
+    - { id: klicek,   type: key,              assembly: pohon }
+    - { id: zarazka-natahu, type: stopwork, assembly: pohon, note: "hooked lever on the frame beside the fusee" }
 
     # --- going train, 60/10 · 56/8 · 48/6 = 336 ---
-    - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 60, roztecny_prumer: 111, pozn: "one turn in 6 h" }
-    - { id: p-druhe,     typ: pastorek,           ustroji: jdouci, zuby: 10, roztecny_prumer: 18.5 }
-    - { id: druhe-kolo,  typ: kolo,               ustroji: jdouci, zuby: 56, roztecny_prumer: 90, pozn: "second wheel, one turn per hour" }
-    - { id: p-pricne,    typ: pastorek,           ustroji: jdouci, zuby: 8,  roztecny_prumer: 13 }
-    - { id: pricne-kolo, typ: kolo, role: pricne, ozubeni: pricne, ustroji: jdouci, zuby: 48, roztecny_prumer: 68, pozn: "contrate wheel turning the drive through 90°" }
-    - { id: p-korunove,  typ: pastorek,           ustroji: jdouci, zuby: 6,  roztecny_prumer: 8.5 }
+    - { id: hlavni-kolo, type: wheel, role: great, assembly: jdouci, teeth: 60, pitch_diameter: 111, note: "one turn in 6 h" }
+    - { id: p-druhe,     type: pinion,           assembly: jdouci, teeth: 10, pitch_diameter: 18.5 }
+    - { id: druhe-kolo,  type: wheel,               assembly: jdouci, teeth: 56, pitch_diameter: 90, note: "second wheel, one turn per hour" }
+    - { id: p-pricne,    type: pinion,           assembly: jdouci, teeth: 8,  pitch_diameter: 13 }
+    - { id: pricne-kolo, type: wheel, role: transverse, toothing: transverse, assembly: jdouci, teeth: 48, pitch_diameter: 68, note: "contrate wheel turning the drive through 90°" }
+    - { id: p-korunove,  type: pinion,           assembly: jdouci, teeth: 6,  pitch_diameter: 8.5 }
 
     # --- verge escapement and foliot, 2,352 beats/h, 1.53 s per beat ---
-    - { id: korunove-kolo, typ: korunove-kolo, ustroji: krok, zuby: 21, vnejsi_prumer: 26.5, pozn: "crown wheel, estimated diameter 23–30 mm" }
-    - { id: vreteno,  typ: vreteno, ustroji: krok, pozn: "verge with two pallets, perpendicular to the plates" }
-    - { id: krok-typ, typ: krok, druh: vretenovy, ustroji: krok, pozn: "see /kroky/vretenovy" }
-    - { id: lihyr,    typ: lihyr, ustroji: oscilator, pozn: "foliot with two lead weights on threaded arms for rate adjustment and two banking stops. One beat takes 1.53 s (2,352 beats/h)" }
+    - { id: korunove-kolo, type: crown-wheel, assembly: krok, teeth: 21, outer_diameter: 26.5, note: "crown wheel, estimated diameter 23–30 mm" }
+    - { id: vreteno,  type: verge, assembly: krok, note: "verge with two pallets, perpendicular to the plates" }
+    - { id: krok-typ, type: escapement, kind: verge, assembly: krok, note: "see /kroky/vretenovy" }
+    - { id: lihyr,    type: balance-bar, assembly: oscilator, note: "foliot with two lead weights on threaded arms for rate adjustment and two banking stops. One beat takes 1.53 s (2,352 beats/h)" }
 
     # --- hour signal, 36/36 from the second wheel arbor, one blow each hour ---
-    - { id: kolo-signal-hnaci, typ: kolo, ustroji: signal, zuby: 36, roztecny_prumer: 51, pozn: "on the second wheel arbor" }
-    - { id: kolo-signal,       typ: kolo, ustroji: signal, zuby: 36, roztecny_prumer: 51, pozn: "1 turn/h" }
+    - { id: kolo-signal-hnaci, type: wheel, assembly: signal, teeth: 36, pitch_diameter: 51, note: "on the second wheel arbor" }
+    - { id: kolo-signal,       type: wheel, assembly: signal, teeth: 36, pitch_diameter: 51, note: "1 turn/h" }
     # The 33 saw teeth provide a finger grip and do not mesh.
-    - { id: kolo-kolikove, typ: kolo, role: kolickove, ozubeni: rohatkove, ulozeni: treci, ustroji: signal, zuby: 33, vnejsi_prumer: 56, material: "brass", pozn: "wheel with 33 saw teeth, friction fitted with a star spring. Turn it by hand through the case opening to set the strike or to keep the movement going during winding." }
-    - { id: kolik-signalu, typ: koliky, ustroji: signal, zuby: 1, pozn: "pin under the 33-tooth wheel, lifting the hammer tail" }
-    - { id: kladivko, typ: kladivko, ustroji: signal, poloha: [9.0, 88.0], pozn: "hammer pivot, positioned from the dotted centre on Vulliamy’s plan" }
-    - { id: zvon,     typ: zvon, pocet: 1, ustroji: signal, poloha: [-39.5, 70.2], pozn: "on an S-shaped arm from frame pillar 2 (Otto), positioned from the photograph as in the CAD reconstruction" }
+    - { id: kolo-kolikove, type: wheel, role: pin, toothing: ratchet, mounting: friction, assembly: signal, teeth: 33, outer_diameter: 56, material: "brass", note: "wheel with 33 saw teeth, friction fitted with a star spring. Turn it by hand through the case opening to set the strike or to keep the movement going during winding." }
+    - { id: kolik-signalu, type: pins, assembly: signal, teeth: 1, note: "pin under the 33-tooth wheel, lifting the hammer tail" }
+    - { id: kladivko, type: hammer, assembly: signal, position: [9.0, 88.0], note: "hammer pivot, positioned from the dotted centre on Vulliamy’s plan" }
+    - { id: zvon,     type: bell, count: 1, assembly: signal, position: [-39.5, 70.2], note: "on an S-shaped arm from frame pillar 2 (Otto), positioned from the photograph as in the CAD reconstruction" }
 
     # --- motion work under the dial (Vulliamy: A, B) ---
-    - { id: pastorek-a, typ: pastorek, ustroji: ukazovaci, zuby: 15, roztecny_prumer: 20.6, pozn: "A: on the square of the great wheel arbor behind the dial plate, one turn in 6 h" }
-    - { id: kolo-b, typ: kolo, role: hodinove, ulozeni: treci, ustroji: ukazovaci, zuby: 60, roztecny_prumer: 82.4, pozn: "B: hour wheel, one turn in 24 h. A brass star spring provides friction for setting the hand" }
+    - { id: pastorek-a, type: pinion, assembly: ukazovaci, teeth: 15, pitch_diameter: 20.6, note: "A: on the square of the great wheel arbor behind the dial plate, one turn in 6 h" }
+    - { id: kolo-b, type: wheel, role: hour, mounting: friction, assembly: ukazovaci, teeth: 60, pitch_diameter: 82.4, note: "B: hour wheel, one turn in 24 h. A brass star spring provides friction for setting the hand" }
     - id: cifernik
-      typ: cifernik
-      ustroji: ukazovaci
-      sablona: prstence
-      pozn: "diameters ±3%. The zodiac and the numbers for the age of the Moon run clockwise"
-      prstence:                       # from the rim to the centre
-        - { druh: hodiny, vnejsi: 242, vnitrni: 220, pohyb: pevny, cislice: rimske, pocet: 12, opakovani: 2, nahore: "12", pozn: "fixed ring marked I–XII twice" }
-        - druh: hodiny
-          prvek: prstenec-24
-          vnejsi: 220
-          vnitrni: 195
-          pohyb: otocny
-          cislice: arabske
-          pocet: 24
-          hmatniky: true
-          znacky: [ { u: 18, druh: ukazatel }, { u: 24, druh: dvojity-knoflik } ]
-          pozn: "movable brass ring marked 1–24 with quarter divisions and touch pins. In D. Knespl’s interpretation, set the arrow at 18 to the Sun’s sign on the sunset scale. The double pin at 24 then shows the time of sunset."
-        - druh: stupne
-          prvek: zverokruh
-          vnejsi: 195
-          vnitrni: 175
-          pohyb: pevny
-          deleni: 5
-          stupnice_zapadu: true
-          pozn: "Over Gemini and Cancer two rows of Latin sign initials replace the 5° divisions. C A P A T G above, C L V L S S upside down below, read from right to left."
-        - { druh: zverokruh, prvek: zverokruh, vnejsi: 175, vnitrni: 131, pohyb: pevny, nahore: rak, smer: po-smeru, pozn: "zodiac figures. The line through the two XIIs crosses the Gemini/Cancer boundary above and Sagittarius/Capricorn below" }
-        - druh: napis
-          prvek: zverokruh
-          vnejsi: 131
-          vnitrni: 115
-          pohyb: pevny
-          texty: { beran: BONUM, byk: MALUM, blizenci: MALUM, rak: MEDIUM, lev: MALUM, panna: MEDIUM, vahy: BONUM, stir: MEDIUM, strelec: BONUM, kozoroh: MALUM, vodnar: BONUM, ryby: MEDIUM }
-        - { druh: ukazatel, prvek: ukazatel-mesic, nosic: ukazatel-mesic, pohyb: hnany, znak: mesic, pozn: "the lunar disc lies under the solar disc. Only its rim and crescent pointer are visible" }
-        - { druh: lunace, prvek: stari-mesice, nosic: ukazatel-slunce, pohyb: hnany, vnejsi: 115, pozn: "scale from 1 to 29½ around the solar disc" }
-        - { druh: ukazatel, prvek: ukazatel-slunce, nosic: ukazatel-slunce, pohyb: hnany, znak: slunce, pozn: "pointer with a solar face" }
-        - { druh: aspekty, prvek: aspekty, nosic: ukazatel-slunce, pohyb: hnany, pozn: "triangle, square and six-pointed star" }
-        - { druh: kotouc, nosic: rucka-hodin, pohyb: hnany, vnejsi: 39, pozn: "central disc of the hand with shield" }
-        - { druh: rucka, prvek: rucka-hodin, nosic: rucka-hodin, pohyb: hnany, delka: 100 }
-    - { id: rucka-hodin, typ: rucka, ukazuje: "hours (24 h)", ustroji: ukazovaci, delka: 100, pozn: "single hand, one clockwise turn in 24 h" }
-    - { id: prstenec-24, typ: indikace, druh: staroceske-hodiny, nastaveni: rucni, ukazuje: "Old Bohemian (Italian) hours", ustroji: ukazovaci, pozn: "manually adjustable 1–24 ring. David Knespl interprets it as Old Bohemian (Italian) hours. Smyth and Otto suggest a sidereal scale and an aid to reading by touch." }
+      type: dial
+      assembly: ukazovaci
+      template: rings
+      note: "diameters ±3%. The zodiac and the numbers for the age of the Moon run clockwise"
+      rings:                       # from the rim to the centre
+        - { kind: hours, outer: 242, inner: 220, motion: fixed, numerals: roman, count: 12, repeats: 2, top: "12", note: "fixed ring marked I–XII twice" }
+        - kind: hours
+          element: prstenec-24
+          outer: 220
+          inner: 195
+          motion: rotatable
+          numerals: arabic
+          count: 24
+          touch_pins: true
+          marks: [ { at: 18, kind: pointer }, { at: 24, kind: double-knob } ]
+          note: "movable brass ring marked 1–24 with quarter divisions and touch pins. In D. Knespl’s interpretation, set the arrow at 18 to the Sun’s sign on the sunset scale. The double pin at 24 then shows the time of sunset."
+        - kind: degrees
+          element: zverokruh
+          outer: 195
+          inner: 175
+          motion: fixed
+          division: 5
+          sunset_scale: true
+          note: "Over Gemini and Cancer two rows of Latin sign initials replace the 5° divisions. C A P A T G above, C L V L S S upside down below, read from right to left."
+        - { kind: zodiac, element: zverokruh, outer: 175, inner: 131, motion: fixed, top: cancer, direction: clockwise, note: "zodiac figures. The line through the two XIIs crosses the Gemini/Cancer boundary above and Sagittarius/Capricorn below" }
+        - kind: inscription
+          element: zverokruh
+          outer: 131
+          inner: 115
+          motion: fixed
+          texts: { aries: BONUM, taurus: MALUM, gemini: MALUM, cancer: MEDIUM, leo: MALUM, virgo: MEDIUM, libra: BONUM, scorpio: MEDIUM, sagittarius: BONUM, capricorn: MALUM, aquarius: BONUM, pisces: MEDIUM }
+        - { kind: pointer, element: ukazatel-mesic, carrier: ukazatel-mesic, motion: driven, symbol: moon, note: "the lunar disc lies under the solar disc. Only its rim and crescent pointer are visible" }
+        - { kind: lunation, element: stari-mesice, carrier: ukazatel-slunce, motion: driven, outer: 115, note: "scale from 1 to 29½ around the solar disc" }
+        - { kind: pointer, element: ukazatel-slunce, carrier: ukazatel-slunce, motion: driven, symbol: sun, note: "pointer with a solar face" }
+        - { kind: aspects, element: aspekty, carrier: ukazatel-slunce, motion: driven, note: "triangle, square and six-pointed star" }
+        - { kind: disc, carrier: rucka-hodin, motion: driven, outer: 39, note: "central disc of the hand with shield" }
+        - { kind: hand, element: rucka-hodin, carrier: rucka-hodin, motion: driven, length: 100 }
+    - { id: rucka-hodin, type: hand, shows: "hours (24 h)", assembly: ukazovaci, length: 100, note: "single hand, one clockwise turn in 24 h" }
+    - { id: prstenec-24, type: indication, kind: old-bohemian-hours, setting: manual, shows: "Old Bohemian (Italian) hours", assembly: ukazovaci, note: "manually adjustable 1–24 ring. David Knespl interprets it as Old Bohemian (Italian) hours. Smyth and Otto suggest a sidereal scale and an aid to reading by touch." }
 
     # --- Sun and Moon (Vulliamy: C, D, K, L, G) ---
     # Pins advance the star wheel one point every 4 h, giving one full turn in 48 h.
-    - { id: kolicky-b,  typ: koliky,   ustroji: astro, zuby: 6,  roztecny_prumer: 48, pozn: "6 pins on a six-arm spring on hour wheel B, on a circle 48 mm in diameter" }
-    - { id: hvezdice-c, typ: hvezdice, ustroji: astro, zuby: 12, vnejsi_prumer: 73, pozn: "C: 12-point star wheel, approx. 73 mm across the tips and 37 mm at the roots, one turn in 48 h" }
-    - { id: p-hvezdice, typ: pastorek, ustroji: astro, zuby: 6, roztecny_prumer: 7 }
-    - { id: kolo-d, typ: kolo, role: mesic,   ustroji: astro, zuby: 82, roztecny_prumer: 94, pozn: "D: lunar wheel, 656 h = 27 d 8 h, carrying the lunar disc and wheel K underneath" }
-    - { id: kolo-k, typ: kolo,                ustroji: astro, zuby: 36, roztecny_prumer: 50.3, pozn: "K: fixed under wheel D" }
-    - { id: kolo-l, typ: kolo, role: vlozene, ustroji: astro, zuby: 36, roztecny_prumer: 50.3, pozn: "L: idler wheel" }
-    - { id: p-vlozene, typ: pastorek,         ustroji: astro, zuby: 6, roztecny_prumer: 7 }
-    - { id: kolo-g, typ: kolo, role: slunce,  ustroji: astro, zuby: 81, roztecny_prumer: 94, pozn: "G: solar wheel, 8,856 h = 369 d, carrying the solar disc" }
-    - { id: zverokruh, typ: indikace, druh: zverokruh, ustroji: astro, pozn: "fixed zodiac ring with 12 signs divided into 5° intervals" }
-    - { id: ukazatel-slunce, typ: rucka, ukazuje: "Sun in the zodiac", ustroji: astro, cil: "365.2422 d (tropical year)", pozn: "pointer on the solar disc. The train gives 369 d" }
-    - { id: ukazatel-mesic,  typ: rucka, ukazuje: "Moon in the zodiac",  ustroji: astro, cil: "27.3216 d (sidereal month)", pozn: "pointer on the lunar disc. The train gives 27.3333 d" }
-    - { id: stari-mesice, typ: indikace, druh: lunace, ukazuje: "age of the Moon", ustroji: astro, cte: { stupnice: ukazatel-slunce, ukazatel: ukazatel-mesic }, cil: "29.5306 d (synodic month)", pozn: "scale from 1 to 29½ on the solar disc rim, read by the Moon pointer. The train gives 29.5200 d" }
-    - { id: aspekty, typ: indikace, druh: aspekty, ukazuje: "aspects", ustroji: astro, cte: { stupnice: ukazatel-slunce, ukazatel: ukazatel-mesic }, pozn: "aspect diagram (triangle, square, six-pointed star) on the solar disc, read by the Moon pointer" }
+    - { id: kolicky-b,  type: pins,   assembly: astro, teeth: 6,  pitch_diameter: 48, note: "6 pins on a six-arm spring on hour wheel B, on a circle 48 mm in diameter" }
+    - { id: hvezdice-c, type: star, assembly: astro, teeth: 12, outer_diameter: 73, note: "C: 12-point star wheel, approx. 73 mm across the tips and 37 mm at the roots, one turn in 48 h" }
+    - { id: p-hvezdice, type: pinion, assembly: astro, teeth: 6, pitch_diameter: 7 }
+    - { id: kolo-d, type: wheel, role: moon,   assembly: astro, teeth: 82, pitch_diameter: 94, note: "D: lunar wheel, 656 h = 27 d 8 h, carrying the lunar disc and wheel K underneath" }
+    - { id: kolo-k, type: wheel,                assembly: astro, teeth: 36, pitch_diameter: 50.3, note: "K: fixed under wheel D" }
+    - { id: kolo-l, type: wheel, role: idler, assembly: astro, teeth: 36, pitch_diameter: 50.3, note: "L: idler wheel" }
+    - { id: p-vlozene, type: pinion,         assembly: astro, teeth: 6, pitch_diameter: 7 }
+    - { id: kolo-g, type: wheel, role: sun,  assembly: astro, teeth: 81, pitch_diameter: 94, note: "G: solar wheel, 8,856 h = 369 d, carrying the solar disc" }
+    - { id: zverokruh, type: indication, kind: zodiac, assembly: astro, note: "fixed zodiac ring with 12 signs divided into 5° intervals" }
+    - { id: ukazatel-slunce, type: hand, shows: "Sun in the zodiac", assembly: astro, target: "365.2422 d (tropical year)", note: "pointer on the solar disc. The train gives 369 d" }
+    - { id: ukazatel-mesic,  type: hand, shows: "Moon in the zodiac",  assembly: astro, target: "27.3216 d (sidereal month)", note: "pointer on the lunar disc. The train gives 27.3333 d" }
+    - { id: stari-mesice, type: indication, kind: lunation, shows: "age of the Moon", assembly: astro, reads: { scale: ukazatel-slunce, pointer: ukazatel-mesic }, target: "29.5306 d (synodic month)", note: "scale from 1 to 29½ on the solar disc rim, read by the Moon pointer. The train gives 29.5200 d" }
+    - { id: aspekty, type: indication, kind: aspects, shows: "aspects", assembly: astro, reads: { scale: ukazatel-slunce, pointer: ukazatel-mesic }, note: "aspect diagram (triangle, square, six-pointed star) on the solar disc, read by the Moon pointer" }
 
-  hridele:
+  arbors:
     # The fusee is fixed to its own pivot (h-snek). It turns freely on the
     # great wheel arbor (h-hlavni). The ratchet and click engage during running.
-    - { id: h-hlavni, osa: o-hlavni, nese: [hlavni-kolo, pastorek-a], perioda: "6 h", poloha: [-1.0, -51.5] }
-    - { id: h-snek,   osa: o-hlavni, nese: [snek, rohatka-natahu, ctyrhran], perioda: "6 h", poloha: [-1.0, -51.5], pozn: "square on the upper fusee pivot (lid side)" }
-    - { id: h-druhe,  nese: [p-druhe, druhe-kolo, kolo-signal-hnaci], perioda: "1 h", poloha: [-0.9, 13.4] }
-    - { id: h-pricne, nese: [p-pricne, pricne-kolo], perioda: "8 min 34 s", poloha: [48.5, -0.9] }
+    - { id: h-hlavni, axis: o-hlavni, carries: [hlavni-kolo, pastorek-a], period: "6 h", position: [-1.0, -51.5] }
+    - { id: h-snek,   axis: o-hlavni, carries: [snek, rohatka-natahu, ctyrhran], period: "6 h", position: [-1.0, -51.5], note: "square on the upper fusee pivot (lid side)" }
+    - { id: h-druhe,  carries: [p-druhe, druhe-kolo, kolo-signal-hnaci], period: "1 h", position: [-0.9, 13.4] }
+    - { id: h-pricne, carries: [p-pricne, pricne-kolo], period: "8 min 34 s", position: [48.5, -0.9] }
     # The crown wheel arbor runs parallel to the plates. Its position is the projected centre of the wheel.
-    - { id: h-korunove, nese: [p-korunove, korunove-kolo], perioda: "64.3 s", smer: rovnobezna, azimut: 0, vyska: 47.5, poloha: [-1.4, -0.9] }
-    - { id: h-vreteno, nese: [vreteno, lihyr], poloha: [-3.0, -0.9], pozn: "verge perpendicular to the plates, carrying the foliot on the lid side" }
-    - { id: h-signal,  nese: [kolo-signal, kolo-kolikove, kolik-signalu], perioda: "1 h", poloha: [42.7, 40.6] }
-    - { id: h-perovnik, nese: [perovnik, pero, rohatka-predpeti], poloha: [-58.0, 0.0], pozn: "the barrel turns on its arbor, held by the set-up ratchet (no square)" }
+    - { id: h-korunove, carries: [p-korunove, korunove-kolo], period: "64.3 s", direction: parallel, azimuth: 0, height: 47.5, position: [-1.4, -0.9] }
+    - { id: h-vreteno, carries: [vreteno, lihyr], position: [-3.0, -0.9], note: "verge perpendicular to the plates, carrying the foliot on the lid side" }
+    - { id: h-signal,  carries: [kolo-signal, kolo-kolikove, kolik-signalu], period: "1 h", position: [42.7, 40.6] }
+    - { id: h-perovnik, carries: [perovnik, pero, rohatka-predpeti], position: [-58.0, 0.0], note: "the barrel turns on its arbor, held by the set-up ratchet (no square)" }
     # Centre: hour arbor with two concentric tubes. From plate to dial: B · G · K+D.
-    - { id: h-hodinova, osa: stred, nese: [kolo-b, kolicky-b], perioda: "24 h", poloha: [0, 0] }
-    - { id: h-slunce,   osa: stred, nese: [kolo-g], perioda: "8856 h", poloha: [0, 0], pozn: "tube on the hour arbor, 369 d" }
-    - { id: h-mesic,    osa: stred, nese: [kolo-k, kolo-d], perioda: "656 h", poloha: [0, 0], pozn: "tube on the solar wheel tube, 27 d 8 h" }
-    - { id: h-hvezdice, nese: [hvezdice-c, p-hvezdice], perioda: "48 h", poloha: [20.9, -46.1] }
-    - { id: h-vlozene,  nese: [kolo-l, p-vlozene], perioda: "656 h", poloha: [-22.1, 45.2] }
+    - { id: h-hodinova, axis: stred, carries: [kolo-b, kolicky-b], period: "24 h", position: [0, 0] }
+    - { id: h-slunce,   axis: stred, carries: [kolo-g], period: "8856 h", position: [0, 0], note: "tube on the hour arbor, 369 d" }
+    - { id: h-mesic,    axis: stred, carries: [kolo-k, kolo-d], period: "656 h", position: [0, 0], note: "tube on the solar wheel tube, 27 d 8 h" }
+    - { id: h-hvezdice, carries: [hvezdice-c, p-hvezdice], period: "48 h", position: [20.9, -46.1] }
+    - { id: h-vlozene,  carries: [kolo-l, p-vlozene], period: "656 h", position: [-22.1, 45.2] }
 
-  vazby:
+  links:
     # drive
-    - { typ: pohon, z: pero, do: perovnik }
-    - { typ: pohon, z: perovnik, do: snek, pres: struna }
-    - { typ: spojka, druh: rohatka, z: snek, do: hlavni-kolo, pozn: "winding ratchet (18 teeth) on the fusee and click on the great wheel. Engages during running and slips during winding" }
-    - { typ: blokuje, z: zapadka-natahu,   do: rohatka-natahu }
-    - { typ: blokuje, z: zapadka-predpeti, do: rohatka-predpeti, pozn: "maintains spring tension" }
-    - { typ: blokuje, z: zarazka-natahu,   do: snek,             pozn: "stops winding" }
-    - { typ: spousteni, z: klicek, do: ctyrhran, pozn: "winding" }
+    - { type: drive, from: pero, to: perovnik }
+    - { type: drive, from: perovnik, to: snek, via: struna }
+    - { type: coupling, kind: ratchet, from: snek, to: hlavni-kolo, note: "winding ratchet (18 teeth) on the fusee and click on the great wheel. Engages during running and slips during winding" }
+    - { type: blocks, from: zapadka-natahu,   to: rohatka-natahu }
+    - { type: blocks, from: zapadka-predpeti, to: rohatka-predpeti, note: "maintains spring tension" }
+    - { type: blocks, from: zarazka-natahu,   to: snek,             note: "stops winding" }
+    - { type: trigger, from: klicek, to: ctyrhran, note: "winding" }
     # going train
-    - { typ: zaber, z: hlavni-kolo, do: p-druhe }                 # 60/10 = 6
-    - { typ: zaber, z: druhe-kolo,  do: p-pricne }                # 56/8  = 7
-    - { typ: zaber, z: pricne-kolo, do: p-korunove, uhel: 90 }    # 48/6  = 8
-    - { typ: tok, z: pohon,  do: jdouci }
-    - { typ: tok, z: jdouci, do: krok }
-    - { typ: tok, z: krok,   do: oscilator }
+    - { type: mesh, from: hlavni-kolo, to: p-druhe }                 # 60/10 = 6
+    - { type: mesh, from: druhe-kolo,  to: p-pricne }                # 56/8  = 7
+    - { type: mesh, from: pricne-kolo, to: p-korunove, angle: 90 }    # 48/6  = 8
+    - { type: flow, from: pohon,  to: jdouci }
+    - { type: flow, from: jdouci, to: krok }
+    - { type: flow, from: krok,   to: oscilator }
     # hour signal
-    - { typ: zaber, z: kolo-signal-hnaci, do: kolo-signal }       # 36/36 = 1
-    - { typ: spojka, druh: pevna, z: kolo-kolikove, do: kolik-signalu }
-    - { typ: spousteni, z: kolik-signalu, do: kladivko, pozn: "the pin lifts the hammer once per revolution (1 h)" }
-    - { typ: spousteni, z: kladivko, do: zvon, pozn: "one blow on the bell" }
-    - { typ: tok, z: jdouci, do: signal }
+    - { type: mesh, from: kolo-signal-hnaci, to: kolo-signal }       # 36/36 = 1
+    - { type: coupling, kind: rigid, from: kolo-kolikove, to: kolik-signalu }
+    - { type: trigger, from: kolik-signalu, to: kladivko, note: "the pin lifts the hammer once per revolution (1 h)" }
+    - { type: trigger, from: kladivko, to: zvon, note: "one blow on the bell" }
+    - { type: flow, from: jdouci, to: signal }
     # motion work
-    - { typ: zaber, z: pastorek-a, do: kolo-b }                   # 60/15 = 4 → 24 h
-    - { typ: pohani, z: kolo-b, do: rucka-hodin }
-    - { typ: tok, z: jdouci, do: ukazovaci }
+    - { type: mesh, from: pastorek-a, to: kolo-b }                   # 60/15 = 4 → 24 h
+    - { type: drives, from: kolo-b, to: rucka-hodin }
+    - { type: flow, from: jdouci, to: ukazovaci }
     # Sun and Moon
-    - { typ: zaber, druh: krokovy, z: kolicky-b, do: hvezdice-c } # 12/6 = 2 → 48 h
-    - { typ: zaber, z: p-hvezdice, do: kolo-d }                   # 82/6 → 656 h
-    - { typ: zaber, z: kolo-k,     do: kolo-l }                   # 36/36 = 1
-    - { typ: zaber, z: p-vlozene,  do: kolo-g }                   # 81/6 → 8 856 h
-    - { typ: pohani, z: kolo-g, do: ukazatel-slunce }
-    - { typ: pohani, z: kolo-d, do: ukazatel-mesic }
-    - { typ: tok, z: ukazovaci, do: astro }
+    - { type: mesh, kind: stepping, from: kolicky-b, to: hvezdice-c } # 12/6 = 2 → 48 h
+    - { type: mesh, from: p-hvezdice, to: kolo-d }                   # 82/6 → 656 h
+    - { type: mesh, from: kolo-k,     to: kolo-l }                   # 36/36 = 1
+    - { type: mesh, from: p-vlozene,  to: kolo-g }                   # 81/6 → 8 856 h
+    - { type: drives, from: kolo-g, to: ukazatel-slunce }
+    - { type: drives, from: kolo-d, to: ukazatel-mesic }
+    - { type: flow, from: ukazovaci, to: astro }
 
-reference:
+references:
   - "B. L. Vulliamy in W. H. Smyth, Archaeologia XXXIII (1849), pp. 32–35."
   - "W. H. Smyth, Archaeologia XXXIII (1849), pp. 20–31 and XXXIV (1851)."
   - "H. Otto, The Famous Fusee Clock of Jacob Zech, The Horological Journal, vol. 73 (1930–1931)."

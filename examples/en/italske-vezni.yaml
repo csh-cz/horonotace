@@ -2,61 +2,61 @@
 # Verge escapement with crown wheel and foliot. Concentric dial
 # showing Italian hours (I…XXIV from sunset) and French hours.
 # Illustrative tooth counts, not based on a particular surviving movement.
-# yaml-language-server: $schema=../../schema/horonotace.schema.json
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
 horonotace: "0.1"
 
-hlavicka:
-  nazev: "Italian tower movement (imaginary)"
-  typ: vezni
-  datace: "illustrative (16th–17th c. style)"
-  pozn: "Imaginary movement with verge and foliot and a concentric Italian dial."
+header:
+  name: "Italian tower movement (imaginary)"
+  type: tower
+  date: "illustrative (16th–17th c. style)"
+  note: "Imaginary movement with verge and foliot and a concentric Italian dial."
 
-stroj:
-  konstrukce: { typ: klecovy-ram, material: "wrought iron", pozn: "birdcage frame" }
+movement:
+  construction: { type: birdcage, material: "wrought iron", note: "birdcage frame" }
 
-  ustroji:
-    - { id: pohon,     typ: pohon,          nazev: "Weight drive" }
-    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Going train" }
-    - { id: krok,      typ: krok,           nazev: "Verge escapement" }
-    - { id: oscilator, typ: oscilator,      nazev: "Foliot" }
-    - { id: ukazovaci, typ: ukazovaci,      nazev: "Motion work" }
+  assemblies:
+    - { id: pohon,     type: drive,          name: "Weight drive" }
+    - { id: jdouci,    type: going-train, name: "Going train" }
+    - { id: krok,      type: escapement,           name: "Verge escapement" }
+    - { id: oscilator, type: oscillator,      name: "Foliot" }
+    - { id: ukazovaci, type: indication,      name: "Motion work" }
 
-  prvky:
+  elements:
     # --- drive and going train ---
-    - { id: zavazi, typ: zavazi, ustroji: pohon }
-    - { id: buben,  typ: buben,  ustroji: pohon, prumer: "150 mm", otacky: 10, lano: "hemp rope" }
-    - { id: hlavni-kolo, typ: kolo, role: hlavni,   ustroji: jdouci, zuby: 96 }
-    - { id: p-stredni,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
-    - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 96, pozn: "1 turn/h" }
-    - { id: p-treti,     typ: pastorek,             ustroji: jdouci, zuby: 12 }
-    - { id: treti-kolo,  typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 84 }
-    - { id: p-koruna,    typ: pastorek,             ustroji: jdouci, zuby: 8 }
+    - { id: zavazi, type: weight, assembly: pohon }
+    - { id: buben,  type: drum,  assembly: pohon, diameter: "150 mm", turns: 10, rope: "hemp rope" }
+    - { id: hlavni-kolo, type: wheel, role: great,   assembly: jdouci, teeth: 96 }
+    - { id: p-stredni,   type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: stredni-kolo, type: wheel, role: center, assembly: jdouci, teeth: 96, note: "1 turn/h" }
+    - { id: p-treti,     type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: treti-kolo,  type: wheel, role: third, assembly: jdouci, teeth: 84 }
+    - { id: p-koruna,    type: pinion,             assembly: jdouci, teeth: 8 }
     # --- verge escapement with crown wheel and foliot ---
-    - { id: korunove-kolo, typ: korunove-kolo, ustroji: krok, zuby: 15, pozn: "crown wheel" }
-    - { id: vreteno,  typ: vreteno, ustroji: krok, pozn: "verge with two pallets at right angles" }
-    - { id: krok-typ, typ: krok,    druh: vretenovy, ustroji: krok, pozn: "see /kroky/vretenovy" }
-    - { id: lihyr,    typ: lihyr,   ustroji: oscilator, pozn: "foliot with sliding weights" }
+    - { id: korunove-kolo, type: crown-wheel, assembly: krok, teeth: 15, note: "crown wheel" }
+    - { id: vreteno,  type: verge, assembly: krok, note: "verge with two pallets at right angles" }
+    - { id: krok-typ, type: escapement,    kind: verge, assembly: krok, note: "see /kroky/vretenovy" }
+    - { id: lihyr,    type: balance-bar,   assembly: oscilator, note: "foliot with sliding weights" }
     # --- motion work for Italian and French hours ---
-    - { id: cifernik,   typ: cifernik, ustroji: ukazovaci }
-    - { id: soukoli-rucek, typ: soukoli-rucek, ustroji: ukazovaci, pozn: "24:1 reduction from the minute wheel to the Italian hour hand" }
-    - { id: rucka-it,   typ: rucka, ukazuje: "Italian hours", ustroji: ukazovaci, pozn: "I…XXIV from sunset" }
-    - { id: rucka-min,  typ: rucka, ukazuje: "minutes", ustroji: ukazovaci }
-    - { id: indik-fr,   typ: indikace, druh: francouzske-hodiny, ustroji: ukazovaci, pozn: "ore francesi (12 h)" }
+    - { id: cifernik,   type: dial, assembly: ukazovaci }
+    - { id: soukoli-rucek, type: motion-work, assembly: ukazovaci, note: "24:1 reduction from the minute wheel to the Italian hour hand" }
+    - { id: rucka-it,   type: hand, shows: "Italian hours", assembly: ukazovaci, note: "I…XXIV from sunset" }
+    - { id: rucka-min,  type: hand, shows: "minutes", assembly: ukazovaci }
+    - { id: indik-fr,   type: indication, kind: french-hours, assembly: ukazovaci, note: "ore francesi (12 h)" }
 
-  hridele:
-    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "8 h" }
-    - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
-    - { id: h-treti,   nese: [p-treti, treti-kolo] }
-    - { id: h-koruna,  nese: [p-koruna, korunove-kolo] }
-    - { id: h-vreteno, nese: [vreteno], pozn: "vertical verge and foliot (perpendicular axis)" }
+  arbors:
+    - { id: h-barrel,  carries: [buben, hlavni-kolo], period: "8 h" }
+    - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
+    - { id: h-treti,   carries: [p-treti, treti-kolo] }
+    - { id: h-koruna,  carries: [p-koruna, korunove-kolo] }
+    - { id: h-vreteno, carries: [vreteno], note: "vertical verge and foliot (perpendicular axis)" }
 
-  vazby:
-    - { typ: pohon, z: zavazi, do: buben }
-    - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
-    - { typ: zaber, z: stredni-kolo, do: p-treti }    # 96/12 = 8
-    - { typ: zaber, z: treti-kolo, do: p-koruna }     # 84/8  = 10.5
-    - { typ: tok,    z: jdouci, do: krok }
-    - { typ: tok,    z: krok,   do: oscilator }
-    - { typ: pohani, z: stredni-kolo, do: rucka-min }
-    - { typ: pohani, z: soukoli-rucek, do: rucka-it }
+  links:
+    - { type: drive, from: zavazi, to: buben }
+    - { type: mesh, from: hlavni-kolo, to: p-stredni }   # 96/12 = 8
+    - { type: mesh, from: stredni-kolo, to: p-treti }    # 96/12 = 8
+    - { type: mesh, from: treti-kolo, to: p-koruna }     # 84/8  = 10.5
+    - { type: flow,    from: jdouci, to: krok }
+    - { type: flow,    from: krok,   to: oscilator }
+    - { type: drives, from: stredni-kolo, to: rucka-min }
+    - { type: drives, from: soukoli-rucek, to: rucka-it }

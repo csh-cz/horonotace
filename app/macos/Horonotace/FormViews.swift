@@ -116,7 +116,7 @@ extension Workspace {
                                 Divider()
                             }
                         }
-                        if let issue = issues.first(where: { $0.path.hasPrefix(selection + "/") }) {
+                        if let issue = issues.first(where: { $0.path.hasPrefix(selected.sourcePath + "/") }) {
                             Text(issue.message).foregroundStyle(.red)
                         }
                         if selection == "hlavicka" && items("ustroji").isEmpty {
@@ -164,7 +164,8 @@ extension Workspace {
             }
             ForEach(list) { item in
                 row(item, in: list)
-                if kind == "prvek" && (item["typ"] == "cifernik" || item["sablona"] == "prstence") {
+                if kind == "prvek" && (item["typ"] == (form?.english == true ? "dial" : "cifernik") ||
+                                        item["sablona"] == (form?.english == true ? "rings" : "prstence")) {
                     DisclosureGroup(title("prstence")) {
                         nested(item.path + "/prstence", kind: "prstenec")
                     }.padding(.leading, 8)
@@ -216,7 +217,7 @@ extension Workspace {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(heading.isEmpty ? title(item.kind) : heading).fontWeight(.medium).lineLimit(2)
                         if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
-                        if let issue = issues.first(where: { $0.path.hasPrefix(item.path + "/") }) {
+                        if let issue = issues.first(where: { $0.path.hasPrefix(item.sourcePath + "/") }) {
                             Text(issue.message).foregroundStyle(.red).font(.caption)
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)

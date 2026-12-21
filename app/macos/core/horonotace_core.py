@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PROTO = sys.stdout
 sys.stdout = sys.stderr
 
-from model_yaml import ROOT, load_model  # noqa: E402
+from model_yaml import ROOT  # noqa: E402
 import api  # noqa: E402
 
 
@@ -44,10 +44,10 @@ def handle(req):
         # drawing available even when it cannot identify a form row.
         return {"svg": svg, "regions": [r for r in regions if isinstance(r["id"], str)]}
     if op == "validate":
-        issues, name = api.validate(load_model(text))
+        issues, name = api.validate_text(text, req.get("lang", "en"))
         return {"errors": [f"{i['path']}: {i['message']}" for i in issues], "validator": name}
     if op == "terse":
-        return {"terse": api.to_linear(text)}
+        return {"terse": api.to_linear(text, lang=None)}
     if op in ("inspect", "edit"):
         from form import handle_form
         return handle_form(req)

@@ -3,8 +3,7 @@ import json
 
 import yaml
 
-from model_yaml import load_model
-from yaml_merge import MERGE
+from yaml_merge import MERGE, load_document
 
 
 def unchanged(a, b, field=None):
@@ -13,7 +12,7 @@ def unchanged(a, b, field=None):
         return False
     if isinstance(a, dict):
         # The dial legend reads free inscriptions in the order of the pairs.
-        if field == "texty" and list(a) != list(b):
+        if field in ("texty", "texts") and list(a) != list(b):
             return False
         return a.keys() == b.keys() and all(unchanged(a[k], b[k], k) for k in a)
     if isinstance(a, list):
@@ -232,7 +231,7 @@ class Transaction:
         if not on_target_path and unchanged(old, new, field):
             return
         if isinstance(node, yaml.MappingNode) and isinstance(new, dict):
-            if field == "texty" and list(old) != list(new):
+            if field in ("texty", "texts") and list(old) != list(new):
                 if unchanged(old, new):
                     # Move complete pairs, including quotes and attached comments.
                     if any(k.tag == MERGE for k, _ in node.value) or (
@@ -282,12 +281,12 @@ class Transaction:
                     order[0], order[-1] = order[-1], order[0]
                     self.reorder(node, order, first=min(index, index + offset))
             elif len(new) >= len(old):
-                if path[-1] in ("nese", "funkce") and self.reorder_labels(node, old, new):
+                if path[-1] in ("nese", "funkce", "carries", "functions") and self.reorder_labels(node, old, new):
                     return
                 for i, child in enumerate(node.value):
                     self.visit(child, old[i], new[i], (*path, i), operation, in_flow=node.flow_style)
                 self.append(node, [inline(v) for v in new[len(old):]], expand_list=not in_flow)
-            elif (field in ("nese", "funkce") and not node.flow_style
+            elif (field in ("nese", "funkce", "carries", "functions") and not node.flow_style
                   and all(isinstance(value, str) for value in old + new)):
                 self.shorten_labels(node, old, new, path)
             else:
@@ -317,10 +316,10 @@ class Transaction:
         if not operation and unchanged(old, new):
             return self.text
         result = self._patch(old, new, operation)
-        actual = load_model(result)
+        actual = load_document(result)
         if self.pending_order and actual == new and not unchanged(actual, new):
             result = Transaction(result)._patch(actual, new)
-            actual = load_model(result)
+            actual = load_document(result)
         if not unchanged(actual, new):
             raise ValueError("Unsafe change to document structure; use the YAML tab")
         return result

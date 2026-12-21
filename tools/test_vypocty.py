@@ -1028,10 +1028,15 @@ class DiagramTests(unittest.TestCase):
         for lang, phrase in (("cs", "šipka u 18 pod XII"), ("en", "arrow at 18 under XII")):
             source = (EXAMPLES / ("en" if lang == "en" else "") / "cech-1525.yaml").read_text()
             self.assertIn(phrase, api.render(source, "D", lang))
-            for old, new in (("{ u: 18, druh: ukazatel }, ", ""),
-                             ("u: 18", "u: 17"), ("pohyb: otocny", "pohyb: pevny"),
-                             ("nahore: rak", "nahore: lev"), ('nahore: "12"', 'nahore: "9"'),
-                             ("cislice: rimske", "cislice: arabske")):
+            edits = {
+                "cs": [("{ u: 18, druh: ukazatel }, ", ""), ("u: 18", "u: 17"),
+                       ("pohyb: otocny", "pohyb: pevny"), ("nahore: rak", "nahore: lev"),
+                       ('nahore: "12"', 'nahore: "9"'), ("cislice: rimske", "cislice: arabske")],
+                "en": [("{ at: 18, kind: pointer }, ", ""), ("at: 18", "at: 17"),
+                       ("motion: rotatable", "motion: fixed"), ("top: cancer", "top: leo"),
+                       ('top: "12"', 'top: "9"'), ("numerals: roman", "numerals: arabic")],
+            }
+            for old, new in edits[lang]:
                 with self.subTest(lang=lang, change=old):
                     changed = source.replace(old, new, 1)
                     self.assertNotEqual(source, changed)
