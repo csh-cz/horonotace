@@ -8,9 +8,18 @@
 
 ## Co zkusit
 
-- V pohledu **Tři souosá kola** klepněte na kolo nebo vyberte větev tlačítkem.
-  V pohledu **Záběr pastorku** procházejte posuvníkem pět minut chodu.
-  Volba **Vše** vás vrátí ke třem kolům.
+- Klepněte na ozubené kolo nebo zvolte **Vybrat z 8 záběrů**. Uvidíte pouze
+  vybranou dvojici. Zlaté kolo pohání tyrkysové. Čísla udávají počet zubů
+  nebo cev. Tlačítka **Celá dvojice** a **Detail zubů** mění přiblížení
+  bez přerušení pohybu. **Všechny** vrátí celý stroj.
+- Zkuste [první stupeň opravy](../../gallery.html?example=praga-orloj&layer=3D&lang=cs&pair=correction-1)
+  a pak zvolte **28 → 169** a **Měsíc**. Stejně můžete projít pohon Slunce,
+  zvěrokruhu i tři záběry jicího soukolí. Vybraný záběr najdete také
+  v odkazu na model, v čelním pohledu a po přechodu do editoru.
+- V detailu se za 48 sekund přehraje pět minut chodu u astronomických kol
+  a opravy Měsíce, jedna minuta u jicího soukolí. Posuvníkem můžete
+  sledovat průchod jednotlivých zubů. V pohledu **Tři souosá kola**
+  vyberte tlačítkem celou větev pohonu.
 - **Oprava Měsíce** ukazuje dva stupně převodu z roku 1866. Měděná barva
   označuje záběr 157 → 26, tyrkysová 28 → 169. Spodní dvojice se otáčí společně.
 - V pohledu **Jicí soukolí** předvede interval 1 min jednu otáčku větrníku.
@@ -83,7 +92,7 @@ ani kalendárium. Rozměry nejsou určeny k výrobě.
 
 V této složce spusťte následující příkazy. Příprava textur vyžaduje PyYAML,
 Pillow a písma uvedená v [textures.py](../textures.py). Export byl ověřen
-v Blenderu 5.2.2. Pro test prohlížeče je potřeba Playwright s Chromium.
+v Blenderu 5.2.2. Pro test prohlížeče je potřeba Pillow a Playwright s Chromium.
 
 ```sh
 python prepare.py
@@ -96,7 +105,9 @@ GLB obsahuje hodinu chodu za 48 sekund. Webový prohlížeč používá rychlost
 uložené na hřídelích v GLB a přepočítává pohyb pro vybraný interval.
 Kontrola v Blenderu načte vyexportovaný soubor a zkouší každou dvojici
 ve 24 polohách během jedné rozteče. Kontrola v Chromium spustí obě jazykové
-verze v galerii přes místní server. Web načítá Three.js z jsDelivr.
+verze v galerii přes místní server. U každého z osmi záběrů sleduje
+pohyb obou barevně odlišených kol a ověří přepnutí na celou dvojici
+i návrat do čelního pohledu. Web načítá Three.js z jsDelivr.
 
 Samostatnou verzi pro použití bez sítě vytvoříte do `build/prague.html`.
 
