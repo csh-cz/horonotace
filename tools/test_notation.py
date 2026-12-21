@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import jsonschema
@@ -23,6 +24,14 @@ SCHEMA = json.loads(schema_en.TARGET.read_text(encoding="utf-8"))
 class NotationTests(unittest.TestCase):
     def test_schema_and_examples(self):
         self.assertEqual(schema_en.english_schema(), SCHEMA, "Run python3 tools/schema_en.py")
+        definitions = api.validator().schema["$defs"]
+        for obj, node in definitions.items():
+            if node.get("additionalProperties") is True:
+                names = notation.FIELDS[obj]
+                self.assertEqual(node["propertyNames"]["not"]["enum"], sorted(set(names.values()) - names.keys()))
+        mark = definitions["prstenec"]["properties"]["znacky"]["items"]
+        names = notation.FIELDS["znacka"]
+        self.assertEqual(mark["propertyNames"]["not"]["enum"], sorted(set(names.values()) - names.keys()))
         jsonschema.Draft202012Validator.check_schema(SCHEMA)
         validator = jsonschema.Draft202012Validator(SCHEMA)
         for path in EXAMPLES.glob("*.yaml"):
@@ -77,6 +86,94 @@ movement:
         for first, second in [(12, 96), (96, 12)]:
             data = load_model(prefix + f"<<: [{{teeth: {first}}}, {{teeth: {second}}}]" + "}]}")
             self.assertEqual(data["stroj"]["prvky"][0]["zuby"], first)
+
+    def test_free_inscription_keys_do_not_turn_into_signs(self):
+        for lang, sign, free in (("en", "aries", "beran"), ("cs", "beran", "aries")):
+            directory = EXAMPLES / "en" if lang == "en" else EXAMPLES
+            src = (directory / "cech-1525.yaml").read_text(encoding="utf-8")
+            for keys in ({free: "Free"}, {sign: "Zodiac", free: "Free", "x-" + free: "Other",
+                                          "x-" + sign: "Note", "extra": "Literal"}):
+                with self.subTest(lang=lang, keys=keys):
+                    source = re.sub(r"(texts|texty): .*", r"\1: " + json.dumps(keys), src)
+                    doc = yaml.safe_load(source)
+                    self.assertFalse(api.validate(doc)[0])
+                    translate = notation.normalize if lang == "en" else notation.english_model
+                    reverse = notation.english_model if lang == "en" else notation.normalize
+                    other = translate(doc)
+                    self.assertEqual(reverse(other), doc)
+                    self.assertFalse(api.validate(other)[0])
+                    self.assertIn('"x-' + free + '": "Free"', json.dumps(other))
+                    # A free key belongs only in the legend, never on a zodiac sector.
+                    drawing = api.render(source, "D", lang)
+                    self.assertEqual(drawing, api.render(yaml.safe_dump(other, sort_keys=False), "D", lang))
+                    self.assertEqual(drawing.count("Free"), 1)
+
+    def test_foreign_keys_are_reserved_in_both_schemas(self):
+        for lang, prefix, key, good, foreign in (
+                ("cs", "stroj: {prvky: [{id: a, typ: kolo, ", "stroj/prvky/0/teeth", "zuby", "teeth"),
+                ("en", "movement: {elements: [{id: a, type: wheel, ", "movement/elements/0/zuby", "teeth", "zuby")):
+            prefix = 'horonotace: "0.3"\n' + prefix
+            for fields in (f"{foreign}: 96", f"{good}: 8, {foreign}: 96", f"{foreign}: 96, {good}: 8",
+                           f"<<: {{{foreign}: 96}}"):
+                with self.subTest(lang=lang, fields=fields):
+                    src = prefix + fields + "}]}"
+                    raw = yaml.safe_load(src)
+                    self.assertFalse(api.validator(lang == "en").is_valid(raw))
+                    for ui in ("en", "cs"):
+                        issue = api.validate_text(src, ui)[0][0]
+                        self.assertEqual(issue["path"], key)
+                        self.assertIn(("Anglický" if lang == "cs" else "Český") if ui == "cs"
+                                      else ("English field" if lang == "cs" else "Czech field"), issue["message"])
+                    for convert in (load_model, api.to_linear):
+                        with self.assertRaisesRegex(ValueError, good):
+                            convert(src)
+                    if lang == "cs":
+                        with self.assertRaisesRegex(ValueError, good):
+                            notation.english_model(raw)
+            src = prefix + f"x-{foreign}: 96, extra: {{{foreign}: 96}}" + "}]}"
+            self.assertFalse(api.validate_text(src)[0])
+            self.assertEqual(notation.normalize(notation.english_model(load_model(src))), load_model(src))
+
+    def test_yaml_counts_are_checked_before_drawing_or_printing(self):
+        for prefix, field in (("stroj: {prvky: [{id: a, typ: kolo", "zuby"),
+                              ("movement: {elements: [{id: a, type: wheel", "teeth"),
+                              ("stroj: {prvky: [{id: a, typ: sroub-bez-konce", "chody"),
+                              ("movement: {elements: [{id: a, type: worm", "starts")):
+            prefix = 'horonotace: "0.3"\n' + prefix
+            for lang in ("cs", "en"):
+                for count in ("0", "0.0", "-1", "1.5", "false"):
+                    src = prefix + f", {field}: {count}" + "}]}"
+                    with self.subTest(lang=lang, field=field, count=count):
+                        with self.assertRaises(ValueError):
+                            api.to_linear(src, lang)
+                        for layer in ("C", "D", "E", "overview"):
+                            with self.assertRaisesRegex(ValueError, "kladn" if lang == "cs" else "positive"):
+                                api.render(src, layer, lang)
+                for suffix in ("", f", {field}: 1.0"):
+                    src = prefix + suffix + "}]}"
+                    self.assertEqual(terse.canon(api.to_linear(src, lang), lang=lang), api.to_linear(src, lang))
+
+    def test_cli_reports_bad_counts_and_continues_checking(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zero.yaml"
+            for lang, body in (("cs", "stroj: {prvky: [{id: a, typ: sroub-bez-konce, chody: 0}]}"),
+                               ("en", "movement: {elements: [{id: a, type: worm, starts: 0}]}")):
+                path.write_text('horonotace: "0.3"\n' + body, encoding="utf-8")
+                cmd = [sys.executable, "-IB", ROOT / "tools/terse.py", "--lang=" + lang]
+                valid = EXAMPLES / "vezni-jici-bici.yaml"
+                mixed = path.with_name("mixed.yaml")
+                mixed.write_text('horonotace: "0.3"\nstroj: {prvky: [{id: a, typ: kolo, teeth: 96}]}',
+                                 encoding="utf-8")
+                for args in ([path], ["--check", path, mixed, valid]):
+                    result = subprocess.run(cmd + args, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertIn(path.name, result.stderr + result.stdout)
+                    if "--check" in args:
+                        self.assertIn("FAIL " + mixed.name, result.stdout)
+                        self.assertIn("ok   " + valid.name, result.stdout)
+                    else:
+                        self.assertEqual(result.stdout, "")
 
     def test_reserved_names_survive_translation(self):
         for cs, en in (("worm", "x-worm"), ("x-worm", "x-x-worm"), ("wheel", "x-wheel"),

@@ -61,6 +61,7 @@
       "type": "object",
       "required": ["typ"],
       "additionalProperties": true,
+      "propertyNames": { "not": { "enum": ["diameter", "note", "type", "view"] } },
       "properties": {
         "typ": {
           "type": "string",
@@ -80,6 +81,7 @@
       "type": "object",
       "required": ["id", "typ"],
       "additionalProperties": true,
+      "propertyNames": { "not": { "enum": ["certainty", "description", "drive", "evidence", "file", "location", "name", "note", "position", "type"] } },
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "typ": {
@@ -118,6 +120,7 @@
       "type": "object",
       "required": ["id", "typ"],
       "additionalProperties": true,
+      "propertyNames": { "not": { "enum": ["assembly", "certainty", "coils", "compensation", "count", "diameter", "evidence", "from", "kind", "length", "mounting", "note", "outer_diameter", "period", "pitch_diameter", "position", "reads", "rings", "rope", "sector_teeth", "setting", "shows", "starts", "target", "teeth", "teeth_uncertainty", "template", "to", "toothing", "turns", "type"] } },
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "typ": {
@@ -205,6 +208,7 @@
       "type": "object",
       "required": ["druh"],
       "additionalProperties": true,
+      "propertyNames": { "not": { "enum": ["carrier", "count", "direction", "division", "element", "inner", "kind", "length", "marks", "motion", "note", "numbering", "numerals", "outer", "repeats", "sunset_scale", "symbol", "texts", "top", "touch_pins"] } },
       "description": "[0.2 návrh] Jeden prstenec, kotouč nebo ukazatel ciferníku. — [0.2 draft] One ring, disc or pointer of the dial.",
       "properties": {
         "druh": {
@@ -237,6 +241,7 @@
             "type": "object",
             "required": ["u", "druh"],
             "additionalProperties": true,
+            "propertyNames": { "not": { "enum": ["at", "kind"] } },
             "properties": {
               "u": { "type": "number", "description": "U kterého čísla řady značka je. — At which number of the series the mark sits." },
               "druh": { "type": "string", "description": "Druh značky, např. ukazatel, knoflik, dvojity-knoflik. — Kind of mark, e.g. ukazatel (pointer), knoflik (knob), dvojity-knoflik (double knob)." }
@@ -253,6 +258,7 @@
       "type": "object",
       "required": ["id", "nese"],
       "additionalProperties": true,
+      "propertyNames": { "not": { "enum": ["axis", "azimuth", "carrier", "carries", "certainty", "direction", "evidence", "height", "motion", "note", "period", "position", "sense"] } },
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "nese": {
@@ -297,6 +303,7 @@
       "type": "object",
       "required": ["typ"],
       "additionalProperties": true,
+      "propertyNames": { "not": { "enum": ["angle", "certainty", "evidence", "from", "kind", "note", "to", "type", "via"] } },
       "properties": {
         "typ": {
           "type": "string",

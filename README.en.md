@@ -35,7 +35,13 @@ languages with `python3 tools/test_notation.py`.
 Use `api.validate_text(text, lang)` to check the original YAML. The document
 keys select the schema and field paths. The `lang` argument sets the message
 language. Czech custom type `worm` becomes English `x-worm` to avoid a keyword
-collision. Tooth counts and worm starts must be positive. Omit unknown counts.
+collision. Tooth counts and worm starts must be positive. Omit unknown counts
+in YAML and linear notation. A zero count blocks the preview and download
+until you correct it.
+
+Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
+element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
+the specification explains how free keys in dial inscriptions work.
 
 Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
 starts from the current YAML. Once edited, it stays a separate draft until you

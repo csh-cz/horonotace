@@ -86,6 +86,10 @@ malé písmeno (`faze-mesice`). Cokoli jiného patří do uvozovek: `Ru="italsk�
 Počet zubů nebo chodů musí být kladný. Neznámý počet se vynechá.
 Například `Sk` a `Wo` jsou platné, `Sk0` ani `Wo0` platné nejsou.
 Nula ve složených závorkách `{0}` nadále značí pevnou hřídel.
+Stejná kontrola platí při převodu z YAML. Při neplatném počtu nástroj
+`tools/terse.py` ohlásí chybu místo vypsání neplatného řetězce.
+S volbou `--check` zkontroluje i zbývající soubory a při chybě skončí
+s nenulovým návratovým kódem.
 
 Při převodu do druhého jazyka chrání předpona `x-` vlastní názvy, které by
 jinak získaly význam vyhrazeného slova. Českému `J: <worm>3/96` odpovídá

@@ -8,6 +8,18 @@ def positive_count(value):
     return None
 
 
+def check_counts(model, lang):
+    """Check explicit gear counts before rendering or emitting linear notation."""
+    for part in (model.get("stroj") or {}).get("prvky") or []:
+        if not isinstance(part, dict):
+            continue
+        for key in ("zuby", "chody"):
+            if key in part and positive_count(part[key]) is None:
+                message = ("Tooth counts and worm starts must be positive integers" if lang == "en"
+                           else "Počet zubů a chodů musí být kladné celé číslo")
+                raise ValueError(f"{part.get('id', '?')}: {message}")
+
+
 def with_integer_counts(part):
     """Leave the editor's source model and arbitrary numeric dimensions untouched."""
     changes = {}

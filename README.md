@@ -34,7 +34,12 @@ Při kontrole zdroje používejte `api.validate_text(text, lang)`. Klíče YAML
 určují schéma i cesty k chybám. Parametr `lang` volí jazyk zpráv.
 Vlastní typ `worm` v českém souboru odpovídá anglickému `x-worm`.
 Předpona chrání význam názvu při převodu. Počet zubů a chodů musí být
-kladný. Neznámý počet v lineárním zápisu vynechte.
+kladný. Neznámý počet v YAML i lineárním zápisu vynechte. Při nulovém
+počtu editor zastaví náhled a stažení až do opravy.
+
+V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
+v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
+Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
 Ve **Vstupu** vyberte **A · YAML**, **B · CS** nebo **B · EN**. Krátký zápis vychází
 z aktuálního YAML. Jakmile ho upravíte, editor si během práce na stejném příkladu

@@ -254,8 +254,17 @@ slovníky, včetně rolí a druhů. Bez střetu zůstává vlastní název beze 
 **Počty a kontrola.** Počet zubů i chodů musí být kladné celé číslo.
 Neznámý počet vynechte, například `Sk` místo `Sk0`. Zápis `{0}` označuje
 nehybnou hřídel. Při kontrole YAML určuje schéma jazyk klíčů souboru.
-V anglickém souboru pište `teeth`. Český klíč `zuby` v něm nelze použít
-ani jako doplňkové pole.
+V českém prvku pište `zuby`, v anglickém `teeth`. Klíč z druhého jazyka
+nelze použít ani jako doplňkové pole, a to ani při sloučení map YAML.
+Pokud jste v českém prvku používali `teeth` pro vlastní údaj, přejmenujte
+ho například na `x-teeth`. Vložená data vlastního pole se nepřekládají.
+
+**Nápisy na číselníku.** V mapě `texty` může být klíčem znamení i volný
+název. Anglické `texts: {aries: A, beran: B}` se proto převede na české
+`texty: {beran: A, x-beran: B}`. Na prstenci u Berana se zobrazí A,
+v legendě oba nápisy. Opačným směrem se český volný klíč `aries` zapíše
+anglicky jako `x-aries`. Pro opakované předpony platí stejné pravidlo jako
+u vlastních typů.
 
 Totéž soukolí zapíšete česky `J: 96/12-90/12-Kk30` a anglicky
 `G: 96/12-90/12-Ew30`. Lomítko značí záběr, pomlčka společnou hřídel.

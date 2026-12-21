@@ -282,8 +282,17 @@ names stay unchanged.
 **Counts and validation.** Tooth counts and worm starts must be positive
 integers. Omit an unknown count, for example `Wo` instead of `Wo0`. The marker
 `{0}` still describes a stationary arbor. The YAML keys determine which schema
-applies. Use `teeth` in an English file. The Czech key `zuby` cannot serve as
-an extra field there.
+applies. Use `teeth` on an English element and `zuby` on a Czech one. You
+cannot use the other spelling as an extension, even through a YAML merge.
+If you used `teeth` for custom data on a Czech element, rename it to a key
+such as `x-teeth`. Data inside custom fields stays unchanged.
+
+**Dial inscriptions.** Keys in `texts` may be zodiac signs or free names.
+English `texts: {aries: A, beran: B}` becomes Czech
+`texty: {beran: A, x-beran: B}`. The Aries sector shows A and the legend
+lists both inscriptions. In the other direction, the Czech free key `aries`
+becomes English `x-aries`. Repeated prefixes follow the same rule as for
+custom types.
 
 The same train reads `G: 96/12-90/12-Ew30` in English and
 `J: 96/12-90/12-Kk30` in Czech. The slash denotes a mesh and the hyphen

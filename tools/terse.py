@@ -37,12 +37,12 @@ from typing import NoReturn
 
 if __package__:
     from . import notation
-    from .gear_counts import with_integer_counts
+    from .gear_counts import check_counts, with_integer_counts
 else:
     if __name__ == "__main__":
         sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     import notation
-    from gear_counts import with_integer_counts
+    from gear_counts import check_counts, with_integer_counts
 
 VERSION = "B/0.1"
 
@@ -181,6 +181,7 @@ class _Language:
 class _Canon:
     def __init__(self, doc, short=False, lang="cs"):
         self.language = _Language(lang)
+        check_counts(doc or {}, lang)
         st = (doc or {}).get("stroj") or {}
         self.short = short
         self.warnings = []
@@ -994,16 +995,17 @@ def _signature(doc):
     return els, edges, blocky, arbors, arms
 
 
-def _read_model(path):
+def _read_model(path, *, cli=False):
     # Keep --parse and --canon usable without PyYAML.
     if __package__:
         from .yaml_merge import load_model_file
     else:
         from yaml_merge import load_model_file
-    return load_model_file(path, cli=__name__ == "__main__")
+    return load_model_file(path, cli=cli)
 
 
 def _check(paths, lang="cs"):
+    import yaml
     try:
         import jsonschema
         schema = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -1012,11 +1014,20 @@ def _check(paths, lang="cs"):
         jsonschema = schema = None
     bad = 0
     for path in paths:
-        doc = _read_model(path)
         name, problems = os.path.basename(path), []
+        try:
+            doc = _read_model(path)
+        except (ValueError, yaml.YAMLError, OSError) as error:
+            print(f"FAIL {name}\n       {error}")
+            bad += 1
+            continue
         for short in (False, True):
-            s = to_terse(doc, short, lang=lang)
-            m = parse(s, lang)
+            try:
+                s = to_terse(doc, short, lang=lang)
+                m = parse(s, lang)
+            except ValueError as error:
+                problems.append(str(error))
+                break
             if to_terse(m, short, lang=lang) != s:
                 problems.append(("short " if short else "") + "form is not a fixed point")
             if schema is not None:
@@ -1066,8 +1077,12 @@ def main(argv):
                                + to_terse(doc, lang=lang), lang=lang), end="")
         return 0
     for path in (examples if "--all" in flags else args):
-        c = _Canon(_read_model(path), short, lang)
-        s = c.run(lines or "--all" in flags)
+        try:
+            c = _Canon(_read_model(path, cli=True), short, lang)
+            s = c.run(lines or "--all" in flags)
+        except ValueError as error:
+            print(f"{path}: {error}", file=sys.stderr)
+            return 1
         if "--all" in flags:
             print("# " + os.path.basename(path))
         print(s)

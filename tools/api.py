@@ -5,6 +5,7 @@ Calls are serialized by the host. Rendering must work without jsonschema.
 import json
 from pathlib import Path
 
+from gear_counts import check_counts
 from notation import is_english, normalize
 from yaml_merge import load_document, load_model
 import i18n
@@ -36,15 +37,15 @@ def validator(english=False):
 def render(text, layer, lang="cs", styl="web", *, regions=None):
     """Optionally collect hit regions in viewBox units, separate from the printable SVG."""
     render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
-    if layer == "overview":
-        import render_prehled
-        render_prehled.LANG = lang
-        styly.use(styl, "C")
-        return styly.finish(render_prehled.render(load_model(text)))
-    styly.use(styl, layer)
+    styly.use(styl, "C" if layer == "overview" else layer)
     if layer == "S":
         return styly.finish(symboly.sheet())
     doc = load_model(text)
+    check_counts(doc, lang)
+    if layer == "overview":
+        import render_prehled
+        render_prehled.LANG = lang
+        return styly.finish(render_prehled.render(doc))
     if layer == "C":
         return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc), regions), lang))
     if layer == "E":
@@ -120,13 +121,16 @@ def validate_text(text, lang="en"):
 def validate(model, lang="en"):
     """The document selects the schema. The UI language selects message prose."""
     issues, foreign_keys = [], []
-    checker = validator(is_english(model))
+    english = is_english(model)
+    checker = validator(english)
     for error in checker.iter_errors(model):
         path = list(error.absolute_path)
         if "propertyNames" in error.absolute_schema_path:
             path.append(error.instance)
-            message = ("Český klíč v anglickém zápisu." if lang == "cs"
-                       else "Czech field name in English YAML.")
+            if lang == "cs":
+                message = "Český klíč v anglickém zápisu." if english else "Anglický klíč v českém zápisu."
+            else:
+                message = "Czech field name in English YAML." if english else "English field name in Czech YAML."
             foreign_keys.append({"path": "/".join(map(str, path)), "message": message})
             continue
         if error.validator == "required":

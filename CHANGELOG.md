@@ -198,6 +198,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Převod nápisů na číselníku odlišuje volné klíče od názvů znamení.
+  Anglické `aries` a `beran` mohou stát vedle sebe bez ztráty nápisu.
+- Obě schémata, nástroje i webový editor odmítnou klíč z druhého jazyka
+  na místě vyhrazeného pole. Vlastní pole se shodným názvem přejmenujte
+  například z `teeth` na `x-teeth` v českém prvku.
+- Při neplatném počtu zubů nebo chodů v YAML editor zablokuje náhled
+  a stažení. Převod do vrstvy B ohlásí chybu a dávková kontrola
+  `terse.py --check` pokračuje dalším souborem.
 - Převod YAML i lineárního zápisu chrání vlastní názvy před záměnou za
   vyhrazená slova druhého jazyka. Například české `<worm>3` se anglicky
   zapíše `<x-worm>3`. Pravidlo popisuje §8 specifikace.

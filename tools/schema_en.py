@@ -40,6 +40,9 @@ def english_schema():
                     continue
                 value = [[vocab[x] for x in item] if isinstance(item, list) else vocab[item]
                          for item in value]
+            elif key == "propertyNames":
+                # Reverse the reserved field names below for English input.
+                continue
             elif key == "description":
                 # The original descriptions quote Czech syntax. See the English specification.
                 continue

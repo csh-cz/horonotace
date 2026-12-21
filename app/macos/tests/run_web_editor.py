@@ -254,6 +254,39 @@ def check_models(page, base):
     print("PASS: Czech and English linear input, calculation, syntax error and YAML recovery")
 
 
+def check_yaml_inputs(page, lang):
+    model = page.locator("#ed")
+    line = page.locator("#bstr")
+    download = page.locator("#download")
+    for body in ("stroj: {prvky: [{id: a, typ: kolo, teeth: 96}]}",
+                 "stroj: {prvky: [{id: a, typ: kolo, zuby: 96, teeth: 8}]}",
+                 "movement: {elements: [{id: a, type: wheel, zuby: 96}]}",
+                 "stroj: {prvky: [{id: a, typ: sroub-bez-konce, chody: 0}]}",
+                 "movement: {elements: [{id: a, type: worm, starts: 0}]}",
+                 "stroj: {prvky: [{id: a, typ: kolo, zuby: 0}]}",
+                 "movement: {elements: [{id: a, type: wheel, teeth: 0}]}"):
+        model.fill('horonotace: "0.3"\n' + body)
+        expect(page.locator("#chip.err")).to_be_visible()
+        expect(download).to_be_disabled()
+        expect(line).to_have_text("—")
+    model.fill('horonotace: "0.3"\nmovement: {elements: [{id: a, type: worm, starts: 1}]}')
+    expect(line).to_have_text("J: Sk1" if lang == "cs" else "G: Wo1")
+    expect(download).to_be_enabled()
+
+    page.locator('[data-t="D"]').click()
+    for folder, names in (("en", "texts: {aries: STAR, beran: NOTE}"),
+                          ("", "texty: {beran: STAR, aries: NOTE}")):
+        source = (ROOT / "examples" / folder / "cech-1525.yaml").read_text(encoding="utf-8")
+        model.fill(re.sub(r"(texty|texts): .*", names, source))
+        expect(page.locator("#chip.ok")).to_be_visible()
+        expect(download).to_be_enabled()
+        expect(page.locator("#stage svg text:not([aria-hidden])", has_text=re.compile("^STAR$"))).to_have_count(1)
+        expect(page.locator("#stage svg text", has_text=re.compile("^NOTE$"))).to_have_count(0)
+        expect(page.locator("#stage svg")).to_contain_text("NOTE")
+    page.locator('[data-t="C"]').click()
+    print(f"PASS: mobile {lang} YAML, reserved fields, invalid counts and free inscription keys")
+
+
 def check_notation_inputs(page, base):
     initial = page.viewport_size
     model, syntax = page.locator("#ed"), page.locator("#syntax")
@@ -263,6 +296,7 @@ def check_notation_inputs(page, base):
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + "editor.html?lang=" + lang)
             expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            check_yaml_inputs(page, lang)
             model.fill('horonotace: "0.1"\nmovement: {elements: [{id: a, typ: kolo}]}')
             expect(page.locator("#chip.err")).to_be_visible()
             expect(download_button).to_be_disabled()

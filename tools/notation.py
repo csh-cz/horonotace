@@ -199,52 +199,70 @@ def vocabulary_word(obj, field, value, *, english):
     prefixes by one for the same base word, so the opposite conversion undoes it.
     Ordinary extension names (including x-foo) pass through unchanged.
     """
-    if not isinstance(value, str):
-        return value
     slot = obj, field
     source, target = (VALUES, CS_VALUES) if english else (CS_VALUES, VALUES)
-    words = source[slot]
-    if value in words or slot not in OPEN_SLOTS:
-        return words.get(value, value)
+    if slot in OPEN_SLOTS:
+        return _open_word(value, source[slot], target[slot])
+    return source[slot].get(value, value) if isinstance(value, str) else value
+
+
+def _open_word(value, words, reverse):
+    """Translate a keyword or escape a conflicting free name, including inscription keys."""
+    if not isinstance(value, str):
+        return value
+    if value in words:
+        return words[value]
     start = 0
     while value.startswith("x-", start):
         start += 2
     base = value[start:]
-    if base in target[slot] and base not in words:
+    if base in reverse and base not in words:
         return "x-" + value
-    if start and base in words and base not in target[slot]:
+    if start and base in words and base not in reverse:
         return value[2:]
     return value
 
 
-def _translate(data, obj, english):
+def _translate(data, obj, *, source_en=False, target_en=False):
+    """Check structural keys even when reading Czech without translating it."""
+    convert = source_en != target_en
     if isinstance(data, list):
-        return [_translate(item, obj, english) for item in data]
+        if not convert:
+            for item in data:
+                _translate(item, obj, source_en=source_en, target_en=target_en)
+            return data
+        return [_translate(item, obj, source_en=source_en, target_en=target_en) for item in data]
     if not isinstance(data, dict):
         return data
+    names, reverse = (CS_FIELDS[obj], FIELDS[obj]) if source_en else (FIELDS[obj], CS_FIELDS[obj])
+    if obj == "texty":
+        if not convert:
+            return data
+        return {_open_word(key, names, reverse): text for key, text in data.items()}
+
     result = {}
     for key, value in data.items():
-        field = key if english else CS_FIELDS[obj].get(key, key)
-        target = FIELDS[obj].get(field, field) if english else field
-        if target in result:
-            raise ValueError(f"Duplicate field {target!r} in {obj} (cs/en)")
-        # The browser renders without jsonschema. Never silently accept a
-        # Czech alias for an English field or overwrite an explicit value.
-        if not english and key not in CS_FIELDS[obj] and key in FIELDS[obj] and obj != "texty":
-            expected = FIELDS[obj][key]
+        # Pyodide has no jsonschema. Reject the other spelling before it
+        # can turn an extension into a real field or shadow an explicit one.
+        if key not in names and key in reverse:
+            expected = reverse[key]
             if expected in data:
-                raise ValueError(f"Duplicate field {expected!r} in {obj} (cs/en)")
-            raise ValueError(f"Use {expected!r} instead of {key!r} in English YAML")
+                raise ValueError(f"Duplicate fields {expected!r} and {key!r} in {obj} (cs/en)")
+            if source_en:
+                raise ValueError(f"Use {expected!r} instead of {key!r} in English YAML")
+            raise ValueError(f"V českém YAML použijte {expected!r} místo {key!r}")
+        field = names.get(key, key) if source_en else key
         child = CHILDREN.get(obj, {}).get(field)
         if child:
-            value = _translate(value, child, english)
-        elif (obj, field) in VALUES:
+            value = _translate(value, child, source_en=source_en, target_en=target_en)
+        elif convert and (obj, field) in VALUES:
             if isinstance(value, list):
-                value = [vocabulary_word(obj, field, v, english=english) for v in value]
+                value = [vocabulary_word(obj, field, v, english=target_en) for v in value]
             else:
-                value = vocabulary_word(obj, field, value, english=english)
-        result[target] = value
-    return result
+                value = vocabulary_word(obj, field, value, english=target_en)
+        if convert:
+            result[names.get(key, key)] = value
+    return result if convert else data
 
 
 def is_english(doc):
@@ -253,10 +271,8 @@ def is_english(doc):
 
 def normalize(doc):
     """Read either spelling, leaving existing Czech documents untouched."""
-    if is_english(doc):
-        return _translate(doc, "root", False)
-    return doc
+    return _translate(doc, "root", source_en=is_english(doc))
 
 
 def english_model(doc):
-    return _translate(doc, "root", True)
+    return _translate(doc, "root", target_en=True)
