@@ -55,6 +55,7 @@ movement:
     - {id: x, type: dial, rings: [{kind: zodiac, top: cancer, texts: {aries: sun}}]}
   links: [{type: drive, from: wheel, to: hand}]
 """
+        self.assertEqual(api.validate_text(text)[0], [])
         doc = load_model(text)
         self.assertEqual(doc["hlavicka"], {"nazev": "wheel", "misto": "drive"})
         st = doc["stroj"]
@@ -76,6 +77,78 @@ movement:
         for first, second in [(12, 96), (96, 12)]:
             data = load_model(prefix + f"<<: [{{teeth: {first}}}, {{teeth: {second}}}]" + "}]}")
             self.assertEqual(data["stroj"]["prvky"][0]["zuby"], first)
+
+    def test_reserved_names_survive_translation(self):
+        for cs, en in (("worm", "x-worm"), ("x-worm", "x-x-worm"), ("wheel", "x-wheel"),
+                       ("lever", "x-lever"), ("custom-wheel", "custom-wheel"),
+                       ("x-custom", "x-custom"), ("x-kolo", "kolo")):
+            with self.subTest(cs=cs, en=en):
+                doc = terse.parse(f"J: <{cs}>3.minute:lever/96")
+                english = notation.english_model(doc)
+                item = english["movement"]["elements"][0]
+                self.assertEqual((item["type"], item["role"], item["kind"]), (en, "x-minute", "x-lever"))
+                self.assertEqual(notation.normalize(english), doc)
+                line = f"G: <{en}>3.x-minute:x-lever/96"
+                self.assertEqual(terse.to_terse(doc, lang="en"), line)
+                self.assertEqual(terse.parse(line, "en"), doc)
+                self.assertEqual(load_model(api.linear_yaml(line, "en")), doc)
+        self.assertEqual(terse.canon("G: <worm>3/96", lang="en"), "G: Wo3/96")
+        self.assertEqual(terse.parse("G: Wo3/96", "en")["stroj"]["prvky"][0]["chody"], 3)
+        self.assertEqual(terse.parse("G: <x-worm>3/96", "en")["stroj"]["prvky"][0]["zuby"], 3)
+
+    def test_open_vocabulary_round_trips_in_both_directions(self):
+        for slot in notation.OPEN_SLOTS:
+            vocabulary = notation.VALUES[slot]
+            for word in vocabulary.keys() | set(vocabulary.values()):
+                for prefix in ("", "x-", "x-x-"):
+                    for english in (True, False):
+                        value = prefix + word
+                        other = notation.vocabulary_word(*slot, value, english=english)
+                        self.assertEqual(notation.vocabulary_word(*slot, other, english=not english), value)
+
+    def test_validation_uses_source_keys_and_enums(self):
+        fields = ("typ: kolo", "type: wheel, mounting: loosee", "type: wheel, teeth: 0")
+        for field, key in zip(fields, ("type", "mounting", "teeth")):
+            text = 'horonotace: "0.1"\nmovement: {elements: [{id: foo, ' + field + '}]}'
+            raw = yaml.safe_load(text)
+            expected = next(jsonschema.Draft202012Validator(SCHEMA).iter_errors(raw))
+            for lang in ("cs", "en"):
+                with self.subTest(field=field, lang=lang):
+                    errors, _ = api.validate(raw, lang)
+                    self.assertEqual(errors[0]["path"], "movement/elements/0/" + key)
+                    if lang == "en":
+                        self.assertEqual(errors[0]["message"], expected.message)
+                    if key == "mounting":
+                        self.assertIn("loose", errors[0]["message"])
+                        self.assertNotIn("volne", errors[0]["message"])
+                    self.assertEqual(api.validate_text(text, lang)[0], errors)
+        for fields in ("teeth: 8, zuby: 9", "zuby: 9, teeth: 8"):
+            text = 'horonotace: "0.1"\nmovement: {elements: [{id: foo, type: wheel, ' + fields + '}]}'
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate(yaml.safe_load(text), SCHEMA)
+            self.assertEqual(api.validate_text(text)[0][0]["path"], "movement/elements/0/zuby")
+        cs = {"horonotace": "0.1", "stroj": {"prvky": [{"id": "a", "typ": "kolo", "zuby": 0}]}}
+        self.assertEqual(api.validate(cs, "en")[0][0]["path"], "stroj/prvky/0/zuby")
+        with self.assertRaisesRegex(ValueError, "type"):
+            load_model("movement: {elements: [{id: a, typ: kolo}]}")
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            api.validate_text("movement: {elements: [{id: a, type: wheel, teeth: 3, teeth: 8}]}")
+
+    def test_zero_counts_are_not_missing_counts(self):
+        for lang, train, worm, wheel in (("cs", "J", "Sk", "K"), ("en", "G", "Wo", "W")):
+            for token in (worm + "0", wheel + "00", "0", "P0"):
+                line = f"{train}: {token}/96"
+                with self.subTest(line=line), self.assertRaises(terse.ParseError):
+                    api.linear_yaml(line, lang)
+            for count in ("", "1"):
+                line = f"{train}: {worm}{count}/96"
+                self.assertEqual(terse.canon(line, lang=lang), line)
+            self.assertIn("{0}", terse.canon(f"{train}: 96{{0}}/12", lang=lang))
+
+    def test_english_readme_train(self):
+        md = (ROOT / "README.en.md").read_text(encoding="utf-8")
+        line = re.search(r"`(96/12-96/12-90/12-[^`]+)`", md)[1]
+        self.assertEqual(terse.parse(line, "en"), terse.parse("96/12-96/12-90/12-Kk30-Ko"))
 
     def test_same_train(self):
         cs = '[klecovy-ram] J: Zv>>Bu-96.hlavni/12-Kk30, Kr:kotvovy, Ky{2 s}, &J.pohon!&B2; B2: &B2!&Z; Z: Zn'

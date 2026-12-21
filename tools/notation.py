@@ -185,6 +185,38 @@ CS_FIELDS = {obj: inverse(names) for obj, names in FIELDS.items()}
 CS_VALUES = {slot: inverse(names) for slot, names in VALUES.items()}
 
 
+# Only extensible vocabularies need to distinguish keywords from custom names.
+OPEN_SLOTS = {
+    ("hlavicka", "funkce"), ("prvek", "typ"), ("prvek", "role"), ("prvek", "druh"),
+    ("prvek", "kompenzace"), ("vazba", "druh"), ("znacka", "druh"),
+}
+
+
+def vocabulary_word(obj, field, value, *, english):
+    """Translate a vocabulary slot without turning an extension into a keyword.
+
+    An x- protects a custom name reserved in the other language. Shift existing
+    prefixes by one for the same base word, so the opposite conversion undoes it.
+    Ordinary extension names (including x-foo) pass through unchanged.
+    """
+    if not isinstance(value, str):
+        return value
+    slot = obj, field
+    source, target = (VALUES, CS_VALUES) if english else (CS_VALUES, VALUES)
+    words = source[slot]
+    if value in words or slot not in OPEN_SLOTS:
+        return words.get(value, value)
+    start = 0
+    while value.startswith("x-", start):
+        start += 2
+    base = value[start:]
+    if base in target[slot] and base not in words:
+        return "x-" + value
+    if start and base in words and base not in target[slot]:
+        return value[2:]
+    return value
+
+
 def _translate(data, obj, english):
     if isinstance(data, list):
         return [_translate(item, obj, english) for item in data]
@@ -196,21 +228,32 @@ def _translate(data, obj, english):
         target = FIELDS[obj].get(field, field) if english else field
         if target in result:
             raise ValueError(f"Duplicate field {target!r} in {obj} (cs/en)")
+        # The browser renders without jsonschema. Never silently accept a
+        # Czech alias for an English field or overwrite an explicit value.
+        if not english and key not in CS_FIELDS[obj] and key in FIELDS[obj] and obj != "texty":
+            expected = FIELDS[obj][key]
+            if expected in data:
+                raise ValueError(f"Duplicate field {expected!r} in {obj} (cs/en)")
+            raise ValueError(f"Use {expected!r} instead of {key!r} in English YAML")
         child = CHILDREN.get(obj, {}).get(field)
-        vocab = (VALUES if english else CS_VALUES).get((obj, field))
         if child:
             value = _translate(value, child, english)
-        elif vocab and isinstance(value, str):
-            value = vocab.get(value, value)
-        elif vocab and isinstance(value, list):
-            value = [vocab.get(v, v) if isinstance(v, str) else v for v in value]
+        elif (obj, field) in VALUES:
+            if isinstance(value, list):
+                value = [vocabulary_word(obj, field, v, english=english) for v in value]
+            else:
+                value = vocabulary_word(obj, field, value, english=english)
         result[target] = value
     return result
 
 
+def is_english(doc):
+    return isinstance(doc, dict) and any(k in doc for k in ("movement", "header", "references"))
+
+
 def normalize(doc):
     """Read either spelling, leaving existing Czech documents untouched."""
-    if isinstance(doc, dict) and any(k in doc for k in ("movement", "header", "references")):
+    if is_english(doc):
         return _translate(doc, "root", False)
     return doc
 

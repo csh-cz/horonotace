@@ -243,6 +243,20 @@ V jednom souboru používejte český nebo anglický zápis. Například
 stejné kolo. Identifikátory, cesty a volné texty se při načtení nepřekládají.
 Vazby mezi prvky proto zůstávají stejné. Starší soubory platí dál.
 
+**Vlastní názvy.** Jestliže se vlastní typ při překladu shoduje s vyhrazeným
+slovem cílového jazyka, dostane předponu `x-`. Například český vlastní typ
+`typ: worm` se třemi zuby zapíšete anglicky jako `type: x-worm` a ve vrstvě B
+jako `<x-worm>3`. Naproti tomu `type: worm` a `Wo3` znamenají šroub se třemi
+chody. Při zpětném převodu se jedna předpona odebere. Český `x-worm` se tedy
+anglicky píše `x-x-worm`. Stejné pravidlo platí v obou směrech pro rozšiřitelné
+slovníky, včetně rolí a druhů. Bez střetu zůstává vlastní název beze změny.
+
+**Počty a kontrola.** Počet zubů i chodů musí být kladné celé číslo.
+Neznámý počet vynechte, například `Sk` místo `Sk0`. Zápis `{0}` označuje
+nehybnou hřídel. Při kontrole YAML určuje schéma jazyk klíčů souboru.
+V anglickém souboru pište `teeth`. Český klíč `zuby` v něm nelze použít
+ani jako doplňkové pole.
+
 Totéž soukolí zapíšete česky `J: 96/12-90/12-Kk30` a anglicky
 `G: 96/12-90/12-Ew30`. Lomítko značí záběr, pomlčka společnou hřídel.
 Poslední kolo je krokové. Příkaz

@@ -271,6 +271,20 @@ Use either English or Czech spelling throughout a file. For example,
 the same element. Identifiers, paths and free text are literal. A change of
 language leaves the links between parts intact. Earlier files still work.
 
+**Custom names.** When a custom type would become a keyword in the target
+language, prefix it with `x-`. For example, Czech `typ: worm` with three teeth
+becomes English `type: x-worm` or `<x-worm>3` in layer B. English `type: worm`
+and `Wo3` denote a worm with three starts. The reverse conversion removes one
+prefix, so Czech `x-worm` becomes English `x-x-worm`. This rule works in both
+directions for extensible vocabularies, including roles and kinds. Other custom
+names stay unchanged.
+
+**Counts and validation.** Tooth counts and worm starts must be positive
+integers. Omit an unknown count, for example `Wo` instead of `Wo0`. The marker
+`{0}` still describes a stationary arbor. The YAML keys determine which schema
+applies. Use `teeth` in an English file. The Czech key `zuby` cannot serve as
+an extra field there.
+
 The same train reads `G: 96/12-90/12-Ew30` in English and
 `J: 96/12-90/12-Kk30` in Czech. The slash denotes a mesh and the hyphen
 joins parts on one arbor. The last wheel is the escape wheel. Use

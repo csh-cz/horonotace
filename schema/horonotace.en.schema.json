@@ -151,6 +151,16 @@
         "note": {
           "type": "string"
         }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "pohled",
+            "pozn",
+            "prumer",
+            "typ"
+          ]
+        }
       }
     },
     "assembly": {
@@ -217,6 +227,22 @@
         },
         "note": {
           "type": "string"
+        }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "doklad",
+            "jistota",
+            "misto",
+            "nazev",
+            "pohon",
+            "popis",
+            "pozn",
+            "soubor",
+            "typ",
+            "umisteni"
+          ]
         }
       }
     },
@@ -432,6 +458,43 @@
         "note": {
           "type": "string"
         }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "chody",
+            "cil",
+            "cte",
+            "delka",
+            "doklad",
+            "druh",
+            "jistota",
+            "kam",
+            "kompenzace",
+            "lano",
+            "nastaveni",
+            "odkud",
+            "otacky",
+            "ozubeni",
+            "perioda",
+            "pocet",
+            "poloha",
+            "pozn",
+            "prstence",
+            "prumer",
+            "roztecny_prumer",
+            "sablona",
+            "typ",
+            "ukazuje",
+            "ulozeni",
+            "ustroji",
+            "vnejsi_prumer",
+            "zavity",
+            "zuby",
+            "zuby_nejistota",
+            "zuby_segmentu"
+          ]
+        }
       }
     },
     "ring": {
@@ -540,6 +603,14 @@
               "kind": {
                 "type": "string"
               }
+            },
+            "propertyNames": {
+              "not": {
+                "enum": [
+                  "druh",
+                  "u"
+                ]
+              }
             }
           }
         },
@@ -555,6 +626,32 @@
         },
         "note": {
           "type": "string"
+        }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "cislice",
+            "cislovani",
+            "deleni",
+            "delka",
+            "druh",
+            "hmatniky",
+            "nahore",
+            "nosic",
+            "opakovani",
+            "pocet",
+            "pohyb",
+            "pozn",
+            "prvek",
+            "smer",
+            "stupnice_zapadu",
+            "texty",
+            "vnejsi",
+            "vnitrni",
+            "znacky",
+            "znak"
+          ]
         }
       }
     },
@@ -630,6 +727,25 @@
         "note": {
           "type": "string"
         }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "azimut",
+            "doklad",
+            "jistota",
+            "nese",
+            "osa",
+            "perioda",
+            "pohyb",
+            "poloha",
+            "pozn",
+            "smer",
+            "smysl",
+            "unasec",
+            "vyska"
+          ]
+        }
       }
     },
     "link": {
@@ -680,6 +796,21 @@
         },
         "note": {
           "type": "string"
+        }
+      },
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "do",
+            "doklad",
+            "druh",
+            "jistota",
+            "pozn",
+            "pres",
+            "typ",
+            "uhel",
+            "z"
+          ]
         }
       }
     },

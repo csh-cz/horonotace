@@ -168,8 +168,7 @@ class _Language:
     def word(self, obj, field, value, *, read=False):
         if not self.en:
             return value
-        words = (notation.CS_VALUES if read else notation.VALUES)[obj, field]
-        return words.get(value, value)
+        return notation.vocabulary_word(obj, field, value, english=not read)
 
     def label(self, label, *, read=False):
         names = self.sections_cs if read else self.trains
@@ -698,7 +697,11 @@ class _Parser:
             self.err("expected an element")
         m = self.take(r"\d+")
         if m:
-            el["chody" if el["typ"] == WORM else "zuby"] = int(m.group(0))
+            count = int(m.group(0))
+            if count == 0:
+                self.err("Tooth counts and worm starts must be positive" if self.language.en
+                         else "Počet zubů a chodů musí být kladný")
+            el["chody" if el["typ"] == WORM else "zuby"] = count
         idx = len(self.elems)
         self.elems.append(el)
         while True:
@@ -829,7 +832,7 @@ class _Parser:
             if el.get("druh"): p["druh"] = el["druh"]
             p["ustroji"] = el["ustroji"]
             if el["zuby"] is not None: p["zuby"] = el["zuby"]
-            if el.get("chody"): p["chody"] = el["chody"]
+            if "chody" in el: p["chody"] = el["chody"]
             if el.get("ukazuje"): p["ukazuje"] = el["ukazuje"]
             if el.get("period") and el["typ"] in OSC: p["perioda"] = el["period"]
             prvky.append(p)

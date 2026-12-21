@@ -103,8 +103,13 @@ class MergeLoader(yaml.SafeLoader):
         return inherited
 
 
+def load_document(stream):
+    """Resolve YAML safely while retaining source spellings for validation."""
+    return yaml.load(stream, Loader=MergeLoader)
+
+
 def load_model(stream):
-    return normalize(yaml.load(stream, Loader=MergeLoader))
+    return normalize(load_document(stream))
 
 
 def load_model_file(path, *, cli=False):

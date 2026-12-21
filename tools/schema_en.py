@@ -44,6 +44,12 @@ def english_schema():
                 # The original descriptions quote Czech syntax. See the English specification.
                 continue
             result[key] = value
+        # Extensions are allowed, but a second spelling of a model field
+        # would collide with the key used by the internal representation.
+        if node.get("additionalProperties") is True and "properties" in node:
+            reserved = sorted(fields.keys() - set(fields.values()))
+            if reserved:
+                result["propertyNames"] = {"not": {"enum": reserved}}
         return result
 
     schema = convert(source, "root")

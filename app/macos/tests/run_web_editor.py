@@ -254,6 +254,50 @@ def check_models(page, base):
     print("PASS: Czech and English linear input, calculation, syntax error and YAML recovery")
 
 
+def check_notation_inputs(page, base):
+    initial = page.viewport_size
+    model, syntax = page.locator("#ed"), page.locator("#syntax")
+    line, download_button = page.locator("#bstr"), page.locator("#download")
+    try:
+        for lang, label, worm in (("cs", "J", "Sk"), ("en", "G", "Wo")):
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.goto(base + "editor.html?lang=" + lang)
+            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            model.fill('horonotace: "0.1"\nmovement: {elements: [{id: a, typ: kolo}]}')
+            expect(page.locator("#chip.err")).to_be_visible()
+            expect(download_button).to_be_disabled()
+            model.fill("""horonotace: "0.3"
+stroj:
+  prvky: [{id: a, typ: worm, zuby: 3}, {id: b, typ: kolo, zuby: 96}]
+  hridele: [{id: x, nese: [a]}, {id: y, nese: [b]}]
+  vazby: [{typ: zaber, z: a, do: b}]
+""")
+            expected = "G: <x-worm>3/96" if lang == "en" else "J: <worm>3/96"
+            expect(line).to_have_text(expected)
+            syntax.select_option("en")
+            expect(model).to_have_value("G: <x-worm>3/96")
+            expect(page.locator("#chip.ok")).to_be_visible()
+            expect(line).to_have_text(expected)
+            syntax.select_option(lang)
+            for token in (worm + "0", "0"):
+                model.fill(f"{label}: {token}/96")
+                expect(page.locator("#chip.err")).to_be_visible()
+                expect(download_button).to_be_disabled()
+                expect(line).to_have_text("—")
+                valid = f"{label}: {worm}1/96"
+                model.fill(valid)
+                expect(line).to_have_text(valid)
+                expect(download_button).to_be_enabled()
+            for width, height in ((844, 390), (320, 568)):
+                page.set_viewport_size({"width": width, "height": height})
+                expect(model).to_have_value(valid)
+                expect(line).to_have_text(valid)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            print(f"PASS: mobile {lang} input, custom type, wrong key and zero-count recovery")
+    finally:
+        page.set_viewport_size(initial)
+
+
 def check_initial_failure(page, base):
     url = base + "editor.html?lang=cs&example=vezni-jici-bici&styl=web"
     source = (ROOT / "examples/vezni-jici-bici.yaml").read_text()
@@ -670,6 +714,7 @@ def main():
             check_initial_failure(page, base)
             check_overview_edit(page, base)
             check_models(page, base)
+            check_notation_inputs(page, base)
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)

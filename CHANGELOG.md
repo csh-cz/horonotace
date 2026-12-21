@@ -198,6 +198,14 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Převod YAML i lineárního zápisu chrání vlastní názvy před záměnou za
+  vyhrazená slova druhého jazyka. Například české `<worm>3` se anglicky
+  zapíše `<x-worm>3`. Pravidlo popisuje §8 specifikace.
+- Validace probíhá před překladem podle schématu vstupního YAML. Cesty
+  a přípustné hodnoty odpovídají souboru. Anglické modely odmítnou český
+  klíč i vedle jeho anglického protějšku.
+- Parser a editor odmítají nulový počet zubů a chodů v obou variantách
+  vrstvy B. Opravena také anglická ukázka krokového kola a kotvy v README.
 - Odkaz „Zpět na obsah“ v patičce české i anglické specifikace nyní
   rozbalí obsah a vrátí čtenáře na jeho začátek i při opakovaném použití
   na telefonu. Klávesou Tab lze přejít na první kapitolu.

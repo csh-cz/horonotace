@@ -5,8 +5,8 @@ Calls are serialized by the host. Rendering must work without jsonschema.
 import json
 from pathlib import Path
 
-from notation import normalize
-from yaml_merge import load_model
+from notation import is_english, normalize
+from yaml_merge import load_document, load_model
 import i18n
 import styly
 import render_svg
@@ -15,21 +15,22 @@ import render_dial
 import symboly
 import terse
 
-_validator = None
+_validators = {}
 _validator_name = None
 
 
-def validator():
+def validator(english=False):
     """Schema validator, created on first use (importing jsonschema costs time)."""
-    global _validator, _validator_name
-    if _validator is None:
-        with open(Path(__file__).resolve().parents[1] / "schema" / "horonotace.schema.json", encoding="utf-8") as f:
+    global _validator_name
+    if english not in _validators:
+        filename = "horonotace.en.schema.json" if english else "horonotace.schema.json"
+        with open(Path(__file__).resolve().parents[1] / "schema" / filename, encoding="utf-8") as f:
             schema = json.load(f)
         import jsonschema
         from importlib.metadata import version
-        _validator = jsonschema.Draft202012Validator(schema)
+        _validators[english] = jsonschema.Draft202012Validator(schema)
         _validator_name = "jsonschema " + version("jsonschema")
-    return _validator
+    return _validators[english]
 
 
 def render(text, layer, lang="cs", styl="web", *, regions=None):
@@ -83,8 +84,8 @@ def linear_yaml(line, lang="cs"):
     return terse.to_yaml(from_linear(line, lang), lang=lang)
 
 
-def validation_message(error, lang):
-    if error.validator == "pattern" and error.validator_value == validator().schema["$defs"]["id"]["pattern"]:
+def validation_message(error, lang, schema):
+    if error.validator == "pattern" and error.validator_value == schema["$defs"]["id"]["pattern"]:
         return ("Použijte pouze malá písmena a–z, číslice a pomlčky. Začněte písmenem nebo číslicí. "
                 "Vynechte mezery i konce řádků." if lang == "cs" else
                 "Use only lowercase a–z, digits and hyphens. Start with a letter or digit. "
@@ -111,15 +112,30 @@ def validation_message(error, lang):
     }.get(error.validator, error.message)
 
 
+def validate_text(text, lang="en"):
+    """Validate before normalization so diagnostics refer to the original YAML."""
+    return validate(load_document(text), lang)
+
+
 def validate(model, lang="en"):
-    """Return all schema issues with stable paths, including missing keys."""
-    issues = []
-    for error in validator().iter_errors(normalize(model)):
+    """The document selects the schema. The UI language selects message prose."""
+    issues, foreign_keys = [], []
+    checker = validator(is_english(model))
+    for error in checker.iter_errors(model):
         path = list(error.absolute_path)
+        if "propertyNames" in error.absolute_schema_path:
+            path.append(error.instance)
+            message = ("Český klíč v anglickém zápisu." if lang == "cs"
+                       else "Czech field name in English YAML.")
+            foreign_keys.append({"path": "/".join(map(str, path)), "message": message})
+            continue
         if error.validator == "required":
             missing = next((name for name in error.validator_value
                             if error.message == f"{name!r} is a required property"), None)
             if missing:
                 path.append(missing)
-        issues.append({"path": "/".join(map(str, path)) or "(root)", "message": validation_message(error, lang)})
-    return sorted(issues, key=lambda issue: issue["path"]), _validator_name
+        issues.append({"path": "/".join(map(str, path)) or "(root)", "message": validation_message(error, lang, checker.schema)})
+    # Show the required spelling before reporting the unexpected alias.
+    issues.sort(key=lambda issue: issue["path"])
+    foreign_keys.sort(key=lambda issue: issue["path"])
+    return issues + foreign_keys, _validator_name

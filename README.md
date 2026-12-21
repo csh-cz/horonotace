@@ -30,6 +30,12 @@ Přehled zkratek je v §8.6 [specifikace](spec/specifikace.md).
 Anglické schéma obnovíte příkazem `python3 tools/schema_en.py` a obě varianty ověříte
 příkazem `python3 tools/test_notation.py`.
 
+Při kontrole zdroje používejte `api.validate_text(text, lang)`. Klíče YAML
+určují schéma i cesty k chybám. Parametr `lang` volí jazyk zpráv.
+Vlastní typ `worm` v českém souboru odpovídá anglickému `x-worm`.
+Předpona chrání význam názvu při převodu. Počet zubů a chodů musí být
+kladný. Neznámý počet v lineárním zápisu vynechte.
+
 Ve **Vstupu** vyberte **A · YAML**, **B · CS** nebo **B · EN**. Krátký zápis vychází
 z aktuálního YAML. Jakmile ho upravíte, editor si během práce na stejném příkladu
 pamatuje rozepsané varianty odděleně. Změny v B se do A nepřenášejí, protože

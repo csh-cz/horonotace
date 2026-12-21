@@ -32,6 +32,11 @@ See §8.6 of the [specification](spec/specification.en.md) for all abbreviations
 Regenerate the English schema with `python3 tools/schema_en.py` and check both
 languages with `python3 tools/test_notation.py`.
 
+Use `api.validate_text(text, lang)` to check the original YAML. The document
+keys select the schema and field paths. The `lang` argument sets the message
+language. Czech custom type `worm` becomes English `x-worm` to avoid a keyword
+collision. Tooth counts and worm starts must be positive. Omit unknown counts.
+
 Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
 starts from the current YAML. Once edited, it stays a separate draft until you
 load another example or leave the page. Linear edits do not overwrite the YAML
@@ -85,7 +90,7 @@ Version **0.1** — draft. The core is a structured data model (layer A, YAML + 
 Schema). The **0.2** and **0.3** extensions (drafts) only add; older files stay valid.
 The rendering layers exist as **prototypes**: **C** gear elevation, **D** dial
 face, **E** gear front view (wheels as circles). A linear "terse" notation (layer **B**,
-e.g. `96/12-96/12-90/12-Kk30-Ko`) is a **draft** with a reference canonicaliser — see
+e.g. `96/12-96/12-90/12-Ew30-An`) is a **draft** with a reference canonicaliser — see
 [spec/vrstva-b.md](spec/vrstva-b.md) (Czech only for now). Overview of the layers: [spec/horonotace-0.1.md](spec/horonotace-0.1.md); the
 reviewer-facing specification (Czech): [spec/specifikace.md](spec/specifikace.md), English:
 [spec/specification.en.md](spec/specification.en.md).

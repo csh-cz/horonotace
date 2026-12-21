@@ -83,6 +83,17 @@ Ky{2 s}       kyvadlo, perioda 2 s
 Hodnota bez uvozovek smí obsahovat písmena, číslice a spojovník, za nímž následuje
 malé písmeno (`faze-mesice`). Cokoli jiného patří do uvozovek: `Ru="italské hodiny"`.
 
+Počet zubů nebo chodů musí být kladný. Neznámý počet se vynechá.
+Například `Sk` a `Wo` jsou platné, `Sk0` ani `Wo0` platné nejsou.
+Nula ve složených závorkách `{0}` nadále značí pevnou hřídel.
+
+Při převodu do druhého jazyka chrání předpona `x-` vlastní názvy, které by
+jinak získaly význam vyhrazeného slova. Českému `J: <worm>3/96` odpovídá
+anglické `G: <x-worm>3/96`. České `J: Sk3/96` je anglicky `G: Wo3/96`.
+Při převodu zpět se ochranná předpona odstraní. Pokud vlastní název už začíná
+na `x-` a základ koliduje, přidá se další předpona. Identifikátory a text
+za rovnítkem se nemění.
+
 ### Značky
 
 Značka má dvě písmena, velké a malé – jako značky prvků v chemii. Typ, který značku
