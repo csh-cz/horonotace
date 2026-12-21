@@ -22,6 +22,10 @@ When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
 languages together.
 
+In the [3D Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=3D),
+choose **Lunar correction** to follow the pair of coupled pinions added to
+the Moon drive in 1866. On the dial, watch a month or a year in 48 seconds.
+
 In the [front view of the simplified astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=E),
 choose **Sun**, **Zodiac** or **Moon** to highlight the driving pinion,
 the driven wheel and their point of mesh. The label shows both tooth counts,
@@ -175,7 +179,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570, the Jakub Čech clock of 1525, the Torrazzo clock in Cremona of 1583, Fanzago's clock in Clusone of 1583, invented examples of a planetary train and a take-off) |
 | [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (overview of assemblies), `symboly.py` (symbol sheet); `periody.py` (arbor periods as exact fractions and a check of links between files); `terse.py` — layer B canonicaliser and parser; `styly.py` (render styles web / print / colour print / slides); `check.py` (example validation and render regression against `render/` and the style samples), `overlaps.py` (overlapping labels in SVG), `spec_docx.py` (Word copies of the specification via pandoc) |
 | [render/](render/) | Generated SVG schematics and the symbol sheet; [render/styly/](render/styly/) samples of the print, colour print and slides styles |
-| model3d/ | 3D models built in Blender from the descriptions, each with a GLB, previews and scripts (notes in Czech): [the simplified astrolabe](model3d/orloj-astrolab/README.md), [the Torrazzo clock in Cremona](model3d/cremona-torrazzo/README.md) and [the Fanzago clock in Clusone](model3d/clusone-fanzago/README.md) |
+| model3d/ | 3D models built in Blender from the descriptions, each with a GLB, previews and scripts (notes in Czech): [the Prague Orloj](model3d/praga-orloj/README.md), [the simplified astrolabe](model3d/orloj-astrolab/README.md), [the Torrazzo clock in Cremona](model3d/cremona-torrazzo/README.md) and [the Fanzago clock in Clusone](model3d/clusone-fanzago/README.md) |
 | [docs/](docs/) | Symbols, escapements, striking regulation, Oechslin/Roegel, prior-art survey |
 
 ## Render styles

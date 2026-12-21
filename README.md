@@ -21,6 +21,11 @@ Znovu ho otevřete klepnutím na záhlaví nebo odkazem v patičce.
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
+V [3D modelu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=3D)
+vyberte **Oprava Měsíce**. Sledujte, jak přes dva spojené pastorky dostává
+měsíční kolo od roku 1866 vlastní pohon. Na číselníku si můžete během
+48 sekund prohlédnout měsíc nebo rok chodu.
+
 V [čelním pohledu zjednodušeného astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=E)
 zvolte **Slunce**, **Zvěrokruh** nebo **Měsíc**. Zvýrazní se obě kola v záběru
 a místo dotyku. Popisek ukáže počty zubů, identifikátory z YAML a polohu
@@ -169,7 +174,7 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570, hodiny Jakuba Čecha 1525, orloj na Torrazzu v Cremoně 1583, Fanzagův orloj v Clusone 1583, vymyšlené ukázky planetového soukolí a rozvodu) |
 | [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (přehled ústrojí), `symboly.py` (list symbolů); `periody.py` (periody hřídelí v přesných zlomcích a kontrola odkazů mezi soubory); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace a článku pandocem) |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů; [render/styly/](render/styly/) ukázky stylů tisk, tisk-barva a prezentace |
-| model3d/ | 3D modely sestavené v Blenderu ze zápisu, každý s GLB, náhledy a skripty: [zjednodušený astroláb](model3d/orloj-astrolab/README.md), [orloj na Torrazzu v Cremoně](model3d/cremona-torrazzo/README.md) a [Fanzagův orloj v Clusone](model3d/clusone-fanzago/README.md) |
+| model3d/ | 3D modely sestavené v Blenderu ze zápisu, každý s GLB, náhledy a skripty: [Staroměstský orloj](model3d/praga-orloj/README.md), [zjednodušený astroláb](model3d/orloj-astrolab/README.md), [orloj na Torrazzu v Cremoně](model3d/cremona-torrazzo/README.md) a [Fanzagův orloj v Clusone](model3d/clusone-fanzago/README.md) |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 
 ## Styly vykreslení
