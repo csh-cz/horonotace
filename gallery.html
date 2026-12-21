@@ -6,6 +6,7 @@
 <title>Horonotace — galerie</title>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="mesh.css">
+<link rel="stylesheet" href="diagram-view.css">
 <meta name="description" content="Prohlédněte si hodinové stroje, jejich soukolí a číselníky. U každého příkladu najdete výkresy a zápis YAML.">
 <link rel="icon" href="clock.svg">
 </head>
@@ -53,7 +54,7 @@
       <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
     </div>
   </div>
-  <p class="zoom" data-i18n="hint">Kliknutím otevřete výkres v plné velikosti.</p>
+  <p class="zoom" data-i18n="hint">Přiblížený výkres posouvejte tažením. Kliknutím otevřete původní SVG.</p>
   <div class="caption"><div class="cap" id="cap" aria-live="polite"></div>
     <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
   </div>
@@ -76,6 +77,7 @@
   <a href="https://github.com/csh-cz/horonotace/releases/tag/v0.1" data-i18n="rel">Ke stažení (DOCX, v0.1)</a>
 </footer>
 <script src="site.js"></script>
+<script src="diagram-view.js"></script>
 <script>
 const T = {
   cs:{
@@ -172,6 +174,7 @@ function draw({keepAnchor = false} = {}){
   const shownStyle=e.st ? styl : "web";
   const model=layer==="3D";
   $(".stage").hidden=model;
+  showDiagram(lang, model ? null : e.id+"|"+layer);
   $(".zoom").hidden=model;
   $("#styl").hidden=model;
   $("#model").hidden=!model;
@@ -257,6 +260,7 @@ function draw({keepAnchor = false} = {}){
     a.href=editor.href; p.appendChild(a); $("#cap").appendChild(p);
   }
 }
+const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), () => draw());
 // Keep the clock running when a selection changes inside the embedded viewer.
 window.addEventListener("message", event => {
@@ -304,7 +308,7 @@ const applyLanguage = setupLanguage({
   orloj:"The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. Each of the three coaxial wheels has its own 24-tooth pinion. Since 1866 a correction train has driven the Moon pinion on a free sleeve. Follow both meshes (157 → 26 and 28 → 169) in the front view or in 3D. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",
   all:"Browse all drawings", indexTitle:"Choose a drawing", yaml:"Download YAML model",
-  hint:"Select the drawing to open it at full size.", home:"Home", catalogue:"Example gallery"}, language => {
+  hint:"Drag to pan after zooming in. Click to open the original SVG.", home:"Home", catalogue:"Example gallery"}, language => {
   lang = language;
   const en=lang==="en";
   $("#prev").setAttribute("aria-label",en?"Previous example":"Předchozí příklad");

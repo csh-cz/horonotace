@@ -29,7 +29,10 @@
   .mesh-picker span { width:100%; }
   .mesh-picker button { flex:auto; padding:4px; font-size:14px; min-height:40px; }
 }
+/* Allow room for the zoom toolbar as well as the drawing under the pair list. */
+.pane:has(.named-meshes:not([hidden])) .diagram-view:not(.expanded) { min-height:310px; }
 @media (max-width:720px) {
+  .pane:has(.named-meshes:not([hidden])) .diagram-view:not(.expanded) { min-height:max(330px, calc(88vw + 50px)); }
   /* Match the breakpoint where the editor stacks the preview below the source. */
   .pane:has(.mesh-picker:not([hidden])) { height:auto; min-height:52vh; }
 }

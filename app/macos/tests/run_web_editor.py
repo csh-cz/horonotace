@@ -1095,6 +1095,60 @@ def check_site(page, base):
     print("PASS: guide, gallery, language, editor and return to gallery")
 
 
+def check_diagram_view(page, base):
+    bar = page.locator(".diagram-tools")
+    stage = page.locator(".stage")
+    percent = bar.locator("output")
+    expand = bar.locator('[data-action="fullscreen"]')
+    for kind, lang, label in (("editor", "en", "Zoom in"), ("gallery", "cs", "Přiblížit")):
+        page.goto(base + kind + ".html?lang=" + lang + "&example=cremona-torrazzo&layer=E&styl=web")
+        if kind == "editor":
+            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+        else:
+            page.locator("#view").evaluate("img => img.decode()")
+        drawing = stage.locator(":scope > svg, :scope > img")
+        if kind == "editor":
+            original = download(page, "cremona-torrazzo-E-en-web", "svg")
+        transform = "e => getComputedStyle(e).transform"
+        expect(percent).to_have_text("100%")
+        bar.get_by_role("button", name=label, exact=True).click()
+        expect(percent).to_have_text("150%")
+        stage.press("=")
+        expect(percent).to_have_text("225%")
+        stage.scroll_into_view_if_needed()
+        before = drawing.evaluate(transform)
+        rect = stage.bounding_box()
+        x, y = rect["x"] + rect["width"]/2, rect["y"] + rect["height"]/2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 70, y - 25, steps=6)
+        page.mouse.up()
+        assert drawing.evaluate(transform) != before
+        assert kind + ".html" in page.url
+        stage.press("ArrowLeft")
+        if kind == "editor":
+            # The viewport never changes the SVG serialized for download.
+            assert download(page, "cremona-torrazzo-E-en-web", "svg") == original
+            model = page.locator("#ed")
+            model.fill(model.input_value() + "\n# viewport test\n")
+            expect(page.locator("#chip.ok")).to_be_visible()
+            expect(percent).to_have_text("225%")
+        expand.click()
+        expect(page.locator(".diagram-view.expanded")).to_be_visible()
+        expect(expand).to_have_attribute("aria-pressed", "true")
+        stage.press("0")
+        expect(percent).to_have_text("100%")
+        expand.click()
+        expect(expand).to_have_attribute("aria-pressed", "false")
+        stage.press("=")
+        bar.locator('[data-action="fit"]').click()
+        expect(percent).to_have_text("100%")
+        stage.press("=")
+        page.locator("#tC" if kind == "editor" else "#tabs .tab").first.click()
+        expect(percent).to_have_text("100%")
+    print("PASS: diagram zoom, pan, fit, fullscreen, layer reset and live edits")
+
+
 def check_yaml_editing(page, base):
     model = page.locator("#ed")
     menu = page.locator("#yamlMenu")
@@ -1332,6 +1386,7 @@ def main():
             check_history(page, base)
             check_sunset_edits(page, base)
             check_front_export(page, base)
+            check_diagram_view(page, base)
             check_yaml_editing(page, base)
             check_diagnostics(page, base)
             check_documents(page, base)

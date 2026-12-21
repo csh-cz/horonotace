@@ -22,6 +22,12 @@ When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
 languages together.
 
+In the gallery and live editor, zoom in with **+**, pinch with two fingers
+or hold Alt while scrolling the mouse wheel. Drag to pan. Tab to the drawing
+to use **+**, **−** and the arrow keys. Select **Fit** or press **0** to
+see the whole drawing again. Press Esc to leave **Full screen**.
+Exports always include the entire drawing.
+
 In the [front view of the Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=E&pair=correction-1),
 highlight any of the eight meshes. Follow the two **Lunar correction** stages
 (**157 → 26**, **28 → 169**), then choose **Moon** (**24 → 379**).
