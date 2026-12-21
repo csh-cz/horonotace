@@ -252,21 +252,6 @@ def dial():
     for i in range(8):
         spike(cross, (1110, 0), i * pi / 4, 0, 82 if i % 2 == 0 else 47, 14, 257, 269)
     part("equinox", cross, gold, "dial", "zodiac", axes["zodiac"])
-    earth = Geo().cyl(158, 254, 265, 96)
-    part("earth", earth, material("Ocean", (0.04, 0.22, 0.33), 0.4, 0.33), "dial")
-    net = Geo().cyl(162, 262, 270, 120, bore=153)
-    for i in [-2, -1, 0, 1, 2]:
-        y = 52 * i
-        w = sqrt(155**2 - y * y)
-        net.box((-w, y), (w, y), 4, 265, 268)
-        for j in range(24):
-
-            def point(t):
-                return i * 53 * sin(t), 155 * cos(t)
-
-            net.box(point(j * pi / 24), point((j + 1) * pi / 24), 4, 265, 268)
-    net.cyl(22, 265, 280, 48)
-    part("grid", net, gold, "dial")
     for role, z, length in [("sun", 177, 1320), ("moon", 82, track + offset)]:
         arm = Geo().cyl(58, -11, 11, 48, bore=bores[role])
         arm.box((44, 0), (length, 0), 21, -7, 7)

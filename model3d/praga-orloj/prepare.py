@@ -58,6 +58,36 @@ def gearing():
     )
 
 
+def paint_earth(face):
+    """Orthographic graticule centred on Prague, painted on the stationary plate."""
+    radius = 240
+    face.disc(radius, (37, 104, 139))
+    centre = face.n / 2
+    scale = radius * face.k
+
+    def curve(points):
+        line = []
+        for lon, lat in points:
+            # Longitude is relative to the central meridian.
+            x = cos(lat) * sin(lon)
+            y = cos(PHI) * sin(lat) - sin(PHI) * cos(lat) * cos(lon)
+            depth = sin(PHI) * sin(lat) + cos(PHI) * cos(lat) * cos(lon)
+            if depth >= 0:
+                line.append((centre + scale * x, centre - scale * y))
+            else:
+                if len(line) > 1:
+                    face.d.line(line, fill=GOLD, width=3)
+                line = []
+        if len(line) > 1:
+            face.d.line(line, fill=GOLD, width=3)
+
+    for lon in range(-180, 180, 18):
+        curve((radians(lon), radians(lat)) for lat in range(-90, 91))
+    for lat in range(-72, 73, 18):
+        curve((radians(lon), radians(lat)) for lon in range(-180, 181))
+    face.circle(radius, GOLD, 4)
+
+
 def paint():
     face = Polar(2304, 1300, BLACK)
     face.disc(1130, (46, 130, 165))
@@ -95,6 +125,7 @@ def paint():
     face.sector(1130, 1300, 0, 360, BLACK)
     for r in [R - OFFSET, EQUATOR, 1128, 1146, 1278, 1294]:
         face.circle(r, GOLD, 5)
+    paint_earth(face)
     roman = "XII I II III IV V VI VII VIII IX X XI".split()
     ring = Polar(2048, 1500, BLACK)
     for i in range(24):

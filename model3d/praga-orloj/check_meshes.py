@@ -25,6 +25,14 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(Path(__file__).with_name("praga-orloj.glb")), merge_vertices=True)
 bpy.context.scene.frame_set(0)
 objects = bpy.data.objects
+# The Earth belongs to the sky texture. No fixed disc should cover the arbors.
+assert "earth" not in objects and "grid" not in objects
+assert objects["sky"].parent is None
+front = max((objects["sky"].matrix_world @ v.co).z for v in objects["sky"].data.vertices)
+for name in ("sunHand", "moonHand", "equinox"):
+    obj = objects[name]
+    assert min((obj.matrix_world @ v.co).z for v in obj.data.vertices) > front, name
+print("PASS: fixed dial behind both hands and the zodiac cross")
 gears = [o for o in objects if "teeth" in o]
 assert len(gears) == 16
 assert math.isclose(objects["fly"]["turns_per_day"], -1440)

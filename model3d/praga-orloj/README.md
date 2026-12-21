@@ -70,7 +70,9 @@ strojek koule není rozkreslený.
 Model se soustředí na astronomický a jicí stroj. Klec, ložiska, šířky kol,
 rozteče os, profily zubů a umístění regulační větve jsou schematické.
 Barvy rozlišují převody. Číselník je vlastní kresba se stereografickou projekcí
-pro Prahu. Značky Slunce a Měsíce jsou pro čitelnost posunuté od průsečíku
+pro Prahu. Na pevné desce za ručkami je namalovaná Země se
+[sítí poledníků a rovnoběžek](https://www.orloj.eu/cs/povetron.htm) po 18°.
+Značky Slunce a Měsíce jsou pro čitelnost posunuté od průsečíku
 s ekliptikou o 86 mm ke středu. Počáteční polohy jsou ilustrativní.
 Pohyb samostatného čtyřiadvacetníku přibližuje výpočet západu Slunce.
 Model nezahrnuje jeho vačku, vlastní Božkův chronometr, bicí stroj, apoštoly
