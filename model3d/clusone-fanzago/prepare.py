@@ -93,7 +93,8 @@ def mesh_phase(phi, a1, z1, z2):
 
     phi = direction from wheel 1 to wheel 2, a1 = rotation of wheel 1 (radians).
     """
-    return phi + math.pi - math.pi / z2 - (phi - a1) * z1 / z2
+    # The two signed tooth offsets at the contact add to half a pitch.
+    return phi + math.pi - math.pi / z2 + (phi - a1) * z1 / z2
 
 
 # --------------------------------------------------------------------------- state
@@ -226,6 +227,9 @@ def geometry(model, st):
         wheel("kolo-g", "G", "h-faze", "flat", z["kolo-g"], m_ph * z["kolo-g"] / 2, Y_PHASE, a_g, rim=16,
               spokes=4, th=10.0, mat="zelezo"),
     ]
+
+    for gear in wheels:
+        gear["form"] = "mesh"
 
     def arbor(id_, label, x, zz, span, d, coll="soukoli", **kw):
         a = dict(id=id_, label=label, axis="y", x=round(x, 2), z=round(zz, 2), span=[round(v, 1) for v in span],

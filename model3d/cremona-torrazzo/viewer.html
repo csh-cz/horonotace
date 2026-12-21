@@ -39,6 +39,7 @@ p{margin:0;color:#b9c9cc;font-size:13px;width:100%}
 </script>
 <script type="module">
 import {intervals,elapsed} from '../intervals.mjs';
+import {pairViewer,cremona} from '../gear-pairs.mjs';
 const $ = id => document.querySelector(id);
 const en = new URLSearchParams(location.search).get('lang') === 'en';
 const view=$('#view'), speed=$('#speed'), slider=$('input'), note=$('#note');
@@ -94,7 +95,17 @@ async function start(){
       ? 'Dragon: the hand of the lunar nodes goes round the zodiac once in 7,200 days, about 19.7 years. All other hands are held still.'
       : 'Drak: ručka uzlů měsíční dráhy oběhne zvěrokruh jednou za 7 200 dní, asi za 19,7 roku. Ostatní ručky stojí.'}
   ]);
-  let days=0;
+  let days=0,base=0,last=performance.now(),playing;
+  const meshes=pairViewer(T,{
+    pairs:cremona, en, objects, camera, orbit, canvas, scene, lights:[key,fill,sky],
+    view, speed, note, pairPeriod:motion.pairPeriod, overviewIndex:1,
+    onChange(){
+      base=days;
+      last=performance.now();
+      motion.reset(days);
+      if(meshes.active) motion.updatePair(days,meshes.active.carrier);
+    }
+  });
   function choose(){
     const onDial=view.selectedIndex===0;
     days=motion.choose(speed.selectedIndex,days,onDial);
@@ -102,9 +113,11 @@ async function start(){
     $('#focus').textContent=onDial ? motion.current.text : '';
   }
   function frame(){
-    choose();
     const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h) return;
     renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    if(meshes.active) return meshes.frame();
+    choose();
     const i=view.selectedIndex;
     const detail=i>0 && i<4;
     scene.background.setHex(detail ? 0xb9c4c6 : 0x171f23);
@@ -126,10 +139,13 @@ async function start(){
     camera.position.set(dx,dy,dz).multiplyScalar(Math.max(1,1/camera.aspect)).add(orbit.target);
     orbit.update();
   }
-  view.onchange=frame;
+  view.onchange=()=>{
+    meshes.changeView();
+    if(!meshes.active){frame();instructions()}
+  };
   new ResizeObserver(frame).observe(canvas);
   frame();
-  let base=0,last=performance.now(),playing;
+
   function play(run){
     playing=run;
     $('#play').textContent=run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
@@ -147,7 +163,15 @@ async function start(){
         (fast?'Při delším intervalu rychlá kola a ručky stojí.':'Jicí a bicí stroj v kleci jsou statické.');
   }
   instructions();
-  speed.onchange=()=>{choose();base=days;play(playing);instructions()};
+  speed.onchange=()=>{
+    if(!meshes.active){
+      choose();
+      instructions();
+    }
+    base=days;
+    play(playing);
+  };
+  meshes.init();
   slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
   function draw(now){
     const span=Number(speed.value);
@@ -155,8 +179,9 @@ async function start(){
     last=now;
     if(days-base>=span && playing) base+=Math.floor((days-base)/span)*span;
     slider.value=(days-base)/span;
-    motion.update(days,base,camera);
-    $('#time').textContent=elapsed(days,motion.long);
+    if(meshes.active) motion.updatePair(days,meshes.active.carrier);
+    else motion.update(days,base,camera);
+    $('#time').textContent=elapsed(days,!meshes.active && motion.long);
     renderer.render(scene,camera);
     requestAnimationFrame(draw);
   }

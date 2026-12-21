@@ -9,6 +9,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - Živý editor zvýrazňuje syntaxi YAML, čísluje řádky a automaticky odsazuje
   nové řádky. Klíče a hodnoty našeptává podle českého nebo anglického schématu
   nezávisle na jazyku rozhraní.
+- V české i anglické galerii lze sledovat devět záběrů [orloje v Cremoně](gallery.html?lang=cs&example=cremona-torrazzo&layer=3D&pair=r16-17)
+  a sedm [orloje v Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=3D&pair=c3-5).
+  Detail ukazuje obě kola v pohybu, počty zubů a dobu otáčky hnaného kola.
+  U planetových převodů se pohled otáčí s nosičem.
 - [3D model Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=3D&pair=correction-1)
   umožňuje sledovat všech osm záběrů v detailu i jako celou dvojici. Výběr
   se přenáší mezi čelním pohledem a modelem, do editoru i do odkazu

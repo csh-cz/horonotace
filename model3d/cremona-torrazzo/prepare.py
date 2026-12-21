@@ -109,7 +109,8 @@ def mesh_phase(phi, a1, z1, z2):
 
     phi = direction from wheel 1 to wheel 2, a1 = rotation of wheel 1 (radians).
     """
-    return phi + math.pi - math.pi / z2 - (phi - a1) * z1 / z2
+    # The two signed tooth offsets at the contact add to half a pitch.
+    return phi + math.pi - math.pi / z2 + (phi - a1) * z1 / z2
 
 
 # --------------------------------------------------------------------------- state
@@ -218,10 +219,12 @@ def geometry(model, st):
     def wheel(id_, name, arbor, kind, zz, r, at, rot=0.0, mat="cerne", **kw):
         d = dict(id=id_, name=name, arbor=arbor, kind=kind, z=zz, r=round(r, 2), at=round(at, 1),
                  rot=round(rot, 5), mat=mat)
+        if kind == "lantern" and arbor.startswith("h-"):
+            d["trundle"] = round(min(12, 0.32 * math.tau * r / zz), 2)
         d.update(kw)
         return d
 
-    big = dict(form="round", th=14.0)
+    big = dict(form="mesh", th=14.0)
     wheels = [
         wheel("p-stroj", "R1", "h-stroj", "lantern", z["p-stroj"], r1, YS["zeme"], a1, length=60),
         wheel("kolo-zeme", "R2", "h-cas", "flat", z["kolo-zeme"], r2, YS["zeme"], a2, rim=105, spokes=8, **big),
@@ -236,8 +239,8 @@ def geometry(model, st):
         wheel("p-slunce", "R10", "h-30d", "lantern", z["p-slunce"], r10, YS["slunce"], a10, length=60),
         wheel("kolo-slunce", "R11", "h-slunce", "flat", z["kolo-slunce"], r11, YS["slunce"], a11, rim=70, spokes=6,
               **big),
-        wheel("p-drak-a", "12", "h-30d", "pin", z["p-drak-a"], r12, y12, 0.0, length=45),
-        wheel("p-drak-b", "13", "h-pricna", "lantern", z["p-drak-b"], r13, r12, math.pi / 8, length=60),
+        wheel("p-drak-a", "12", "h-30d", "pin", z["p-drak-a"], r12, y12, 0.0, length=17),
+        wheel("p-drak-b", "13", "h-pricna", "lantern", z["p-drak-b"], r13, r12, math.pi / 8, length=60, trundle=9),
         wheel("p-drak-18", "R14", "h-pricna", "lantern", z["p-drak-18"], r14, xd, 0.0, length=60),
         wheel("kolo-drak-24", "R15", "h-sroub", "flat", z["kolo-drak-24"], r15, xd, a15, rim=24, spokes=4, **big),
         wheel("sroub-drak", "16", "h-sroub", "worm", 1, rworm, 0.0, worm_phase % math.tau, length=150,
