@@ -122,6 +122,11 @@ const descriptions = {
     "How do you recognise a pinion, an escape wheel or a lever? Use this sheet as a key to the symbols in the elevations."]
 };
 const EXAMPLES = clockExamples;
+// These selections belong only to the 3D models. The editor has no matching SVG overlays.
+const modelPairs = {
+  "cremona-torrazzo":["r1-2","r3-4","r4-5","r6-7","r8-9","r10-11","r12-13","r14-15","r16-17"],
+  "clusone-fanzago":["c1-2","c3-5","c3-4","c6-7","c8-9","c10-11","c-fg"]
+};
 let lang, exi, layer, styl, viewSearch;
 function readView() {
   const params = new URLSearchParams(location.search);
@@ -165,8 +170,10 @@ function draw({keepAnchor = false} = {}){
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
   const pair3D = ["orloj-astrolab","praga-orloj"].includes(e.id) && layer === "3D";
   const pragueFront = e.id === "praga-orloj" && layer === "E";
-  const pair = meshes.show(lang, pair3D || pragueFront || (e.id === "orloj-astrolab" && layer === "E"),
+  const requested = meshes.value;
+  let pair = meshes.show(lang, pair3D || pragueFront || (e.id === "orloj-astrolab" && layer === "E"),
                            e.id === "praga-orloj" ? {...astroMeshes, ...pragueMeshes} : astroMeshes);
+  if(layer==="3D" && modelPairs[e.id]?.includes(requested)) pair=meshes.value=requested;
   if(pair3D) $("#meshes").hidden=true; // The viewer owns its own controls.
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
@@ -196,7 +203,7 @@ function draw({keepAnchor = false} = {}){
     editor.searchParams.set("example", e.id);
     editor.searchParams.set("layer", e.overview ? "overview" : pair3D ? "E" : model ? "C" : layer);
   }
-  if (pair) editor.searchParams.set("pair", pair);
+  if (pair && !modelPairs[e.id]) editor.searchParams.set("pair", pair);
   $("#nEd").href=editor.href;
   $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))
     +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
@@ -207,10 +214,10 @@ function draw({keepAnchor = false} = {}){
                    "Choose Explore 8 meshes or tap a gear. Switch between the whole pair and a close-up of the teeth. Use the slider to follow both stages of the 1866 lunar correction."],
     "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Detail záběru automaticky zpomalí pohyb na pět minut za 48 sekund. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
                       "Select a pair with a button or by tapping a wheel. Mesh detail automatically slows the simulation to five minutes in 48 seconds. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
-    "clusone-fanzago":["V pohledu Planetové soukolí sledujte dvě hřídele, které nese kolo Slunce. V pohledu Střed číselníku zvolte 29,5 dne a posuvníkem projděte jednu lunaci.",
-                       "In Planetary train, follow the two arbors carried by the Sun wheel. Switch to Centre of the dial, select 29.5 days and use the slider to follow one lunation."],
-    "cremona-torrazzo":["Zvolte pohled Astrárium a sledujte, jak se pohyb přenáší na čtyři soustředné hřídele. Převody jicího a bicího stroje v kleci nejsou doložené, proto jsou tyto části v klidu.",
-          "Choose Astronomical train to follow the motion to the four concentric arbors. The going and striking trains in the cage remain stationary because their gear ratios are undocumented."],
+    "clusone-fanzago":["Tlačítkem Vybrat záběr prozkoumejte sedm dvojic. Zkuste oba záběry pastorku s 19 zuby. U planetových kol sledujete pohyb z kola Slunce, u fáze Měsíce z měsíčního kotouče.",
+                       "Use Select a mesh to explore seven pairs. Try both wheels driven by the 19-tooth pinion. The planetary gears are viewed from the Sun wheel and the phase gears from the Moon disc."],
+    "cremona-torrazzo":["Tlačítkem Vybrat záběr prozkoumejte devět dvojic astrária od vstupního pastorku až po šnek pohánějící Draka. Jicí a bicí soukolí v kleci zůstávají v klidu.",
+                        "Use Select a mesh to explore nine pairs in the astronomical train, from the input pinion to the worm driving the Dragon. The going and striking trains in the cage remain stationary."],
     C:["V elevaci čtěte každou svislici jako jednu hřídel. Čísla u kol udávají počty zubů.",
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts."],
     D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
@@ -227,7 +234,7 @@ function draw({keepAnchor = false} = {}){
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
   $("#reading").textContent=notes[model ? e.id : pragueFront ? "pragueFront" : key][lang==="en"?1:0];
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
-  img.alt=$("#cap").firstChild.textContent + (pair ? " · " + meshes.label() : "");
+  img.alt=$("#cap").firstChild.textContent + (!model && pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];
   const chapter = e.id==="ukazka-jednoduchy" ? "8-7" : e.id.startsWith("praga-orloj") ? "10"
     : e.overview ? "8-5b" : {"3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
@@ -261,15 +268,17 @@ window.addEventListener("message", event => {
   const frame = $("#player iframe");
   if(!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
   const id = EXAMPLES[exi].id;
-  const type = id === "praga-orloj" ? "prague-pair" : id === "orloj-astrolab" ? "astrolabe-pair" : null;
+  const local = modelPairs[id];
+  const type = local ? "gear-pair" : id === "praga-orloj" ? "prague-pair" : id === "orloj-astrolab" ? "astrolabe-pair" : null;
   if(!type || event.data?.type !== type) return;
   const pair = event.data.pair;
-  if(typeof pair !== "string" || (pair && !Object.hasOwn(astroMeshes,pair) &&
-     !(id === "praga-orloj" && Object.hasOwn(pragueMeshes,pair)))) return;
+  if(typeof pair !== "string") return;
+  if(pair && !(local ? local.includes(pair) : Object.hasOwn(astroMeshes,pair) ||
+      (id === "praga-orloj" && Object.hasOwn(pragueMeshes,pair)))) return;
   meshes.value = pair;
   rememberView({pair});
   viewSearch = location.search;
-  for(const a of [$("#openModel"), $("#nEd")]){
+  for(const a of local ? [$("#openModel")] : [$("#openModel"), $("#nEd")]){
     const url = new URL(a.href);
     if(pair) url.searchParams.set("pair",pair);
     else url.searchParams.delete("pair");
