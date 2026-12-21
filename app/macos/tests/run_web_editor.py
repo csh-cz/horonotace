@@ -552,7 +552,7 @@ def check_gallery(page, base):
                                 "src", f"model3d/{name}/viewer.html?lang={lang}")
                             expect(page.locator("#glb")).to_have_attribute(
                                 "href", f"model3d/{name}/{name}.glb")
-                            target = "E" if name == "orloj-astrolab" else "C"
+                            target = "E" if name in ("orloj-astrolab", "praga-orloj") else "C"
                             expect(page.locator("#nEd")).to_have_attribute("href", re.compile(f"layer={target}"))
                             expect(page).to_have_url(re.compile("layer=3D"))
                             continue

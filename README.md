@@ -29,9 +29,12 @@ Výběr se zachová při přechodu do editoru a v exportech SVG, PNG a PDF.
 Tlačítko **Všechny** vrátí celé soukolí.
 
 V [3D modelu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=3D)
-vyberte **Oprava Měsíce**. Sledujte, jak přes dva spojené pastorky dostává
-měsíční kolo od roku 1866 vlastní pohon. Na číselníku si můžete během
-48 sekund prohlédnout měsíc nebo rok chodu.
+klepněte na ozubené kolo nebo na **Vybrat z 8 záběrů**. Hnací kolo je zlaté,
+hnané tyrkysové. Přepínejte mezi celou dvojicí a detailem zubů, posuvníkem
+procházejte pohyb. Zkuste [první stupeň opravy Měsíce](gallery.html?lang=cs&example=praga-orloj&layer=3D&pair=correction-1)
+a pokračujte přes **28 → 169** až k měsíčnímu pastorku. Výběr se zachová
+mezi 3D modelem a čelním pohledem i při otevření editoru. Na číselníku si
+můžete během 48 sekund prohlédnout měsíc nebo rok chodu.
 
 V [čelním pohledu zjednodušeného astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=E)
 zvolte **Slunce**, **Zvěrokruh** nebo **Měsíc**. Zvýrazní se obě kola v záběru

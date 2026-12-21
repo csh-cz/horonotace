@@ -30,8 +30,12 @@ The selection carries over to the editor and its SVG, PNG and PDF exports.
 Choose **All** to see the complete train again.
 
 In the [3D Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=3D),
-choose **Lunar correction** to follow the pair of coupled pinions added to
-the Moon drive in 1866. On the dial, watch a month or a year in 48 seconds.
+tap a gear or choose **Explore 8 meshes**. The driver is gold and the driven
+gear is teal. Switch between the whole pair and a close-up of the teeth.
+Use the slider to follow the [first stage of the 1866 lunar correction](gallery.html?lang=en&example=praga-orloj&layer=3D&pair=correction-1),
+then select **28 → 169** and finally **Moon**. The selection carries over
+between the 3D model and the front view and into the editor.
+On the dial, watch a month or a year in 48 seconds.
 
 In the [front view of the simplified astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=E),
 choose **Sun**, **Zodiac** or **Moon** to highlight the driving pinion,
