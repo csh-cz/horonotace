@@ -58,6 +58,12 @@ Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
 
+In **A · YAML**, choose **YAML to English** or **YAML to Czech**. The current
+document determines the direction. The interface stays in the same language.
+The editor converts keys and vocabulary values and updates the schema filename
+in a `yaml-language-server` directive. Comments, IDs, references and free text
+stay intact. If a shared anchor would change an ID, the editor keeps the original.
+
 Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
 starts from the current YAML. Once edited, it stays a separate draft until you
 load another example or leave the page. Linear edits do not overwrite the YAML

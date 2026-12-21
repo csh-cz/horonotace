@@ -32,6 +32,12 @@
   .pane { flex:1 1 50%; min-width:0; display:flex; flex-direction:column; }
   .pane.left { border-right:1px solid var(--line); }
   .phead { font-size:11px; color:var(--mut); padding:5px 12px; border-bottom:1px solid #eadfc8; background:var(--panel); }
+  .input-head { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+  #convertYaml { margin-left:auto; padding:5px 9px; font:inherit; font-size:13px; color:var(--accent);
+    background:white; border:1px solid var(--accent); border-radius:5px; cursor:pointer; }
+  #convertYaml:hover:enabled { background:var(--accent); color:white; }
+  #convertYaml:disabled { color:var(--mut); border-color:var(--line); cursor:default; }
+  #convertError:not(:empty) { padding:6px 12px; color:var(--accent); font-size:14px; }
   .preview-head { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px; }
   .export { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   #download { display:flex; align-items:center; gap:6px; font:inherit; font-size:14px; cursor:pointer;
@@ -84,14 +90,16 @@
 </div>
 <main>
   <div class="pane left">
-    <div class="phead">
+    <div class="phead input-head">
       <label id="phL" for="syntax">Vstup</label>
       <select id="syntax" autocomplete="off" disabled>
         <option value="yaml">A · YAML</option>
         <option value="cs">B · CS</option>
         <option value="en">B · EN</option>
       </select>
+      <button id="convertYaml" disabled></button>
     </div>
+    <div id="convertError" role="alert"></div>
     <textarea aria-labelledby="phL syntax" id="ed" spellcheck="false"></textarea>
     <details class="bline" id="calculations">
       <summary id="calcLabel">Výpočty</summary>
@@ -130,6 +138,9 @@
 <script>
 const I = {
   cs:{sub:"Upravte YAML nebo lineární zápis. Změny se neukládají.", ex:"Příklad:", gal:"← galerie",
+      convert:"Převést YAML", toEn:"YAML do angličtiny", toCs:"YAML do češtiny",
+      convertTip:"Převést klíče a řízené hodnoty. Komentáře, texty a identifikátory zůstanou zachované.",
+      convertError:"Převod nelze provést beze změny významu. Zkontrolujte klíče a sdílené kotvy YAML. Text zůstal zachovaný.",
       phL:"Vstup", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
       calculations:"Výpočty", insufficient:"Chybějí údaje pro výpočet.",
       format:"Formát", download:"Stáhnout", preparing:"Příprava…", exportError:"Soubor se nepodařilo připravit. Zkuste to znovu nebo zvolte jiný formát.",
@@ -137,6 +148,9 @@ const I = {
       title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{overview:"Přehled ústrojí",C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
   en:{sub:"Edit YAML or linear notation. Edits are not saved.", ex:"Example:", gal:"← gallery",
+      convert:"Convert YAML", toEn:"YAML to English", toCs:"YAML to Czech",
+      convertTip:"Convert keys and vocabulary values. Keep comments, text and identifiers.",
+      convertError:"Cannot convert without changing the model. Check the keys and shared YAML anchors. Your text is unchanged.",
       phL:"Input", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       calculations:"Calculations", insufficient:"Insufficient data for calculations.",
       format:"Format", download:"Download", preparing:"Preparing…", exportError:"Could not create the file. Try again or choose a different format.",
@@ -157,6 +171,7 @@ function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolen
 }
 let py, doRender, doTerse, doCalculate, linearYaml, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
 
+let convertYaml, sourceLanguage, convertedDraft=false;
 let loading=false, requestId=0, exporting=false;
 
 function updateDownload(){
@@ -189,15 +204,18 @@ async function boot(){
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     await py.loadPackage("pyyaml");
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","periody","vypocty","api"]){
+    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","yaml_source","periody","vypocty","api"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
     py.runPython(`
 import sys
 sys.path.insert(0, '/tools')
+from yaml_source import convert_yaml, source_language
 from api import render as do_render, to_linear as do_terse, calculation_text, linear_yaml
 `);
+    convertYaml = py.globals.get("convert_yaml");
+    sourceLanguage = py.globals.get("source_language");
     doRender = py.globals.get("do_render");
     linearYaml = py.globals.get("linear_yaml");
     doTerse = py.globals.get("do_terse");
@@ -212,6 +230,30 @@ from api import render as do_render, to_linear as do_terse, calculation_text, li
 
 // Layer B is lossy. Keep its drafts separate from the complete YAML model.
 let syntax="yaml", drafts={}, yamlText="", initialLine="", previewText="";
+function conversionButton(source){
+  const button=$("#convertYaml"), t=I[lang];
+  button.hidden=syntax!=="yaml";
+  button.disabled=!source;
+  button.value=source==="cs" ? "en" : "cs";
+  button.textContent=source==="cs" ? t.toEn : source==="en" ? t.toCs : t.convert;
+  button.title=t.convertTip;
+}
+function translateDraft(){
+  const input=$("#ed"), top=input.scrollTop, left=input.scrollLeft;
+  if(loading || syntax!=="yaml" || $("#convertYaml").disabled) return;
+  try{
+    const text=convertYaml(input.value,$("#convertYaml").value);
+    // The full draft stays independent of the UI language and linear drafts.
+    input.value=yamlText=text;
+    convertedDraft=true;
+    input.scrollTop=top;
+    input.scrollLeft=left;
+  }catch(error){
+    $("#convertError").textContent=I[lang].convertError;
+    return;
+  }
+  update();
+}
 function changeSyntax(){
   const input=$("#ed");
   if(syntax==="yaml") yamlText=input.value;
@@ -250,6 +292,7 @@ async function loadExample(i){
     drafts={};
     $("#ed").value=text;
     originalText=$("#ed").value;
+    convertedDraft=false;
     applyTabs();
   }catch(error){
     if(id!==requestId) return;
@@ -300,6 +343,7 @@ function update(){
       showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
+      if(syntax==="yaml") conversionButton(sourceLanguage(text));
     }catch(e){
       overlays = [];
       showMesh();
@@ -323,6 +367,8 @@ $("#calculations").addEventListener("toggle", () => {
   if($("#calculations").open) showCalculations();
 });
 function chip(cls,txt){
+  conversionButton(null);
+  $("#convertError").textContent="";
   if(cls!=="ok") $("#meshes").hidden=true;
   $("#results").textContent="";
   const c=$("#chip");
@@ -374,6 +420,8 @@ function init(){
   else if(EX[exi].overview) layer="overview";
   sel.onchange=()=>loadExample(+sel.value);
   $("#syntax").onchange=changeSyntax;
+  $("#convertYaml").onclick=translateDraft;
+  conversionButton(null);
   $("#download").onclick=download;
   $("#format").onchange=()=>{ $("#exportError").textContent=""; };
   document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{
@@ -386,7 +434,7 @@ function init(){
     lang=s.dataset.l;
     applyI18n();
     // Switch the example only while pristine. Never replace a draft on a language change.
-    if(ready && (loading || (syntax==="yaml" && !Object.keys(drafts).length && $("#ed").value===originalText))) {
+    if(ready && (loading || (syntax==="yaml" && !convertedDraft && !Object.keys(drafts).length && $("#ed").value===originalText))) {
       loadExample(+sel.value);
     } else update();
   });

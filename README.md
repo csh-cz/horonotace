@@ -54,6 +54,12 @@ V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
+Ve vstupu **A · YAML** zvolte **YAML do angličtiny** nebo **YAML do češtiny**.
+Směr převodu určuje právě otevřený zápis. Jazyk rozhraní se nezmění.
+Editor přeloží klíče a řízené hodnoty a upraví název souboru schématu v direktivě
+`yaml-language-server`. Zachová komentáře, identifikátory, odkazy i volný text.
+Pokud by například sdílená kotva změnila identifikátor, ponechá zápis beze změny.
+
 Ve **Vstupu** vyberte **A · YAML**, **B · CS** nebo **B · EN**. Krátký zápis vychází
 z aktuálního YAML. Jakmile ho upravíte, editor si během práce na stejném příkladu
 pamatuje rozepsané varianty odděleně. Změny v B se do A nepřenášejí, protože
