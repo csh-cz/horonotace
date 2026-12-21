@@ -108,7 +108,8 @@ v rukopisu a výukového panelu, které visí u stroje. Model z nich přebírá 
 **Číselník** (snímek z náměstí):
 
 - bílý pevný prstenec s černými číslicemi I–XII dvakrát, proti směru hodinových ruček, XII
-  nahoře; na vnitřním okraji značky hodin, půlhodin a čtvrtí;
+  nahoře; na vnitřním okraji kulaté body u hodin, zdobné hroty s lístky u půlhodin a krátké
+  hroty u čtvrtí; prstenec obíhá tmavý lem a mezera kolem otočného kotouče je černá;
 - otočný kotouč zapuštěný za prstenec: okrový pás měsíců s černými italskými názvy, tyrkysový
   pás zvěrokruhu se zlatými znameními, černý pás hodin tmy se zlatými číslicemi ve čtrnácti
   nestejných polích;
@@ -118,8 +119,9 @@ v rukopisu a výukového panelu, které visí u stroje. Model z nich přebírá 
   je kulaté okno Měsíce; u okna je šipka, která čte stáří Měsíce na stupnici.
 
 Pole měsíců i hodin tmy mají hranice ze zápisu a dělicí čáry míří k ose otáčení.
-Znamení zvěrokruhu jsou značky z písma, ne
-obrazy z číselníku.
+Římské číslice se kreslí z tahů stálé tloušťky: silný tah je na celém prstenci stejný a šířka
+číslice roste jen s počtem tahů, jako na fotografiích. Znamení zvěrokruhu jsou značky z písma,
+ne obrazy z číselníku, a zlaté tečky nad hodinami tmy v modelu chybějí.
 
 **Soukolí u zdi** (tři detailní snímky z místnosti):
 
@@ -189,6 +191,7 @@ změnit v zápisu, model i 2D pohled se z něj sestaví znovu.
 | počty zubů astronomického ústrojí, které kolo sedí na které hřídeli, hřídele A a B na kole Slunce, kola F a G fáze Měsíce | doloženo: rukopis z konce 18. století, panel 2013 |
 | pastorek 8 na hřídeli kola času, pod ním kolo 32 s kuželovým pastorkem | doloženo: rukopis |
 | průměr číselníku 3,5 m, šířka hodinového prstence 71,5 cm | doloženo: en.wikipedia, italia.it (FAI uvádí „asi 3 m“) |
+| tvar a tloušťka číslic, body, hroty a lem hodinového prstence | fotografie číselníku z roku 2018 narovnaná podle hodinových bodů; výška číslic je roztažená asi o 6 %, aby pole vyplnilo šířku 71,5 cm |
 | průměr otočného kotouče 2 m a průměry jeho pásů | zápis: odhad z fotografie a odměření z kresby kotouče, ±5 % |
 | výstřednost kalendářního prstence (38 mm k 65,5°) a hodin tmy (27 mm k 270°), hranice polí hodin tmy | konstrukce v GeoGebře (D. Knespl 2018); fotografie z roku 2018 jí u kalendáře neodpovídá, viz níže |
 | posun kruhu mezi měsíci a znameními (17 mm k 305°), hranice měsíců | odečteno z téže kresby |

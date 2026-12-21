@@ -31,13 +31,13 @@ import os
 import sys
 
 import yaml
-from PIL import ImageFont
+from PIL import Image, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(HERE, "build")
 sys.path.insert(0, os.path.dirname(HERE))
-from textures import SERIF_BOLD, SYMBOLS, Polar  # noqa: E402
+from textures import SYMBOLS, Polar  # noqa: E402
 
 # --------------------------------------------------------------------------- scale
 # No source states a dimension of the movement. The length of the cage is an estimate; the
@@ -339,7 +339,8 @@ def geometry(model, st):
         sun_tip=sun_hand["delka"], moon_tip=moon_hand["delka"], window=dict(at=round(r_win, 1), r=aperture, phase_radius=offset + aperture + 6),
         puvod=("zapis: výstřednost kruhů a hranice polí podle proměření kresby v GeoGebře (D. Knespl 2018), "
                "u kruhu mezi měsíci a znameními a u měsíců odečtené z téže kresby; průměry pásů (odhad z fotografie a odměření z kresby kotouče, ±5 %); dolozeno: průměr "
-               "3,5 m (en.wikipedia) a šířka hodinového prstence 71,5 cm (italia.it); foto: kotouče "
+               "3,5 m (en.wikipedia) a šířka hodinového prstence 71,5 cm (italia.it); foto: číslice, body "
+               "a ozdoby hodinového prstence (snímek 2018 narovnaný podle hodinových bodů), kotouče "
                "vystupují před zeď stupňovitě, Měsíc je kulaté okno na 0,74 poloměru středového kotouče a je "
                "společným vrcholem obrazce aspektů; hloubky stupňů jsou odhad"),
     )
@@ -368,22 +369,116 @@ OCHRE, TURQ, NIGHT, GOLD = (190, 160, 92), (62, 128, 136), (20, 21, 24), (216, 1
 PALE, GREY, SKY = (204, 204, 196), (70, 66, 62), (88, 148, 168)
 
 
+# Hour ring, read from the photograph of 14 August 2018 rectified on the 24 hour dots (mm).
+STEM, HAIR, SERIF_H, OVERHANG = 46.0, 9.0, 8.0, 16.0     # every thick stroke has the same width  foto
+FOOT, HEAD = 1156.0, 1557.0                              # radii of the feet and heads             foto
+RIM = 60.0                                               # dark border outside the white field     foto
+FAN = 0.00055                                            # strokes spread outwards, per mm         foto
+
+
+def strokes(numeral):
+    """Axes of the strokes of a numeral as (x at the foot, x at the head, thick), serif feet and heads.
+
+    I, V and X have one shape each, so a numeral grows only by the number of its strokes.
+    """
+    lines, feet, heads, x, last = [], [], [], 0.0, None
+    for ch in numeral:
+        if ch == "I":
+            x += {None: 0, "I": 64, "V": 49, "X": 62}[last]
+            lines.append((x, x, True))
+            feet.append((x, True))
+            heads.append((x, True))
+        elif ch == "V":
+            x += 40 if last else 0
+            lines += [(x + 58, x, True), (x + 58, x + 117, False)]
+            heads += [(x, True), (x + 117, False)]
+            x += 117
+        else:
+            x += 74 if last else 0
+            lines += [(x + 108, x, True), (x + 2, x + 118, False)]
+            feet += [(x + 108, True), (x + 2, False)]
+            heads += [(x, True), (x + 118, False)]
+            x += 118
+        last = ch
+    mid = x / 2
+    return ([(p - mid, q - mid, t) for p, q, t in lines], [(c - mid, t) for c, t in feet],
+            [(c - mid, t) for c, t in heads], x)
+
+
+def numeral(shape, name, foot, head, stem, hair, serif, overhang, fan, colour, width=None):
+    """Roman numeral with strokes of a constant width; only the spacing adapts to width (mm)."""
+    lines, feet, heads, total = strokes(name)
+    k = min(1.0, (width - stem) / total) if width and total else 1.0
+    mid = (foot + head) / 2
+
+    def x_at(x, r):
+        return x * k * (1 + fan * (r - mid))
+
+    for x0, x1, thick in lines:
+        lo, hi = x_at(x0, foot), x_at(x1, head)
+        h = (stem if thick else hair) / 2 * math.hypot(1, (hi - lo) / (head - foot))      # slanted strokes as thick
+        if thick and any(q[0] == x0 and not q[2] for q in lines):
+            # The thick stroke of V ends in a point; its right edge meets the hairline before that.
+            end = x_at(next(q[1] for q in lines if q[0] == x0 and not q[2]), head)
+            t = (end - hi - h) / (end - hi)
+            shape([(hi - h, head), (hi + h, head), (end + (lo - end) * t, head + (foot - head) * t),
+                   (lo, foot - hair / 2)], colour)
+        else:
+            shape([(lo - h, foot), (hi - h, head), (hi + h, head), (lo + h, foot)], colour)
+    for ends, r in ((feet, foot), (heads, head - serif)):
+        for c, thick in ends:
+            c, h = x_at(c, r), (stem if thick else hair) / 2 + overhang
+            shape([(c - h, r), (c - h, r + serif), (c + h, r + serif), (c + h, r)], colour)
+
+
+def pen(p, a, radius=lambda r: r):
+    """Fills polygons given as (mm across, radius) in the cell centred on angle a."""
+    def shape(points, colour):
+        way = []
+        for (x0, r0), (x1, r1) in zip(points, points[1:] + points[:1]):
+            m = max(1, int(math.hypot(x1 - x0, r1 - r0) / 8))
+            for i in range(m):
+                r = r0 + (r1 - r0) * i / m
+                way.append((radius(r), a + math.degrees((x0 + (x1 - x0) * i / m) / r)))
+        p.polygon(way, colour)
+    return shape
+
+
 def ring_texture(g, n=4096):
     """Fixed white ring: I-XII twice, anticlockwise, XII at the top and at the bottom."""
     r_out, r_in = g["r"]["hours"]
-    p = Polar(n, r_out)
-    p.disc(r_out, WHITE)
-    cell = 2 * math.pi * (r_out + r_in) / 2 / 24
+    p = Polar(2 * n, r_out)                               # drawn double size and reduced: smooth edges
+    p.disc(r_out, EDGE)
+    p.disc(r_out - RIM, WHITE)
+
+    # The photograph gives the white field 620 mm wide; stretch it to the width used here.
+    def radius(r):
+        return r_in + (r - 1035.0) * (r_out - RIM - r_in) / 620.0
+
+    def dot(x, r, a, size):
+        x, y = p.xy(radius(r), a + math.degrees(x / r))
+        size *= p.k
+        p.d.ellipse([x - size, y - size, x + size, y + size], fill=BLACK)
+
+    e = 1035.0
     for j in range(24):
         a = -15 * j
-        p.word(HOURS[j % 12], (r_out + r_in) / 2 + 28, a, 0.6 * (r_out - r_in), 0.8 * cell, BLACK, SERIF_BOLD)
-        p.sector(r_in + 44, r_in + 70, a - 0.75, a + 0.75, BLACK)                 # dot of the hour
-        for da, ln in ((7.5, 74), (3.75, 46), (11.25, 46)):                       # half and quarters
-            p.polygon([(r_in + 4, a - da - 0.5), (r_in + 4, a - da + 0.5), (r_in + ln, a - da)], BLACK)
-    p.circle(r_out - 5, EDGE, 10)
-    p.circle(r_in + 3, EDGE, 6)
+        numeral(pen(p, a, radius), HOURS[j % 12], FOOT, HEAD, STEM, HAIR, SERIF_H, OVERHANG, FAN, BLACK)
+        dot(0, 1077, a, 22)                               # dot of the hour
+        for q in (a - 3.75, a - 11.25):                   # quarters: a short bud
+            pen(p, q, radius)([(-17, e - 4), (-16, e + 14), (-8, e + 30), (-8, e + 44), (0, e + 69), (8, e + 44),
+                               (8, e + 30), (16, e + 14), (17, e - 4)], BLACK)
+        q = a - 7.5                                       # half hours: a taller finial with two curled leaves
+        shape = pen(p, q, radius)
+        shape([(-20, e - 4), (-20, e + 18), (-9, e + 18), (-4, e + 27), (-20, e + 43), (-4, e + 60), (4, e + 60),
+               (20, e + 43), (4, e + 27), (9, e + 18), (20, e + 18), (20, e - 4)], BLACK)
+        shape([(0, e + 78), (-9, e + 93), (0, e + 131), (9, e + 93)], BLACK)
+        for s in (-1, 1):
+            shape([(-3 * s, e + 56), (6 * s, e + 52), (19 * s, e + 68), (12 * s, e + 75)], BLACK)
+            dot(16 * s, e + 70, q, 8)
+    p.circle(r_in + 4, BLACK, int(5 * p.k))
     p.disc(r_in, (0, 0, 0, 0))
-    return p.img
+    return p.img.resize((n, n), Image.Resampling.LANCZOS)
 
 
 def reach(r, shift):
@@ -449,7 +544,9 @@ def zodiac_texture(g, n=4096):
         a = a0 + width / 2
         rm = (r_n + f_z(a)) / 2
         arc = math.radians(width) * rm
-        p.word(name, rm, a, min(120, 0.75 * arc), 0.8 * arc, GOLD)
+        half = 0.29 * (f_z(a) - r_n)
+        numeral(pen(p, a), name, rm - half, rm + half, 13, 6, 4, 6, 0.0012, GOLD,
+                min(0.8 * arc, 130 * len(name) - 25))
     p.circle(r_n, GOLD, 4)
     return p.img
 

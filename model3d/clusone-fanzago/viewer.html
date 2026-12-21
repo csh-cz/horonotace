@@ -115,7 +115,7 @@ async function start(){
     for(const o of objects){
       if(o.name.startsWith('vyklad-')) o.visible=i===7 || (marked && i<2);
       else if(i===7) o.visible=!above.has(o.name);
-      else o.visible=i===6 ? planetary.has(o.name) : (i!==5 && i!==2) || o.name!=='zed';   // the wall would hide the train
+      else o.visible=i===6 ? planetary.has(o.name) : (i!==5 && i!==2) || (o.name!=='zed' && o.name!=='vybrani');   // the wall would hide the train
     }
     $('#mark').hidden=i>1;
     for(const [o,materials] of highlights) o.material=materials[i===6 ? 1 : 0];
