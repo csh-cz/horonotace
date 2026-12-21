@@ -254,6 +254,57 @@ def check_models(page, base):
     print("PASS: Czech and English linear input, calculation, syntax error and YAML recovery")
 
 
+def check_yaml_conversion(page, base):
+    page.goto(base + "editor.html?lang=cs&example=cremona-torrazzo&layer=C")
+    editor, button = page.locator("#ed"), page.locator("#convertYaml")
+    expect(button).to_be_enabled(timeout=90_000)
+    initial = page.viewport_size
+    try:
+        page.set_viewport_size({"width": 390, "height": 844})
+        source = editor.input_value().replace("zuby: 168", "zuby: 169", 1) + "\n# typ: kolo 🕰\n"
+        assert "zuby: 169" in source
+        editor.fill(source)
+        expect(button).to_have_text("YAML do angličtiny")
+        button.click()
+        expect(button).to_have_text("YAML do češtiny")
+        expect(page.locator("html")).to_have_attribute("lang", "cs")
+        english = editor.input_value()
+        for value in ("type: astronomical-clock", "teeth: 169", "kind: draconic-month",
+                      "id: drakonicky-mesic", "# typ: kolo 🕰"):
+            assert value in english, value
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator('#lang [data-l="en"]').click()
+        expect(button).to_have_text("YAML to Czech")
+        expect(editor).to_have_value(english)
+        page.locator("#syntax").select_option("en")
+        expect(button).to_be_hidden()
+        editor.fill("G: 96/12-Ew30")
+        page.locator("#syntax").select_option("yaml")
+        expect(editor).to_have_value(english)
+        button.click()
+        expect(editor).to_have_value(source)
+        expect(button).to_have_text("YAML to English")
+        expect(page.locator("html")).to_have_attribute("lang", "en")
+        page.locator("#syntax").select_option("en")
+        expect(editor).to_have_value("G: 96/12-Ew30")
+        page.locator("#syntax").select_option("yaml")
+        editor.fill('horonotace: "0.3"\nstroj: [')
+        expect(page.locator("#chip.err")).to_be_visible()
+        expect(button).to_be_disabled()
+        ambiguous = 'horonotace: "0.3"\nstroj: {prvky: [{typ: &t kolo, id: *t, zuby: 12}]}'
+        editor.fill(ambiguous)
+        expect(button).to_be_enabled()
+        button.click()
+        expect(page.locator("#convertError")).to_contain_text("unchanged")
+        expect(editor).to_have_value(ambiguous)
+        editor.fill(source)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        expect(page.locator("#convertError")).to_be_empty()
+        print("PASS: YAML conversion, comments, IDs, independent UI and drafts, safe failure")
+    finally:
+        page.set_viewport_size(initial)
+
+
 def check_mounting(page, lang):
     model, download = page.locator("#ed"), page.locator("#download")
     results = page.locator("#results")
@@ -811,6 +862,7 @@ def main():
             check_initial_failure(page, base)
             check_overview_edit(page, base)
             check_models(page, base)
+            check_yaml_conversion(page, base)
             check_notation_inputs(page, base)
             check_gallery(page, base)
             check_site(page, base)

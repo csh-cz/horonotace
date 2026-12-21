@@ -15,6 +15,7 @@ import notation
 import schema_en
 import terse
 from yaml_merge import load_model
+from yaml_source import convert_yaml, source_language
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -51,6 +52,59 @@ class NotationTests(unittest.TestCase):
                     self.assertEqual(load_model(regenerated), parsed)
                     if lang == "en":
                         validator.validate(yaml.safe_load(regenerated))
+
+    def test_source_conversion_all_examples(self):
+        for path in EXAMPLES.rglob("*.yaml"):
+            with self.subTest(path=path):
+                text = path.read_text(encoding="utf-8")
+                lang, target = ("en", "cs") if path.parent.name == "en" else ("cs", "en")
+                self.assertEqual(source_language(text), lang)
+                converted = convert_yaml(text, target)
+                self.assertEqual(source_language(converted), target)
+                self.assertEqual(load_model(converted), load_model(text))
+                self.assertEqual(api.validate_text(converted)[0], [])
+                self.assertEqual(convert_yaml(converted, lang), text)
+                self.assertEqual(convert_yaml(converted, target), converted)
+
+    def test_source_conversion_preserves_yaml_syntax_and_user_data(self):
+        text = """# yaml-language-server: $schema=../schema/horonotace.schema.json
+# typ: kolo 🕰
+horonotace: "0.3"
+hlavicka:
+  nazev: 'stroj: kolo # typ'
+  pozn: |-
+    stroj: {prvky: []}
+    # yaml-language-server: $schema=horonotace.schema.json
+  funkce: [hodiny, astronomicke]  # etc.
+stroj:
+  prvky:
+    - &kolo {id: wheel, 'typ': "kolo", zuby: 012, x-note: {typ: kolo}}
+    - {<<: *kolo, id: kolo, zuby: 42}  # kolo
+    - {id: a, typ: worm}
+    - id: b
+      typ: cifernik
+      prstence:
+        - {druh: napis, texty: {beran: 'rak', aries: kolo}}
+  hridele: [{id: h, nese: [wheel, kolo]}]
+  vazby: [{typ: zaber, z: wheel, do: kolo}]
+""".replace("\n", "\r\n")
+        en = convert_yaml(text, "en")
+        for literal in ("../schema/horonotace.en.schema.json", "# typ: kolo 🕰", "name: 'stroj: kolo # typ'",
+                        "    stroj: {prvky: []}", "    # yaml-language-server: $schema=horonotace.schema.json",
+                        "functions: [hours, astronomical]  # etc.",
+                        """&kolo {id: wheel, 'type': "wheel", teeth: 012, x-note: {typ: kolo}}""",
+                        "{<<: *kolo, id: kolo, teeth: 42}  # kolo", "type: x-worm",
+                        "texts: {aries: 'rak', x-aries: kolo}", "carries: [wheel, kolo]",
+                        "type: mesh, from: wheel, to: kolo"):
+            self.assertIn(literal, en)
+        self.assertEqual(convert_yaml(en, "cs"), text)
+
+    def test_source_conversion_rejects_ambiguous_documents(self):
+        for text in ("stroj: {}\nmovement: {}", "stroj: {prvky: [{typ: &t kolo, id: *t}]}",
+                     "movement: {elements: [{id: a, type: wheel, zuby: 12}]}",
+                     "stroj: {prvky: [{typ: kolo, typ: buben}]}"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                convert_yaml(text, "cs" if text.startswith("movement") else "en")
 
     def test_complete_keyword_inventory(self):
         # Walk the schema, including the inline reads and dial mark objects.
