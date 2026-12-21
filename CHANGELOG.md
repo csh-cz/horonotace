@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- V galerii a živém editoru lze přibližovat a posouvat výkresy, přizpůsobit
+  je oknu a prohlížet je na celé obrazovce. Ovládání podporuje myš, dotyk
+  i klávesnici v češtině a angličtině.
 - Živý editor zvýrazňuje syntaxi YAML, čísluje řádky a automaticky odsazuje
   nové řádky. Klíče a hodnoty našeptává podle českého nebo anglického schématu
   nezávisle na jazyku rozhraní.

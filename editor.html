@@ -113,8 +113,8 @@
   #calculations { max-height:25vh; font-size:13px; }
   #calculations summary { color:var(--accent); cursor:pointer; padding:2px 0; }
   #results { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); margin:6px 0; line-height:1.55; }
-  .stage { flex:1; overflow:auto; padding:14px; display:flex; align-items:flex-start; justify-content:center; }
-  .stage svg { max-width:100%; height:auto; }
+  #stage:not(:has(svg)) { overflow:auto; user-select:text; touch-action:auto; }
+  .diagram-view:not(:has(#stage svg)):not(.expanded) .diagram-tools { display:none; }
   .err { color:#9a3b2e; font-family:ui-monospace,monospace; font-size:12px; white-space:pre-wrap; padding:10px; }
   #boot { position:fixed; inset:0; background:rgba(244,238,221,.94); display:flex; align-items:center; justify-content:center;
     flex-direction:column; gap:12px; z-index:9; text-align:center; padding:20px; }
@@ -127,6 +127,7 @@
   }
 </style>
 <link rel="stylesheet" href="mesh.css">
+<link rel="stylesheet" href="diagram-view.css">
 </head>
 <body>
 <header>
@@ -215,6 +216,7 @@
 <div id="boot"><div class="sp"></div><div id="bmsg">Načítám Python v prohlížeči (Pyodide, ~10&nbsp;s)…</div></div>
 
 <script src="site.js"></script>
+<script src="diagram-view.js"></script>
 <script src="diagram-export.js"></script>
 <script src="editor-documents.js"></script>
 <script src="editor-yaml.js"></script>
@@ -402,6 +404,7 @@ async function loadExample(i){
   }
   update();
 }
+const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), showMesh);
 let overlays = [];
 function showMesh(){
@@ -533,6 +536,7 @@ $("#calculations").addEventListener("toggle", () => {
   if($("#calculations").open) showCalculations();
 });
 function chip(cls,txt){
+  if(cls!=="wait") showDiagram(lang, sourceName()+"|"+layer);
   if(cls==="wait"){
     $("#diagnostics").hidden=true;
     $("#issueList").replaceChildren();
