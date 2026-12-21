@@ -28,7 +28,7 @@
   .chip.ok { background:#e3efe4; color:#2f6b4f; } .chip.err { background:#f2ddd8; color:#9a3b2e; } .chip.wait, .chip.unavailable { background:#efe7d2; color:#6b6253; }
   body { display:flex; flex-direction:column; }
   header, .controls { flex:none; }
-  main { display:flex; flex:1; min-height:320px; }
+  main { display:flex; flex:1; min-height:min-content; }
   .pane { flex:1 1 50%; min-width:0; display:flex; flex-direction:column; }
   .pane.left { border-right:1px solid var(--line); }
   .phead { font-size:11px; color:var(--mut); padding:5px 12px; border-bottom:1px solid #eadfc8; background:var(--panel); }
@@ -38,6 +38,20 @@
   #convertYaml:hover:enabled { background:var(--accent); color:white; }
   #convertYaml:disabled { color:var(--mut); border-color:var(--line); cursor:default; }
   #convertError:not(:empty) { padding:6px 12px; color:var(--accent); font-size:14px; }
+  #documents { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; padding:6px 12px; border-bottom:1px solid var(--line); }
+  #documents button, dialog button { font:inherit; font-size:13px; padding:5px 9px; color:var(--accent); background:white; border:1px solid var(--line); border-radius:5px; cursor:pointer; }
+  #documents button:hover:enabled, dialog button:hover:enabled { border-color:var(--accent); }
+  #documents button:disabled, dialog button:disabled { color:var(--mut); cursor:default; }
+  #documents #saveYaml { background:var(--accent); color:white; }
+  #draftStatus { color:#2f6b4f; font-size:12px; }
+  #draftStatus.warning { color:var(--accent); }
+  #ex { max-width:min(100%, 24em); }
+  #draftDialog { width:min(34rem, 80vw); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:10px; }
+  #draftDialog::backdrop { background:#211c1566; }
+  #draftTitle { margin:0; font-size:20px; }
+  #closeDrafts { float:right; }
+  #draftList > div { display:flex; align-items:center; flex-wrap:wrap; gap:6px; border-top:1px solid var(--line); padding:10px 0; }
+  #draftList span { flex:1 1 11rem; overflow-wrap:anywhere; }
   .preview-head { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px; }
   .export { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   #download { display:flex; align-items:center; gap:6px; font:inherit; font-size:14px; cursor:pointer;
@@ -73,7 +87,7 @@
 </head>
 <body>
 <header>
-  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML nebo lineární zápis. Změny se neukládají.</span>
+  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML nebo lineární zápis. Koncepty zůstávají v tomto prohlížeči.</span>
   <nav><a href="gallery.html" id="nGal">← galerie</a> <a id="nSpec" href="spec/index.html">Specifikace</a> <a href="https://github.com/csh-cz/horonotace">GitHub</a></nav>
 </header>
 <div class="controls">
@@ -90,6 +104,19 @@
 </div>
 <main>
   <div class="pane left">
+    <div id="documents">
+      <input type="file" id="yamlFile" accept=".yaml,.yml" hidden>
+      <button id="openYaml"></button>
+      <button id="saveYaml"></button>
+      <button id="showDrafts"></button>
+      <span id="draftStatus" role="status"></span>
+    </div>
+    <dialog id="draftDialog" aria-labelledby="draftTitle">
+      <button id="closeDrafts"></button>
+      <h2 id="draftTitle"></h2>
+      <p id="draftHint"></p>
+      <div id="draftList"></div>
+    </dialog>
     <div class="phead input-head">
       <label id="phL" for="syntax">Vstup</label>
       <select id="syntax" autocomplete="off" disabled>
@@ -134,10 +161,11 @@
 
 <script src="site.js"></script>
 <script src="diagram-export.js"></script>
+<script src="editor-documents.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const I = {
-  cs:{sub:"Upravte YAML nebo lineární zápis. Změny se neukládají.", ex:"Příklad:", gal:"← galerie",
+  cs:{sub:"Upravte YAML nebo lineární zápis. Koncepty zůstávají v tomto prohlížeči.", ex:"Příklad:", gal:"← galerie",
       convert:"Převést YAML", toEn:"YAML do angličtiny", toCs:"YAML do češtiny",
       convertTip:"Převést klíče a řízené hodnoty. Komentáře, texty a identifikátory zůstanou zachované.",
       convertError:"Převod nelze provést beze změny významu. Zkontrolujte klíče a sdílené kotvy YAML. Text zůstal zachovaný.",
@@ -147,7 +175,7 @@ const I = {
       ok:"✓ vykresleno", unavailable:"Číselník není k dispozici", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
       title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{overview:"Přehled ústrojí",C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
-  en:{sub:"Edit YAML or linear notation. Edits are not saved.", ex:"Example:", gal:"← gallery",
+  en:{sub:"Edit YAML or linear notation. Drafts stay in this browser.", ex:"Example:", gal:"← gallery",
       convert:"Convert YAML", toEn:"YAML to English", toCs:"YAML to Czech",
       convertTip:"Convert keys and vocabulary values. Keep comments, text and identifiers.",
       convertError:"Cannot convert without changing the model. Check the keys and shared YAML anchors. Your text is unchanged.",
@@ -171,7 +199,7 @@ function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolen
 }
 let py, doRender, doTerse, doCalculate, linearYaml, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
 
-let convertYaml, sourceLanguage, convertedDraft=false;
+let convertYaml, sourceLanguage;
 let loading=false, requestId=0, exporting=false;
 
 function updateDownload(){
@@ -182,7 +210,7 @@ function updateDownload(){
 
 async function download(){
   const format=$("#format").value;
-  const name=[EX[exi].id, layer, lang, styl, meshes.value].filter(Boolean).join("-")+"."+format;
+  const name=[sourceName().replace(/\.ya?ml$/i,""), layer, lang, styl, meshes.value].filter(Boolean).join("-")+"."+format;
   const svg=$("#stage svg");
   if(!svg || $("#download").disabled) return;
   exporting=true;
@@ -222,7 +250,7 @@ from api import render as do_render, to_linear as do_terse, calculation_text, li
     doCalculate = py.globals.get("calculation_text");
     ready = true;
     $("#boot").style.display="none";
-    await loadExample(exi);
+    if(!resumeDraft()) await loadExample(exi);
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }
@@ -245,7 +273,7 @@ function translateDraft(){
     const text=convertYaml(input.value,$("#convertYaml").value);
     // The full draft stays independent of the UI language and linear drafts.
     input.value=yamlText=text;
-    convertedDraft=true;
+    autosave();
     input.scrollTop=top;
     input.scrollLeft=left;
   }catch(error){
@@ -254,7 +282,7 @@ function translateDraft(){
   }
   update();
 }
-function changeSyntax(){
+function changeSyntax(remember=true){
   const input=$("#ed");
   if(syntax==="yaml") yamlText=input.value;
   else if(input.value===initialLine) delete drafts[syntax];
@@ -266,16 +294,17 @@ function changeSyntax(){
     catch{ initialLine=""; }
     input.value=drafts[syntax] ?? initialLine;
   }
+  if(remember && draftKey && !unsaved) autosave();
+  else documentControls();
   update();
   $("#ed").focus();
 }
 
-// Until a successful fetch, only the empty editor is pristine.
-let originalText = "";
 async function loadExample(i){
   const id=++requestId;
   clearTimeout(timer);
   loading=true;
+  documentControls();
   chip("wait", I[lang].waiting);
   $("#ed").disabled=$("#syntax").disabled=true;
   try{
@@ -287,23 +316,19 @@ async function loadExample(i){
       if(EX[i].overview) layer="overview";
       else if(layer==="overview") layer="C";
     }
-    exi=i;
-    syntax=$("#syntax").value="yaml";
-    drafts={};
-    $("#ed").value=text;
-    originalText=$("#ed").value;
-    convertedDraft=false;
+    installSource({example:EX[i].id, yaml:text});
     applyTabs();
   }catch(error){
     if(id!==requestId) return;
     $("#stage").textContent=I[lang].bootErr+error;
     $("#bstr").textContent="—";
-    $("#ex").value=exi;
+    selectSource();
     chip("err", I[lang].err);
     return;
   }finally{
     if(id===requestId){
       loading=false;
+      documentControls();
       $("#ed").disabled=$("#syntax").disabled=false;
     }
   }
@@ -320,7 +345,7 @@ function showMesh(){
     if(g.id === "mesh-" + pair) svg.append(g);
     else g.remove();
   }
-  const view={lang, styl, layer, example:EX[exi].id};
+  const view={lang, styl, layer, example:fileName ? "" : EX[exi].id};
   rememberView({...view, pair});
   if(pair) view.pair=pair;
   $("#nGal").href="gallery.html?"+new URLSearchParams(view);
@@ -403,7 +428,8 @@ function applyI18n(){
   $("#nSpec").href=specPath(lang);
   $("#nSpec").textContent=lang==="en"?"Specification":"Specifikace";
   applyTabs();
-  [...$("#ex").options].forEach((o,i)=>o.textContent=lang==="en"?EX[i].en:EX[i].cs);
+  EX.forEach((e,i)=>$("#ex").options[i].textContent=e[lang]);
+  documentControls();
   $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
   document.documentElement.lang=lang; document.title=t.title;
   try{ localStorage.setItem("horonotace-lang", lang); }catch(_){}
@@ -418,8 +444,12 @@ function init(){
   const requestedLayer=params.get("layer");
   if(["C","D","E","overview"].includes(requestedLayer)) layer=requestedLayer;
   else if(EX[exi].overview) layer="overview";
-  sel.onchange=()=>loadExample(+sel.value);
-  $("#syntax").onchange=changeSyntax;
+  setupDocuments();
+  sel.onchange=()=>{
+    if(sel.value==="file" || !canReplace()) selectSource();
+    else loadExample(+sel.value);
+  };
+  $("#syntax").onchange=()=>changeSyntax();
   $("#convertYaml").onclick=translateDraft;
   conversionButton(null);
   $("#download").onclick=download;
@@ -434,7 +464,8 @@ function init(){
     lang=s.dataset.l;
     applyI18n();
     // Switch the example only while pristine. Never replace a draft on a language change.
-    if(ready && (loading || (syntax==="yaml" && !convertedDraft && !Object.keys(drafts).length && $("#ed").value===originalText))) {
+    const pristine = !fileName && !draftKey && !unsaved && syntax==="yaml";
+    if(ready && (loading || pristine)) {
       loadExample(+sel.value);
     } else update();
   });

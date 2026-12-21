@@ -6,6 +6,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Živý editor otevírá a stahuje soubory YAML, automaticky ukládá místní koncepty
+  a před nahrazením rozpracovaného dokumentu žádá o potvrzení.
 - [Interaktivní 3D model astrolábu](model3d/orloj-astrolab/README.md) v galerii.
   Lze vybrat dvojici kol a pastorků, přiblížit záběr zubů, zpomalit čas
   a sledovat rozdílné otáčení tří souosých kol. Výběr se zachová při přechodu
