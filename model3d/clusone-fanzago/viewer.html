@@ -17,6 +17,8 @@ button,select{background:#20333a;color:#fff6e2;border:1px solid #7b8c91;border-r
 button:hover,select:hover{border-color:#f0cb8c}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f0cb8c;outline-offset:2px}
 #mark[aria-pressed=true]{border-color:#f0cb8c;color:#f0cb8c}
+#focus{width:auto;padding:9px 3vw 9px calc(3vw - 4px);font-size:14px;color:#fff6e2;border-top:1px solid #4d5d62;border-left:4px solid #ff2f92}
+#focus:empty{display:none}
 #play{background:#f0cb8c;color:#10191d;min-width:94px}
 input{flex:1;accent-color:#f0cb8c;min-width:120px}
 p{margin:0;color:#d5e0e2;font-size:13px;width:100%}
@@ -26,6 +28,7 @@ p{margin:0;color:#d5e0e2;font-size:13px;width:100%}
 <select id="view" aria-label="Pohled"><option>Číselník</option><option>Střed číselníku</option><option>Soukolí u zdi</option><option>Stroj z boku</option><option>Celý stroj</option><option>Bez zdi</option><option>Planetové soukolí</option><option>Výstřednost kotouče</option></select>
 <output id="time"></output></header>
 <main><canvas></canvas></main>
+<p id="focus" aria-live="polite"></p>
 <footer><button id="play">Pauza</button><button id="reset">Začátek</button>
 <button id="mark" aria-pressed="true">Vyznačit výstřednost</button>
 <select id="speed" aria-label="Délka simulace za 48 sekund">
@@ -38,6 +41,7 @@ p{margin:0;color:#d5e0e2;font-size:13px;width:100%}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
 <script type="module">
+import {intervals,elapsed} from '../intervals.mjs';
 const $ = id => document.querySelector(id);
 // The gallery opens the viewer with ?lang=en; Czech is the default.
 const en = new URLSearchParams(location.search).get('lang') === 'en';
@@ -104,7 +108,29 @@ async function start(){
     }
     highlights.set(o,[o.material,paint]);
   }
+  // The whole centre of the dial turns once a day. Over a longer interval that rotation is
+  // taken away: the Sun hand stays and the other discs show their slow motion against it.
+  const coaxial=['h-slunce','h-mesic','h-zverokruh'];
+  const day={pointer:'rucka-slunce',arc:[1.625,1.655,.035],beam:[.4,1.1],text:en
+    ? 'Hour: the Sun hand goes round the fixed ring once a day.'
+    : 'Hodina: ukazatel Slunce oběhne pevný prstenec jednou za den.'};
+  const motion=intervals(T,model,axes,coaxial,[
+    {span:1/12,...day},{span:1,...day},
+    {span:29.5,pointer:'rucka-mesic',scale:'h-slunce',daily:'h-slunce',arc:[.392,.422,.112],beam:[.27,.422],text:en
+      ? 'Age of the Moon: its hand goes round the scale of 1–29 days once in a lunation and the round window passes through the phases. The dial is shown at the same hour every day, so the Sun hand stays still.'
+      : 'Stáří Měsíce: jeho ručka oběhne stupnici 1–29 jednou za lunaci a v kulatém okénku se vystřídají fáze. Číselník vidíte každý den ve stejnou hodinu, proto ukazatel Slunce stojí.'},
+    {span:365,pointer:'rucka-slunce',scale:'h-zverokruh',daily:'h-slunce',arc:[1.0,1.02,-.045],beam:[.4,1.1],text:en
+      ? 'Date and sign: in a year the zodiac disc turns once under the Sun hand, which reads the date, the sign and the length of the night on it. The dial is shown at the same hour every day; the Moon is held still.'
+      : 'Datum a znamení: za rok se kotouč zvěrokruhu jednou otočí pod ukazatelem Slunce, který na něm čte datum, znamení a délku noci. Číselník vidíte každý den ve stejnou hodinu, Měsíc stojí.'}
+  ]);
+  let days=0;
+  function choose(){
+    const i=view.selectedIndex, onDial=i<2;
+    days=motion.choose(speed.selectedIndex,days,onDial);
+    $('#focus').textContent=onDial ? motion.current.text : '';
+  }
   function frame(){
+    choose();
     const w=canvas.clientWidth,h=canvas.clientHeight;
     renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     const i=view.selectedIndex, inside=i>1 && i!==7;
@@ -119,6 +145,7 @@ async function start(){
     }
     $('#mark').hidden=i>1;
     for(const [o,materials] of highlights) o.material=materials[i===6 ? 1 : 0];
+    if(i!==6) motion.paint();
     const [x,y,z,dx,dy,dz]=views[i];
     orbit.target.set(x,y,z);
     camera.position.set(dx,dy,dz).multiplyScalar(Math.max(1,1/camera.aspect)).add(orbit.target);
@@ -128,7 +155,7 @@ async function start(){
   $('#mark').onclick=()=>{marked=!marked;$('#mark').setAttribute('aria-pressed',marked);frame();instructions()};
   new ResizeObserver(frame).observe(canvas);
   frame();
-  let days=0,base=0,last=performance.now(),playing;
+  let base=0,last=performance.now(),playing;
   function play(run){
     playing=run;
     $('#play').textContent=run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
@@ -150,27 +177,25 @@ async function start(){
     const fast=Number(speed.value)>1;
     note.textContent=en
       ? 'The selected interval takes 48 seconds. Drag to rotate and scroll to zoom. '+
-        (fast?'At high speeds, fast wheels may appear to turn backwards. ':'')+
+        (fast?'Over a longer interval the fast wheels are held still. ':'')+
         'Only the time arbor and astronomical train are animated.'
       : 'Za 48 sekund uplyne zvolený interval. Tažením otáčíte pohled, kolečkem přibližujete. '+
-        (fast?'Při vysokém zrychlení se rychlá kola mohou zdánlivě otáčet opačně. ':'')+
+        (fast?'Při delším intervalu rychlá kola stojí. ':'')+
         'V pohybu je hřídel kola času a astronomické soukolí.';
   }
   instructions();
   $('#play').onclick=()=>play(!playing);
-  $('#reset').onclick=()=>{days=base=0;play(playing)};
-  speed.onchange=()=>{base=days;play(playing);instructions()};
+  $('#reset').onclick=()=>{days=base=0;motion.reset();play(playing)};
+  speed.onchange=()=>{choose();if(view.selectedIndex!==6) motion.paint();base=days;play(playing);instructions()};
   slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
-  const axis=new T.Vector3(0,1,0);
   function draw(now){
     const span=Number(speed.value);
     if(playing) days+=Math.max(0,now-last)*span/48000;
     last=now;
     if(days-base>=span && playing) base+=Math.floor((days-base)/span)*span;
     slider.value=(days-base)/span;
-    for(const o of axes) o.quaternion.setFromAxisAngle(axis,2*Math.PI*((days*o.userData.turns_per_day)%1));
-    const s=Math.floor(days*86400);
-    $('#time').textContent='+'+Math.floor(s/86400)+' d  '+[s/3600,s/60,s].map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
+    motion.update(days,base,camera);
+    $('#time').textContent=elapsed(days,motion.long);
     renderer.render(scene,camera);
     requestAnimationFrame(draw);
   }

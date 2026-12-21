@@ -175,6 +175,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- Prohlížeče 3D modelů Cremony a Clusone při delší době simulace neroztáčejí rychlá kola
+  a ručky. Ty stojí a zvýrazní se ukazatel jevu, který k době patří: stáří nebo oběh Měsíce,
+  roční pohyb Slunce, u Cremony i uzly měsíční dráhy. Oblouk ukazuje uraženou dráhu a popisek
+  jev vysvětluje. Pravidla sdílí modul `model3d/intervals.mjs`.
 - Rychlejší rozmístění popisků v čelním pohledu. U Čechových hodin klesl
   medián z 1,10 s na 43 ms při zachování shodného SVG.
 - **„Jicí soukolí“ v celém repozitáři** — „jdoucí soukolí“ nahrazeno termínem „jicí soukolí“

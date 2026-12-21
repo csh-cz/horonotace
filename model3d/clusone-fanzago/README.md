@@ -55,9 +55,24 @@ animace ve vyvezeném GLB, včetně toho, která hřídel je unášena kterou.
 
 [Prohlížeč](viewer.html) používá rychlosti z GLB a počítá polohy průběžně i za koncem klipu.
 Potřebuje HTTP server a načítá Three.js 0.180.0 z jsDelivr. Pro místní spuštění zadejte ve
-složce modelu `python3 -m http.server 8000 --bind 127.0.0.1` a otevřete
-[prohlížeč modelu](http://127.0.0.1:8000/viewer.html). Nabízí osm pohledů a čtyři délky
-simulace: 2 hodiny, den, 29,5 dne a rok.
+složce `model3d` `python3 -m http.server 8000 --bind 127.0.0.1` a otevřete
+[prohlížeč modelu](http://127.0.0.1:8000/clusone-fanzago/viewer.html). Nabízí osm pohledů
+a čtyři délky simulace: 2 hodiny, den, 29,5 dne a rok.
+
+Do jednoho dne se vše otáčí skutečnou rychlostí. Delší simulace ukazuje číselník každý den
+ve stejnou hodinu. Denní otáčka celého středu tím odpadne, ukazatel Slunce stojí a zbude
+pohyb, který k dané době patří. Jeho ukazatel je růžový a oblouk značí dráhu, kterou už
+na své stupnici urazil.
+
+| Doba | Zvýrazněný ukazatel | Co je vidět |
+|---|---|---|
+| 2 hodiny, 1 den | Slunce | hodina na pevném prstenci |
+| 29,5 dne | Měsíc | stáří Měsíce na stupnici 1–29 a fáze v okénku |
+| 365 dní | Slunce | datum, znamení a délka noci na kotouči, který se pod ním otočí; Měsíc stojí |
+
+V pohledech na soukolí při delší simulaci stojí kola, která by za 48 sekund udělala víc než
+16 otáček. Kolo, které do nich zabírá, se přitom může otáčet dál. Pravidla jsou ve sdíleném
+modulu [`intervals.mjs`](../intervals.mjs).
 
 V [galerii](../../gallery.html?example=clusone-fanzago&layer=3D) vyberte **Planetové soukolí**
 pro detail převodu zvěrokruhu. V pohledu **Střed číselníku** odpovídá interval 29,5 dne
