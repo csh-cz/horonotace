@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Čelní pohled Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)
+  v galerii a editoru umožňuje zvýraznit jednotlivé záběry astrolábu, obou
+  stupňů opravy Měsíce z roku 1866 a jicího soukolí. Vybranou dvojici lze
+  sdílet odkazem a exportovat jako SVG, PNG nebo PDF v obou jazycích.
 - [Staroměstský orloj](examples/praga-orloj.yaml) a jeho [anglický zápis](examples/en/praga-orloj.yaml)
   obsahují tři samostatné pastorky, opravný převod Měsíce z roku 1866, jicí
   soukolí k větrníku a gravitační strojek v kouli. Ze stejného zápisu vycházejí

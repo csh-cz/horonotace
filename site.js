@@ -56,40 +56,67 @@ function setupLanguage(english, update) {
   return apply;
 }
 
-// Shared by the static gallery and the live preview. Only known roles enter a URL.
+// The gallery uses published counts. The editor takes its labels from the rendered YAML.
+const pragueMeshes = {
+  "correction-1": "157 → 26", "correction-2": "28 → 169",
+  "going-1": "112 → 7", "going-2": "72 → 12", "going-3": "60 → 61"
+};
+const astroMeshes = {sun: "", zodiac: "", moon: ""};
+
 function meshPicker(box, change) {
+  const groups = [
+    [["Zvýraznit záběr", "Highlight a mesh"], ["", "sun", "zodiac", "moon"]],
+    [["Oprava Měsíce", "Lunar correction"], ["correction-1", "correction-2"]],
+    [["Jicí soukolí", "Going train"], ["going-1", "going-2", "going-3"]]
+  ];
   const labels = {
-    cs: ["Zvýraznit záběr", "Všechny", "Slunce", "Zvěrokruh", "Měsíc"],
-    en: ["Highlight a mesh", "All", "Sun", "Zodiac", "Moon"]
+    cs: {"": "Všechny", sun: "Slunce", zodiac: "Zvěrokruh", moon: "Měsíc"},
+    en: {"": "All", sun: "Sun", zodiac: "Zodiac", moon: "Moon"}
   };
-  const roles = ["", "sun", "zodiac", "moon"];
-  const prompt = document.createElement("span");
-  box.append(prompt);
-  const buttons = roles.map(role => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.pair = role;
-    button.onclick = () => { picker.value = role; change(); };
-    box.append(button);
-    return button;
+  const buttons = new Map();
+  const sections = groups.map(([names, keys]) => {
+    const section = document.createElement("div");
+    section.setAttribute("role", "group");
+    const prompt = document.createElement("span");
+    section.append(prompt);
+    for (const key of keys) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.pair = key;
+      button.onclick = () => { picker.value = key; change(); };
+      buttons.set(key, button);
+      section.append(button);
+    }
+    box.append(section);
+    return {section, prompt, names, keys};
   });
   const picker = {
     value: new URLSearchParams(location.search).get("pair") || "",
-    show(lang, enabled, available = roles) {
+    show(lang, enabled, available = astroMeshes) {
       box.hidden = !enabled;
-      if (!enabled || !roles.includes(this.value) || !available.includes(this.value)) this.value = "";
+      const has = key => Object.hasOwn(available, key);
+      if (!enabled || !buttons.has(this.value) || !has(this.value)) this.value = "";
       if (enabled) {
-        prompt.textContent = labels[lang][0];
-        box.setAttribute("aria-label", prompt.textContent);
-        buttons.forEach((button, i) => {
-          button.textContent = labels[lang][i+1];
-          button.disabled = i !== 0 && !available.includes(roles[i]);
-          button.setAttribute("aria-pressed", roles[i] === this.value);
-        });
+        for (const {section, prompt, names, keys} of sections) {
+          section.hidden = !keys.some(key => !key || has(key));
+          prompt.textContent = names[lang === "en" ? 1 : 0];
+          section.setAttribute("aria-label", prompt.textContent);
+          for (const key of keys) {
+            const button = buttons.get(key);
+            button.hidden = !!key && !has(key);
+            button.textContent = labels[lang][key] || available[key] || "";
+            button.setAttribute("aria-pressed", key === this.value);
+          }
+        }
+        box.setAttribute("aria-label", sections[0].prompt.textContent);
       }
       return this.value;
     },
-    label() { return buttons[roles.indexOf(this.value)].textContent; }
+    label() {
+      const button = buttons.get(this.value);
+      return !this.value || Object.hasOwn(astroMeshes, this.value) ? button.textContent :
+        button.parentElement.getAttribute("aria-label") + " · " + button.textContent;
+    }
   };
   return picker;
 }

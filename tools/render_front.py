@@ -378,6 +378,66 @@ def is_faithful(B):
     return bool(gear_h) and len(have) == len(gear_h)
 
 
+def astronomical_roles():
+    return {
+        "slunecni": ("sun", T("Slunce", "Sun"), "#96530d"),
+        "hvezdny": ("zodiac", T("Zvěrokruh", "Zodiac"), "#5b4b8a"),
+        "mesicni": ("moon", T("Měsíc", "Moon"), "#166666"),
+    }
+
+
+def add_overlays(sheet, overlays):
+    if overlays:
+        # SVG fragment links work in the static gallery and in the full-size drawing.
+        sheet.t.append('<style class="mesh-switch">.astro-mesh:target { display: inline }</style>')
+        for group in overlays.values():
+            sheet.t.extend(group)
+
+
+def panel_overlay(key, title, color, a, b, projected, width, bottom, left, panel_width):
+    """Redraw the actual two pitch circles, even when their outlines were merged."""
+    x1, y1, r1 = projected[a["id"]]
+    x2, y2, r2 = projected[b["id"]]
+    teeth = f'{a["zuby"]} → {b["zuby"]}'
+    ids = f'{a["id"]} → {b["id"]}'
+    group = [
+        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{teeth}" fill="{INK}">',
+        f'<rect y="102" width="{width}" height="293" fill="{PAPER}" opacity="0.84"/>',
+        # Clear the active panel, including counts for wheels sharing the same axis.
+        f'<rect x="{left}" y="102" width="{panel_width}" height="293" fill="{PAPER}"/>',
+        f'<rect y="395" width="{width}" height="{bottom-395}" fill="{PAPER}"/>',
+        f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" '
+        f'stroke-width="1.5" stroke-dasharray="4 4"/>',
+    ]
+    for part, tint in ((a, 0.25), (b, 0.09)):
+        x, y, r = projected[part["id"]]
+        label_x = x + (r + 10 if r < 60 else 14)
+        # Clear the rim of the larger wheel beside a small lantern pinion.
+        label_y = y + 6 + (math.copysign(10, y1-y2 if part is a else y2-y1) if r < 10 else 0)
+        group.extend([
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" fill-opacity="{tint}" '
+            f'stroke="{color}" stroke-width="3"/>',
+            f'<circle cx="{x}" cy="{y}" r="2"/>',
+            f'<text transform="translate({label_x:.2f} {label_y:.2f})" '
+            f'font-size="18" font-weight="bold" fill="{INK}">{part["zuby"]}</text>',
+        ])
+    # Only mark a contact when the edited pitch circles still meet.
+    if abs(math.hypot(x2-x1, y2-y1) - r1 - r2) < 0.1 and r1 + r2 > 0:
+        t = r1 / (r1 + r2)
+        group.append(f'<circle cx="{x1+(x2-x1)*t:.2f}" cy="{y1+(y2-y1)*t:.2f}" r="{min(5, r1/2, r2/2)}" '
+                     f'fill="{PAPER}" stroke="{color}" stroke-width="2.5"/>')
+    group.extend([
+        f'<text transform="translate({width/2-82} 428)" text-anchor="end" font-size="21" '
+        f'fill="{color}">{esc(title)}</text>',
+        f'<text transform="translate({width/2} 428)" text-anchor="middle" font-size="23" '
+        f'font-weight="bold">{teeth}</text>',
+        f'<text transform="translate({width/2+82} 428)" font-size="{min(17, 540/len(ids)):.1f}" '
+        f'fill="{color}">{esc(ids)}</text>',
+        '</g>',
+    ])
+    return group
+
+
 def astrolabe_overlay(pair, title, color, pinion, wheel, a, b, rp, rw, contact, panel, order):
     """Draw the selected mesh above the complete plan, including coincident outlines."""
     px, py = a
@@ -498,9 +558,7 @@ def plan(B, regions=None):
     devs, contacts, steps, side = [], [], [], {}
     # Use the actual driving pinion and pitch circles before the plan merges
     # nearly coincident outlines. A role identifies the wheel in either language.
-    roles = {"slunecni": ("sun", T("Slunce", "Sun"), "#96530d"),
-             "hvezdny": ("zodiac", T("Zvěrokruh", "Zodiac"), "#5b4b8a"),
-             "mesicni": ("moon", T("Měsíc", "Moon"), "#166666")}
+    roles = astronomical_roles()
     overlays = {}
     for v in vazby:
         if v.get("typ") != "zaber": continue
@@ -952,11 +1010,7 @@ def plan(B, regions=None):
         sh.text(W - MARGIN, H - 12, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
     worst = max(devs)[0] * 100 if devs else 0.0
     plan.report = (len(devs), worst)
-    if overlays:
-        # SVG fragment links work in the static gallery and in the full-size drawing.
-        sh.t.append('<style class="mesh-switch">.astro-mesh:target { display: inline }</style>')
-        for group in overlays.values():
-            sh.t.extend(group)
+    add_overlays(sh, overlays)
     return sh.svg(W, H, name)
 
 
@@ -989,13 +1043,25 @@ def train_panels(B, regions):
             groups[u].append((a, b))
     if {e for pairs in groups.values() for pair in pairs for e in pair} != frame:
         return None
-    roles = {"hvezdny": T("Zvěrokruh", "Zodiac"), "slunecni": T("Slunce", "Sun"),
-             "mesicni": T("Měsíc", "Moon")}
+    roles = astronomical_roles()
+    going = {u["id"] for u in st.get("ustroji", []) if u.get("typ") == "soukoli-jdouci"}
+    projected, overlays = {}, {}
     columns = []
     for i, u in enumerate(B["ust_name"]):
         pairs = groups.get(u)
         if not pairs:
             continue
+        # Follow a serial train by its shared arbors, independently of YAML link order.
+        if len(pairs) in (2, 3):
+            chain = [p for p in pairs if all(axes[p[0]] != axes[b] for _, b in pairs)]
+            if len(chain) == 1:
+                while len(chain) < len(pairs):
+                    following = [p for p in pairs if p not in chain and axes[p[0]] == axes[chain[-1][1]]]
+                    if len(following) != 1:
+                        break
+                    chain.extend(following)
+                if len(chain) == len(pairs):
+                    pairs = chain
         # A reversal between two axes returns power to a coaxial sleeve.
         split = (len(pairs) == 2 and B["col_of"](pairs[0][0]) == B["col_of"](pairs[1][1])
                  and axes[pairs[0][1]] == axes[pairs[1][0]])
@@ -1013,6 +1079,7 @@ def train_panels(B, regions):
                           "Front view · coincident pitch circles share an outline · each assembly has its own scale"), 13, THIN)
     x = 20
     rows = max(3, max(len(stage) for _, _, stages in columns for stage in stages))
+    bottom = 405 + rows*22
     for u, color, stages in columns:
         mid = x + width * len(stages) / 2
         sh.text(mid, 87, B["ust_name"][u], 16, color, "middle")
@@ -1023,26 +1090,29 @@ def train_panels(B, regions):
                     min(y-r for x,y,r in discs), max(y+r for x,y,r in discs))
         bounds = [extent(stage) for stage in stages]
         scale = min(min((width-36)/(r-l), 266/(t-b)) for l,r,b,t in bounds)
+        lunar = False
         if len(stages) == 2:
             sh.text(mid, 440, T("Obě kladnice na společném čepu se otáčejí spolu.",
                                 "The two pinions on the lower pivot turn together."), 14, color, "middle")
             output = stages[1][0][1]
             onward = [(a, b) for a, b in B["meshes"] if axes.get(a) == axes[output]]
+            lunar = any(parts[b].get("role") == "mesicni" for _, b in onward)
             if len(onward) == 1:
                 a, b = onward[0]
                 msg = T("Volná trubka nese pastorek", "The free sleeve carries the pinion")
                 sh.text(mid, 462, f'{msg}  ·  {parts[a]["zuby"]} → {parts[b]["zuby"]}', 14, color, "middle")
-        for stage, (left, right, bottom, top) in zip(stages, bounds):
+        for index, (stage, (left, right, low, top)) in enumerate(zip(stages, bounds), 1):
             cx = x + width / 2
             seen = set()
             for j, (a, b) in enumerate(stage):
                 for e in (a, b):
                     px, py, radius = circles[e]
                     X = round(cx + (px - (left+right)/2)*scale, 2)
-                    Y = round(251 - (py - (bottom+top)/2)*scale, 2)
+                    Y = round(251 - (py - (low+top)/2)*scale, 2)
                     R = round(radius * scale, 2)
                     if regions is not None:
                         regions.append(dict(id=e, x=X, y=Y, rx=R))
+                    projected[e] = X, Y, R
                     if (X,Y,R) in seen:
                         continue
                     seen.add((X,Y,R))
@@ -1058,9 +1128,24 @@ def train_panels(B, regions):
                         sh.text(X+11, Y+5, label, 14, color)
                 pair = f'{parts[a]["zuby"]} → {parts[b]["zuby"]}'
                 role = roles.get(parts[b].get("role"))
-                sh.text(cx, 416+j*22, f"{role}   {pair}" if role else pair, 15, INK, "middle")
+                sh.text(cx, 416+j*22, f"{role[1]}   {pair}" if role else pair, 15, INK, "middle")
+                if role:
+                    key, title, accent = role
+                elif lunar:
+                    key = f"correction-{index}"
+                    title = T(f"Oprava Měsíce · {index}. stupeň", f"Lunar correction · stage {index}")
+                    accent = "#a34a24" if index == 1 else "#166666"
+                elif u in going and len(stage) == 3:
+                    key = f"going-{j+1}"
+                    title = T(f"Jicí soukolí · {j+1}. záběr", f"Going train · mesh {j+1}")
+                    accent = color
+                else:
+                    continue
+                if all(type(parts[e]["zuby"]) is int for e in (a, b)):
+                    overlays[key] = panel_overlay(key, title, accent, parts[a], parts[b],
+                                                  projected, W, bottom, x, width)
             x += width
-    y = 425 + rows*22
+    y = bottom + 20
     # Keep unpositioned dial parts in the key without inventing their locations.
     notes = []
     for u, label in B["ust_name"].items():
@@ -1076,6 +1161,7 @@ def train_panels(B, regions):
     sh.text(215, y, "     ·     ".join(notes), 13, INK)
     if styly.keep("stamp"):
         sh.text(W-25, y, T("horonotace · vrstva E", "horonotace · layer E"), 12, THIN, "end")
+    add_overlays(sh, overlays)
     return sh.svg(W, y+22, name)
 
 
