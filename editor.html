@@ -67,6 +67,17 @@
   .bline code { display:block; margin-top:2px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px;
     color:#33302a; white-space:pre-wrap; word-break:break-all; user-select:all; }
   .bline a { color:var(--accent); text-decoration:none; }
+  #diagnostics { max-height:26vh; font-size:13px; }
+  #diagnostics summary { cursor:pointer; padding:3px 0; color:#2f6b4f; }
+  #diagnostics[data-level="error"] summary, #issueList .error strong { color:#922e24; }
+  #diagnostics[data-level="warning"] summary, #issueList .warning strong { color:#774800; }
+  #issueList { list-style:none; margin:0; padding:0; }
+  #issueList button { width:100%; display:block; font:inherit; line-height:1.45; color:var(--ink); text-align:left;
+    border:0; border-top:1px solid var(--line); background:none; padding:6px 2px; overflow-wrap:anywhere; cursor:pointer; }
+  #issueList button:hover, #issueList button:focus-visible { background:#fffaf0; text-decoration:underline; }
+  #diagnostics p { margin:5px 0; }
+  #diagnostics[hidden] { display:none; }
+  #ed:focus-visible { outline:2px solid #977234; outline-offset:-2px; }
   #calculations { max-height:25vh; font-size:13px; }
   #calculations summary { color:var(--accent); cursor:pointer; padding:2px 0; }
   #results { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); margin:6px 0; line-height:1.55; }
@@ -128,6 +139,11 @@
     </div>
     <div id="convertError" role="alert"></div>
     <textarea aria-labelledby="phL syntax" id="ed" spellcheck="false"></textarea>
+    <details class="bline" id="diagnostics" hidden>
+      <summary><span id="diagnosticLabel" role="status"></span></summary>
+      <ul id="issueList"></ul>
+      <p id="diagnosticHint"></p>
+    </details>
     <details class="bline" id="calculations">
       <summary id="calcLabel">Výpočty</summary>
       <pre id="results"></pre>
@@ -199,7 +215,7 @@ function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolen
 }
 let py, doRender, doTerse, doCalculate, linearYaml, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
 
-let convertYaml, sourceLanguage;
+let convertYaml, sourceLanguage, diagnose;
 let loading=false, requestId=0, exporting=false;
 
 function updateDownload(){
@@ -230,9 +246,15 @@ async function download(){
 async function boot(){
   try{
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
-    await py.loadPackage("pyyaml");
+    await py.loadPackage(["pyyaml","jsonschema"]);
+    py.FS.mkdirTree("/schema");
+    for(const name of ["horonotace.schema.json","horonotace.en.schema.json"]){
+      const response=await fetch("schema/"+name);
+      if(!response.ok) throw Error(name+" "+response.status);
+      py.FS.writeFile("/schema/"+name, await response.text());
+    }
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","yaml_source","periody","vypocty","api"]){
+    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","yaml_source","periody","vypocty","api","diagnostics"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
@@ -240,8 +262,10 @@ async function boot(){
 import sys
 sys.path.insert(0, '/tools')
 from yaml_source import convert_yaml, source_language
+from diagnostics import diagnostics_json
 from api import render as do_render, to_linear as do_terse, calculation_text, linear_yaml
 `);
+    diagnose = py.globals.get("diagnostics_json");
     convertYaml = py.globals.get("convert_yaml");
     sourceLanguage = py.globals.get("source_language");
     doRender = py.globals.get("do_render");
@@ -350,6 +374,56 @@ function showMesh(){
   if(pair) view.pair=pair;
   $("#nGal").href="gallery.html?"+new URLSearchParams(view);
 }
+const diagnosticLabels = {
+  cs:{title:"Diagnostika", error:"Chyba", warning:"Varování", info:"Informace", line:"Řádek",
+      clean:"Bez chyb a varování", counts:["Chyby","Varování","Informace"],
+      scope:"Kontroluje se aktuální dokument. Odkazy do jiných souborů se neověřují.",
+      jump:"Kliknutím přejdete na řádek v YAML.", failed:"Kontrolu YAML se nepodařilo dokončit."},
+  en:{title:"Diagnostics", error:"Error", warning:"Warning", info:"Information", line:"Line",
+      clean:"No errors or warnings", counts:["Errors","Warnings","Information"],
+      scope:"Only the current document is checked. External file references are not verified.",
+      jump:"Select a message to go to its YAML line.", failed:"Could not complete YAML validation."}
+};
+function jumpToIssue(issue){
+  const ed=$("#ed"), lines=ed.value.split("\n");
+  const index=Math.min(lines.length,issue.line)-1;
+  const start=lines.slice(0,index).reduce((n,line)=>n+line.length+1,0);
+  const css=getComputedStyle(ed);
+  ed.focus({preventScroll:true});
+  ed.setSelectionRange(start,start+lines[index].length);
+  ed.scrollTop=(index+.5)*parseFloat(css.lineHeight)-ed.clientHeight/2+parseFloat(css.paddingTop);
+  // PyYAML counts Unicode code points, textarea selection offsets use UTF-16.
+  const ctx=document.createElement("canvas").getContext("2d");
+  ctx.font=css.fontSize+" "+css.fontFamily;
+  const prefix=Array.from(lines[index]).slice(0,issue.column).join("");
+  ed.scrollLeft=ctx.measureText(prefix).width-ed.clientWidth/3;
+  ed.scrollIntoView({block:"nearest"});
+}
+function showDiagnostics(issues){
+  const t=diagnosticLabels[lang], panel=$("#diagnostics"), list=$("#issueList");
+  const levels=["error","warning","info"], counts=[];
+  list.replaceChildren();
+  for(const [i,level] of levels.entries()){
+    const group=issues.filter(issue=>issue.level===level).sort((a,b)=>a.line-b.line);
+    if(group.length) counts.push(t.counts[i]+" ("+group.length+")");
+    for(const issue of group){
+      const item=document.createElement("li"), button=document.createElement("button");
+      const label=document.createElement("strong");
+      label.textContent=t[level]+" · "+t.line+" "+issue.line;
+      button.append(label," — "+issue.message);
+      button.className=level;
+      button.onclick=()=>jumpToIssue(issue);
+      item.append(button);
+      list.append(item);
+    }
+  }
+  const level=levels.find(l=>issues.some(issue=>issue.level===l)) || "ok";
+  if(level!==panel.dataset.level) panel.open=level==="error" || level==="warning";
+  panel.dataset.level=level;
+  $("#diagnosticLabel").textContent=t.title+" · "+(counts.join(" · ") || t.clean);
+  $("#diagnosticHint").textContent=(issues.length ? t.jump+" " : "")+t.scope;
+  panel.hidden=false;
+}
 function update(){
   if(!ready || loading) return;
   clearTimeout(timer);
@@ -357,6 +431,27 @@ function update(){
   const text = $("#ed").value;
   timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
+      if(syntax==="yaml"){
+        let issues;
+        try { issues=JSON.parse(diagnose(text,lang)); }
+        catch(error){
+          console.error(error);
+          issues=[{level:"error",line:1,column:0,message:diagnosticLabels[lang].failed}];
+        }
+        showDiagnostics(issues);
+        const errors=issues.filter(issue=>issue.level==="error");
+        if(errors.length){
+          const first=errors[0];
+          const status=layer==="D" && errors.every(issue=>issue.emptyDial) ? "unavailable" : "err";
+          previewText="";
+          overlays=[];
+          showMesh();
+          chip(status,I[lang][status]);
+          $("#bstr").textContent="—";
+          $("#stage").innerHTML='<div class="err">'+esc(first.detail || first.message)+'</div>';
+          return;
+        }
+      }
       previewText=syntax==="yaml" ? text : linearYaml(text,syntax);
       const svg = doRender(previewText, layer, lang, styl);
       $("#stage").innerHTML = svg;
@@ -384,7 +479,7 @@ function update(){
   }, 0);
 }
 function showCalculations(){
-  if(!ready || loading || $("#chip.wait") || $("#chip.err")) return;
+  if(!ready || loading || !previewText || $("#chip.wait") || $("#chip.err")) return;
   try{ $("#results").textContent=doCalculate(previewText, lang) || I[lang].insufficient; }
   catch(e){ $("#results").textContent=I[lang].insufficient; }
 }
@@ -392,6 +487,10 @@ $("#calculations").addEventListener("toggle", () => {
   if($("#calculations").open) showCalculations();
 });
 function chip(cls,txt){
+  if(cls==="wait"){
+    $("#diagnostics").hidden=true;
+    $("#issueList").replaceChildren();
+  }
   conversionButton(null);
   $("#convertError").textContent="";
   if(cls!=="ok") $("#meshes").hidden=true;

@@ -915,6 +915,41 @@ def check_site(page, base):
     print("PASS: guide, gallery, language, editor and return to gallery")
 
 
+def check_diagnostics(page, base):
+    model = page.locator("#ed")
+    for lang, folder, count, label in (("cs", "en", "teeth", "Řádek"), ("en", "", "zuby", "Line")):
+        page.goto(base + "editor.html?lang=" + lang)
+        expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+        source = (ROOT / "examples" / folder / "vezni-jici-bici.yaml").read_text()
+        changed = "# 🕰\n" + source.replace(count + ": 96", count + ": 97", 1)
+        model.fill(changed)
+        warning = page.locator("#issueList .warning").filter(has_text="h-stredni")
+        expect(warning).to_be_visible()
+        expect(page.locator("#download")).to_be_enabled()
+        warning.click()
+        selection = "e => e.value.slice(e.selectionStart, e.selectionEnd)"
+        assert "h-stredni" in model.evaluate(selection)
+        assert model.input_value() == changed
+
+        invalid = "# another line\n" + changed.replace(count + ": 97", count + ": 0")
+        model.fill(invalid)
+        error = page.locator("#issueList .error").first
+        number = invalid[:invalid.index(count + ": 0")].count("\n") + 1
+        expect(error).to_contain_text(f"{label} {number}")
+        expect(page.locator("#download")).to_be_disabled()
+        error.focus()
+        page.keyboard.press("Enter")
+        expect(model).to_be_focused()
+        assert count + ": 0" in model.evaluate(selection)
+        assert model.input_value() == invalid
+        model.fill(source)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        expect(page.locator("#issueList button")).to_have_count(0)
+        page.locator("#syntax").select_option(lang)
+        expect(page.locator("#diagnostics")).to_be_hidden()
+    print("PASS: localized diagnostics, source line navigation and recovery")
+
+
 def check_documents(page, base):
     source = (ROOT / "examples/vezni-jici-bici.yaml").read_text()
     model = page.locator("#ed")
@@ -1042,6 +1077,7 @@ def main():
             check_history(page, base)
             check_sunset_edits(page, base)
             check_front_export(page, base)
+            check_diagnostics(page, base)
             check_documents(page, base)
             check_editor(page, base)
             if errors:

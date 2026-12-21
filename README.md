@@ -64,6 +64,18 @@ V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
+Pod vstupem **A · YAML** otevřete **Diagnostiku**. Kliknutím na hlášení
+nebo klávesou Enter vyberete příslušný řádek. Jazyk dokumentu určuje schéma,
+jazyk rozhraní určuje jazyk hlášení. Editor kontroluje syntaxi, typy hodnot,
+povinná pole, jedinečnost ID a odkazy uvnitř dokumentu. Odkazované soubory
+neotevírá. Překlepy v rozšiřitelných polích hlásí jako varování. Pro vlastní
+údaje použijte předponu `x-`.
+
+Chyba zablokuje výpočet a export výkresu do opravy. YAML lze uložit vždy.
+Varování nezabrání práci s neúplným strojem. Zkuste u věžních hodin změnit
+první `zuby: 96` na `zuby: 97`. Panel ukáže nesoulad period u dvou hřídelí.
+Kontrola smyslu otáčení i period závisí na známých vazbách a zadaných údajích.
+
 Tlačítkem **Otevřít YAML** načtete soubor `.yaml` nebo `.yml` v UTF-8.
 **Uložit YAML** (Ctrl+S nebo ⌘S) stáhne kopii i v případě, že zápis obsahuje
 chybu. Původní soubor na disku se tím nepřepíše. Ve vrstvě B zkratka

@@ -251,7 +251,7 @@ def _translate(data, obj, *, source_en=False, target_en=False, keys_only=False):
 
     result = {}
     for key, value in data.items():
-        # Pyodide has no jsonschema. Reject the other spelling before it
+        # Callers may skip schema validation. Reject the other spelling before it
         # can turn an extension into a real field or shadow an explicit one.
         if key not in names and key in reverse:
             expected = reverse[key]

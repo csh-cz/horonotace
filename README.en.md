@@ -67,6 +67,18 @@ Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
 
+Open **Diagnostics** below **A · YAML**. Click a message or press Enter to
+select the corresponding source line. The document determines the schema and
+the interface determines the message language. The editor checks syntax, value
+types, required fields, unique IDs and references within the current document.
+It never opens linked files. Unrecognised fields on extensible records produce
+warnings. Use the `x-` prefix for custom fields.
+
+Errors block calculations and diagram export until corrected. You can always
+save the YAML. Warnings allow work on incomplete movements. In the tower clock,
+change the first `teeth: 96` to `teeth: 97` to see period discrepancies on two
+arbors. Checks of periods and rotation depend on the known links and input data.
+
 Use **Open YAML** to read a UTF-8 `.yaml` or `.yml` file. **Save YAML**
 (Ctrl+S or ⌘S) downloads a copy even if the source contains errors. The
 original file on disk stays intact. In layer B the shortcut downloads the

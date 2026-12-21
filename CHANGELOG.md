@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Živý editor ověřuje český i anglický YAML podle schématu a kontroluje odkazy
+  v dokumentu, periody a směry otáčení. Hlášení v panelu Diagnostika vedou
+  přímo na příslušné řádky zápisu.
 - [Staroměstský orloj](examples/praga-orloj.yaml) a jeho [anglický zápis](examples/en/praga-orloj.yaml)
   obsahují tři samostatné pastorky, opravný převod Měsíce z roku 1866, jicí
   soukolí k větrníku a gravitační strojek v kouli. Ze stejného zápisu vycházejí
