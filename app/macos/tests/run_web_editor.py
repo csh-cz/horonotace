@@ -513,7 +513,7 @@ def check_gallery(page, base):
         for option in page.locator("#ex option").all():
             page.locator("#ex").select_option(option.get_attribute("value"))
             name = parse_qs(urlsplit(page.url).query)["example"][0]
-            has_model = name in ("cremona-torrazzo", "clusone-fanzago", "orloj-astrolab")
+            has_model = name in ("praga-orloj", "cremona-torrazzo", "clusone-fanzago", "orloj-astrolab")
             # Switching directly between two 3D examples retains the selected view.
             if parse_qs(urlsplit(page.url).query)["layer"] == ["3D"]:
                 assert has_model

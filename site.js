@@ -106,7 +106,7 @@ const clockExamples = [
   {id:"vezni-jici-bici",      cs:"Věžní stroj (jicí + bicí)",       en:"Tower clock (going + striking)", L:["C","E"]},
   // st marks examples with print, colour print and slide samples.
   {id:"italske-vezni",        cs:"Italský stroj (imaginární)",       en:"Italian clock (imaginary)",      L:["C","E","D"]},
-  {id:"praga-orloj",          cs:"Pražský orloj",                    en:"Prague Orloj",                   L:["C","E","D"]},
+  {id:"praga-orloj",          cs:"Pražský orloj",                    en:"Prague Orloj",                   L:["C","E","D"], model3d:true},
   {id:"praga-orloj-taborsky", cs:"Orloj — Táborský 1570",            en:"Orloj — Táborský 1570",          L:["C","E"]},
   {id:"cremona-torrazzo",     cs:"Orloj na Torrazzu v Cremoně (1583)", en:"Torrazzo clock, Cremona (1583)", L:["C","E","D"], model3d:true},
   {id:"clusone-fanzago",      cs:"Fanzagův orloj v Clusone (1583)",  en:"Fanzago's clock, Clusone (1583)", L:["C","E","D"], model3d:true},

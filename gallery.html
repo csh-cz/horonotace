@@ -61,7 +61,7 @@
   <a id="related" href="spec/index.html#sec-6"></a>
   <section id="orloj" class="tip" hidden>
     <h2 data-i18n="evidence">Co víme o Staroměstském orloji?</h2>
-    <p class="lead" data-i18n="orloj">Jeden pastorek pohání tři soustředná kola. Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
+    <p class="lead" data-i18n="orloj">Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Ve zjednodušeném zápisu YAML pohání všechna tři kola jeden pastorek. V roce 1866 dostal pastorek Měsíce vlastní opravný převod, který uvidíte ve 3D. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
     <a href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
     <a href="gallery.html?example=praga-orloj-taborsky&amp;layer=C" data-i18n="history">Táborského popis</a>
   </section>
@@ -100,8 +100,8 @@ const descriptions = {
     "Two weights do different jobs. One keeps the clock running, the other powers the strike. Find the link that releases the striking train on the hour."],
   "italske-vezni": ["Na tomto smyšleném stroji můžete porovnat vřetenový krok s lihýřem a číselník, na němž se italské hodiny počítají od západu Slunce.",
     "This imaginary tower clock pairs a verge escapement and foliot with a dial that counts Italian hours from sunset."],
-  "praga-orloj": ["Jak může jeden pastorek pohánět Slunce, Měsíc i zvěrokruh různými rychlostmi? Porovnejte počty zubů tří kol na společné ose.",
-    "How can one pinion drive the Sun, Moon and zodiac at different speeds? Compare the tooth counts of the three concentric wheels."],
+  "praga-orloj": ["Porovnejte tři souosá kola stejného průměru. Ve 3D můžete sledovat, jak se po úpravě v roce 1866 změnil pohon Měsíce.",
+    "Compare three coaxial wheels of equal diameter. In 3D, follow the Moon drive as modified in 1866."],
   "praga-orloj-taborsky": ["Jan Táborský rozdělil pražský orloj na čtyři „strany“. Zkuste podle jeho zprávy z roku 1570 rozlišit úlohu každé z nich.",
     "Jan Táborský described four divisions of the Prague astronomical clock in 1570. Follow the connections to discover what each one does."],
   "cech-1525": ["Stolní hodiny Jakuba Čecha z roku 1525 pohání pero. Sledujte přenos síly přes šnek a porovnejte soukolí s údaji na číselníku.",
@@ -201,6 +201,8 @@ function draw({keepAnchor = false} = {}){
   $("#yaml").hidden=e.id==="__sym";
   $("#yaml").href=modelPath(e.id,lang);
   const notes = {
+    "praga-orloj":["V pohledu Oprava Měsíce sledujte dvě kola na společné ose. Kolo se 157 zuby pohání přes dvojici pastorků kolo se 169 zuby na volné trubce. Na číselníku přepněte na 30 dní a sledujte fáze Měsíce.",
+                   "In Lunar correction, follow the two coaxial wheels. The 157-tooth wheel drives the 169-tooth wheel on a free sleeve through a pair of pinions. Switch to the dial and select 30 days to watch the lunar phases."],
     "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Detail záběru automaticky zpomalí pohyb na pět minut za 48 sekund. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
                       "Select a pair with a button or by tapping a wheel. Mesh detail automatically slows the simulation to five minutes in 48 seconds. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
     "clusone-fanzago":["V pohledu Planetové soukolí sledujte dvě hřídele, které nese kolo Slunce. V pohledu Střed číselníku zvolte 29,5 dne a posuvníkem projděte jednu lunaci.",
@@ -289,7 +291,7 @@ $("#styl").querySelectorAll("button").forEach(button => {
 const applyLanguage = setupLanguage({
   openModel:"Open model in a new tab", glb:"Download animated GLB model",
   evidence:"What do we know about the Orloj?",
-  orloj:"On Prague’s Old Town astronomical clock a single pinion drives three concentric wheels. The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
+  orloj:"The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. The simplified YAML uses a single pinion for all three wheels. In 1866 the Moon pinion gained its own correction train, shown in 3D. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",
   all:"Browse all drawings", indexTitle:"Choose a drawing", yaml:"Download YAML model",
   hint:"Select the drawing to open it at full size.", home:"Home", catalogue:"Example gallery"}, language => {

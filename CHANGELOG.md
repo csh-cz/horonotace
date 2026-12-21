@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Staroměstský orloj ve 3D](model3d/praga-orloj/README.md) v české i anglické
+  galerii. Sedm pohledů ukazuje jicí soukolí, tři souosá kola, opravu pohonu
+  Měsíce z roku 1866 a pohyb ukazatelů na astronomickém číselníku.
 - [Interaktivní 3D model astrolábu](model3d/orloj-astrolab/README.md) v galerii.
   Lze vybrat dvojici kol a pastorků, přiblížit záběr zubů, zpomalit čas
   a sledovat rozdílné otáčení tří souosých kol. Výběr se zachová při přechodu

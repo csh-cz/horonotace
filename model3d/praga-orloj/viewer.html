@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staroměstský orloj · Horonotace</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#364751;--pale:#b9c9cd;--gold:#ffda90}
+body{margin:0;display:flex;flex-direction:column;height:100dvh;min-height:456px;color:#fff4da;background:#101b24;font:15px system-ui,sans-serif}
+header,footer,main{display:flex;align-items:center;gap:12px}
+header,footer{padding:12px clamp(12px,2.4vw,36px);justify-content:space-between}
+header{border-bottom:1px solid var(--line)}
+h1{font:normal clamp(21px,3vw,30px) Georgia,serif;letter-spacing:-.02em;margin:0}
+button,select{background:#1b2c37;border:1px solid #536571;border-radius:6px;color:inherit;padding:8px 11px;font:inherit;cursor:pointer;min-height:38px}
+button:hover,select:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{flex:1;min-height:0;background:radial-gradient(ellipse at 60% 48%,#304654,#12222e 68%,#0f1a23)}
+aside{padding-left:clamp(12px,2.4vw,36px);width:clamp(216px,25%,310px)}
+#choices{display:grid;gap:7px}
+#choices button{display:flex;align-items:center;justify-content:space-between;gap:2px;color:var(--tone);background:#101d2799;border-color:#485b658c}
+#choices button[aria-pressed=true],#choices button:hover{border-color:var(--tone);background:#243844}
+#choices small{font-variant-numeric:tabular-nums}
+#detail,#note{color:var(--pale);line-height:1.45;font-size:14px}
+#detail{min-height:90px;margin:12px 0 0}
+#scene{flex:1;position:relative;min-width:0;height:100%}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1rem;background:#132329eb}
+[hidden]{display:none!important}
+footer{flex-wrap:wrap;border-top:1px solid var(--line);gap:8px}
+input{flex:1;min-width:10px;accent-color:var(--gold);cursor:pointer}
+output{font-variant-numeric:tabular-nums;color:var(--gold);text-align:right}
+#play{min-width:85px}
+#note{margin:0;flex-basis:100%}
+@media(max-width:750px),(max-height:510px){
+ header,footer{padding:7px 10px}button,select{font-size:14px;padding:5px 7px;min-height:34px}
+ main{flex-direction:column;gap:0}aside{width:100%;padding:7px 8px 0}
+ #choices{grid-template-columns:repeat(4,1fr);gap:4px}
+ #choices button{flex-direction:column;padding:4px 0;font-size:clamp(11px,3.55vw,14px)}
+ #detail{min-height:0;text-align:center;margin:5px 0 0;font-size:12px}
+ #scene{width:100%;height:auto;min-height:0}
+ #note{font-size:12px}output{font-size:13px}
+}
+@media(max-width:545px){
+ h1{font-size:18px}#view{max-width:45vw}
+ footer{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px;padding-inline:6px}
+ input,#note{grid-column:1/-1;width:100%;order:1}
+ #play{min-width:62px}#speed{max-width:24vw}output{font-size:12px}
+}
+</style>
+<header><h1>Staroměstský orloj</h1><select id="view" aria-label="Pohled"></select></header>
+<main>
+<aside>
+<div id="choices" role="group" aria-label="Větev pohonu"></div>
+<p id="detail" aria-live="polite"></p>
+</aside>
+<div id="scene"><canvas></canvas><div id="status" role="status">Načítám model…</div></div>
+</main>
+<footer>
+<button id="play">Pauza</button><button id="reset" aria-label="Na začátek" title="Na začátek">↺</button>
+<input type="range" min="0" max="1" value="0" step="any" aria-label="Poloha v intervalu">
+<output id="time" aria-live="off"></output>
+<select id="speed" aria-label="Čas za 48 sekund"></select>
+<p id="note"></p>
+</footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+const $ = s=>document.querySelector(s);
+const en = new URL(location.href).searchParams.get('lang')==='en';
+const lang = (cs,english)=>en?english:cs;
+const view = $('#view'), speed = $('#speed'), slider = $('input'), status = $('#status');
+if(en){
+  document.documentElement.lang='en';
+  document.title='Prague Orloj · Horonotace';
+  $('h1').textContent='Prague Orloj';
+  status.textContent='Loading model…';
+  $('#play').textContent='Pause';
+  for(const [element,label] of [[view,'View'],[speed,'Time simulated in 48 seconds'],
+      [slider,'Position in interval'],[$('#choices'),'Drive branch'],[$('#reset'),'Reset']]){
+    element.setAttribute('aria-label',label);
+  }
+  $('#reset').title='Reset';
+}
+// Eye direction, target and vertical or horizontal extent, in glTF coordinates.
+const views = {
+  dial:[lang('Číselník','Dial'),[0,1,0],[0,.1,0],3.24,1440],
+  assembly:[lang('Celý stroj','Assembly'),[1,.49,-.29],[0,-.36,0],3.53,5],
+  train:[lang('Tři souosá kola','Coaxial wheels'),[.73,-1,-.24],[0,-1.11,.16],1.81,360],
+  shafts:[lang('Hřídele a ručky','Arbors and hands'),[1,.26,-.1],[0,-.54,0],2.65,360],
+  correction:[lang('Oprava Měsíce','Lunar correction'),[.97,-.7,.32],[0,-1.11,.67],.78,5],
+  mesh:[lang('Záběr pastorku','Pinion mesh'),[0,-1,.01],[0,-1.12,.586],.182,5],
+  release:[lang('Jicí soukolí','Going train'),[.87,-1,-.22],[0,-1.7,.15],1.92,1]
+};
+for(const [id,[title]] of Object.entries(views)) view.add(new Option(title,id));
+const intervals=[[1,'1 min'],[5,'5 min'],[60,'1 h'],[360,'6 h'],[1440,lang('1 den','1 day')],
+  [43200,lang('30 dní','30 days')],[525600,lang('365 dní','365 days')]];
+const labels={
+  all:[lang('Vše','All'),'1866','#ffe1a6'],
+  sun:[lang('Slunce','Sun'),'24 → 366','#ffca6c'],
+  zodiac:[lang('Zvěrokruh','Zodiac'),'24 → 365','#adcbff'],
+  moon:[lang('Měsíc','Moon'),'24 → 379','#82e2d4']
+};
+const buttons={};
+for(const [id,[name,ratio,tone]] of Object.entries(labels)){
+  const b=buttons[id]=document.createElement('button');
+  b.dataset.branch=id;
+  b.style.setProperty('--tone',tone);
+  b.textContent=name;
+  b.appendChild(document.createElement('small')).textContent=ratio;
+  $('#choices').append(b);
+}
+async function start(){
+  const [T,{GLTFLoader},{OrbitControls},{RoomEnvironment}] = await Promise.all([
+    import('three'), import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/controls/OrbitControls.js'), import('three/addons/environments/RoomEnvironment.js')
+  ]);
+  const glb = window.embedded ? Uint8Array.from(atob(window.embedded), c=>c.charCodeAt(0)).buffer :
+    await (await fetch('praga-orloj.glb')).arrayBuffer();
+  const {scene:model} = await new GLTFLoader().parseAsync(glb,'');
+  const canvas = $('canvas');
+  const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .91;
+  const scene = new T.Scene();
+  const room = new RoomEnvironment(), pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(room, .04).texture;
+  scene.environmentIntensity = .32;
+  scene.environmentRotation.y = .8;
+  room.dispose();
+  pmrem.dispose();
+  const key = new T.DirectionalLight(0xfff0db, 2.7), back = new T.DirectionalLight(0xd2ecff, 2.6);
+  key.position.set(-2,3,-4);
+  back.position.set(1,-2,2);
+  scene.add(model,key,back);
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.01,30);
+  camera.up.set(0,0,-1);
+  const orbit = new OrbitControls(camera,canvas);
+  orbit.minZoom = .5;
+  orbit.maxZoom = 24;
+  const nodes={},axes=[],parts=[];
+  model.traverse(o=>{
+    nodes[o.name]=o;
+    if(o.userData.turns_per_day!==undefined) axes.push(o);
+    if(o.isMesh) parts.push(o);
+  });
+  const dial=nodes.sunset.userData;
+  const copper=nodes.drive157.material.clone();
+  copper.color.setRGB(.93,.38,.12);
+  const original=nodes.drive157.material;
+  const tau=Math.PI*2;
+  let branch='all', dirty=true, playing=false, last=0, minutes=0, base=0;
+  const relative=()=>Number(speed.value)>1440;
+  const stepping=()=>view.value==='release'&&speed.value==='5';
+  function update(){
+    // For a month or year show the sky at a fixed solar hour.
+    // In the five-minute fly view, stretch each release for visibility.
+    const delta=minutes-base;
+    const advance=Math.max(0, (delta%1-.70)/.30);
+    const simulated=stepping()?base+Math.floor(delta)+advance*advance*(3-2*advance):minutes;
+    const days=simulated/1440;
+    const held=relative()?(minutes-base)/1440:0;
+    for(const o of axes){
+      const offset=['sun','moon','zodiac'].includes(o.name)?held:0;
+      const turn=(days*o.userData.turns_per_day+offset)%1;
+      o.rotation[o===nodes.globe?'x':'y']=o.userData.initial+tau*turn;
+    }
+    for(const role of ['sun','moon']){
+      const a=nodes[role+'Hand'].userData.zero+nodes[role].rotation.y-nodes.zodiac.rotation.y;
+      const p=dial.eccentricity*Math.sin(a);
+      const r=p+Math.sqrt(dial.track**2-dial.eccentricity**2+p*p);
+      nodes[role+'Slide'].position.x=(r-dial.inset)/1000;
+      if(role==='sun'){
+        const dec=2*Math.atan2(r,dial.equator)-Math.PI/2;
+        nodes.sunset.rotation.y=Math.PI/2-Math.acos(-Math.tan(dial.latitude)*Math.tan(dec));
+      }
+    }
+    const s=Math.floor(minutes*60+1e-6);
+    $('#time').textContent='+'+Math.floor(s/86400)+' d '+[s/3600,s/60,s]
+      .map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
+  }
+  function resize(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h) return;
+    renderer.setSize(w,h,false);
+    const half=views[view.value][3]/2;
+    camera.top=half*Math.max(1,h/w);
+    camera.right=half*Math.max(1,w/h);
+    camera.bottom=-camera.top;
+    camera.left=-camera.right;
+    camera.updateProjectionMatrix();
+    dirty=true;
+  }
+  new ResizeObserver(resize).observe(canvas);
+  orbit.addEventListener('change',()=>dirty=true);
+  function frame(){
+    const [,eye,center]=views[view.value];
+    orbit.target.set(...center);
+    if(view.value==='mesh'){
+      const pinion=parts.find(o=>o.userData.teeth===24&&o.userData.branch===branch);
+      orbit.target.y=pinion.position.y;
+    }
+    camera.position.set(...eye).normalize().multiplyScalar(7).add(orbit.target);
+    camera.zoom=1;
+    orbit.update();
+    resize();
+  }
+  function choose(id){
+    const mode=view.value;
+    branch=id;
+    for(const [key,b] of Object.entries(buttons)) b.setAttribute('aria-pressed',key===id);
+    for(const o of parts){
+      const {section,branch:role}=o.userData;
+      if(o.userData.stage===1) o.material=mode==='correction'?copper:original;
+      const common=!role||role==='drive';
+      const visible=id==='all'||role===id||common;
+      o.visible={
+        dial:section==='dial'&&visible,
+        train:section==='train'&&visible,
+        shafts:['train','dial'].includes(section)&&!!role&&visible,
+        assembly:visible&&(id==='all'||section!=='frame'&&section!=='release'),
+        correction:section==='train'&&visible&&!['moon379','moonShaft'].includes(o.name),
+        mesh:section==='train'&&role===id&&(!o.userData.teeth||o.userData.teeth===24||o.userData.teeth>=365),
+        release:section==='release'||o.name==='driveShaft'
+      }[mode];
+      if(mode==='assembly'&&id!=='all'&&['sky','skyEdge','hours','hoursEdge','backplate'].includes(o.name)) o.visible=false;
+    }
+    const period=86400/Math.abs(nodes[id]?.userData.turns_per_day||1);
+    const hms=[period/3600,period/60,Math.round(period)].map((v,i)=>String(Math.floor(v)%(i?60:100)).padStart(2,'0')).join('∶');
+    const info={
+      all:lang('Tři kola o průměru 116 cm. Vyberte větev a sledujte její pohyb.','Three wheels, each 116 cm across. Select a branch to follow its motion.'),
+      sun:lang('Slunce · prostřední trubka. Zlatá ruka ukazuje hodiny.','Sun · middle tube. The golden hand indicates the hour.'),
+      zodiac:lang('Zvěrokruh · vnitřní plná hřídel. Denně předběhne Slunce téměř o čtyři minuty.','Zodiac · solid inner arbor. Gains almost four minutes a day on the Sun.'),
+      moon:lang('Měsíc · vnější trubka. Měsíční koule se při každém oběhu otočí o 2/57 otáčky.','Moon · outer tube. The globe turns by 2/57 of a turn per circuit.')
+    };
+    $('#detail').textContent=mode==='correction'?
+        lang('Měděně 157 → 26, tyrkysově 28 → 169. Spodní pastorky jsou spojené. Horní kolo se 169 zuby nese na volné trubce pastorek Měsíce.',
+             'Copper 157 → 26, teal 28 → 169. The lower pinions turn together. The 169-tooth wheel shares a free sleeve with the Moon pinion.'):
+      mode==='release'?lang('112 → 7 · 72 → 12 · 60 → 61. Božkův chronometr uvolní větrník jednou za minutu.',
+                            '112 → 7 · 72 → 12 · 60 → 61. Božek’s chronometer releases the fly once a minute.'):
+      info[id]+(id==='all'?'':' '+lang('Otáčka za ','One turn in ')+hms+'.');
+    dirty=true;
+  }
+  function instructions(){
+    $('#note').textContent=stepping()?
+      lang('Pět minutových kroků za 48 s. Délka každého rozběhu je ilustrativní.','Five one-minute steps in 48 s. Release duration is illustrative.'):
+      view.value==='release'?lang('Jedna otáčka větrníku zpomalená na 48 s. Pro minutové kroky zvolte 5 min.','One turn of the fly in 48 s. Select 5 min for minute steps.'):
+      relative()?
+      lang('Stálá sluneční hodina. Denní otáčení je odečteno.','Fixed solar hour. Daily rotation is subtracted.'):
+      lang('Plynulá ukázka · 48 s na interval. Tažením otáčíte, kolečkem přibližujete.','Continuous motion · 48 s per interval. Drag to rotate, scroll to zoom.');
+  }
+  function restartInterval(){
+    // Return to the same solar hour when leaving a relative interval.
+    if(wasRelative) minutes=base+Math.round((minutes-base)/1440)*1440;
+    base=minutes;
+    slider.value=0;
+    last=performance.now();
+  }
+  function switchView(id){
+    restartInterval();
+    wasRelative=false;
+    view.value=id;
+    const detail=['correction','mesh','release'].includes(id);
+    const limit=id==='dial'?525600:id==='release'?5:detail?60:1440;
+    speed.replaceChildren();
+    for(const [span,label] of intervals) if(span<=limit) speed.add(new Option(label,span));
+    speed.value=views[id][4];
+    $('#choices').hidden=['correction','release'].includes(id);
+    choose(id==='correction'?'moon':id==='mesh'?(branch==='all'?'sun':branch):'all');
+    frame();
+    instructions();
+  }
+  for(const [id,b] of Object.entries(buttons)) b.onclick=()=>{
+    if(id==='all'&&view.value==='mesh') switchView('train');
+    choose(id);
+    if(view.value==='mesh') frame();
+  };
+  const ray=new T.Raycaster();
+  let down;
+  canvas.addEventListener('pointerdown',e=>down=e.isPrimary?[e.clientX,e.clientY]:null);
+  canvas.addEventListener('pointerup',e=>{
+    if(!down||!e.isPrimary||e.button!==0||$('#choices').hidden||view.value==='mesh'||
+       Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+    const r=canvas.getBoundingClientRect();
+    ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
+    const visible=o=>!o||(o.visible&&visible(o.parent));
+    const hit=ray.intersectObjects(parts.filter(visible),false)[0];
+    const role=hit?.object.userData.branch;
+    if(role&&buttons[role]) choose(role===branch?'all':role);
+  });
+  view.onchange=()=>switchView(view.value);
+  let wasRelative=false;
+  speed.onchange=()=>{
+    restartInterval();
+    wasRelative=relative();
+    instructions();
+    dirty=true;
+  };
+  function play(run){
+    playing=run;
+    last=performance.now();
+    $('#play').textContent=run?lang('Pauza','Pause'):lang('Přehrát','Play');
+  }
+  $('#play').onclick=()=>play(!playing);
+  $('#reset').onclick=()=>{base=minutes=0;play(playing);dirty=true};
+  slider.oninput=()=>{play(false);minutes=base+Number(slider.value)*Number(speed.value);dirty=true};
+  function draw(now){
+    if(playing||dirty){
+      const interval=Number(speed.value);
+      if(playing) minutes+=Math.max(0,now-last)*interval/48000;
+      last=now;
+      if(playing&&minutes-base>=interval) base+=Math.floor((minutes-base)/interval)*interval;
+      slider.value=(minutes-base)/interval;
+      update();
+      renderer.render(scene,camera);
+      dirty=false;
+    }
+    requestAnimationFrame(draw);
+  }
+  switchView('dial');
+  play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  draw(performance.now());
+  status.hidden=true;
+}
+start().catch(error=>{
+  status.textContent=en?'Unable to load the model. Check the connection and WebGL support.':
+    'Model se nepodařilo zobrazit. Zkontrolujte připojení a podporu WebGL.';
+  document.querySelectorAll('button,select,input').forEach(el=>el.disabled=true);
+  console.error(error);
+});
+</script>
+</html>
