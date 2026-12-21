@@ -5,103 +5,103 @@
 # Sources: Book of the Astronomical Clock (Prague City Archives, MS 7916, copy of 1628)
 #   - Mayor’s letter of 1410, fols. 51–54 (“30 reder mitt 3 trieben”)
 #   - Táborský’s report of 1570, fols. 10–19 (four divisions)
-# yaml-language-server: $schema=../../schema/horonotace.schema.json
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
 horonotace: "0.1"
 
-hlavicka:
-  nazev: "Prague Old-Town clock — four “sides” after Táborský (1570)"
-  autor: "original movement by Mikuláš of Kadaň in 1410, described by Jan Táborský of Klokotská Hora in 1570"
-  misto: "Old Town Hall, Prague"
-  datace: "1410 / as described in 1570"
-  typ: orloj
+header:
+  name: "Prague Old-Town clock — four “sides” after Táborský (1570)"
+  author: "original movement by Mikuláš of Kadaň in 1410, described by Jan Táborský of Klokotská Hora in 1570"
+  place: "Old Town Hall, Prague"
+  date: "1410 / as described in 1570"
+  type: orloj
   wikidata: Q729370
-  pozn: "Táborský describes four divisions, each with “its own weight, separate mechanism and wheels” (fol. 10). First the minute or going train, the “foundation”. Second the release train with warning bell. Third the striking train, originally high in the tower and released by wire from below, moved down into one case by 1570 (fol. 11). Fourth the astronomical train, with large Sun, Moon and zodiac wheels driven by three pinions at the end of the great wheel arbor (fol. 19), the “3 pinions” of the letter. The letter gives a round figure of “30 wheels with 3 pinions”. Táborský’s inventory gives about 12–16 wheels and he praises the clock for “doing more with fewer wheels” (fol. 8)."
-stroj:
-  konstrukce: { typ: klecovy-ram, material: "hand-wrought iron", pozn: "wrought posted frame. The striking train originally had its own frame high in the tower" }
+  note: "Táborský describes four divisions, each with “its own weight, separate mechanism and wheels” (fol. 10). First the minute or going train, the “foundation”. Second the release train with warning bell. Third the striking train, originally high in the tower and released by wire from below, moved down into one case by 1570 (fol. 11). Fourth the astronomical train, with large Sun, Moon and zodiac wheels driven by three pinions at the end of the great wheel arbor (fol. 19), the “3 pinions” of the letter. The letter gives a round figure of “30 wheels with 3 pinions”. Táborský’s inventory gives about 12–16 wheels and he praises the clock for “doing more with fewer wheels” (fol. 8)."
+movement:
+  construction: { type: birdcage, material: "hand-wrought iron", note: "wrought posted frame. The striking train originally had its own frame high in the tower" }
 
   # --- LEVEL 1: four divisions ---
-  ustroji:
-    - { id: pohon-j, typ: pohon, nazev: "Weight for train 1" }
-    - { id: jdouci, typ: soukoli-jdouci, nazev: "1 · minute" }
-    - { id: krok, typ: krok, nazev: "escapement" }
-    - { id: oscilator, typ: oscilator, nazev: "oscillator" }
-    - { id: pohon-s, typ: pohon, nazev: "Weight 2" }
-    - { id: spousteci, typ: soukoli-zvonici, nazev: "2 · let-off" }
-    - { id: pohon-b, typ: pohon, nazev: "Weight 3" }
-    - { id: bici, typ: soukoli-bici, nazev: "3 · striking (tower)" }
-    - { id: astro, typ: komplikace, nazev: "4 · astronomical" }
+  assemblies:
+    - { id: pohon-j, type: drive, name: "Weight for train 1" }
+    - { id: jdouci, type: going-train, name: "1 · minute" }
+    - { id: krok, type: escapement, name: "escapement" }
+    - { id: oscilator, type: oscillator, name: "oscillator" }
+    - { id: pohon-s, type: drive, name: "Weight 2" }
+    - { id: spousteci, type: chiming-train, name: "2 · let-off" }
+    - { id: pohon-b, type: drive, name: "Weight 3" }
+    - { id: bici, type: striking-train, name: "3 · striking (tower)" }
+    - { id: astro, type: complication, name: "4 · astronomical" }
 
   # --- LEVEL 2: elements ---
-  prvky:
+  elements:
     # === 1. MINUTE (GOING) TRAIN ===
-    - { id: zavazi-j, typ: zavazi, ustroji: pohon-j }
-    - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, pozn: "great wheel with weight drum on its arbor, the “foundation” driving the other trains (fol. 11)" }
-    - { id: druhe-kolo, typ: kolo, ustroji: jdouci, pozn: "second, “much smaller” wheel (fol. 11)" }
-    - { id: stegrad, typ: krokove-kolo, ustroji: krok, pozn: "štegrad, the second wheel pinion, driven by the great wheel to govern the minutes (fol. 11)" }
-    - { id: foliot, typ: lihyr, ustroji: oscilator, pozn: "original foliot, replaced in the 19th century" }
+    - { id: zavazi-j, type: weight, assembly: pohon-j }
+    - { id: hlavni-kolo, type: wheel, role: great, assembly: jdouci, note: "great wheel with weight drum on its arbor, the “foundation” driving the other trains (fol. 11)" }
+    - { id: druhe-kolo, type: wheel, assembly: jdouci, note: "second, “much smaller” wheel (fol. 11)" }
+    - { id: stegrad, type: escape-wheel, assembly: krok, note: "štegrad, the second wheel pinion, driven by the great wheel to govern the minutes (fol. 11)" }
+    - { id: foliot, type: balance-bar, assembly: oscilator, note: "original foliot, replaced in the 19th century" }
 
     # === 2. RELEASE TRAIN (warning / let-off) ===
-    - { id: zavazi-s, typ: zavazi, ustroji: pohon-s }
-    - { id: kolo-s, typ: kolo, ustroji: spousteci, pozn: "“with its wheel”, turns halfway and locks again (fol. 11)" }
-    - { id: zvonec, typ: cimbal, pocet: 1, ustroji: spousteci, pozn: "small warning bell sounding on release (fol. 11)" }
-    - { id: lermo, typ: vypousteci-paka, ustroji: spousteci, pozn: "lever (rykl or lermo) lifted by a side pin, attached to a thick wire running up the tower" }
+    - { id: zavazi-s, type: weight, assembly: pohon-s }
+    - { id: kolo-s, type: wheel, assembly: spousteci, note: "“with its wheel”, turns halfway and locks again (fol. 11)" }
+    - { id: zvonec, type: chime-bell, count: 1, assembly: spousteci, note: "small warning bell sounding on release (fol. 11)" }
+    - { id: lermo, type: lifting-piece, assembly: spousteci, note: "lever (rykl or lermo) lifted by a side pin, attached to a thick wire running up the tower" }
 
     # === 3. STRIKING TRAIN (IN THE TOWER) ===
-    - { id: zavazi-b, typ: zavazi, ustroji: bici }
-    - { id: kola-bici, typ: kolo, ustroji: bici, pozn: "“with its wheels” — Táborský gives no count for the striking train (fol. 11)" }
-    - { id: kladivko, typ: kladivko, ustroji: bici, pozn: "hammer high in the tower" }
-    - { id: zvon, typ: cimbal, pocet: 1, ustroji: bici, pozn: "large hour bell" }
+    - { id: zavazi-b, type: weight, assembly: bici }
+    - { id: kola-bici, type: wheel, assembly: bici, note: "“with its wheels” — Táborský gives no count for the striking train (fol. 11)" }
+    - { id: kladivko, type: hammer, assembly: bici, note: "hammer high in the tower" }
+    - { id: zvon, type: chime-bell, count: 1, assembly: bici, note: "large hour bell" }
 
     # === 4. ASTRONOMICAL TRAIN ===
-    - { id: tri-tryblik, typ: pastorek, ustroji: astro, pozn: "THREE pinions at the end of the great wheel arbor (fol. 19), the letter’s “3 pinions”" }
-    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: astro, pozn: "Sun wheel, one of the three large astronomical wheels" }
-    - { id: kolo-mesic, typ: kolo, role: mesic, ustroji: astro, pozn: "lunar wheel" }
-    - { id: kolo-zverokruh, typ: kolo, role: ekliptika, ustroji: astro, pozn: "zodiac wheel carrying the outer hoop, “the largest wheel in the clock” (fol. 13)" }
-    - { id: rucka-slunce, typ: rucka, ukazuje: "Sun", ustroji: astro }
-    - { id: rucka-mesic, typ: rucka, ukazuje: "Moon", ustroji: astro }
-    - { id: prsten-zverokruh, typ: indikace, druh: zverokruh, ukazuje: "zodiac", ustroji: astro }
-    - { id: kolo-kalendar, typ: kolo, role: kalendar, ustroji: astro, zuby: 365, pozn: "calendar wheel with 365 notches (fol. 12), advancing one tooth at midnight" }
-    - { id: indikace-kalendar, typ: indikace, druh: kalendar, ukazuje: "feast days (on the “front wheel”)", ustroji: astro }
+    - { id: tri-tryblik, type: pinion, assembly: astro, note: "THREE pinions at the end of the great wheel arbor (fol. 19), the letter’s “3 pinions”" }
+    - { id: kolo-slunce, type: wheel, role: sun, assembly: astro, note: "Sun wheel, one of the three large astronomical wheels" }
+    - { id: kolo-mesic, type: wheel, role: moon, assembly: astro, note: "lunar wheel" }
+    - { id: kolo-zverokruh, type: wheel, role: ecliptic, assembly: astro, note: "zodiac wheel carrying the outer hoop, “the largest wheel in the clock” (fol. 13)" }
+    - { id: rucka-slunce, type: hand, shows: "Sun", assembly: astro }
+    - { id: rucka-mesic, type: hand, shows: "Moon", assembly: astro }
+    - { id: prsten-zverokruh, type: indication, kind: zodiac, shows: "zodiac", assembly: astro }
+    - { id: kolo-kalendar, type: wheel, role: calendar, assembly: astro, teeth: 365, note: "calendar wheel with 365 notches (fol. 12), advancing one tooth at midnight" }
+    - { id: indikace-kalendar, type: indication, kind: calendar, shows: "feast days (on the “front wheel”)", assembly: astro }
 
   # --- ARBORS (shared axes) ---
-  hridele:
-    - { id: h-hlavni, nese: [zavazi-j, hlavni-kolo, tri-tryblik], pozn: "great wheel arbor extending beyond the frame to carry three astrolabe pinions (fol. 19)" }
-    - { id: h-druhe, nese: [druhe-kolo, stegrad], perioda: '1 h' }
-    - { id: h-kolo-s, nese: [kolo-s, lermo] }
-    - { id: h-bici, nese: [kola-bici] }
+  arbors:
+    - { id: h-hlavni, carries: [zavazi-j, hlavni-kolo, tri-tryblik], note: "great wheel arbor extending beyond the frame to carry three astrolabe pinions (fol. 19)" }
+    - { id: h-druhe, carries: [druhe-kolo, stegrad], period: '1 h' }
+    - { id: h-kolo-s, carries: [kolo-s, lermo] }
+    - { id: h-bici, carries: [kola-bici] }
     # three concentric wheels on the astrolabe axis (Stützrohr)
-    - { id: h-slunce, osa: os-astro, nese: [kolo-slunce, rucka-slunce] }
-    - { id: h-mesic, osa: os-astro, nese: [kolo-mesic, rucka-mesic] }
-    - { id: h-zverokruh, osa: os-astro, nese: [kolo-zverokruh, prsten-zverokruh] }
-    - { id: h-kalendar, nese: [kolo-kalendar, indikace-kalendar] }
+    - { id: h-slunce, axis: os-astro, carries: [kolo-slunce, rucka-slunce] }
+    - { id: h-mesic, axis: os-astro, carries: [kolo-mesic, rucka-mesic] }
+    - { id: h-zverokruh, axis: os-astro, carries: [kolo-zverokruh, prsten-zverokruh] }
+    - { id: h-kalendar, carries: [kolo-kalendar, indikace-kalendar] }
 
   # --- LINKS ---
-  vazby:
+  links:
     # 1. Going train: weight → great wheel → second wheel (štegrad) → escapement → oscillator
-    - { typ: pohon, z: zavazi-j, do: hlavni-kolo }
-    - { typ: zaber, z: hlavni-kolo, do: druhe-kolo, pozn: "the great wheel teeth drive the štegrad, which governs the minutes" }
-    - { typ: tok, z: jdouci, do: krok }
-    - { typ: tok, z: krok, do: oscilator }
+    - { type: drive, from: zavazi-j, to: hlavni-kolo }
+    - { type: mesh, from: hlavni-kolo, to: druhe-kolo, note: "the great wheel teeth drive the štegrad, which governs the minutes" }
+    - { type: flow, from: jdouci, to: krok }
+    - { type: flow, from: krok, to: oscilator }
 
     # 1 → 4: three pinions on the great wheel arbor drive the three astronomical wheels
-    - { typ: zaber, z: tri-tryblik, do: kolo-slunce, pozn: "one of the three pinions (fol. 19)" }
-    - { typ: zaber, z: tri-tryblik, do: kolo-mesic }
-    - { typ: zaber, z: tri-tryblik, do: kolo-zverokruh }
-    - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
-    - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
-    - { typ: pohani, z: kolo-zverokruh, do: prsten-zverokruh }
-    - { typ: spousteni, z: jdouci, do: kolo-kalendar, pozn: "calendar advances one tooth at midnight (Táborský added automatic gearing in 1566)" }
-    - { typ: pohani, z: kolo-kalendar, do: indikace-kalendar }
+    - { type: mesh, from: tri-tryblik, to: kolo-slunce, note: "one of the three pinions (fol. 19)" }
+    - { type: mesh, from: tri-tryblik, to: kolo-mesic }
+    - { type: mesh, from: tri-tryblik, to: kolo-zverokruh }
+    - { type: drives, from: kolo-slunce, to: rucka-slunce }
+    - { type: drives, from: kolo-mesic, to: rucka-mesic }
+    - { type: drives, from: kolo-zverokruh, to: prsten-zverokruh }
+    - { type: trigger, from: jdouci, to: kolo-kalendar, note: "calendar advances one tooth at midnight (Táborský added automatic gearing in 1566)" }
+    - { type: drives, from: kolo-kalendar, to: indikace-kalendar }
 
     # 1 → 2: the going train unlocks the release train on the hour
-    - { typ: pohon, z: zavazi-s, do: kolo-s }
-    - { typ: spousteni, z: jdouci, do: kolo-s, pozn: "“when the first train lifts its hammer” (fol. 11)" }
-    - { typ: pohani, z: kolo-s, do: zvonec, pozn: "small warning bell sounds on release" }
-    - { typ: spousteni, z: kolo-s, do: lermo, pozn: "a side pin (worff) lifts the lever (rykl or lermo)" }
+    - { type: drive, from: zavazi-s, to: kolo-s }
+    - { type: trigger, from: jdouci, to: kolo-s, note: "“when the first train lifts its hammer” (fol. 11)" }
+    - { type: drives, from: kolo-s, to: zvonec, note: "small warning bell sounds on release" }
+    - { type: trigger, from: kolo-s, to: lermo, note: "a side pin (worff) lifts the lever (rykl or lermo)" }
 
     # 2 → 3: a wire running up the tower releases the strike
-    - { typ: pohon, z: zavazi-b, do: kola-bici }
-    - { typ: spousteni, z: lermo, do: bici, pozn: "★ A THICK WIRE runs UP THE TOWER. Pulling it releases the striking train (fol. 11)" }
-    - { typ: spousteni, z: kola-bici, do: kladivko }
-    - { typ: spousteni, z: kladivko, do: zvon, pozn: "strikes the hours on the large bell" }
+    - { type: drive, from: zavazi-b, to: kola-bici }
+    - { type: trigger, from: lermo, to: bici, note: "★ A THICK WIRE runs UP THE TOWER. Pulling it releases the striking train (fol. 11)" }
+    - { type: trigger, from: kola-bici, to: kladivko }
+    - { type: trigger, from: kladivko, to: zvon, note: "strikes the hours on the large bell" }

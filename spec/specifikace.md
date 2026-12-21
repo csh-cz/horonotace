@@ -238,6 +238,41 @@ a příkazy jsou v [README](../README.md#styly-vykreslení), ukázky v
 Tato kapitola obsahuje **úplný zápis notace**: strukturu souboru, slovník a kompletní
 příklad. Formát je textový (YAML), validovaný proti JSON Schema ([schema/](../schema/)).
 
+V jednom souboru používejte český nebo anglický zápis. Například
+`{id: a, typ: kolo, zuby: 96}` a `{id: a, type: wheel, teeth: 96}` označují
+stejné kolo. Identifikátory, cesty a volné texty se při načtení nepřekládají.
+Vazby mezi prvky proto zůstávají stejné. Starší soubory platí dál.
+
+**Vlastní názvy.** Jestliže se vlastní typ při překladu shoduje s vyhrazeným
+slovem cílového jazyka, dostane předponu `x-`. Například český vlastní typ
+`typ: worm` se třemi zuby zapíšete anglicky jako `type: x-worm` a ve vrstvě B
+jako `<x-worm>3`. Naproti tomu `type: worm` a `Wo3` znamenají šroub se třemi
+chody. Při zpětném převodu se jedna předpona odebere. Český `x-worm` se tedy
+anglicky píše `x-x-worm`. Stejné pravidlo platí v obou směrech pro rozšiřitelné
+slovníky, včetně rolí a druhů. Bez střetu zůstává vlastní název beze změny.
+
+**Počty a kontrola.** Počet zubů i chodů musí být kladné celé číslo.
+Neznámý počet vynechte, například `Sk` místo `Sk0`. Zápis `{0}` označuje
+nehybnou hřídel. Při kontrole YAML určuje schéma jazyk klíčů souboru.
+V českém prvku pište `zuby`, v anglickém `teeth`. Klíč z druhého jazyka
+nelze použít ani jako doplňkové pole, a to ani při sloučení map YAML.
+Pokud jste v českém prvku používali `teeth` pro vlastní údaj, přejmenujte
+ho například na `x-teeth`. Vložená data vlastního pole se nepřekládají.
+
+**Nápisy na číselníku.** V mapě `texty` může být klíčem znamení i volný
+název. Anglické `texts: {aries: A, beran: B}` se proto převede na české
+`texty: {beran: A, x-beran: B}`. Na prstenci u Berana se zobrazí A,
+v legendě oba nápisy. Opačným směrem se český volný klíč `aries` zapíše
+anglicky jako `x-aries`. Pro opakované předpony platí stejné pravidlo jako
+u vlastních typů.
+
+Totéž soukolí zapíšete česky `J: 96/12-90/12-Kk30` a anglicky
+`G: 96/12-90/12-Ew30`. Lomítko značí záběr, pomlčka společnou hřídel.
+Poslední kolo je krokové. Příkaz
+`python3 tools/terse.py --parse "J: 96/12-90/12-Kk30"` vytvoří český YAML.
+Pro anglický zápis přidejte `--lang=en` a použijte anglické zkratky.
+Editor zobrazuje lineární zápis v jazyce rozhraní. Přehled značek najdete v §8.6.
+
 ### 8.1 Struktura souboru
 
 ```yaml
@@ -510,6 +545,74 @@ Dokumentace [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `desky` | plotny / desky | plates | Platinen |
 | `klecovy-ram` | klecový rám | birdcage / posted frame | Vogelkäfig-Gestell |
 | `flatbed-ram` | flatbed rám | flatbed frame | Flachbett-Gestell |
+
+**Zkratky lineárního zápisu (B) a typy v YAML (A)**
+
+Jicí, bicí a zvonicí soukolí značíme česky `J:`, `B:`, `Z:` a anglicky
+`G:`, `S:`, `C:`. Například `&J.pohon` a `&G.drive` odkazují na stejné ústrojí.
+Operátory, čísla, odkazy a periody se nemění. Za tečkou je role, za dvojtečkou
+druh a za rovnítkem volný text, například `96.minutove(>Ru=minuty)/12-Kk30`.
+Typ bez zkratky uzavřete do lomených závorek, například `<paka>` nebo `<lever>`.
+
+| YAML (CS) | B (CS) | YAML (EN) | B (EN) |
+|---|---|---|---|
+| `kolo` | `K` | `wheel` | `W` |
+| `pastorek` | `P` | `pinion` | `P` |
+| `zavazi` | `Zv` | `weight` | `Wt` |
+| `buben` | `Bu` | `drum` | `Dr` |
+| `pero` | `Pe` | `mainspring` | `Ms` |
+| `perovnik` | `Pv` | `barrel` | `Ba` |
+| `snek` | `Sn` | `fusee` | `Fu` |
+| `retizek-snekovy` | `Rs` | `fusee-chain` | `Fc` |
+| `rohatka` | `Ro` | `ratchet` | `Rt` |
+| `zapadka` | `Zp` | `click` | `Ck` |
+| `klika` | `Kl` | `crank` | `Cr` |
+| `natahovaci-ctyrhran` | `Ct` | `winding-square` | `Ws` |
+| `klicek` | `Kc` | `key` | `Ke` |
+| `cevkovy-pastorek` | `Cp` | `lantern-pinion` | `Lp` |
+| `krok` | `Kr` | `escapement` | `Es` |
+| `krokove-kolo` | `Kk` | `escape-wheel` | `Ew` |
+| `korunove-kolo` | `Kn` | `crown-wheel` | `Cw` |
+| `kolickove-kolo` | `Ki` | `pin-wheel` | `Pw` |
+| `cylindrove-kolo` | `Cy` | `cylinder-wheel` | `Yw` |
+| `kotva` | `Ko` | `anchor` | `An` |
+| `kotva-grahamova` | `Kg` | `deadbeat-anchor` | `Da` |
+| `kotva-pakova` | `Kp` | `lever-anchor` | `La` |
+| `vreteno` | `Vr` | `verge` | `Vg` |
+| `paleta-kolikova` | `Pk` | `pin-pallet` | `Pp` |
+| `cylindr` | `Cl` | `cylinder` | `Yl` |
+| `detent` | `De` | `detent` | `De` |
+| `paleta` | `Pa` | `pallet` | `Pa` |
+| `kyvadlo` | `Ky` | `pendulum` | `Pd` |
+| `lihyr` | `Li` | `balance-bar` | `Bb` |
+| `foliot` | `Fo` | `foliot` | `Fo` |
+| `setrvacka` | `Se` | `balance` | `Bl` |
+| `vlasek` | `Vl` | `hairspring` | `Hs` |
+| `zaverka` | `Za` | `locking-plate` | `Lk` |
+| `pocitadlo` | `Po` | `count-wheel` | `Co` |
+| `pocetnik` | `Pc` | `rack` | `Rk` |
+| `stupnice` | `St` | `snail` | `Sl` |
+| `srdcovka` | `Sd` | `hoop-wheel` | `Hw` |
+| `posuvka` | `Ps` | `gathering-pallet` | `Gp` |
+| `vypousteci-kolo` | `Vk` | `let-off-wheel` | `Lw` |
+| `vypousteci-paka` | `Vp` | `lifting-piece` | `Lt` |
+| `zaverna-paka` | `Zr` | `locking-lever` | `Ll` |
+| `zapadka-pocetniku` | `Zc` | `rack-hook` | `Rh` |
+| `sberaci-palec` | `Sb` | `gathering-pin` | `Gi` |
+| `vetrnik` | `Ve` | `fly` | `Fl` |
+| `kladivko` | `Kd` | `hammer` | `Hm` |
+| `cimbal` | `Ci` | `chime-bell` | `Cb` |
+| `zvon` | `Zn` | `bell` | `Be` |
+| `cifernik` | `Cf` | `dial` | `Di` |
+| `rucka` | `Ru` | `hand` | `Ha` |
+| `soukoli-rucek` | `Sr` | `motion-work` | `Mw` |
+| `indikace` | `In` | `indication` | `In` |
+| `sroub-bez-konce` | `Sk` | `worm` | `Wo` |
+| `vstup` | `Vs` | `input` | `Ip` |
+| `vystup` | `Vy` | `output` | `Op` |
+| `rameno` | `Ra` | `arm` | `Ar` |
+| `segment` | `Sg` | `sector` | `Sc` |
+| `vacka` | `Va` | `cam` | `Ca` |
 
 ### 8.7 Kompletní příklad — jednoduchý závažový stroj s krokem
 

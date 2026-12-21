@@ -1010,6 +1010,40 @@ class SiteTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_astrolabe_wheels_turn_independently_on_one_axis(self):
+        for lang in ("cs", "en"):
+            path = EXAMPLES / ("en" if lang == "en" else "") / "orloj-astrolab.yaml"
+            machine = load_model_file(path)["stroj"]
+            wheels = {"kolo-hvezd", "kolo-slunce", "kolo-mesic"}
+            carriers = {part: arbor for arbor in machine["hridele"] for part in arbor["nese"] if part in wheels}
+            self.assertEqual(set(carriers), wheels)
+            self.assertEqual(len({h["id"] for h in carriers.values()}), 3)
+            self.assertEqual(len({h["osa"] for h in carriers.values()}), 1)
+            source = path.read_text()
+            self.assertEqual(api.to_linear(source, lang).count("@1"), 3)
+            parts = {p["id"]: p for p in machine["prvky"]}
+            meshes = [(v["z"], v["do"]) for v in machine["vazby"] if v["typ"] == "zaber" and v["do"] in wheels]
+            drive = next(h for h in machine["hridele"] if h["id"] == "h-pohon")
+            self.assertEqual(len(meshes), 3)
+            self.assertEqual({w for _, w in meshes}, wheels)
+            self.assertEqual({p for p, _ in meshes}, set(drive["nese"]))
+            self.assertEqual(len(set(drive["nese"])), 3)
+            self.assertEqual({parts[w]["zuby"] for w in wheels}, {365, 366, 379})
+            regions = []
+            api.render(source, "E", lang, regions=regions)
+            centers = {r["id"]: (r["x"], r["y"]) for r in regions}
+            self.assertEqual(len({centers[w] for w in wheels}), 1)
+            self.assertEqual(len({centers[p] for p in drive["nese"]}), 1)
+            for pinion, wheel in meshes:
+                p, w = parts[pinion], parts[wheel]
+                self.assertEqual(p["zuby"], 24)
+                self.assertNotEqual(centers[pinion], centers[wheel])
+                self.assertAlmostEqual(p["roztecny_prumer"] / 24, w["roztecny_prumer"] / w["zuby"])
+                self.assertAlmostEqual((p["roztecny_prumer"] + w["roztecny_prumer"]) / 2, 195)
+            count, deviation = render_front.plan.report
+            self.assertEqual(count, 4)
+            self.assertAlmostEqual(deviation, 0)
+
     def test_sunset_scale_pairs_opposite_seasons_at_the_same_angle(self):
         source = (EXAMPLES / "cech-1525.yaml").read_text()
         for lang, style in itertools.product(("cs", "en"), ("web", "tisk", "tisk-barva", "prezentace", "clanek")):
@@ -1028,10 +1062,15 @@ class DiagramTests(unittest.TestCase):
         for lang, phrase in (("cs", "šipka u 18 pod XII"), ("en", "arrow at 18 under XII")):
             source = (EXAMPLES / ("en" if lang == "en" else "") / "cech-1525.yaml").read_text()
             self.assertIn(phrase, api.render(source, "D", lang))
-            for old, new in (("{ u: 18, druh: ukazatel }, ", ""),
-                             ("u: 18", "u: 17"), ("pohyb: otocny", "pohyb: pevny"),
-                             ("nahore: rak", "nahore: lev"), ('nahore: "12"', 'nahore: "9"'),
-                             ("cislice: rimske", "cislice: arabske")):
+            edits = {
+                "cs": [("{ u: 18, druh: ukazatel }, ", ""), ("u: 18", "u: 17"),
+                       ("pohyb: otocny", "pohyb: pevny"), ("nahore: rak", "nahore: lev"),
+                       ('nahore: "12"', 'nahore: "9"'), ("cislice: rimske", "cislice: arabske")],
+                "en": [("{ at: 18, kind: pointer }, ", ""), ("at: 18", "at: 17"),
+                       ("motion: rotatable", "motion: fixed"), ("top: cancer", "top: leo"),
+                       ('top: "12"', 'top: "9"'), ("numerals: roman", "numerals: arabic")],
+            }
+            for old, new in edits[lang]:
                 with self.subTest(lang=lang, change=old):
                     changed = source.replace(old, new, 1)
                     self.assertNotEqual(source, changed)

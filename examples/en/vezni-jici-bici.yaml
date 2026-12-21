@@ -3,106 +3,106 @@
 # and count-wheel striking (Schlossscheibe) on a single bell.
 # Illustrative tooth counts for a typical 19th-century movement.
 # The going train ratios give 3600 beats/h for a seconds pendulum.
-# yaml-language-server: $schema=../../schema/horonotace.schema.json
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
 horonotace: "0.1"
 
-hlavicka:
-  nazev: "Tower clock — typical movement (going + striking)"
-  typ: vezni
-  datace: "19th century"
-  pozn: "Typical flatbed movement with illustrative tooth counts and realistic going train ratios for a seconds pendulum."
+header:
+  name: "Tower clock — typical movement (going + striking)"
+  type: tower
+  date: "19th century"
+  note: "Typical flatbed movement with illustrative tooth counts and realistic going train ratios for a seconds pendulum."
 
-stroj:
-  konstrukce: { typ: flatbed-ram, material: "cast iron", pozn: "horizontal cast-iron bed with A-frame uprights. The birdcage frame is an earlier type" }
+movement:
+  construction: { type: flatbed, material: "cast iron", note: "horizontal cast-iron bed with A-frame uprights. The birdcage frame is an earlier type" }
 
   # --- LEVEL 1: functional assemblies ---
-  ustroji:
-    - { id: pohon-j, typ: pohon, nazev: "Going-train drive (weight)" }
-    - { id: jdouci, typ: soukoli-jdouci, nazev: "Going train" }
-    - { id: krok, typ: krok, nazev: "Escapement" }
-    - { id: oscilator, typ: oscilator, nazev: "Oscillator (pendulum)" }
-    - { id: pohon-b, typ: pohon, nazev: "Striking-train drive (weight)" }
-    - { id: bici, typ: soukoli-bici, nazev: "Striking train (count-wheel)" }
-    - { id: ukazovaci, typ: ukazovaci, nazev: "Motion work (hands)" }
+  assemblies:
+    - { id: pohon-j, type: drive, name: "Going-train drive (weight)" }
+    - { id: jdouci, type: going-train, name: "Going train" }
+    - { id: krok, type: escapement, name: "Escapement" }
+    - { id: oscilator, type: oscillator, name: "Oscillator (pendulum)" }
+    - { id: pohon-b, type: drive, name: "Striking-train drive (weight)" }
+    - { id: bici, type: striking-train, name: "Striking train (count-wheel)" }
+    - { id: ukazovaci, type: indication, name: "Motion work (hands)" }
 
   # --- LEVEL 2: elements ---
-  prvky:
+  elements:
     # === GOING TRAIN ===
-    - { id: buben-j, typ: buben, ustroji: pohon-j, prumer: "180 mm", otacky: 8, lano: "steel wire rope", pozn: "rope drum coaxial with great wheel, 8 turns of rope determine running time" }
-    - { id: zavazi-j, typ: zavazi, ustroji: pohon-j, pozn: "going weight suspended by a rope from the drum" }
-    - { id: ctyrhran-j, typ: natahovaci-ctyrhran, ustroji: pohon-j, pozn: "winding by crank" }
-    - { id: klika-j, typ: klika, ustroji: pohon-j }
-    - { id: hlavni-kolo-j, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 96, pozn: "great wheel coaxial with rope drum" }
-    - { id: p-stredni, typ: pastorek, ustroji: jdouci, zuby: 12 }
-    - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 96, pozn: "minute wheel, one turn per hour, carrying the minute hand" }
-    - { id: p-treti, typ: pastorek, ustroji: jdouci, zuby: 12 }
-    - { id: treti-kolo, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 90, pozn: "intermediate (third) wheel" }
-    - { id: p-krokove, typ: pastorek, ustroji: jdouci, zuby: 12 }
+    - { id: buben-j, type: drum, assembly: pohon-j, diameter: "180 mm", turns: 8, rope: "steel wire rope", note: "rope drum coaxial with great wheel, 8 turns of rope determine running time" }
+    - { id: zavazi-j, type: weight, assembly: pohon-j, note: "going weight suspended by a rope from the drum" }
+    - { id: ctyrhran-j, type: winding-square, assembly: pohon-j, note: "winding by crank" }
+    - { id: klika-j, type: crank, assembly: pohon-j }
+    - { id: hlavni-kolo-j, type: wheel, role: great, assembly: jdouci, teeth: 96, note: "great wheel coaxial with rope drum" }
+    - { id: p-stredni, type: pinion, assembly: jdouci, teeth: 12 }
+    - { id: stredni-kolo, type: wheel, role: center, assembly: jdouci, teeth: 96, note: "minute wheel, one turn per hour, carrying the minute hand" }
+    - { id: p-treti, type: pinion, assembly: jdouci, teeth: 12 }
+    - { id: treti-kolo, type: wheel, role: third, assembly: jdouci, teeth: 90, note: "intermediate (third) wheel" }
+    - { id: p-krokove, type: pinion, assembly: jdouci, teeth: 12 }
     # escapement and oscillator
-    - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30, pozn: "30 teeth × 2 beats = 60 beats per turn, 60 turns per hour = 3600 beats/h" }
-    - { id: kotva, typ: kotva, ustroji: krok, pozn: "recoil anchor escapement" }
-    - { id: krok-typ, typ: krok, druh: kotvovy, ustroji: krok, pozn: "see /kroky/kotvovy" }
-    - { id: kyvadlo, typ: kyvadlo, ustroji: oscilator, perioda: "2 s", pozn: "seconds pendulum (approx. 0.994 m)" }
+    - { id: krokove-kolo, type: escape-wheel, assembly: krok, teeth: 30, note: "30 teeth × 2 beats = 60 beats per turn, 60 turns per hour = 3600 beats/h" }
+    - { id: kotva, type: anchor, assembly: krok, note: "recoil anchor escapement" }
+    - { id: krok-typ, type: escapement, kind: recoil-anchor, assembly: krok, note: "see /kroky/kotvovy" }
+    - { id: kyvadlo, type: pendulum, assembly: oscilator, period: "2 s", note: "seconds pendulum (approx. 0.994 m)" }
 
     # === STRIKING TRAIN (count-wheel hour strike) ===
-    - { id: buben-b, typ: buben, ustroji: pohon-b, prumer: "180 mm", otacky: 8, lano: "steel wire rope", pozn: "rope drum coaxial with the striking great wheel" }
-    - { id: zavazi-b, typ: zavazi, ustroji: pohon-b, pozn: "striking weight suspended by a rope from the drum" }
-    - { id: hlavni-kolo-b, typ: kolo, role: hlavni, ustroji: bici, zuby: 96, pozn: "striking great wheel coaxial with the rope drum" }
-    - { id: p-bici2, typ: pastorek, ustroji: bici, zuby: 12 }
-    - { id: kolo-bici2, typ: kolo, ustroji: bici, zuby: 84 }
-    - { id: p-kolikove, typ: pastorek, ustroji: bici, zuby: 12 }
-    - { id: kolikove-kolo, typ: kolo, role: kolickove, ustroji: bici, zuby: 48, pozn: "8 pins lift the hammer tail (8 blows per turn)" }
-    - { id: p-vetrnik, typ: pastorek, ustroji: bici, zuby: 8 }
-    - { id: vetrnik, typ: vetrnik, ustroji: bici, pozn: "fly governing the striking speed by air resistance" }
-    - { id: pocitadlo, typ: zaverka, druh: pocitadlo, ustroji: bici, pozn: "count wheel, notch intervals 1+2+…+12 = 78, one turn in 12 h" }
-    - { id: vypousteci, typ: vypousteci-paka, ustroji: bici, pozn: "lifted on the hour by a pin on the going train" }
-    - { id: zaverna, typ: zaverna-paka, ustroji: bici, pozn: "the nose drops into a count wheel notch to lock the train" }
-    - { id: kladivko, typ: kladivko, ustroji: bici, pozn: "bell hammer lifted by pins on the pin wheel" }
-    - { id: cimbal, typ: cimbal, pocet: 1, ustroji: bici, pozn: "hour bell" }
+    - { id: buben-b, type: drum, assembly: pohon-b, diameter: "180 mm", turns: 8, rope: "steel wire rope", note: "rope drum coaxial with the striking great wheel" }
+    - { id: zavazi-b, type: weight, assembly: pohon-b, note: "striking weight suspended by a rope from the drum" }
+    - { id: hlavni-kolo-b, type: wheel, role: great, assembly: bici, teeth: 96, note: "striking great wheel coaxial with the rope drum" }
+    - { id: p-bici2, type: pinion, assembly: bici, teeth: 12 }
+    - { id: kolo-bici2, type: wheel, assembly: bici, teeth: 84 }
+    - { id: p-kolikove, type: pinion, assembly: bici, teeth: 12 }
+    - { id: kolikove-kolo, type: wheel, role: pin, assembly: bici, teeth: 48, note: "8 pins lift the hammer tail (8 blows per turn)" }
+    - { id: p-vetrnik, type: pinion, assembly: bici, teeth: 8 }
+    - { id: vetrnik, type: fly, assembly: bici, note: "fly governing the striking speed by air resistance" }
+    - { id: pocitadlo, type: locking-plate, kind: count-wheel, assembly: bici, note: "count wheel, notch intervals 1+2+…+12 = 78, one turn in 12 h" }
+    - { id: vypousteci, type: lifting-piece, assembly: bici, note: "lifted on the hour by a pin on the going train" }
+    - { id: zaverna, type: locking-lever, assembly: bici, note: "the nose drops into a count wheel notch to lock the train" }
+    - { id: kladivko, type: hammer, assembly: bici, note: "bell hammer lifted by pins on the pin wheel" }
+    - { id: cimbal, type: chime-bell, count: 1, assembly: bici, note: "hour bell" }
 
     # === MOTION WORK ===
-    - { id: cifernik, typ: cifernik, ustroji: ukazovaci }
-    - { id: soukoli-rucek, typ: soukoli-rucek, ustroji: ukazovaci, pozn: "12:1 reduction from minute to hour hand" }
-    - { id: rucka-m, typ: rucka, ukazuje: "minutes", ustroji: ukazovaci }
-    - { id: rucka-h, typ: rucka, ukazuje: "hours", ustroji: ukazovaci }
+    - { id: cifernik, type: dial, assembly: ukazovaci }
+    - { id: soukoli-rucek, type: motion-work, assembly: ukazovaci, note: "12:1 reduction from minute to hour hand" }
+    - { id: rucka-m, type: hand, shows: "minutes", assembly: ukazovaci }
+    - { id: rucka-h, type: hand, shows: "hours", assembly: ukazovaci }
 
   # --- ARBORS ---
-  hridele:
+  arbors:
     # going
-    - { id: h-barrel-j, nese: [buben-j, hlavni-kolo-j, ctyrhran-j, klika-j], perioda: "8 h", pozn: "winding arbor with square, crank, rope drum and great wheel on the same axis" }
-    - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
-    - { id: h-treti, nese: [p-treti, treti-kolo] }
-    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva], perioda: "1 min" }
+    - { id: h-barrel-j, carries: [buben-j, hlavni-kolo-j, ctyrhran-j, klika-j], period: "8 h", note: "winding arbor with square, crank, rope drum and great wheel on the same axis" }
+    - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
+    - { id: h-treti, carries: [p-treti, treti-kolo] }
+    - { id: h-krokove, carries: [p-krokove, krokove-kolo, kotva], period: "1 min" }
     # striking
-    - { id: h-barrel-b, nese: [buben-b, hlavni-kolo-b], pozn: "rope drum and great wheel on the same axis" }
-    - { id: h-bici2, nese: [p-bici2, kolo-bici2] }
-    - { id: h-kolikove, nese: [p-kolikove, kolikove-kolo] }
-    - { id: h-vetrnik, nese: [p-vetrnik, vetrnik] }
-    - { id: h-pocitadlo, nese: [pocitadlo] }
+    - { id: h-barrel-b, carries: [buben-b, hlavni-kolo-b], note: "rope drum and great wheel on the same axis" }
+    - { id: h-bici2, carries: [p-bici2, kolo-bici2] }
+    - { id: h-kolikove, carries: [p-kolikove, kolikove-kolo] }
+    - { id: h-vetrnik, carries: [p-vetrnik, vetrnik] }
+    - { id: h-pocitadlo, carries: [pocitadlo] }
 
   # --- LINKS ---
-  vazby:
+  links:
     # going: suspended weight → drum coaxial with great wheel → gearing → escapement
-    - { typ: pohon, z: zavazi-j, do: buben-j, pozn: "weight rope wound around drum" }
-    - { typ: zaber, z: hlavni-kolo-j, do: p-stredni }     # 96/12 = 8
-    - { typ: zaber, z: stredni-kolo, do: p-treti }        # 96/12 = 8
-    - { typ: zaber, z: treti-kolo, do: p-krokove }        # 90/12 = 7.5 → 8 × 8 × 7.5 through to the escape wheel
-    - { typ: tok, z: jdouci, do: krok }
-    - { typ: tok, z: krok, do: oscilator }
+    - { type: drive, from: zavazi-j, to: buben-j, note: "weight rope wound around drum" }
+    - { type: mesh, from: hlavni-kolo-j, to: p-stredni }     # 96/12 = 8
+    - { type: mesh, from: stredni-kolo, to: p-treti }        # 96/12 = 8
+    - { type: mesh, from: treti-kolo, to: p-krokove }        # 90/12 = 7.5 → 8 × 8 × 7.5 through to the escape wheel
+    - { type: flow, from: jdouci, to: krok }
+    - { type: flow, from: krok, to: oscilator }
     # hands
-    - { typ: pohani, z: stredni-kolo, do: rucka-m }
-    - { typ: pohani, z: soukoli-rucek, do: rucka-h }
+    - { type: drives, from: stredni-kolo, to: rucka-m }
+    - { type: drives, from: soukoli-rucek, to: rucka-h }
     # striking: suspended weight → drum coaxial with great wheel → gearing → fly
-    - { typ: pohon, z: zavazi-b, do: buben-b, pozn: "weight rope wound around drum" }
-    - { typ: zaber, z: hlavni-kolo-b, do: p-bici2 }       # 96/12 = 8
-    - { typ: zaber, z: kolo-bici2, do: p-kolikove }       # 84/12 = 7
-    - { typ: zaber, z: kolikove-kolo, do: p-vetrnik }     # 48/8  = 6
+    - { type: drive, from: zavazi-b, to: buben-b, note: "weight rope wound around drum" }
+    - { type: mesh, from: hlavni-kolo-b, to: p-bici2 }       # 96/12 = 8
+    - { type: mesh, from: kolo-bici2, to: p-kolikove }       # 84/12 = 7
+    - { type: mesh, from: kolikove-kolo, to: p-vetrnik }     # 48/8  = 6
     # the going train releases the strike on the hour and the count wheel determines the number of blows
     # strike control: going train pin → release lever → locking lever, lock governed by count wheel
-    - { typ: spousteni, z: stredni-kolo, do: vypousteci, pozn: "a pin on the minute wheel lifts the lever on the hour" }
-    - { typ: spousteni, z: vypousteci, do: zaverna, pozn: "releases the locking lever to start striking" }
-    - { typ: blokuje, z: pocitadlo, do: zaverna, pozn: "count wheel notches determine when the nose drops and hence the number of blows" }
-    - { typ: blokuje, z: zaverna, do: hlavni-kolo-b, pozn: "nose in deep notch locks the striking train" }
-    - { typ: spousteni, z: kolikove-kolo, do: kladivko, pozn: "pins lift the hammer" }
-    - { typ: spousteni, z: kladivko, do: cimbal, pozn: "blow on the bell" }
+    - { type: trigger, from: stredni-kolo, to: vypousteci, note: "a pin on the minute wheel lifts the lever on the hour" }
+    - { type: trigger, from: vypousteci, to: zaverna, note: "releases the locking lever to start striking" }
+    - { type: blocks, from: pocitadlo, to: zaverna, note: "count wheel notches determine when the nose drops and hence the number of blows" }
+    - { type: blocks, from: zaverna, to: hlavni-kolo-b, note: "nose in deep notch locks the striking train" }
+    - { type: trigger, from: kolikove-kolo, to: kladivko, note: "pins lift the hammer" }
+    - { type: trigger, from: kladivko, to: cimbal, note: "blow on the bell" }

@@ -1,24 +1,24 @@
 # A movement spanning several files, showing only assemblies and flows between them (level 1).
-# `soubor` links to the detailed model. Link field `jistota` records the evidence (draft 0.3).
+# `file` links to the detailed model. Link field `certainty` records the evidence (draft 0.3).
 # Imaginary clock combining the example movements.
 horonotace: "0.3"
 
-hlavicka:
-  nazev: "Astronomical clock made of the example movements (invented overview)"
-  datace: "illustrative"
-  typ: orloj
-  funkce: [hodiny, bici, astronomicke, automaty]
+header:
+  name: "Astronomical clock made of the example movements (invented overview)"
+  date: "illustrative"
+  type: orloj
+  functions: [hours, striking, astronomical, automata]
 
-stroj:
-  ustroji:
-    - { id: jici,     typ: soukoli-jdouci, nazev: "Going movement", popis: "1 turn/h", soubor: vezni-jici-bici.yaml }
-    - { id: biti,     typ: soukoli-bici,   nazev: "Striking movement", popis: "78 strokes in 12 h", soubor: vezni-jici-bici.yaml }
-    - { id: rozvod,   typ: ukazovaci,  pohon: odvozeny, nazev: "Take-off", popis: "1 turn/d, 7 d", soubor: ukazka-rozvod.yaml }
-    - { id: cas,      typ: ukazovaci,  pohon: odvozeny, nazev: "Mean and true time", popis: "1 d, 365 d", soubor: ukazka-planetova.yaml }
-    - { id: figury,   typ: komplikace, pohon: vlastni,  nazev: "Moving figures", popis: "1 scene per hour", jistota: predpoklad }
+movement:
+  assemblies:
+    - { id: jici,     type: going-train, name: "Going movement", description: "1 turn/h", file: vezni-jici-bici.yaml }
+    - { id: biti,     type: striking-train,   name: "Striking movement", description: "78 strokes in 12 h", file: vezni-jici-bici.yaml }
+    - { id: rozvod,   type: indication,  drive: derived, name: "Take-off", description: "1 turn/d, 7 d", file: ukazka-rozvod.yaml }
+    - { id: cas,      type: indication,  drive: derived, name: "Mean and true time", description: "1 d, 365 d", file: ukazka-planetova.yaml }
+    - { id: figury,   type: complication, drive: independent,  name: "Moving figures", description: "1 scene per hour", certainty: assumed }
 
-  vazby:
-    - { typ: spousteni, z: jici, do: biti,   jistota: dolozeno, doklad: "drawing", pozn: "once per hour" }
-    - { typ: tok,       z: jici, do: rozvod, jistota: dolozeno, doklad: "drawing", pozn: "1 turn/h" }
-    - { typ: tok,       z: rozvod, do: cas,  jistota: odvozeno, pozn: "1 turn/d" }
-    - { typ: spousteni, z: biti, do: figury, jistota: chybi, pozn: "after striking" }
+  links:
+    - { type: trigger, from: jici, to: biti,   certainty: documented, evidence: "drawing", note: "once per hour" }
+    - { type: flow,       from: jici, to: rozvod, certainty: documented, evidence: "drawing", note: "1 turn/h" }
+    - { type: flow,       from: rozvod, to: cas,  certainty: inferred, note: "1 turn/d" }
+    - { type: trigger, from: biti, to: figury, certainty: missing, note: "after striking" }

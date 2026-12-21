@@ -66,7 +66,7 @@
 </head>
 <body>
 <header>
-  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML a sledujte schéma i výpočty. Změny se neukládají.</span>
+  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML nebo lineární zápis. Změny se neukládají.</span>
   <nav><a href="gallery.html" id="nGal">← galerie</a> <a id="nSpec" href="spec/index.html">Specifikace</a> <a href="https://github.com/csh-cz/horonotace">GitHub</a></nav>
 </header>
 <div class="controls">
@@ -83,8 +83,15 @@
 </div>
 <main>
   <div class="pane left">
-    <div class="phead" id="phL">model (YAML)</div>
-    <textarea id="ed" spellcheck="false"></textarea>
+    <div class="phead">
+      <label id="phL" for="syntax">Vstup</label>
+      <select id="syntax" autocomplete="off" disabled>
+        <option value="yaml">A · YAML</option>
+        <option value="cs">B · CS</option>
+        <option value="en">B · EN</option>
+      </select>
+    </div>
+    <textarea aria-labelledby="phL syntax" id="ed" spellcheck="false"></textarea>
     <details class="bline" id="calculations">
       <summary id="calcLabel">Výpočty</summary>
       <pre id="results"></pre>
@@ -120,15 +127,15 @@
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const I = {
-  cs:{sub:"Upravte YAML a sledujte schéma i výpočty. Změny se neukládají.", ex:"Příklad:", gal:"← galerie",
-      phL:"model (YAML)", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
+  cs:{sub:"Upravte YAML nebo lineární zápis. Změny se neukládají.", ex:"Příklad:", gal:"← galerie",
+      phL:"Vstup", phR:"náhled (SVG)", bl:"B · lineární zápis", boot:"Načítám Python v prohlížeči (Pyodide, ~10 s)…",
       calculations:"Výpočty", insufficient:"Chybějí údaje pro výpočet.",
       format:"Formát", download:"Stáhnout", preparing:"Příprava…", exportError:"Soubor se nepodařilo připravit. Zkuste to znovu nebo zvolte jiný formát.",
       ok:"✓ vykresleno", unavailable:"Číselník není k dispozici", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
       title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{overview:"Přehled ústrojí",C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
-  en:{sub:"Edit the YAML to update the diagram and calculations. Edits are not saved.", ex:"Example:", gal:"← gallery",
-      phL:"model (YAML)", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
+  en:{sub:"Edit YAML or linear notation. Edits are not saved.", ex:"Example:", gal:"← gallery",
+      phL:"Input", phR:"preview (SVG)", bl:"B · linear notation", boot:"Loading Python in the browser (Pyodide, ~10 s)…",
       calculations:"Calculations", insufficient:"Insufficient data for calculations.",
       format:"Format", download:"Download", preparing:"Preparing…", exportError:"Could not create the file. Try again or choose a different format.",
       ok:"✓ rendered", unavailable:"Dial unavailable", waiting:"rendering…", err:"⚠ error", bootErr:"Loading failed: ",
@@ -146,7 +153,7 @@ function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolen
   let l=q; try{ l=l||localStorage.getItem("horonotace-lang"); }catch(_){}
   return l==="en"?"en":"cs";
 }
-let py, doRender, doTerse, doCalculate, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
+let py, doRender, doTerse, doCalculate, linearYaml, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
 
 let loading=false, requestId=0, exporting=false;
 
@@ -180,16 +187,17 @@ async function boot(){
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     await py.loadPackage("pyyaml");
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","yaml_merge","periody","vypocty","api"]){
+    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","periody","vypocty","api"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
     py.runPython(`
 import sys
 sys.path.insert(0, '/tools')
-from api import render as do_render, to_linear as do_terse, calculation_text
+from api import render as do_render, to_linear as do_terse, calculation_text, linear_yaml
 `);
     doRender = py.globals.get("do_render");
+    linearYaml = py.globals.get("linear_yaml");
     doTerse = py.globals.get("do_terse");
     doCalculate = py.globals.get("calculation_text");
     ready = true;
@@ -200,6 +208,24 @@ from api import render as do_render, to_linear as do_terse, calculation_text
   }
 }
 
+// Layer B is lossy. Keep its drafts separate from the complete YAML model.
+let syntax="yaml", drafts={}, yamlText="", initialLine="", previewText="";
+function changeSyntax(){
+  const input=$("#ed");
+  if(syntax==="yaml") yamlText=input.value;
+  else if(input.value===initialLine) delete drafts[syntax];
+  else drafts[syntax]=input.value;
+  syntax=$("#syntax").value;
+  if(syntax==="yaml") input.value=yamlText;
+  else {
+    try{ initialLine=doTerse(yamlText,syntax); }
+    catch{ initialLine=""; }
+    input.value=drafts[syntax] ?? initialLine;
+  }
+  update();
+  $("#ed").focus();
+}
+
 // Until a successful fetch, only the empty editor is pristine.
 let originalText = "";
 async function loadExample(i){
@@ -207,7 +233,7 @@ async function loadExample(i){
   clearTimeout(timer);
   loading=true;
   chip("wait", I[lang].waiting);
-  $("#ed").disabled=true;
+  $("#ed").disabled=$("#syntax").disabled=true;
   try{
     const response=await fetch(modelPath(EX[i].id,lang));
     if(!response.ok) throw Error(response.statusText);
@@ -218,6 +244,8 @@ async function loadExample(i){
       else if(layer==="overview") layer="C";
     }
     exi=i;
+    syntax=$("#syntax").value="yaml";
+    drafts={};
     $("#ed").value=text;
     originalText=$("#ed").value;
     applyTabs();
@@ -231,7 +259,7 @@ async function loadExample(i){
   }finally{
     if(id===requestId){
       loading=false;
-      $("#ed").disabled=false;
+      $("#ed").disabled=$("#syntax").disabled=false;
     }
   }
   update();
@@ -246,7 +274,8 @@ function update(){
   const text = $("#ed").value;
   timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
-      const svg = doRender(text, layer, lang, styl);
+      previewText=syntax==="yaml" ? text : linearYaml(text,syntax);
+      const svg = doRender(previewText, layer, lang, styl);
       $("#stage").innerHTML = svg;
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
@@ -258,13 +287,13 @@ function update(){
       $("#stage").innerHTML = '<div class="err">'+esc(line)+'</div>';
       chip("err", I[lang].err);
     }
-    try{ $("#bstr").textContent = doTerse(text); }catch(e){ $("#bstr").textContent = "—"; }
+    try{ $("#bstr").textContent = $("#chip.err") ? "—" : doTerse(previewText,lang); }catch(e){ $("#bstr").textContent = "—"; }
     if($("#calculations").open) showCalculations();
   }, 0);
 }
 function showCalculations(){
   if(!ready || loading || $("#chip.wait") || $("#chip.err")) return;
-  try{ $("#results").textContent=doCalculate($("#ed").value, lang) || I[lang].insufficient; }
+  try{ $("#results").textContent=doCalculate(previewText, lang) || I[lang].insufficient; }
   catch(e){ $("#results").textContent=I[lang].insufficient; }
 }
 $("#calculations").addEventListener("toggle", () => {
@@ -320,6 +349,7 @@ function init(){
   if(["C","D","E","overview"].includes(requestedLayer)) layer=requestedLayer;
   else if(EX[exi].overview) layer="overview";
   sel.onchange=()=>loadExample(+sel.value);
+  $("#syntax").onchange=changeSyntax;
   $("#download").onclick=download;
   $("#format").onchange=()=>{ $("#exportError").textContent=""; };
   document.querySelectorAll(".tab").forEach(el=>el.onclick=()=>{
@@ -332,7 +362,7 @@ function init(){
     lang=s.dataset.l;
     applyI18n();
     // Switch the example only while pristine. Never replace a draft on a language change.
-    if(ready && (loading || $("#ed").value===originalText)) {
+    if(ready && (loading || (syntax==="yaml" && !Object.keys(drafts).length && $("#ed").value===originalText))) {
       loadExample(+sel.value);
     } else update();
   });

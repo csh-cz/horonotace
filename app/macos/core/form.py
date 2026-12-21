@@ -6,8 +6,10 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from model_yaml import ROOT, load_model
+from model_yaml import ROOT
 import api
+import notation
+from yaml_merge import load_document
 from source_edit import Transaction
 from terse import SLUG
 
@@ -85,8 +87,8 @@ def field_specs():
             for kind, d in definitions.items()}
 
 
-@lru_cache(maxsize=2)
-def fields(lang):
+@lru_cache(maxsize=4)
+def fields(lang, english=False):
     vocab, labels = dictionary(lang)
     result = {}
     for kind, specs in field_specs().items():
@@ -96,13 +98,22 @@ def fields(lang):
             options = list(spec.get("enum", []))
             if kind == "prvek":
                 options += vocab.get(key, [])
-            options.extend(x for x in spec.get("examples", []) if isinstance(x, str))
+            if english and key == "doklad":
+                # Evidence is free text. Localize suggestions only, never the saved value.
+                options.extend(["drawing", "description", "object", "photograph", "drawing, sheet 3"])
+            else:
+                options.extend(x for x in spec.get("examples", []) if isinstance(x, str))
             if spec["type"] == "boolean":
                 options = ["true", "false"]
-            result[kind].append(dict(key=key, required=required or key == "horonotace",
+            choices = labels.get(key, {}) if kind == "prvek" else {}
+            if english and (kind, key) in notation.VALUES:
+                words = notation.VALUES[kind, key]
+                options = [words[x] for x in options if x in words]
+                choices = {words[x]: label for x, label in choices.items() if x in words}
+            source_key = notation.english_path(key, kind) if english else key
+            result[kind].append(dict(key=key, sourceKey=source_key, required=required or key == "horonotace",
                                      type=spec["type"], options=list(dict.fromkeys(options)),
-                                     labels=labels.get(key, {}) if kind == "prvek" else {},
-                                     help=description[-1 if lang == "en" else 0]))
+                                     labels=choices, help=description[-1 if lang == "en" else 0]))
     return result
 
 
@@ -233,8 +244,8 @@ def unique_id(seed, used):
     return result
 
 
-def issues_for(model, lang, schema_issues=None):
-    issues = api.validate(model, lang)[0] if schema_issues is None else list(schema_issues)
+def issues_for(model, lang, schema_issues, english):
+    issues = list(schema_issues)
     if not isinstance(model, dict) or not isinstance(model.get("stroj"), dict):
         return issues
     machine = model["stroj"]
@@ -264,13 +275,18 @@ def issues_for(model, lang, schema_issues=None):
         if value is not None and not any(value in names[group] for group in groups):
             message = "Neznámý odkaz" if cs else "Unknown reference"
             issues.append(dict(path=f"{path}/{key}", message=f"{message} · {value}"))
+    if english:
+        for issue in issues[len(schema_issues):]:
+            issue["path"] = notation.english_path(issue["path"])
     return issues
 
 
-def inspect(model, lang):
+def inspect(document, lang):
     result = []
-    issues, _ = api.validate(model, lang)
+    english = notation.is_english(document)
+    issues, _ = api.validate(document, lang)
     try:
+        model = notation.form_model(document)
         for path, kind, data in rows(model):
             values = {}
             for key in field_specs()[kind]:
@@ -281,19 +297,22 @@ def inspect(model, lang):
                     obj = obj.get(field, {})
                 if obj != {}:
                     values[key] = display(obj)
-            result.append(dict(path=path, kind=kind, values=values))
-        issues = issues_for(model, lang, issues)
+            source_path = notation.english_path(path) if english else path
+            result.append(dict(path=path, sourcePath=source_path, kind=kind, values=values))
+        issues = issues_for(model, lang, issues, english)
     except (AttributeError, TypeError, ValueError, KeyError):
         if not issues:
             raise
         result = []
-    return dict(records=result, issues=issues, fields=fields(lang),
-                calculations=None if issues else api.calculations(model, lang))
+    return dict(records=result, issues=issues, fields=fields(lang, english), english=english,
+                calculations=None if issues else api.calculations(document, lang))
 
 
-def append_linear(model, line, cs):
+def append_linear(model, line, cs, english):
     machine = model["stroj"]
-    parsed = api.from_linear(line)
+    parsed = api.from_linear(line, "en" if english else "cs")
+    if english:
+        parsed = notation.form_model(notation.english_model(parsed))
     addition = parsed["stroj"]
     if not addition.get("prvky"):
         raise ValueError("Expected a train with elements")
@@ -363,7 +382,9 @@ def target(model, path):
     return kind, group, index, parts
 
 
-def edit(source, model, change, lang):
+def edit(source, document, change, lang):
+    english = notation.is_english(document)
+    model = notation.form_model(document)
     new = copy.deepcopy(model)
     machine = new.setdefault("stroj", {})
     action = change["action"]
@@ -372,7 +393,7 @@ def edit(source, model, change, lang):
     operation = None
     cs = lang == "cs"
     if action == "linear":
-        append_linear(new, change["line"], cs)
+        append_linear(new, change["line"], cs, english)
     else:
         if path in SINGLES:
             kind = SINGLES[path]
@@ -416,7 +437,7 @@ def edit(source, model, change, lang):
                     new[key] = text
                     continue
                 parent = row
-                field_path = key
+                field_path = notation.english_path(key, kind) if english else key
                 if "/" in key:
                     nested, key = key.split("/")
                     parent = row.setdefault(nested, {})
@@ -478,23 +499,29 @@ def edit(source, model, change, lang):
                     group[index] = value
         else:
             raise ValueError("Unknown edit action")
-    remaining = issues_for(new, lang)
+    updated = notation.form_document(new, english)
+    remaining = issues_for(new, lang, api.validate(updated, lang)[0], english)
     if action == "save":
-        local = [dict(path=i["path"].removeprefix(path + "/"), message=i["message"])
-                 for i in remaining if i["path"] == path or i["path"].startswith(path + "/") or
+        source_path = notation.english_path(path) if english else path
+        local = [dict(path=i["path"].removeprefix(source_path + "/"), message=i["message"])
+                 for i in remaining if i["path"] == source_path or i["path"].startswith(source_path + "/") or
                  (i["path"] == "horonotace" and "horonotace" in values)]
         if local:
             return dict(issues=local)
     if action == "linear" and remaining:
         return dict(issues=remaining)
-    return dict(text=Transaction(source).apply(model, new, operation), path=path, issues=[],
-                calculations=None if remaining else api.calculations(new, lang))
+    if operation and english:
+        parts, index, offset = operation
+        translated = notation.english_path("/".join(map(str, parts)))
+        operation = (tuple(int(k) if k.isdecimal() else k for k in translated.split("/")), index, offset)
+    return dict(text=Transaction(source).apply(document, updated, operation), path=path, issues=[],
+                calculations=None if remaining else api.calculations(updated, lang))
 
 
 def handle_form(req):
     source = req["text"]
-    model = load_model(source)
+    document = load_document(source)
     lang = req.get("lang", "cs")
     if req["op"] == "inspect":
-        return inspect(model, lang)
-    return edit(source, model, req["change"], lang)
+        return inspect(document, lang)
+    return edit(source, document, req["change"], lang)

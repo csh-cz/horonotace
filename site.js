@@ -1,9 +1,10 @@
 // Keep Back/Forward and shared links in sync without adding a step for every click.
 // Only view settings belong in the URL, never the editable model.
-function rememberView({lang, styl, layer, example}) {
+function rememberView({lang, styl, layer, example, hash = location.hash}) {
   const url = new URL(location.href);
+  url.hash = hash;
   for (const [key, value] of Object.entries({lang, styl, layer, example})) {
-    url.searchParams.set(key, value);
+    if (value !== undefined) url.searchParams.set(key, value);
   }
   if (url.href === location.href) return;
   try {
@@ -50,6 +51,7 @@ function setupLanguage(english, update) {
   let lang = new URLSearchParams(location.search).get("lang");
   try { lang = lang || localStorage.getItem("horonotace-lang"); } catch (_) {}
   apply(lang === "en" ? "en" : "cs");
+  return apply;
 }
 
 function specPath(lang) {

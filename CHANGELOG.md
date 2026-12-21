@@ -36,6 +36,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
   a kreslení textur jsou ve sdílených modulech `model3d/parts.py` a `model3d/textures.py`.
 - Číselník (vrstva D): stupnice lunace respektuje pole `smer`, takže čísla mohou růst
   proti směru hodinových ruček. Dlouhý výčet nápisů se v legendě zkrátí.
+- [Anglické modely](examples/en/) mají vlastní klíče, řízený slovník a [schéma](schema/horonotace.en.schema.json).
+  Editor přijímá český i anglický lineární zápis a uchovává ho odděleně od YAML. Jazyk výpisu volí podle rozhraní,
+  `tools/terse.py` podle `--lang=cs` nebo `--lang=en`. Obě varianty popisuje §8.6 specifikace.
+- Na [úvodu](index.html#vrstvy) lze porovnat všech pět vrstev zápisu týchž
+  hodin. [Galerie](gallery.html#collection) nabízí obrazový přehled a průvodce
+  ke každému příkladu. Obsah specifikace vede i na podkapitoly a na telefonu
+  se údaje z širokých tabulek řadí pod sebe. Vše česky i anglicky.
 - [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu
   s obsahem a přepínáním jazyka v téže kapitole. Úvod a galerie vysvětlují
   čtení soukolí na příkladech z článku pro Zpravodaj.
@@ -221,6 +228,52 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Formulář macOS upravuje anglické příklady v původním jazyce, zachovává
+  komentáře a ověřuje výsledek proti zdrojovému zápisu. Volby, cesty
+  k chybám a lineární zápis se řídí jazykem souboru.
+- Webový editor před výpočtem a vykreslením ověřuje hodnoty s pevným
+  výčtem. Například `mounting: loosee` ani `mounting: volne` už v anglickém
+  souboru nepovolí export. Po opravě na `mounting: loose` se náhled obnoví.
+- Převod nápisů na číselníku odlišuje volné klíče od názvů znamení.
+  Anglické `aries` a `beran` mohou stát vedle sebe bez ztráty nápisu.
+- Obě schémata, nástroje i webový editor odmítnou klíč z druhého jazyka
+  na místě vyhrazeného pole. Vlastní pole se shodným názvem přejmenujte
+  například z `teeth` na `x-teeth` v českém prvku.
+- Při neplatném počtu zubů nebo chodů v YAML editor zablokuje náhled
+  a stažení. Převod do vrstvy B ohlásí chybu a dávková kontrola
+  `terse.py --check` pokračuje dalším souborem.
+- Převod YAML i lineárního zápisu chrání vlastní názvy před záměnou za
+  vyhrazená slova druhého jazyka. Například české `<worm>3` se anglicky
+  zapíše `<x-worm>3`. Pravidlo popisuje §8 specifikace.
+- Validace probíhá před překladem podle schématu vstupního YAML. Cesty
+  a přípustné hodnoty odpovídají souboru. Anglické modely odmítnou český
+  klíč i vedle jeho anglického protějšku.
+- Parser a editor odmítají nulový počet zubů a chodů v obou variantách
+  vrstvy B. Opravena také anglická ukázka krokového kola a kotvy v README.
+- Odkaz „Zpět na obsah“ v patičce české i anglické specifikace nyní
+  rozbalí obsah a vrátí čtenáře na jeho začátek i při opakovaném použití
+  na telefonu. Klávesou Tab lze přejít na první kapitolu.
+- Po zavření obsahu specifikace klepnutím na záhlaví nebo klávesou Escape
+  už otočení telefonu obsah znovu neotevře ani po přesunu fokusu do textu
+  nebo na jiný odkaz. Při rozbalení obsahu zůstane
+  zvýrazněná správná kapitola i na displeji o šířce 430 px.
+- Při procházení obsahu specifikace klávesnicí už otočení telefonu nezavře
+  obsah. Vybraný odkaz zůstane viditelný a zachová si fokus.
+- Po otočení telefonu zůstane ve specifikaci vidět čtený odstavec nebo
+  řádek tabulky. Obsah a přepínač jazyka nadále ukazují na stejný oddíl.
+  Otočení nemění adresu ani historii prohlížeče.
+- Ve specifikaci zůstává přepínač jazyka dostupný i na telefonu na šířku.
+  Při změně jazyka se otevře stejná kapitola nebo podkapitola.
+- Po přechodu na „Jak začít“ a změně jazyka obnoví tlačítka Zpět a Vpřed
+  jazyk úvodu podle adresy včetně ukázky, obrázků a odkazů.
+- Po návštěvě obrazového přehledu obnoví galerie při pohybu historií výkres,
+  jazyk, styl i odkazy podle adresy. Odkaz na nově vybraný výkres už čtenáře
+  nepřesune k náhledům. Popis věžních hodin s počitadlem odkazuje na kladivo
+  a cimbál, které jsou v elevaci vidět.
+- Rozložení tabulek ve specifikaci se řídí šířkou textu vedle obsahu.
+  GitHub Actions při každém pull requestu do `main` ověřují také úvod,
+  galerii a specifikaci v obou jazycích na telefonu, tabletu a počítači
+  v simulovaných rozměrech obrazovky.
 - [Výpočet soukolí](docs/macos-faze-2.md#volné-uložení) odmítne záběr kol
   na stejné hřídeli i při volném uložení. Společný údaj `osa` u dvou
   hřídelí už nemění přenos pohybu. Volné mezikolo ani koncové kolo na vstupu

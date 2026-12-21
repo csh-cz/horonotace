@@ -12,6 +12,7 @@ Usage:  python3 tools/symboly.py --sheet render/symboly.svg
 import sys, os, math, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import i18n
+import notation
 import styly
 
 LANG = "cs"
@@ -401,7 +402,7 @@ def sheet():
     H = 110 + len(cats) * 34 + rows * CH + 40
     en_lang = (LANG == "en")
     title = "Horonotace — sheet of symbols (layer C)" if en_lang else "Horonotace — list symbolů (vrstva C)"
-    subtitle = ("Schematic component symbols. Slug = value of the typ field; term per the horologicka-terminologie glossary."
+    subtitle = ("Schematic component symbols. Slug = value of the type field; term per the horologicka-terminologie glossary."
                 if en_lang else "Schematické značky komponent. Slug = hodnota pole typ; termín dle glosáře horologicka-terminologie.")
     stamp = "horonotace · symbol sheet" if en_lang else "horonotace · list symbolů"
     out = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
@@ -422,6 +423,8 @@ def sheet():
             if G != 1.0: out.append(styly.g_open(cx, cyr + 30))
             out += fn(cx, cyr + 30)
             if G != 1.0: out.append(styly.g_close())
+            if en_lang:
+                slug = notation.VALUES["prvek", "typ"][slug]
             term = en if en_lang else cs
             y1 = cyr + 66 if G == 1.0 else round(cyr + 30 + 36 * G, 1)
             y2 = y1 + 16 if styly.is_web() else round(y1 + styly.F(11) + 4, 1)

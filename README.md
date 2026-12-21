@@ -4,9 +4,54 @@
 
 [Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html) · [Specifikace na webu](https://csh-cz.github.io/horonotace/spec/index.html)
 
+Na [úvodu](index.html#vrstvy) si porovnáte zápis YAML, lineární zápis a tři
+výkresy stejných věžních hodin. V [obrazovém přehledu](gallery.html#collection)
+vyberte příklad podle výkresu. Pod ním najdete odkaz na příslušný oddíl
+specifikace. Přepínač **CS / EN** zůstává při čtení specifikace na obrazovce
+i na telefonu na šířku. Po otočení telefonu zůstane na obrazovce čtený
+odstavec nebo řádek slovníku. Přepnutím jazyka otevřete stejnou kapitolu
+či podkapitolu. Odkaz **Zpět na obsah** v patičce specifikace rozbalí obsah
+a přesune vás na jeho začátek. Klávesou Tab přejdete na první kapitolu.
+Při procházení obsahu klávesnicí zůstane po otočení telefonu stejný odkaz
+viditelný a vybraný. Dalším stiskem Tab přejdete na následující položku.
+Když obsah zavřete klepnutím na záhlaví nebo klávesou Escape, zůstane
+při otočení telefonu zavřený i po přesunu do textu nebo na jiný odkaz.
+Znovu ho otevřete klepnutím na záhlaví nebo odkazem v patičce.
+
+Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
+s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
+
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
-zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
-a popisné údaje. V editoru se při přepnutí jazyka vymění jen neupravený vzor.
+používají [anglické klíče a řízený slovník](schema/horonotace.en.schema.json).
+Identifikátory a odkazy zůstávají stejné. Editor ukazuje zkratky v jazyce rozhraní.
+Anglický zápis vypíše `python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml`.
+Opačný převod do YAML provede `python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"`.
+Přehled zkratek je v §8.6 [specifikace](spec/specifikace.md).
+Anglické schéma obnovíte příkazem `python3 tools/schema_en.py` a obě varianty ověříte
+příkazem `python3 tools/test_notation.py`.
+
+Při kontrole zdroje používejte `api.validate_text(text, lang)`. Klíče YAML
+určují schéma i cesty k chybám. Parametr `lang` volí jazyk zpráv.
+Vlastní typ `worm` v českém souboru odpovídá anglickému `x-worm`.
+Předpona chrání význam názvu při převodu. Počet zubů a chodů musí být
+kladný. Neznámý počet v YAML i lineárním zápisu vynechte. Při nulovém
+počtu editor zastaví náhled a stažení až do opravy.
+
+Hodnoty z pevného seznamu pište v jazyce souboru. Například volné uložení
+je česky `ulozeni: volne` a anglicky `mounting: loose`. Při překlepu nebo
+záměně jazyků webový editor skryje výpočty a náhled a zakáže stažení
+do opravy. Vlastní typy prvků zůstávají povolené.
+
+V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
+v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
+Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
+
+Ve **Vstupu** vyberte **A · YAML**, **B · CS** nebo **B · EN**. Krátký zápis vychází
+z aktuálního YAML. Jakmile ho upravíte, editor si během práce na stejném příkladu
+pamatuje rozepsané varianty odděleně. Změny v B se do A nepřenášejí, protože
+z krátkého zápisu nelze obnovit například poznámky ani rozměry.
+
+V editoru se při přepnutí jazyka vymění jen neupravený vzor.
 Když se příklad nenačte, můžete vložit vlastní YAML. Přepnutí jazyka ho zachová.
 Pokud pole zůstalo prázdné, editor zkusí načíst příklad ve zvoleném jazyce.
 
@@ -32,8 +77,12 @@ chybí ukázka, galerie zobrazí webovou verzi. Odkaz pod obrázkem otevře
 v editoru původně požadovaný styl.
 
 Galerie i editor průběžně zapisují do adresy příklad, vrstvu, jazyk a styl.
-Po otevření obrázku nebo přechodu mezi stránkami vás tlačítko **Zpět**
-vrátí ke zvolenému pohledu. Sdílený odkaz otevře původní příklad bez vašich úprav YAML.
+Na úvodní stránce obnoví **Zpět** a **Vpřed** jazyk podle adresy i po přechodu
+na **Jak začít**. Vybraná vrstva ukázky zůstane otevřená.
+I po návštěvě obrazového přehledu obnoví tlačítka **Zpět** a **Vpřed**
+odpovídající výkres i odkazy na YAML a editor. Po výběru jiného
+výkresu můžete zkopírovat jeho adresu. Sdílený odkaz otevře původní příklad
+bez vašich úprav YAML.
 
 Notace pro schématický popis celých hodinových strojů — pohonu, soukolí, kroku,
 oscilátoru, bicího ústrojí a ukazovacích (indikačních) prvků. Cílem je zápis, který
@@ -58,6 +107,10 @@ oponentní specifikace k připomínkám viz [spec/specifikace.md](spec/specifika
 upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte příkazem
 **Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
 s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
+
+Formulář zachová jazyk otevřeného YAML, jeho komentáře i formátování
+mimo upravovaná pole. Názvy klíčů, nabízené hodnoty, cesty k chybám a
+lineární zápis odpovídají souboru i po přepnutí jazyka aplikace.
 
 Ve [fázi 2](docs/macos-faze-2.md) můžete vybrat kolo přímo v elevaci nebo čelním
 pohledu. V záložce **Výpočty** pod náhledem uvidíte převody, doby otáček, počet
@@ -153,8 +206,26 @@ podpisem. [Postup pro macOS](docs/macos-faze-1.md#sestavení-a-kontrola) zahrnuj
 testy přibaleného Pythonu, podpisů, dokumentů, formuláře, exportů a přírůstkového sestavení.
 CI spouští aplikaci jednou a kontroluje snímek náhledu a vykreslené vrstvy bez limitu rychlosti.
 
-**Web** běží při testu na dočasném místním serveru. Chromium projde návod,
-načte a dekóduje všechny obrázky galerie v obou jazycích a ověří odkazy do editoru.
+**Web** se v GitHub Actions ověřuje ve dvou krocích na dočasných místních serverech.
+Test `tools/test_site.py` projde v Chromiu úvod, galerii a specifikaci v češtině
+i angličtině při jedenácti šířkách od 320 do 1 440 px. Na telefonu na šířku
+ověří, že lze jazyk přepnout dotykem přímo uprostřed čtení. V obou směrech
+simuluje otočení telefonu u kapitoly 10 a u hesla `kyvadlo` ve slovníku.
+Kontroluje čtené místo, aktivní oddíl v obsahu, cíl přepínače jazyka a historii.
+Odkaz „Zpět na obsah“ vyzkouší dotykem, myší i klávesnicí. Ověří také
+opakovaný návrat, výběr první kapitoly a pohyb historií přes Zpět a Vpřed.
+Při otáčení telefonu s otevřeným obsahem kontroluje viditelnost a fokus
+odkazů na oddíly 0, 8.6 a 14 i pořadí při pohybu klávesami Tab a Shift+Tab.
+U kapitoly 10 ověřuje také zavření obsahu dotykem i klávesou Escape,
+přesun fokusu do textu nebo na jiný odkaz a opětovné otevření obsahu.
+Po otočení tam a zpět musí zůstat obsah zavřený, nadpis viditelný
+a přepínač jazyka musí stále odkazovat na kapitolu 10.
+Návrat k jazyku úvodu vyzkouší přes server i v místním HTML. Kontroluje také
+historii galerie, sdílené odkazy, popis počitadla podle výkresu a šířku tabulek
+včetně slovníku.
+
+Test živého editoru načte a dekóduje všechny obrázky galerie v obou jazycích
+a ověří odkazy do editoru.
 Po návratu přes **Zpět** test porovná zvolený pohled, náhled a stažené SVG.
 Po změně počtu zubů test zkontroluje nový údaj v SVG, porovná PNG s náhledem
 a ověří obrázek i jeho umístění na jediné stránce A4 v PDF. Kontroluje také,
@@ -165,6 +236,7 @@ potřebuje připojení k síti pro Pyodide a při prvním exportu PDF pro pdf-li
 ```sh
 python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.txt
 python3 -m playwright install --only-shell chromium
+python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
 ```
 

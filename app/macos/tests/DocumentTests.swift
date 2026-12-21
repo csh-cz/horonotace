@@ -22,6 +22,30 @@ extension PreviewTests {
         }
         print("OK: \(urls.count) templates and BOM/CRLF preserved in documents and backups")
         let core = PythonCore(resources: resources)
+        let english = """
+        horonotace: "0.3"
+        movement:
+          elements: [{id: foo, type: wheel, mounting: volne, teeth: 96}] # original
+        """
+        for ui in ["cs", "en"] {
+            let inspection = try await core.send(Request(op: "inspect", text: english, lang: ui))
+            let mounting = inspection.fields?["prvek"]?.first { $0.key == "ulozeni" }
+            guard inspection.english == true, mounting?.sourceKey == "mounting",
+                  mounting?.options == ["fixed", "friction", "loose"],
+                  inspection.issues?.first?.path == "movement/elements/0/mounting",
+                  let row = Record.element("foo", in: inspection.records ?? []),
+                  row.sourcePath == "movement/elements/0" else {
+                throw PreviewError("Source diagnostics and form fields must match English YAML")
+            }
+            let change = Change(path: row.path, values: ["ulozeni": "loose"])
+            let reply = try await core.send(Request(op: "edit", text: english, lang: ui, change: change))
+            guard let repaired = reply.text,
+                  repaired == english.replacingOccurrences(of: "volne", with: "\"loose\"") else {
+                throw PreviewError("English form repair changed unrelated YAML")
+            }
+            let line = try await core.send(Request(op: "terse", text: repaired))
+            guard line.terse == "G: 96" else { throw PreviewError("Unexpected English train") }
+        }
         let tower = try ClockDocument(clockType: "vezni")
         let fresh = try await core.send(Request(op: "inspect", text: tower.text))
         guard fresh.issues?.isEmpty == true, fresh.records?.first?["typ"] == "vezni",

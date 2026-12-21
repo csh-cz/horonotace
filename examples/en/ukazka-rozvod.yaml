@@ -2,48 +2,48 @@
 # and internally toothed ring (draft 0.3). Imaginary movement and tooth counts.
 horonotace: "0.3"
 
-hlavicka:
-  nazev: "Take-off with daily and weekly indication (invented example)"
-  datace: "illustrative"
-  typ: jine
+header:
+  name: "Take-off with daily and weekly indication (invented example)"
+  date: "illustrative"
+  type: other
 
-stroj:
-  konstrukce: { typ: desky }
+movement:
+  construction: { type: plates }
 
-  ustroji:
-    - { id: rozvod, typ: ukazovaci,  pohon: odvozeny, nazev: "Take-off" }
-    - { id: tyden,  typ: komplikace, pohon: odvozeny, nazev: "Week" }
+  assemblies:
+    - { id: rozvod, type: indication,  drive: derived, name: "Take-off" }
+    - { id: tyden,  type: complication, drive: derived, name: "Week" }
 
-  prvky:
+  elements:
     # input from another file, the minute arbor of the tower clock
-    - { id: vstup,      typ: vstup, ustroji: rozvod, odkud: { soubor: vezni-jici-bici.yaml, prvek: stredni-kolo } }
-    - { id: kuzel-a,    typ: kolo, ozubeni: kuzelove, ustroji: rozvod, zuby: 24 }
-    - { id: kuzel-b,    typ: kolo, ozubeni: kuzelove, ustroji: rozvod, zuby: 24 }
-    - { id: sroub,      typ: sroub-bez-konce, chody: 2, ustroji: rozvod }
-    - { id: denni-kolo, typ: kolo, ozubeni: snekove, ustroji: rozvod, zuby: 48, pozn: "48/2 = 24, hence one turn per day" }
-    - { id: vystup-den, typ: vystup, ustroji: rozvod, ukazuje: "daily motion", kam: { soubor: ukazka-planetova.yaml, prvek: vstup } }
-    - { id: p-tyden,    typ: pastorek, ustroji: tyden, zuby: 12 }
-    - { id: venec,      typ: kolo, ozubeni: vnitrni, ustroji: tyden, zuby: 84, pozn: "internal teeth preserve the direction of rotation" }
-    - { id: r-minuty,   typ: rucka, ustroji: rozvod, ukazuje: minutes }
-    - { id: r-tyden,    typ: indikace, ustroji: tyden, druh: kalendar, ukazuje: "day of the week" }
+    - { id: vstup,      type: input, assembly: rozvod, from: { file: vezni-jici-bici.yaml, element: stredni-kolo } }
+    - { id: kuzel-a,    type: wheel, toothing: bevel, assembly: rozvod, teeth: 24 }
+    - { id: kuzel-b,    type: wheel, toothing: bevel, assembly: rozvod, teeth: 24 }
+    - { id: sroub,      type: worm, starts: 2, assembly: rozvod }
+    - { id: denni-kolo, type: wheel, toothing: worm, assembly: rozvod, teeth: 48, note: "48/2 = 24, hence one turn per day" }
+    - { id: vystup-den, type: output, assembly: rozvod, shows: "daily motion", to: { file: ukazka-planetova.yaml, element: vstup } }
+    - { id: p-tyden,    type: pinion, assembly: tyden, teeth: 12 }
+    - { id: venec,      type: wheel, toothing: internal, assembly: tyden, teeth: 84, note: "internal teeth preserve the direction of rotation" }
+    - { id: r-minuty,   type: hand, assembly: rozvod, shows: minutes }
+    - { id: r-tyden,    type: indication, assembly: tyden, kind: calendar, shows: "day of the week" }
     - id: cifernik
-      typ: cifernik
-      ustroji: rozvod
-      sablona: prstence
-      prstence:
-        - { druh: minuty, vnejsi: 300, vnitrni: 262, pocet: 60, cislovani: 5 }
-        - { druh: kotouc, vnejsi: 180, prvek: r-tyden, nosic: r-tyden, pohyb: hnany }
-        - { druh: rucka, prvek: r-minuty, delka: 128, pohyb: hnany }
+      type: dial
+      assembly: rozvod
+      template: rings
+      rings:
+        - { kind: minutes, outer: 300, inner: 262, count: 60, numbering: 5 }
+        - { kind: disc, outer: 180, element: r-tyden, carrier: r-tyden, motion: driven }
+        - { kind: hand, element: r-minuty, length: 128, motion: driven }
 
-  hridele:
-    - { id: h-minuta, nese: [vstup, kuzel-a, r-minuty], perioda: "1 h", smysl: po-smeru }
-    - { id: h-sroub,  nese: [kuzel-b, sroub], perioda: "1 h", smer: rovnobezna }
-    - { id: h-den,    nese: [denni-kolo, p-tyden, vystup-den], perioda: "1 d", smysl: po-smeru }
-    - { id: h-tyden,  nese: [venec], perioda: "7 d", smysl: po-smeru }
+  arbors:
+    - { id: h-minuta, carries: [vstup, kuzel-a, r-minuty], period: "1 h", sense: clockwise }
+    - { id: h-sroub,  carries: [kuzel-b, sroub], period: "1 h", direction: parallel }
+    - { id: h-den,    carries: [denni-kolo, p-tyden, vystup-den], period: "1 d", sense: clockwise }
+    - { id: h-tyden,  carries: [venec], period: "7 d", sense: clockwise }
 
-  vazby:
-    - { typ: zaber,  z: kuzel-a, do: kuzel-b, uhel: 90 }
-    - { typ: zaber,  z: sroub, do: denni-kolo, uhel: 90 }     # 2 starts : 48 teeth
-    - { typ: zaber,  z: p-tyden, do: venec }                  # 12 : 84, internal mesh
-    - { typ: pohani, z: kuzel-a, do: r-minuty }
-    - { typ: pohani, z: venec, do: r-tyden }
+  links:
+    - { type: mesh,  from: kuzel-a, to: kuzel-b, angle: 90 }
+    - { type: mesh,  from: sroub, to: denni-kolo, angle: 90 }     # 2 starts : 48 teeth
+    - { type: mesh,  from: p-tyden, to: venec }                  # 12 : 84, internal mesh
+    - { type: drives, from: kuzel-a, to: r-minuty }
+    - { type: drives, from: venec, to: r-tyden }

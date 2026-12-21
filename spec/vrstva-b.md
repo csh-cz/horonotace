@@ -4,6 +4,11 @@ Status: **návrh B/0.1 k připomínkám.** Referenční implementace (kanonizát
 [tools/terse.py](../tools/terse.py). Vrstvy A, C, D a E popisuje
 [horonotace-0.1.md](horonotace-0.1.md).
 
+Anglická varianta odpovídá české. Soukolí `J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko`
+se zapíše `G: Wt>>Dr-96/12-90(>Ha=minutes)/12-Ew30-An`. Přepínač `--lang=en` platí
+pro čtení i výpis vrstvy B a výstup YAML z `--parse`. Vstupní YAML se rozpozná podle
+klíčů. Viz [specifikaci, §8.6](specifikace.md) pro společnou tabulku zkratek.
+
 ## 1. K čemu je
 
 Vrstva B je **jednořádkový zápis celého stroje** – pro psaní rukou, citaci v textu
@@ -77,6 +82,21 @@ Ky{2 s}       kyvadlo, perioda 2 s
 
 Hodnota bez uvozovek smí obsahovat písmena, číslice a spojovník, za nímž následuje
 malé písmeno (`faze-mesice`). Cokoli jiného patří do uvozovek: `Ru="italské hodiny"`.
+
+Počet zubů nebo chodů musí být kladný. Neznámý počet se vynechá.
+Například `Sk` a `Wo` jsou platné, `Sk0` ani `Wo0` platné nejsou.
+Nula ve složených závorkách `{0}` nadále značí pevnou hřídel.
+Stejná kontrola platí při převodu z YAML. Při neplatném počtu nástroj
+`tools/terse.py` ohlásí chybu místo vypsání neplatného řetězce.
+S volbou `--check` zkontroluje i zbývající soubory a při chybě skončí
+s nenulovým návratovým kódem.
+
+Při převodu do druhého jazyka chrání předpona `x-` vlastní názvy, které by
+jinak získaly význam vyhrazeného slova. Českému `J: <worm>3/96` odpovídá
+anglické `G: <x-worm>3/96`. České `J: Sk3/96` je anglicky `G: Wo3/96`.
+Při převodu zpět se ochranná předpona odstraní. Pokud vlastní název už začíná
+na `x-` a základ koliduje, přidá se další předpona. Identifikátory a text
+za rovnítkem se nemění.
 
 ### Značky
 
@@ -291,8 +311,8 @@ B: Zv-Za:pocitadlo, Ci, Kd, Ve
 
 ```
 J: Pe, &J~&astrolab;
-astrolab: 365.hvezdny{23 h 56 min (hvězdný den)}(-Ru=hvezdy)/1^1, 366.slunecni{24 h (sluneční den)}(/^1)-Ru=slunce, 379.mesicni(/^1)(/^2)-Ru=mesic;
-faze: K59^2->In:faze-mesice
+astrolab: 24(/365.hvezdny@1-Ru=hvezdy)-24(/366.slunecni{24 h (sluneční den)}@1-Ru=slunce)-24/379.mesicni@1(/^1)-Ru=mesic;
+faze: K59^1->In:faze-mesice
 ```
 
 **Staroměstský orloj** – `praga-orloj.yaml`
