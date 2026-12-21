@@ -1052,6 +1052,66 @@ class DiagramTests(unittest.TestCase):
                 self.assertAlmostEqual(1 / (solver.absolute("h-zverokruh")[0] - moon), 27.321685, places=6)
                 self.assertEqual(moon - solver.absolute("h-koule")[0], moon * Fraction(2, 57))
 
+    def test_italian_front_pairs_match_drawn_parts_and_live_edits(self):
+        for city, count in (("cremona-torrazzo", 9), ("clusone-fanzago", 7)):
+            for lang in ("cs", "en"):
+                path = EXAMPLES / ("en" if lang == "en" else "") / f"{city}.yaml"
+                suffix = "-en" if lang == "en" else ""
+                published = EXAMPLES.parent / "render" / f"{city}-front{suffix}.svg"
+                self.assertEqual(api.render(path.read_text(), "E", lang), published.read_text())
+                model = load_model_file(path)
+                st = model["stroj"]
+                parts = {p["id"]: p for p in st["prvky"]}
+                links = [(v["z"], v["do"]) for v in st["vazby"] if v["typ"] == "zaber"]
+                self.assertEqual(len(links), count)
+                st["vazby"].reverse()
+                if "sroub-drak" in parts:
+                    parts["sroub-drak"]["chody"] = 2
+                else:
+                    # Equal counts must not conflate the two ends of the conical pinion.
+                    parts["kolo-mesic"]["zuby"] = 57
+                for style in ("web", "tisk", "tisk-barva", "prezentace", "clanek"):
+                    with self.subTest(city=city, lang=lang, style=style):
+                        regions = []
+                        svg = ET.fromstring(api.render(yaml.safe_dump(model), "E", lang, style, regions=regions))
+                        drawn = {r["id"]: r for r in regions}
+                        groups = svg.findall(".//{*}g[@class='astro-mesh']")
+                        self.assertEqual(len({g.get("id") for g in groups}), count)
+                        found = []
+                        for group in groups:
+                            self.assertEqual(group.get("display"), "none")
+                            # The inset has its own local coordinates. Only check the main projection here.
+                            shapes = group.findall("./*[@data-part]")
+                            b, a = [shape.get("data-part") for shape in shapes]
+                            found.append((a, b))
+                            n = parts[a].get("chody") or parts[a]["zuby"]
+                            self.assertEqual(group.get("data-teeth"), f'{n} → {parts[b]["zuby"]}')
+                            for shape in shapes:
+                                region = drawn[shape.get("data-part")]
+                                if shape.tag.endswith("rect"):
+                                    self.assertEqual(shape.get("data-part"), "sroub-drak")
+                                    for axis, dim in (("x", "width"), ("y", "height")):
+                                        half = float(shape.get(dim)) / 2
+                                        self.assertEqual(half, region["r" + axis])
+                                        self.assertAlmostEqual(float(shape.get(axis)) + half, region[axis])
+                                else:
+                                    coords = tuple(float(shape.get(k)) for k in ("cx", "cy", "r"))
+                                    self.assertEqual(coords, (region["x"], region["y"], region["rx"]))
+                        self.assertCountEqual(found, links)
+
+    def test_italian_front_requires_a_matching_directed_link(self):
+        model = example("clusone-fanzago")
+        links = model["stroj"]["vazby"]
+        link = next(v for v in links if v.get("z") == "p-19" and v.get("do") == "kolo-mesic")
+        links.remove(link)
+        svg = api.render(yaml.safe_dump(model), "E")
+        self.assertNotIn('id="mesh-c3-4"', svg)
+        self.assertIn('id="mesh-c3-5"', svg)
+        self.assertIn('id="mesh-c-fg"', svg)
+        # A partial model may still have links before the arbors are assigned.
+        model["stroj"]["hridele"] = []
+        self.assertNotIn("astro-mesh", api.render(yaml.safe_dump(model), "E"))
+
     def test_prague_selectable_meshes_follow_pitch_circles(self):
         pairs = {
             "going-1": ("going", "p-koruna"),

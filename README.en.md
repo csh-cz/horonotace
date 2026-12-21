@@ -46,6 +46,14 @@ to isolate the gold driver and the teal driven gear. Switch between
 **Whole pair** and **Tooth detail** and drag the slider in either direction.
 The gallery link keeps your selection when you switch languages.
 
+In the front view of [Cremona](gallery.html?lang=en&example=cremona-torrazzo&layer=E&pair=r16-17)
+or [Clusone](gallery.html?lang=en&example=clusone-fanzago&layer=E&pair=c3-4),
+select a mesh by name and tooth counts. For the worm, the first number counts
+starts. The left view locates the pair in the train. The right view shows it
+separately at its own scale. Your selection carries over to 3D and to the
+editor, where labels follow YAML edits. SVG, PNG and PDF exports preserve
+the current highlight.
+
 In the [front view of the simplified astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=E),
 choose **Sun**, **Zodiac** or **Moon** to highlight the driving pinion,
 the driven wheel and their point of mesh. The label shows both tooth counts,

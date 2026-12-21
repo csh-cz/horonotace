@@ -57,7 +57,8 @@ def verify(page, base, city, lang, width):
         assert detail.replace(",", "." if not en else "").replace("\xa0", "").endswith(period), (key, detail)
         expect(page).to_have_url(re.compile("pair=" + key))
         expect(page.locator("#openModel")).to_have_attribute("href", re.compile("pair=" + key))
-        expect(page.locator("#nEd")).not_to_have_attribute("href", re.compile("pair="))
+        expect(page.locator("#nEd")).to_have_attribute("href", re.compile("pair=" + key))
+        expect(page.locator("#nEd")).to_have_attribute("href", re.compile("layer=E"))
         assert frame.locator("body").evaluate(
             "b=>b.scrollWidth<=innerWidth && b.scrollHeight<=innerHeight+1 && b.querySelector('canvas').clientHeight>=180"
         ), (key, lang, width)
@@ -104,6 +105,15 @@ def verify(page, base, city, lang, width):
     expect(frame.locator("html")).to_have_attribute("lang", other)
     expect(selected).to_have_attribute("aria-pressed", "true", timeout=60000)
     expect(page).to_have_url(re.compile("pair=" + last))
+
+    page.locator("#tabs button").filter(has_text=re.compile("^E")).click()
+    expect(page.locator("#view")).to_have_attribute("src", re.compile("#mesh-" + last + "$"))
+    first = next(iter(pairs))
+    page.locator(f'#meshes [data-pair="{first}"]').click()
+    page.get_by_role("button", name="3D model").click()
+    expect(frame.locator(f'[data-pair="{first}"]')).to_have_attribute("aria-pressed", "true", timeout=60000)
+    selected.click()
+    expect(page.locator("#openModel")).to_have_attribute("href", re.compile("pair=" + last))
 
     if width == 320:
         # Open the shared link outside the gallery, then rotate a small phone.

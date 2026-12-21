@@ -1165,6 +1165,122 @@ def train_panels(B, regions):
     return sh.svg(W, y+22, name)
 
 
+# Stable fragment IDs shared with the two 3D viewers. Match directed YAML
+# links rather than positions in the list or tooth counts (both can change).
+CREMONA_PAIRS = {
+    ("p-stroj", "kolo-zeme"): ("r1-2", "Vstup", "Input"),
+    ("kolo-hnaci", "kolo-vlozene"): ("r3-4", "Mezikolo", "Idler"),
+    ("kolo-vlozene", "kolo-mesic-37"): ("r4-5", "Předloha", "Countershaft"),
+    ("p-mesic", "kolo-mesic"): ("r6-7", "Měsíc", "Moon"),
+    ("p-vlozeny", "kolo-30d"): ("r8-9", "30 dní", "30 days"),
+    ("p-slunce", "kolo-slunce"): ("r10-11", "Slunce", "Sun"),
+    ("p-drak-a", "p-drak-b"): ("r12-13", "Drak 1", "Dragon 1"),
+    ("p-drak-18", "kolo-drak-24"): ("r14-15", "Drak 2", "Dragon 2"),
+    ("sroub-drak", "kolo-drak"): ("r16-17", "Šnek", "Worm"),
+}
+CLUSONE_PAIRS = {
+    ("p-cas", "kolo-32"): ("c1-2", "Vstup", "Input"),
+    ("p-19", "kolo-slunce"): ("c3-5", "Slunce", "Sun"),
+    ("p-19", "kolo-mesic"): ("c3-4", "Měsíc", "Moon"),
+    ("p-20", "kolo-40"): ("c6-7", "Planeta A", "Planet A"),
+    ("p-15", "kolo-36"): ("c8-9", "A → B", "A → B"),
+    ("p-26", "kolo-67"): ("c10-11", "Zvěrokruh", "Zodiac"),
+    ("kolo-f", "kolo-g"): ("c-fg", "Fáze Měsíce", "Moon phase"),
+}
+
+
+def schematic_pairs(B):
+    parts = B["P"]
+    # The Sun and Moon pinions also occur in the Prague and astrolabe examples.
+    if {"kolo-zeme", "kolo-vlozene"} <= parts.keys():
+        pairs = CREMONA_PAIRS
+    elif {"kolo-32", "p-19"} <= parts.keys():
+        pairs = CLUSONE_PAIRS
+    else:
+        return
+    links = set(B["meshes"])
+    for (a, b), (key, cs, en) in pairs.items():
+        if (a, b) not in links:
+            continue
+        worm = parts[a]["typ"] == "sroub-bez-konce"
+        n = parts[a].get("chody" if worm else "zuby")
+        m = parts[b].get("zuby")
+        if all(type(v) is int and v > 0 for v in (n, m)):
+            yield key, T(cs, en), a, b, n, m, worm
+
+
+def schematic_overlay(key, title, a, b, n, m, worm, projected, width, mid, crossed):
+    """Trace both gears in situ and show a readable, separate diagram of the pair."""
+    gold, teal = "#99550b", "#106965"
+    x, y, r = projected[a]
+    u, v, s = projected[b]
+    counts = f"{n} → {m}"
+    group = [
+        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{counts}" fill="{INK}">',
+        f'<rect y="72" width="{width}" height="{2*mid-144:.1f}" fill="{PAPER}" opacity="0.84"/>',
+        f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{THIN}" stroke-dasharray="4 3"/>',
+    ]
+
+    def wheel(cx, cy, radius, color, part):
+        group.append(f'<circle data-part="{part}" cx="{cx}" cy="{cy}" r="{radius}" '
+                     f'fill="{color}" fill-opacity="0.16" stroke="{color}" stroke-width="2.5"/>')
+        group.append(f'<circle cx="{cx}" cy="{cy}" r="1.7" fill="{color}"/>')
+
+    def screw(cx, cy):
+        group.append(f'<rect data-part="{a}" x="{cx-5}" y="{cy-11}" width="10" height="22" '
+                     f'fill="{PAPER}" stroke="{gold}" stroke-width="2"/>')
+        for q in range(-9, 8, 4):
+            group.append(f'<path d="M{cx-5} {cy+q} l10 3" stroke="{gold}" stroke-width="1.5"/>')
+
+    wheel(u, v, s, teal, b)
+    if worm:
+        screw(x, y)
+    else:
+        wheel(x, y, r, gold, a)
+    # A closed train need not close geometrically in the schematic projection.
+    # Only mark a real external tangency, never a crossing of the two axes.
+    if not crossed and not worm and r+s > 0 and abs(math.hypot(u-x, v-y)-r-s) < .2:
+        t = r / (r+s)
+        group.append(f'<circle cx="{x+(u-x)*t:.2f}" cy="{y+(v-y)*t:.2f}" r="{min(4, r/2, s/2)}" '
+                     f'fill="{PAPER}" stroke="{INK}" stroke-width="1.5"/>')
+
+    # The inset uses its own scale. Keep very small pinions legible.
+    group.append(f'<g transform="translate({width-94:.1f} {mid:.1f})" text-anchor="middle">')
+    group.append(f'<path d="M-88 -122 V122" stroke="{THIN}" opacity="0.5"/>')
+
+    def label(y, text, size, color=INK):
+        group.append(f'<text y="{y}" font-size="{size}" fill="{color}">{esc(text)}</text>')
+
+    label(-102, title, 21)
+    label(-73, counts, 25)
+    if worm:
+        wheel(12, -9, 42, teal, b)
+        group.append('<g transform="translate(-41 -9) scale(2.2)">')
+        screw(0, 0)
+        group.append('</g>')
+    elif crossed and key == "r12-13":
+        # Side view of the lantern at right angles to the pin wheel.
+        wheel(-17, -9, 39, gold, a)
+        for i in range(n if n <= 24 else 0):
+            angle = math.tau*i/n
+            group.append(f'<circle cx="{-17+32*math.cos(angle):.2f}" cy="{-9+32*math.sin(angle):.2f}" '
+                         f'r="3" fill="{gold}"/>')
+        group.append(f'<path d="M17 -42 H64 M17 24 H64 M21 -19 H60 M21 1 H60" stroke="{teal}" stroke-width="3"/>')
+        group.append(f'<path d="M19 -48 V30 M62 -48 V30" stroke="{teal}" stroke-width="5"/>')
+    else:
+        scale = min(74/(n+m), 48/max(n, m))
+        ra, rb = (round(max(8, z*scale), 2) for z in (n, m))
+        wheel(-rb, -9, ra, gold, a)
+        wheel(ra, -9, rb, teal, b)
+    driver = T("Chody šneku", "Worm starts") if worm else T("Hnací", "Driver")
+    label(64, f"{driver} · {n}", 16, gold)
+    label(82, a, 15, gold)
+    label(108, f'{T("Hnané", "Driven")} · {m}', 16, teal)
+    label(126, b, 15, teal)
+    group.append('</g></g>')
+    return group
+
+
 def front(B, regions=None):
     if B.get("stacked"):
         panels = train_panels(B, regions)
@@ -1272,6 +1388,9 @@ def front(B, regions=None):
     W = round(max((max(xs) - minx) + 2 * MARGIN if xs else 400, 600,
                   tw(name, 17) + tw("— čelní pohled", 12) + 2 * MARGIN + 12 if styly.keep("title") else 0,
                   tw(sub, 11) + 2 * MARGIN if styly.keep("subtitle") else 0), 1)
+    pairs = list(schematic_pairs(B)) if xs else []
+    if pairs:
+        W = max(W, round(max(xs) + ox + 189, 1))
     its = [(key_w() + tw(ust_name.get(u, u), 10), u) for u in usts]
     rows = legend_rows(its, MARGIN, W - 2 * MARGIN - (150 if styly.keep("stamp") else 0))   # vpravo dole zůstává místo na razítko
     H = round((max(ys) - miny) + TITLE_H + 2 * MARGIN + 30 + dF(17, 10) * (len(rows) - 1), 1) if ys else 300
@@ -1403,6 +1522,15 @@ def front(B, regions=None):
         ly += dF(17, 10)
     if styly.keep("stamp"):
         sh.text(W - MARGIN, H - 16, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
+    if pairs:
+        projected = {e: (*pt(c), round(rad(e), 1)) for c in gear_cols if c in center for e in col_gears[c]}
+        crossed = {(v["z"], v["do"]) for v in B["vazby"] if v.get("typ") == "zaber" and v.get("uhel") == 90}
+        mid = (TITLE_H + max(ys) + oy + 22) / 2
+        overlays = {}
+        for key, title, a, b, n, m, worm in pairs:
+            if a in projected and b in projected:
+                overlays[key] = schematic_overlay(key, title, a, b, n, m, worm, projected, W, mid, (a, b) in crossed)
+        add_overlays(sh, overlays)
     return sh.svg(W, H, name)
 
 

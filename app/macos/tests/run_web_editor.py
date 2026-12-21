@@ -552,8 +552,9 @@ def check_gallery(page, base):
                                 "src", f"model3d/{name}/viewer.html?lang={lang}")
                             expect(page.locator("#glb")).to_have_attribute(
                                 "href", f"model3d/{name}/{name}.glb")
-                            target = "E" if name in ("orloj-astrolab", "praga-orloj") else "C"
-                            expect(page.locator("#nEd")).to_have_attribute("href", re.compile(f"layer={target}"))
+                            # All four viewers now share their mesh selection with layer E.
+                            editor = parse_qs(urlsplit(page.locator("#nEd").get_attribute("href")).query)
+                            assert editor["layer"] == ["E"] and editor["example"] == [name] and "pair" not in editor
                             expect(page).to_have_url(re.compile("layer=3D"))
                             continue
                     src = view.get_attribute("src")
@@ -717,6 +718,106 @@ def check_prague_pairs(page, base):
             expect(page.locator("#chip.ok")).to_be_visible()
             assert "pair=" not in page.url
             print(f"PASS: eight Prague meshes, lunar correction, live counts and export ({lang})")
+    finally:
+        page.set_viewport_size(initial)
+
+
+def check_italian_pairs(page, base):
+    initial = page.viewport_size
+    picker = page.locator("#meshes")
+    selected = page.locator("#stage .astro-mesh")
+    models = {
+        "cremona-torrazzo": {
+            "r1-2": "7 → 168", "r3-4": "40 → 40", "r4-5": "40 → 37",
+            "r6-7": "6 → 177", "r8-9": "6 → 180", "r10-11": "24 → 292",
+            "r12-13": "8 → 8", "r14-15": "18 → 24", "r16-17": "1 → 180",
+        },
+        "clusone-fanzago": {
+            "c1-2": "8 → 32", "c3-5": "19 → 57", "c3-4": "19 → 59",
+            "c6-7": "20 → 40", "c8-9": "15 → 36", "c10-11": "26 → 67", "c-fg": "40 → 40",
+        },
+    }
+
+    def button(key):
+        return picker.locator(f'[data-pair="{key}"]')
+
+    try:
+        for lang, width in (("cs", 1152), ("en", 320)):
+            page.set_viewport_size({"width": width, "height": 840})
+            for city, pairs in models.items():
+                worm = city == "cremona-torrazzo"
+                wrong = "c-fg" if worm else "r16-17"
+                page.goto(base + f"gallery.html?example={city}&layer=E&lang={lang}&pair={wrong}")
+                expect(button("")).to_have_attribute("aria-pressed", "true")
+                expect(picker.locator("button:visible")).to_have_count(len(pairs) + 1)
+                assert "pair=" not in page.url
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                drawings = set()
+                view = page.locator("#view")
+                for key in ["", *pairs]:
+                    button(key).press("Enter")
+                    expect(button(key)).to_have_attribute("aria-pressed", "true")
+                    if key:
+                        expect(button(key).locator("small")).to_have_text(pairs[key])
+                    fragment = "#mesh-" + key if key else ""
+                    assert view.get_attribute("src").endswith(".svg" + fragment)
+                    assert page.locator(".stage").get_attribute("href") == base + view.get_attribute("src")
+                    view.evaluate("img => img.decode()")
+                    drawings.add(view.screenshot())
+                assert len(drawings) == len(pairs) + 1
+                last = next(reversed(pairs))
+                for language in ("cs", "en", lang):
+                    page.locator(f'#lang [data-l="{language}"]').click()
+                    expect(button(last)).to_have_attribute("aria-pressed", "true")
+                    expect(view).to_have_attribute("src", re.compile("#mesh-" + last + "$"))
+                    names = ("Šnek", "Worm") if worm else ("Fáze Měsíce", "Moon phase")
+                    expect(button(last)).to_contain_text(names[language == "en"])
+                page.locator("#nEd").click()
+                expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+                expect(selected).to_have_id("mesh-" + last)
+                source = page.locator("#ed").input_value()
+                for key, counts in pairs.items():
+                    button(key).click()
+                    expect(selected).to_have_count(1)
+                    expect(selected).to_have_id("mesh-" + key)
+                    expect(selected).to_be_visible()
+                    expect(selected).to_contain_text(counts)
+                    expect(page.locator("#nGal")).to_have_attribute("href", re.compile("pair=" + key))
+                expect(page.locator("#ed")).to_have_value(source)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.set_viewport_size({"width": 667, "height": 375})
+                expect(selected).to_have_id("mesh-" + last)
+                assert page.locator("#stage").evaluate(
+                    "stage => stage.clientHeight >= stage.querySelector('svg').clientHeight && stage.clientHeight > 200"
+                )
+                page.set_viewport_size({"width": width, "height": 840})
+                expect(selected).to_have_id("mesh-" + last)
+                stem = f"{city}-E-{lang}-web-{last}"
+                svg = ET.fromstring(download(page, stem, "svg"))
+                assert [g.get("id") for g in svg.findall(".//{*}g[@class='astro-mesh']")] == ["mesh-" + last]
+                assert svg.find(".//{*}style[@class='mesh-switch']") is None
+                if lang == "en":
+                    png = check_png(download(page, stem, "png"), preview_pixels(page))
+                    check_pdf(download(page, stem, "pdf"), png)
+                key = "r16-17" if worm else "c3-4"
+                button(key).click()
+                if worm:
+                    field = "starts" if lang == "en" else "chody"
+                    edited = source.replace(f"{field}: 1,", f"{field}: 2,")
+                    expected = "2 → 180"
+                else:
+                    field = "teeth" if lang == "en" else "zuby"
+                    edited = source.replace(f"{field}: 59,", f"{field}: 60,")
+                    expected = "19 → 60"
+                page.locator("#ed").fill(edited)
+                expect(selected).to_contain_text(expected)
+                expect(button(key).locator("small")).to_have_text(expected)
+                button("").click()
+                expect(selected).to_have_count(0)
+                assert "pair=" not in page.url
+                page.locator("#ed").fill(source)
+                expect(button(key).locator("small")).to_have_text(pairs[key])
+                print(f"PASS: {city} front view, all pairs, live edits and exports ({lang})")
     finally:
         page.set_viewport_size(initial)
 
@@ -1225,6 +1326,7 @@ def main():
             check_notation_inputs(page, base)
             check_astrolabe_pairs(page, base)
             check_prague_pairs(page, base)
+            check_italian_pairs(page, base)
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)

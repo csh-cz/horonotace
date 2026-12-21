@@ -104,7 +104,13 @@ Tři délky intervalu mění rychlost přehrávání, každý průchod trvá 48 
 Přepnutím na **Celou dvojici** zachováte okamžik zobrazený na posuvníku.
 Tlačítko **Všechny** vrátí přehled soukolí a původní délku intervalu.
 Galerie přenáší parametr `pair` při změně jazyka i do samostatného prohlížeče.
-Výběr je součástí 3D modelu a do editoru se nepřenáší.
+Výběr se zachová i při přepnutí na
+[čelní pohled](../../gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
+a při přechodu do editoru. Vlevo jsou zvýrazněné obě součásti na původních
+místech. Vpravo je samostatné schéma, které pro čitelnost zvětšuje malé pastorky.
+Kroužek ve výkresu označuje dotyk roztečných kružnic jen tam, kde se ve schématu
+skutečně dotýkají. Po úpravě YAML se popisky změní v editoru a jeho exportech.
+Galerie a 3D model vycházejí z publikovaného příkladu.
 
 Sdílený modul [gear-pairs.mjs](../gear-pairs.mjs) čte počty zubů z GLB.
 Profily zubů jsou schematické a mají vůli pro animaci. Z modelu nelze odvodit
