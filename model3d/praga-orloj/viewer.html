@@ -85,6 +85,7 @@ output{font-variant-numeric:tabular-nums;color:var(--gold);text-align:right}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
 <script type="module">
+import {meshLink} from '../mesh-link.mjs';
 const $ = s=>document.querySelector(s);
 const en = new URL(location.href).searchParams.get('lang')==='en';
 const lang = (cs,english)=>en?english:cs;
@@ -350,16 +351,10 @@ async function start(){
     slider.value=0;
     last=performance.now();
   }
-  function sharePair(pair){
-    if(location.protocol==='file:') return;
-    const url=new URL(location.href);
-    if(pair) url.searchParams.set('pair',pair);
-    else url.searchParams.delete('pair');
-    if(location.href!==url.href){
-      try { history.replaceState(null,'',url); }
-      catch(error){ if(error.name!=='SecurityError') throw error; }
-    }
-    if(parent!==window) parent.postMessage({type:'prague-pair',pair},location.origin);
+  const sharePair = meshLink('praga-orloj', 'prague-pair', en);
+  function selectBranch(id){
+    choose(id);
+    sharePair(id==='all' ? '' : id);
   }
   function switchView(id, selected){
     const isolated=id==='mesh';
@@ -386,7 +381,7 @@ async function start(){
   }
   for(const [id,b] of Object.entries(buttons)) b.onclick=()=>{
     if(view.value==='mesh') switchView('mesh',id);
-    else choose(id);
+    else selectBranch(id);
   };
   zoom.onclick=()=>{closeUp=!closeUp;frame()};
   overview.onclick=()=>{
@@ -413,7 +408,7 @@ async function start(){
     if(pair) switchView('mesh',pair);
     else if(!choices.hidden){
       const role=part.userData.branch;
-      if(role&&buttons[role]) choose(role===branch?'all':role);
+      if(role&&buttons[role]) selectBranch(role===branch?'all':role);
     }
   });
   view.onchange=()=>switchView(view.value);

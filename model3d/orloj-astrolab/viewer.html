@@ -83,6 +83,7 @@ output{color:var(--gold);font:15px ui-monospace,monospace;white-space:nowrap}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
 <script type="module">
+import {meshLink} from '../mesh-link.mjs';
 const $ = s => document.querySelector(s);
 const url = new URL(location.href);
 const en = url.searchParams.get('lang') === 'en';
@@ -190,6 +191,7 @@ async function start(){
     orbit.update();
     resize();
   }
+  const sharePair = meshLink('orloj-astrolab', 'astrolabe-pair', en);
   function select(role,resetView=false){
     selected = role;
     if(!role && view.value==='mesh'){
@@ -224,12 +226,7 @@ async function start(){
       changeSpeed();
     }
     if(resetView || view.value==='mesh') frame();
-    if(role) url.searchParams.set('pair',role);
-    else url.searchParams.delete('pair');
-    if(location.protocol!=='file:') history.replaceState(null,'',url);
-    if(parent!==window && location.protocol!=='file:'){
-      parent.postMessage({type:'astrolabe-pair',pair:role},location.origin);
-    }
+    sharePair(role);
     dirty = true;
   }
   for(const button of buttons) button.onclick=()=>select(button.dataset.pair);

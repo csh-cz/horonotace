@@ -27,6 +27,14 @@ výkresu klávesou Tab fungují také **+**, **−** a šipky. Tlačítko
 **Přizpůsobit** nebo klávesa **0** vrátí celý výkres do okna. Režim
 **Celá obrazovka** ukončíte klávesou Esc. Export vždy obsahuje celý výkres.
 
+V galerii vyberte záběr a klepněte na **Zobrazit ve 3D**. Když v modelu
+vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
+U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě
+číselníku nebo elevace. Zrušíte ho volbou **Všechny** nebo změnou příkladu.
+V samostatně otevřeném modelu vede odkaz **Čelní pohled** zpět do galerie.
+Z editoru otevřete v nové kartě **Původní záběr ve 3D**. Model vychází
+z publikovaného příkladu, změny YAML se do něj nepromítají.
+
 V [čelním pohledu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)
 lze zvýraznit každý z osmi záběrů. Projděte oba stupně **Opravy Měsíce**
 (**157 → 26**, **28 → 169**) a potom zvolte **Měsíc** (**24 → 379**).
@@ -324,6 +332,7 @@ python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.t
 python3 -m playwright install --only-shell chromium
 python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
+python3 model3d/check_mesh_links.py
 ```
 
 ## Licence

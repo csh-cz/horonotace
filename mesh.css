@@ -1,3 +1,10 @@
+#switchMesh:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:0 1.25em; width:fit-content;
+  padding:6px 0 10px; min-height:44px; font-size:.96rem; text-decoration:none;
+}
+#switchMesh span:first-child { color:var(--ink); font-variant-numeric:tabular-nums; }
+#switchMesh span:last-child { text-decoration:underline; }
+#switchMesh:hover span:last-child { text-decoration-thickness:2px; }
 /* Pair controls sit outside the drawing, including on narrow screens. */
 .mesh-picker:not([hidden]) {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; flex:none;

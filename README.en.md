@@ -28,6 +28,14 @@ to use **+**, **−** and the arrow keys. Select **Fit** or press **0** to
 see the whole drawing again. Press Esc to leave **Full screen**.
 Exports always include the entire drawing.
 
+In the gallery, select a mesh and choose **Show in 3D**. Pick another pair
+in the model and **Show in front view** highlights that pair in the drawing.
+For the astrolabe, Prague, Cremona and Clusone, the selection also survives
+a visit to the dial or elevation. Choose **All** or switch examples to clear it.
+In a standalone model, **Front view** returns to the gallery. In the editor,
+**Original mesh in 3D** opens the published example in a new tab.
+Local YAML edits do not change the 3D model.
+
 In the [front view of the Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=E&pair=correction-1),
 highlight any of the eight meshes. Follow the two **Lunar correction** stages
 (**157 → 26**, **28 → 169**), then choose **Moon** (**24 → 379**).
@@ -334,6 +342,7 @@ python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.t
 python3 -m playwright install --only-shell chromium
 python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
+python3 model3d/check_mesh_links.py
 ```
 
 ## Licence

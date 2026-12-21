@@ -20,6 +20,7 @@
   label.lbl { font-size:12px; color:var(--mut); }
   select { font-family:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; background:#fff; }
   .tab { font-family:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--mut); cursor:pointer; }
+  #meshModel { color:var(--accent); font-size:14px; }
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
@@ -141,6 +142,7 @@
   <button type="button" class="tab" data-t="D" id="tD">D · číselník</button>
   <button type="button" class="tab" data-t="E" id="tE">E · čelní</button>
   <button type="button" class="tab" data-t="overview" id="tOverview">Přehled ústrojí</button>
+  <a id="meshModel" target="_blank" rel="noopener" hidden></a>
   <span class="seg" id="lang"><span data-l="cs" class="on">CS</span><span data-l="en">EN</span></span>
   <label class="lbl" for="styl" id="lstyl">Styl:</label>
   <select id="styl" autocomplete="off"><option value="web">web</option><option value="tisk">tisk</option><option value="tisk-barva">tisk-barva</option><option value="prezentace">prezentace</option></select>
@@ -382,6 +384,7 @@ async function loadExample(i){
     if(!response.ok) throw Error(response.statusText);
     const text=await response.text();
     if(id!==requestId) return;
+    if(i!==exi || fileName) meshes.value="";
     if(i!==exi){
       if(EX[i].overview) layer="overview";
       else if(layer==="overview") layer="C";
@@ -421,6 +424,14 @@ function showMesh(){
   rememberView({...view, pair});
   if(pair) view.pair=pair;
   $("#nGal").href="gallery.html?"+new URLSearchParams(view);
+  // Only the published examples have a matching static GLB. Keep drafts in this tab.
+  const model = $("#meshModel");
+  model.hidden = !pair || !Object.hasOwn(publishedMeshes[view.example] || {}, pair);
+  if (model.hidden) model.removeAttribute("href");
+  else {
+    model.textContent = lang === "en" ? "Original mesh in 3D ↗" : "Původní záběr ve 3D ↗";
+    model.href = "gallery.html?" + new URLSearchParams({...view, layer:"3D"});
+  }
 }
 const diagnosticLabels = {
   cs:{title:"Diagnostika", error:"Chyba", warning:"Varování", info:"Informace", line:"Řádek",
@@ -543,7 +554,7 @@ function chip(cls,txt){
   }
   conversionButton(null);
   $("#convertError").textContent="";
-  if(cls!=="ok") $("#meshes").hidden=true;
+  if(cls!=="ok") $("#meshes").hidden=$("#meshModel").hidden=true;
   $("#results").textContent="";
   const c=$("#chip");
   c.className="chip "+cls;

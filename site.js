@@ -145,7 +145,7 @@ function meshPicker(box, change) {
     },
     label() {
       const button = buttons.get(this.value);
-      return !this.value || Object.hasOwn(astroMeshes, this.value) ? button.textContent :
+      return !this.value || !Object.hasOwn(pragueMeshes, this.value) ? button.textContent :
         button.parentElement.getAttribute("aria-label") + " · " + button.textContent;
     }
   };

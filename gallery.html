@@ -44,6 +44,7 @@
   </div>
   <p class="lead" id="about"></p>
   <div class="mesh-picker" id="meshes" role="group" hidden></div>
+  <a id="switchMesh" hidden><span></span> <span></span></a>
   <a class="stage" href="render/vezni-jici-bici.svg">
     <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
   </a>
@@ -63,7 +64,7 @@
   <section id="orloj" class="tip" hidden>
     <h2 data-i18n="evidence">Co víme o Staroměstském orloji?</h2>
     <p class="lead" data-i18n="orloj">Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Každé ze tří souosých kol má vlastní pastorek s 24 zuby. Od roku 1866 pohání měsíční pastorek na volné trubce opravný převod 157 → 26 a 28 → 169. Oba záběry najdete v čelním pohledu i ve 3D. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
-    <a href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
+    <a id="today" href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
     <a href="gallery.html?example=praga-orloj-taborsky&amp;layer=C" data-i18n="history">Táborského popis</a>
   </section>
   <section id="collection">
@@ -127,10 +128,10 @@ const EXAMPLES = clockExamples;
 let lang, exi, layer, styl, viewSearch;
 function readView() {
   const params = new URLSearchParams(location.search);
-  meshes.value = params.get("pair") || "";
   const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
   exi = requested < 0 ? 0 : requested;
   layer = params.get("layer") || "C";
+  meshes.value = ["E","3D"].includes(layer) ? params.get("pair") || "" : "";
   styl = ["tisk","tisk-barva","prezentace"].includes(params.get("styl")) ? params.get("styl") : "web";
   sel.value = exi;
   return params.get("lang");
@@ -159,6 +160,26 @@ function renderTabs(){
     d.onclick=()=>{ layer=L; draw(); box.querySelector(".on").focus({preventScroll:true}); }; box.appendChild(d);
   });
 }
+function updateMeshLink(pair) {
+  const link = $("#switchMesh");
+  link.hidden = !pair;
+  if (EXAMPLES[exi].id === "praga-orloj" || EXAMPLES[exi].id === "praga-orloj-taborsky") {
+    const params = new URLSearchParams({lang, example:"praga-orloj", layer:"E"});
+    if (meshes.value) params.set("pair", meshes.value);
+    $("#today").href = "gallery.html?" + params;
+  }
+  if (!pair) {
+    link.removeAttribute("href");
+    return;
+  }
+  const front = layer === "3D";
+  const action = front ? ["Zobrazit v čelním pohledu", "Show in front view"] : ["Zobrazit ve 3D", "Show in 3D"];
+  link.firstElementChild.textContent = meshes.label();
+  link.lastElementChild.textContent = action[lang === "en" ? 1 : 0];
+  link.href = "gallery.html?" + new URLSearchParams({
+    lang, example:EXAMPLES[exi].id, styl, layer:front ? "E" : "3D", pair
+  });
+}
 function draw({keepAnchor = false} = {}){
   renderTabs();
   const img=$("#view"), e=EXAMPLES[exi];
@@ -167,8 +188,11 @@ function draw({keepAnchor = false} = {}){
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
   const available = publishedMeshes[e.id];
   const pair3D = !!available && layer === "3D";
-  const pair = meshes.show(lang, pair3D || (!!available && layer === "E"), available);
-  if(pair3D) $("#meshes").hidden=true; // The viewer owns its own controls.
+  // A visit to the dial or elevation hides the selection without discarding it.
+  const selected = meshes.show(lang, !!available, available);
+  const pair = layer === "E" || pair3D ? selected : "";
+  $("#meshes").hidden = !available || layer !== "E";
+  updateMeshLink(pair);
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
   const shownStyle=e.st ? styl : "web";
@@ -262,6 +286,14 @@ function draw({keepAnchor = false} = {}){
 }
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), () => draw());
+$("#switchMesh").onclick = event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  layer = layer === "E" ? "3D" : "E";
+  draw();
+  $("#switchMesh").focus({preventScroll:true});
+  $("#switchMesh").scrollIntoView({block:"start"});
+};
 // Keep the clock running when a selection changes inside the embedded viewer.
 window.addEventListener("message", event => {
   const frame = $("#player iframe");
@@ -274,6 +306,7 @@ window.addEventListener("message", event => {
   if(typeof pair !== "string") return;
   if(pair && !Object.hasOwn(publishedMeshes[id], pair)) return;
   meshes.value = pair;
+  updateMeshLink(pair);
   rememberView({pair});
   viewSearch = location.search;
   for(const a of [$("#openModel"), $("#nEd")]){
@@ -290,15 +323,16 @@ for (const example of EXAMPLES) {
   item.innerHTML='<a><img loading="lazy" alt=""><span></span></a>';
   $("#sheets").append(item);
 }
-function advance(step) {
-  exi=(exi+step+EXAMPLES.length)%EXAMPLES.length;
+function selectExample(index) {
+  if (index !== exi) meshes.value = "";
+  exi = index;
   sel.value=exi;
   draw();
 }
-$("#prev").onclick=()=>advance(-1);
-$("#next").onclick=()=>advance(1);
+$("#prev").onclick=()=>selectExample((exi+EXAMPLES.length-1)%EXAMPLES.length);
+$("#next").onclick=()=>selectExample((exi+1)%EXAMPLES.length);
 readView();
-sel.onchange = () => { exi = +sel.value; draw(); };
+sel.onchange = () => selectExample(+sel.value);
 $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
