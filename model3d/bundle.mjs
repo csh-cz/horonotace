@@ -9,7 +9,8 @@ export function bundle(url, name, output) {
   const source = readFileSync('viewer.html', 'utf8');
   const lib = buildSync({
     stdin: { contents: source.split('<script type="module">')[1].split('</script>')[0],
-             resolveDir: process.cwd() + '/build/player' },
+             resolveDir: process.cwd() },
+    nodePaths: [process.cwd() + '/build/player/node_modules'],
     bundle: true, minify: true, write: false, format: 'iife'
   }).outputFiles[0].text;
   const license = readFileSync('build/player/node_modules/three/LICENSE', 'utf8');

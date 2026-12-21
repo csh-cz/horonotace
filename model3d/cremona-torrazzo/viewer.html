@@ -15,6 +15,8 @@ canvas{display:block;width:100%;height:100%}
 footer{border-top:1px solid #435055}
 button,select{background:#223237;color:inherit;border:1px solid #58666a;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
 button:hover,select:hover{border-color:#e6bc7e}
+#focus{width:auto;padding:9px 3vw 9px calc(3vw - 4px);font-size:14px;color:#fff6e2;border-top:1px solid #4d5d62;border-left:4px solid #ff2f92}
+#focus:empty{display:none}
 #play{background:#ebc48a;color:#142226;min-width:94px}
 input{flex:1;accent-color:#e6bc7e;min-width:120px}
 p{margin:0;color:#b9c9cc;font-size:13px;width:100%}
@@ -24,6 +26,7 @@ p{margin:0;color:#b9c9cc;font-size:13px;width:100%}
 <select id="view" aria-label="Pohled"><option>Číselník</option><option>Astrárium</option><option>Náhon Draka</option><option>Vstupní pastorek</option><option>Celý stroj</option></select>
 <output id="time"></output></header>
 <main><canvas></canvas></main>
+<p id="focus" aria-live="polite"></p>
 <footer><button id="play">Pauza</button><button id="reset">Začátek</button>
 <select id="speed" aria-label="Délka simulace za 48 sekund">
 <option value="0.041666666666666664">1 hodina</option><option value="1" selected>1 den</option>
@@ -35,6 +38,7 @@ p{margin:0;color:#b9c9cc;font-size:13px;width:100%}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
 <script type="module">
+import {intervals,elapsed} from '../intervals.mjs';
 const $ = id => document.querySelector(id);
 const en = new URLSearchParams(location.search).get('lang') === 'en';
 const view=$('#view'), speed=$('#speed'), slider=$('input'), note=$('#note');
@@ -72,7 +76,33 @@ async function start(){
     if(o.isMesh) objects.push(o);
     if(o.userData.turns_per_day !== undefined) axes.push(o);
   });
+  // Each hand turns against the fixed dial, so nothing has to be taken away.
+  const motion=intervals(T,model,axes,[],[
+    {span:1/24,pointer:'rucka-hodin',arc:[3.86,3.92,.36],beam:[.33,3.9],text:en
+      ? 'Hour: the hour hand goes round the dial of 24 hours once a day.'
+      : 'Hodina: hodinová ručka oběhne čtyřiadvacetihodinový číselník jednou za den.'},
+    {span:1,pointer:'rucka-hodin',arc:[3.86,3.92,.36],beam:[.33,3.9],text:en
+      ? 'Hour: the hour hand goes round the dial of 24 hours once a day.'
+      : 'Hodina: hodinová ručka oběhne čtyřiadvacetihodinový číselník jednou za den.'},
+    {span:30,pointer:'rucka-mesic',arc:[3.31,3.37,.26],beam:[1,3.4],text:en
+      ? 'Moon: its hand passes through the whole zodiac in 27.3 days. The Sun moves by one sign meanwhile, so the phase in the round window changes. The hour hand is held still.'
+      : 'Měsíc: jeho ručka projde celý zvěrokruh za 27,3 dne. Slunce se zatím posune o jedno znamení, proto se v kulatém okénku mění fáze. Hodinová ručka stojí.'},
+    {span:365,pointer:'rucka-slunce',arc:[3.31,3.37,.19],beam:[1.3,3.9],text:en
+      ? 'Sun: its hand passes through the zodiac and the calendar once a year. The hour hand and the Moon are held still.'
+      : 'Slunce: jeho ručka projde zvěrokruh i kalendář jednou za rok. Hodinová ručka a Měsíc stojí.'},
+    {span:7200,pointer:'rucka-drak',arc:[3.31,3.37,.1],beam:[1.3,3.7],text:en
+      ? 'Dragon: the hand of the lunar nodes goes round the zodiac once in 7,200 days, about 19.7 years. All other hands are held still.'
+      : 'Drak: ručka uzlů měsíční dráhy oběhne zvěrokruh jednou za 7 200 dní, asi za 19,7 roku. Ostatní ručky stojí.'}
+  ]);
+  let days=0;
+  function choose(){
+    const onDial=view.selectedIndex===0;
+    days=motion.choose(speed.selectedIndex,days,onDial);
+    motion.paint();
+    $('#focus').textContent=onDial ? motion.current.text : '';
+  }
   function frame(){
+    choose();
     const w=canvas.clientWidth,h=canvas.clientHeight;
     renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     const i=view.selectedIndex;
@@ -99,7 +129,7 @@ async function start(){
   view.onchange=frame;
   new ResizeObserver(frame).observe(canvas);
   frame();
-  let days=0,base=0,last=performance.now(),playing;
+  let base=0,last=performance.now(),playing;
   function play(run){
     playing=run;
     $('#play').textContent=run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
@@ -107,28 +137,26 @@ async function start(){
   }
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   $('#play').onclick=()=>play(!playing);
-  $('#reset').onclick=()=>{days=base=0;play(playing)};
+  $('#reset').onclick=()=>{days=base=0;motion.reset();play(playing)};
   function instructions(){
     const fast=Number(speed.value)>1;
     note.textContent=en
       ? 'The selected interval takes 48 seconds. Drag to rotate and scroll to zoom. '+
-        (fast?'At high speeds, fast wheels may appear to turn backwards.':'The going and striking trains in the cage are stationary.')
+        (fast?'Over a longer interval the fast wheels and hands are held still.':'The going and striking trains in the cage are stationary.')
       : 'Za 48 sekund uplyne zvolený interval. Tažením otáčíte pohled, kolečkem přibližujete. '+
-        (fast?'Při vysokém zrychlení se rychlá kola mohou zdánlivě otáčet opačně.':'Jicí a bicí stroj v kleci jsou statické.');
+        (fast?'Při delším intervalu rychlá kola a ručky stojí.':'Jicí a bicí stroj v kleci jsou statické.');
   }
   instructions();
-  speed.onchange=()=>{base=days;play(playing);instructions()};
+  speed.onchange=()=>{choose();base=days;play(playing);instructions()};
   slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
-  const axis=new T.Vector3(0,1,0);
   function draw(now){
     const span=Number(speed.value);
     if(playing) days+=Math.max(0,now-last)*span/48000;
     last=now;
     if(days-base>=span && playing) base+=Math.floor((days-base)/span)*span;
     slider.value=(days-base)/span;
-    for(const o of axes) o.quaternion.setFromAxisAngle(axis,2*Math.PI*((days*o.userData.turns_per_day)%1));
-    const s=Math.floor(days*86400);
-    $('#time').textContent='+'+Math.floor(s/86400)+' d  '+[s/3600,s/60,s].map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
+    motion.update(days,base,camera);
+    $('#time').textContent=elapsed(days,motion.long);
     renderer.render(scene,camera);
     requestAnimationFrame(draw);
   }

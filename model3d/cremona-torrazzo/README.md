@@ -36,9 +36,9 @@ koncový snímek, křivky mají lineární extrapolaci.
 
 [Prohlížeč](viewer.html) používá rychlosti z GLB a počítá polohy průběžně i za
 koncem klipu. Webová verze potřebuje HTTP server a načítá Three.js 0.180.0
-z jsDelivr. Pro místní spuštění přes HTTP zadejte ve složce modelu
+z jsDelivr. Pro místní spuštění přes HTTP zadejte ve složce `model3d`
 `python3 -m http.server 8000 --bind 127.0.0.1` a otevřete
-[prohlížeč modelu](http://127.0.0.1:8000/viewer.html).
+[prohlížeč modelu](http://127.0.0.1:8000/cremona-torrazzo/viewer.html).
 
 Pro použití bez připojení k síti lze z přiloženého GLB vytvořit samostatný HTML
 soubor. Potřebujete Node.js a npm. Ve složce tohoto modelu spusťte
@@ -51,8 +51,22 @@ node viewer.mjs
 
 Otevřete `build/cremona.html`. Zvolte číselník, astrárium, náhon Draka, vstupní
 pastorek nebo celý stroj. V nabídce dole se volí doba chodu za 48 sekund.
-Při velkém zrychlení může vzorkování obrazu zdánlivě obrátit chod rychlých kol.
-Pro kontrolu záběru R1 s R2 zvolte jednu hodinu.
+
+Do jednoho dne se vše otáčí skutečnou rychlostí. Delší doba ukazuje jeden pomalý jev:
+jeho ručka je růžová, oblouk značí dráhu, kterou už urazila, a co by se jen rychle
+točilo, stojí a je potlačené.
+
+| Doba | Zvýrazněná ručka | Co je vidět |
+|---|---|---|
+| 1 hodina, 1 den | hodinová | oběh čtyřiadvacetihodinového číselníku |
+| 30 dní | Měsíc | průchod zvěrokruhem za 27,3 dne a fáze v okénku |
+| 365 dní | Slunce | průchod zvěrokruhem a kalendářem |
+| 7 200 dní | Drak | oběh uzlů měsíční dráhy |
+
+V pohledech na soukolí při delší době stojí kola, která by za 48 sekund udělala víc než
+16 otáček. Kolo, které do nich zabírá, se přitom může otáčet dál. Pro kontrolu záběru
+R1 s R2 zvolte jednu hodinu. Pravidla jsou ve sdíleném modulu
+[`intervals.mjs`](../intervals.mjs).
 
 `prepare.py` počítá rychlosti z vazeb zápisu pomocí `tools/periody.py`.
 Vstup se otočí 24krát za den. Hodinová ručka a Drak se při pohledu z náměstí
