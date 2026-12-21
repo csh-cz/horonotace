@@ -67,7 +67,7 @@ class BundleTests(unittest.TestCase):
 
     def test_resources(self):
         self.assertEqual((ROOT / "slovnik-typu.md").read_bytes(), (REPO / "spec/slovnik-typu.md").read_bytes())
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse yaml_merge gear_counts periody vypocty api".split()
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse notation yaml_merge gear_counts periody vypocty api".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),

@@ -238,6 +238,18 @@ a příkazy jsou v [README](../README.md#styly-vykreslení), ukázky v
 Tato kapitola obsahuje **úplný zápis notace**: strukturu souboru, slovník a kompletní
 příklad. Formát je textový (YAML), validovaný proti JSON Schema ([schema/](../schema/)).
 
+V jednom souboru používejte český nebo anglický zápis. Například
+`{id: a, typ: kolo, zuby: 96}` a `{id: a, type: wheel, teeth: 96}` označují
+stejné kolo. Identifikátory, cesty a volné texty se při načtení nepřekládají.
+Vazby mezi prvky proto zůstávají stejné. Starší soubory platí dál.
+
+Totéž soukolí zapíšete česky `J: 96/12-90/12-Kk30` a anglicky
+`G: 96/12-90/12-Ew30`. Lomítko značí záběr, pomlčka společnou hřídel.
+Poslední kolo je krokové. Příkaz
+`python3 tools/terse.py --parse "J: 96/12-90/12-Kk30"` vytvoří český YAML.
+Pro anglický zápis přidejte `--lang=en` a použijte anglické zkratky.
+Editor zobrazuje lineární zápis v jazyce rozhraní. Přehled značek najdete v §8.6.
+
 ### 8.1 Struktura souboru
 
 ```yaml
@@ -510,6 +522,74 @@ Dokumentace [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `desky` | plotny / desky | plates | Platinen |
 | `klecovy-ram` | klecový rám | birdcage / posted frame | Vogelkäfig-Gestell |
 | `flatbed-ram` | flatbed rám | flatbed frame | Flachbett-Gestell |
+
+**Zkratky lineárního zápisu (B) a typy v YAML (A)**
+
+Jicí, bicí a zvonicí soukolí značíme česky `J:`, `B:`, `Z:` a anglicky
+`G:`, `S:`, `C:`. Například `&J.pohon` a `&G.drive` odkazují na stejné ústrojí.
+Operátory, čísla, odkazy a periody se nemění. Za tečkou je role, za dvojtečkou
+druh a za rovnítkem volný text, například `96.minutove(>Ru=minuty)/12-Kk30`.
+Typ bez zkratky uzavřete do lomených závorek, například `<paka>` nebo `<lever>`.
+
+| YAML (CS) | B (CS) | YAML (EN) | B (EN) |
+|---|---|---|---|
+| `kolo` | `K` | `wheel` | `W` |
+| `pastorek` | `P` | `pinion` | `P` |
+| `zavazi` | `Zv` | `weight` | `Wt` |
+| `buben` | `Bu` | `drum` | `Dr` |
+| `pero` | `Pe` | `mainspring` | `Ms` |
+| `perovnik` | `Pv` | `barrel` | `Ba` |
+| `snek` | `Sn` | `fusee` | `Fu` |
+| `retizek-snekovy` | `Rs` | `fusee-chain` | `Fc` |
+| `rohatka` | `Ro` | `ratchet` | `Rt` |
+| `zapadka` | `Zp` | `click` | `Ck` |
+| `klika` | `Kl` | `crank` | `Cr` |
+| `natahovaci-ctyrhran` | `Ct` | `winding-square` | `Ws` |
+| `klicek` | `Kc` | `key` | `Ke` |
+| `cevkovy-pastorek` | `Cp` | `lantern-pinion` | `Lp` |
+| `krok` | `Kr` | `escapement` | `Es` |
+| `krokove-kolo` | `Kk` | `escape-wheel` | `Ew` |
+| `korunove-kolo` | `Kn` | `crown-wheel` | `Cw` |
+| `kolickove-kolo` | `Ki` | `pin-wheel` | `Pw` |
+| `cylindrove-kolo` | `Cy` | `cylinder-wheel` | `Yw` |
+| `kotva` | `Ko` | `anchor` | `An` |
+| `kotva-grahamova` | `Kg` | `deadbeat-anchor` | `Da` |
+| `kotva-pakova` | `Kp` | `lever-anchor` | `La` |
+| `vreteno` | `Vr` | `verge` | `Vg` |
+| `paleta-kolikova` | `Pk` | `pin-pallet` | `Pp` |
+| `cylindr` | `Cl` | `cylinder` | `Yl` |
+| `detent` | `De` | `detent` | `De` |
+| `paleta` | `Pa` | `pallet` | `Pa` |
+| `kyvadlo` | `Ky` | `pendulum` | `Pd` |
+| `lihyr` | `Li` | `balance-bar` | `Bb` |
+| `foliot` | `Fo` | `foliot` | `Fo` |
+| `setrvacka` | `Se` | `balance` | `Bl` |
+| `vlasek` | `Vl` | `hairspring` | `Hs` |
+| `zaverka` | `Za` | `locking-plate` | `Lk` |
+| `pocitadlo` | `Po` | `count-wheel` | `Co` |
+| `pocetnik` | `Pc` | `rack` | `Rk` |
+| `stupnice` | `St` | `snail` | `Sl` |
+| `srdcovka` | `Sd` | `hoop-wheel` | `Hw` |
+| `posuvka` | `Ps` | `gathering-pallet` | `Gp` |
+| `vypousteci-kolo` | `Vk` | `let-off-wheel` | `Lw` |
+| `vypousteci-paka` | `Vp` | `lifting-piece` | `Lt` |
+| `zaverna-paka` | `Zr` | `locking-lever` | `Ll` |
+| `zapadka-pocetniku` | `Zc` | `rack-hook` | `Rh` |
+| `sberaci-palec` | `Sb` | `gathering-pin` | `Gi` |
+| `vetrnik` | `Ve` | `fly` | `Fl` |
+| `kladivko` | `Kd` | `hammer` | `Hm` |
+| `cimbal` | `Ci` | `chime-bell` | `Cb` |
+| `zvon` | `Zn` | `bell` | `Be` |
+| `cifernik` | `Cf` | `dial` | `Di` |
+| `rucka` | `Ru` | `hand` | `Ha` |
+| `soukoli-rucek` | `Sr` | `motion-work` | `Mw` |
+| `indikace` | `In` | `indication` | `In` |
+| `sroub-bez-konce` | `Sk` | `worm` | `Wo` |
+| `vstup` | `Vs` | `input` | `Ip` |
+| `vystup` | `Vy` | `output` | `Op` |
+| `rameno` | `Ra` | `arm` | `Ar` |
+| `segment` | `Sg` | `sector` | `Sc` |
+| `vacka` | `Va` | `cam` | `Ca` |
 
 ### 8.7 Kompletní příklad — jednoduchý závažový stroj s krokem
 

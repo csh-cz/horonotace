@@ -5,6 +5,7 @@ Calls are serialized by the host. Rendering must work without jsonschema.
 import json
 from pathlib import Path
 
+from notation import normalize
 from yaml_merge import load_model
 import i18n
 import styly
@@ -52,15 +53,15 @@ def render(text, layer, lang="cs", styl="web", *, regions=None):
     raise ValueError(f"unknown layer {layer!r}")
 
 
-def to_linear(text):
-    return terse.to_terse(load_model(text), lines=True)
+def to_linear(text, lang="cs"):
+    return terse.to_terse(load_model(text), lines=True, lang=lang)
 
 
 def calculations(model, lang="cs"):
     """Keep optional calculations independent of editing and exporting."""
     import vypocty
     try:
-        return vypocty.calculate(model, lang)
+        return vypocty.calculate(normalize(model), lang)
     except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError):
         message = "Zkontrolujte údaje soukolí." if lang == "cs" else "Check the train data."
         return dict(sections=[], warnings=[message])
@@ -71,8 +72,15 @@ def calculation_text(text, lang="cs"):
     return vypocty.lines(calculations(load_model(text), lang))
 
 
-def from_linear(line):
-    return terse.parse(line)
+def from_linear(line, lang="cs"):
+    return terse.parse(line, lang)
+
+
+def linear_yaml(line, lang="cs"):
+    """Build a temporary model for the preview without overwriting the user's YAML."""
+    if not line.strip():
+        raise ValueError("Empty linear notation" if lang == "en" else "Prázdný lineární zápis")
+    return terse.to_yaml(from_linear(line, lang), lang=lang)
 
 
 def validation_message(error, lang):
@@ -106,7 +114,7 @@ def validation_message(error, lang):
 def validate(model, lang="en"):
     """Return all schema issues with stable paths, including missing keys."""
     issues = []
-    for error in validator().iter_errors(model):
+    for error in validator().iter_errors(normalize(model)):
         path = list(error.absolute_path)
         if error.validator == "required":
             missing = next((name for name in error.validator_value

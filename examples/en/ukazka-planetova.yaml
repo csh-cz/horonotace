@@ -1,68 +1,68 @@
 # Planetary train on an arm turning once a day. The 1 : 365 train rolls and carries a
 # cam for the equation of time (draft 0.3 features). Imaginary movement and tooth counts.
-# Arbor periods with `unasec` are relative to the arm. tools/periody.py computes absolute periods.
+# Arbor periods with `carrier` are relative to the arm. tools/periody.py computes absolute periods.
 horonotace: "0.3"
 
-hlavicka:
-  nazev: "Mean and true time with a planetary train (invented example)"
-  datace: "illustrative"
-  typ: astronomicke
+header:
+  name: "Mean and true time with a planetary train (invented example)"
+  date: "illustrative"
+  type: astronomical
 
-stroj:
-  konstrukce: { typ: desky }
+movement:
+  construction: { type: plates }
 
-  ustroji:
-    - { id: rok,     typ: komplikace, pohon: odvozeny, nazev: "Annual train on the arm" }
-    - { id: rovnice, typ: komplikace, pohon: odvozeny, nazev: "Equation of time" }
+  assemblies:
+    - { id: rok,     type: complication, drive: derived, name: "Annual train on the arm" }
+    - { id: rovnice, type: complication, drive: derived, name: "Equation of time" }
 
-  prvky:
+  elements:
     # arm and drive
-    - { id: vstup,    typ: vstup, ustroji: rok, odkud: { soubor: ukazka-rozvod.yaml, prvek: vystup-den } }
-    - { id: rameno,   typ: rameno, ustroji: rok }
-    - { id: r-stredni, typ: rucka, ustroji: rok, ukazuje: "mean time" }
+    - { id: vstup,    type: input, assembly: rok, from: { file: ukazka-rozvod.yaml, element: vystup-den } }
+    - { id: rameno,   type: arm, assembly: rok }
+    - { id: r-stredni, type: hand, assembly: rok, shows: "mean time" }
     # 1 : 365 train rolling on a fixed wheel
-    - { id: pevne,    typ: kolo, role: hlavni, ustroji: rok, zuby: 40, pozn: "stationary" }
-    - { id: vlozene,  typ: kolo, role: vlozene, ustroji: rok, zuby: 20 }
-    - { id: kolo-a,   typ: kolo, ustroji: rok, zuby: 40 }
-    - { id: p-a,      typ: pastorek, ustroji: rok, zuby: 10 }
-    - { id: kolo-b,   typ: kolo, ustroji: rok, zuby: 50 }
-    - { id: kuzel-b,  typ: kolo, ozubeni: kuzelove, ustroji: rok, zuby: 16 }
-    - { id: kuzel-c,  typ: kolo, ozubeni: kuzelove, ustroji: rok, zuby: 16 }
-    - { id: sroub,    typ: sroub-bez-konce, chody: 1, ustroji: rok }
-    - { id: rocni,    typ: kolo, ozubeni: snekove, ustroji: rok, zuby: 73 }
+    - { id: pevne,    type: wheel, role: great, assembly: rok, teeth: 40, note: "stationary" }
+    - { id: vlozene,  type: wheel, role: idler, assembly: rok, teeth: 20 }
+    - { id: kolo-a,   type: wheel, assembly: rok, teeth: 40 }
+    - { id: p-a,      type: pinion, assembly: rok, teeth: 10 }
+    - { id: kolo-b,   type: wheel, assembly: rok, teeth: 50 }
+    - { id: kuzel-b,  type: wheel, toothing: bevel, assembly: rok, teeth: 16 }
+    - { id: kuzel-c,  type: wheel, toothing: bevel, assembly: rok, teeth: 16 }
+    - { id: sroub,    type: worm, starts: 1, assembly: rok }
+    - { id: rocni,    type: wheel, toothing: worm, assembly: rok, teeth: 73 }
     # the equation-of-time cam rocks a lever with a toothed sector, driving the apparent time hand
-    - { id: vacka,    typ: vacka, druh: casova-rovnice, ustroji: rovnice, jistota: predpoklad, doklad: "profile unspecified" }
-    - { id: paka,     typ: paka, ustroji: rovnice }
-    - { id: segment,  typ: segment, ustroji: rovnice, zuby: 120, zuby_segmentu: 15 }
-    - { id: p-pravy,  typ: pastorek, ustroji: rovnice, zuby: 30 }
-    - { id: r-pravy,  typ: rucka, ustroji: rovnice, ukazuje: "true time" }
+    - { id: vacka,    type: cam, kind: equation-of-time, assembly: rovnice, certainty: assumed, evidence: "profile unspecified" }
+    - { id: paka,     type: lever, assembly: rovnice }
+    - { id: segment,  type: sector, assembly: rovnice, teeth: 120, sector_teeth: 15 }
+    - { id: p-pravy,  type: pinion, assembly: rovnice, teeth: 30 }
+    - { id: r-pravy,  type: hand, assembly: rovnice, shows: "true time" }
     - id: cifernik
-      typ: cifernik
-      ustroji: rok
-      sablona: prstence
-      prstence:
-        - { druh: hodiny, vnejsi: 400, vnitrni: 340, cislice: rimske, pocet: 12, opakovani: 2, nahore: "12" }
-        - { druh: rucka, prvek: r-pravy, delka: 165, pohyb: hnany }
-        - { druh: rucka, prvek: r-stredni, delka: 150, pohyb: hnany }
+      type: dial
+      assembly: rok
+      template: rings
+      rings:
+        - { kind: hours, outer: 400, inner: 340, numerals: roman, count: 12, repeats: 2, top: "12" }
+        - { kind: hand, element: r-pravy, length: 165, motion: driven }
+        - { kind: hand, element: r-stredni, length: 150, motion: driven }
 
-  hridele:
-    - { id: h-rameno, osa: stred, nese: [vstup, rameno, r-stredni], perioda: "1 d", smysl: po-smeru }
-    - { id: h-pevna,  osa: stred, nese: [pevne], pohyb: pevny }
-    - { id: h-rocni,  osa: stred, unasec: h-rameno, nese: [rocni, vacka], perioda: "365 d", smysl: po-smeru }
-    - { id: h-pravy,  osa: stred, unasec: h-rameno, nese: [p-pravy], pohyb: kyvavy }
-    - { id: h-vlozene, unasec: h-rameno, nese: [vlozene], perioda: "1/2 d" }
-    - { id: h-a,      unasec: h-rameno, nese: [kolo-a, p-a], perioda: "1 d" }
-    - { id: h-b,      unasec: h-rameno, nese: [kolo-b, kuzel-b], perioda: "5 d" }
-    - { id: h-sroub,  unasec: h-rameno, nese: [kuzel-c, sroub], perioda: "5 d", smer: rovnobezna }
-    - { id: h-paka,   unasec: h-rameno, nese: [paka, segment], pohyb: kyvavy }
+  arbors:
+    - { id: h-rameno, axis: stred, carries: [vstup, rameno, r-stredni], period: "1 d", sense: clockwise }
+    - { id: h-pevna,  axis: stred, carries: [pevne], motion: fixed }
+    - { id: h-rocni,  axis: stred, carrier: h-rameno, carries: [rocni, vacka], period: "365 d", sense: clockwise }
+    - { id: h-pravy,  axis: stred, carrier: h-rameno, carries: [p-pravy], motion: oscillating }
+    - { id: h-vlozene, carrier: h-rameno, carries: [vlozene], period: "1/2 d" }
+    - { id: h-a,      carrier: h-rameno, carries: [kolo-a, p-a], period: "1 d" }
+    - { id: h-b,      carrier: h-rameno, carries: [kolo-b, kuzel-b], period: "5 d" }
+    - { id: h-sroub,  carrier: h-rameno, carries: [kuzel-c, sroub], period: "5 d", direction: parallel }
+    - { id: h-paka,   carrier: h-rameno, carries: [paka, segment], motion: oscillating }
 
-  vazby:
-    - { typ: zaber,  z: pevne, do: vlozene }                  # 40 : 20
-    - { typ: zaber,  z: vlozene, do: kolo-a }                 # 20 : 40
-    - { typ: zaber,  z: p-a, do: kolo-b }                     # 10 : 50
-    - { typ: zaber,  z: kuzel-b, do: kuzel-c, uhel: 90 }      # 16 : 16
-    - { typ: zaber,  z: sroub, do: rocni, uhel: 90 }          # 1 start : 73 teeth
-    - { typ: pohani, z: vacka, do: paka }
-    - { typ: zaber,  z: segment, do: p-pravy }                # 120 : 30, oscillating only
-    - { typ: pohani, z: p-pravy, do: r-pravy }
-    - { typ: pohani, z: rameno, do: r-stredni }
+  links:
+    - { type: mesh,  from: pevne, to: vlozene }                  # 40 : 20
+    - { type: mesh,  from: vlozene, to: kolo-a }                 # 20 : 40
+    - { type: mesh,  from: p-a, to: kolo-b }                     # 10 : 50
+    - { type: mesh,  from: kuzel-b, to: kuzel-c, angle: 90 }      # 16 : 16
+    - { type: mesh,  from: sroub, to: rocni, angle: 90 }          # 1 start : 73 teeth
+    - { type: drives, from: vacka, to: paka }
+    - { type: mesh,  from: segment, to: p-pravy }                # 120 : 30, oscillating only
+    - { type: drives, from: p-pravy, to: r-pravy }
+    - { type: drives, from: rameno, to: r-stredni }

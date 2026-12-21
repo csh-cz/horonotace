@@ -16,7 +16,8 @@ def build(lang, source, target):
     title = heading.removeprefix("# ")
     gallery = f"../gallery.html?lang={lang}"
     body = body.replace("](../examples/)", f"]({gallery})").replace("](../render/styly/)", f"]({gallery})")
-    body = body.replace("](../schema/)", "](../schema/horonotace.schema.json)")
+    schema = "horonotace.en.schema.json" if en else "horonotace.schema.json"
+    body = body.replace("](../schema/)", f"](../schema/{schema})")
     body = re.sub(r"\[README\]\(\.\./README[^)]*\)", f"[{'Gallery' if en else 'Galerie'}]({gallery})", body)
     html = subprocess.run(
         ["pandoc", "-f", "gfm-raw_html", "-t", "html5", "--wrap=none", "--no-highlight"],

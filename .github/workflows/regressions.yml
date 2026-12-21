@@ -30,6 +30,10 @@ jobs:
         run: python tools/check.py
       - name: Check terse notation
         run: python tools/terse.py --check
+      - name: Check English and Czech YAML and linear notation
+        run: |
+          python tools/terse.py --lang=en --check
+          python tools/test_notation.py
       - name: Check periods and cross-file links
         run: python tools/test_periody.py
       - name: Check gear calculations and preview geometry

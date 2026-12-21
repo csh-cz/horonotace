@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Anglické modely](examples/en/) mají vlastní klíče, řízený slovník a [schéma](schema/horonotace.en.schema.json).
+  Editor přijímá český i anglický lineární zápis a uchovává ho odděleně od YAML. Jazyk výpisu volí podle rozhraní,
+  `tools/terse.py` podle `--lang=cs` nebo `--lang=en`. Obě varianty popisuje §8.6 specifikace.
 - Na [úvodu](index.html#vrstvy) lze porovnat všech pět vrstev zápisu týchž
   hodin. [Galerie](gallery.html#collection) nabízí obrazový přehled a průvodce
   ke každému příkladu. Obsah specifikace vede i na podkapitoly a na telefonu

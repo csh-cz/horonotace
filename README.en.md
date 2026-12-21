@@ -23,8 +23,21 @@ with labels from the column headings. Each vocabulary entry shows all three
 languages together.
 
 Download the original YAML in the selected language below any clock in the gallery.
-The [English models](examples/en/) translate names, notes and comments while retaining
-keys, identifiers and controlled vocabulary. Changing language in the editor replaces
+The [English models](examples/en/) use [English YAML](schema/horonotace.en.schema.json)
+including keys and controlled vocabulary. Both spellings share identifiers and links.
+The editor shows English linear notation for English and Czech notation for Czech.
+Use `python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml` to print it or
+`python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"` to generate YAML.
+See §8.6 of the [specification](spec/specification.en.md) for all abbreviations.
+Regenerate the English schema with `python3 tools/schema_en.py` and check both
+languages with `python3 tools/test_notation.py`.
+
+Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
+starts from the current YAML. Once edited, it stays a separate draft until you
+load another example or leave the page. Linear edits do not overwrite the YAML
+because the short form omits details such as notes and dimensions.
+
+Changing language in the editor replaces
 only an untouched example. If the example fails to load, you can paste your own
 YAML. Switching languages keeps that draft. With the field still empty, the
 editor retries the example in the selected language.
@@ -106,7 +119,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 |---|---|
 | [spec/specifikace.md](spec/specifikace.md) / [spec/specification.en.md](spec/specification.en.md) | Reviewer-facing specification v0.1 + `spec/specifikace.docx` |
 | [spec/horonotace-0.1.md](spec/horonotace-0.1.md) | Technical model — layers, data model, computations |
-| [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `typ`/`role`/`druh` (cs/en/de) |
+| [spec/slovnik-typu.md](spec/slovnik-typu.md) | Controlled vocabulary `type`/`role`/`kind` (cs/en/de) |
 | [schema/horonotace.schema.json](schema/horonotace.schema.json) | JSON Schema (draft 2020-12) for validation |
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570, the Jakub Čech clock of 1525, invented examples of a planetary train and a take-off) |
 | [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (overview of assemblies), `symboly.py` (symbol sheet); `periody.py` (arbor periods as exact fractions and a check of links between files); `terse.py` — layer B canonicaliser and parser; `styly.py` (render styles web / print / colour print / slides); `check.py` (example validation and render regression against `render/` and the style samples), `overlaps.py` (overlapping labels in SVG), `spec_docx.py` (Word copies of the specification via pandoc) |

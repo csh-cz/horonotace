@@ -131,23 +131,23 @@ def check_dial_availability(page):
 
     # A template name alone is insufficient. Verify both transitions on layer D.
     rings = tower.replace('horonotace: "0.1"', 'horonotace: "0.2"').replace(
-        "typ: cifernik,", "typ: cifernik, sablona: prstence,", 1)
-    for fields in ("", " prstence: [],"):
-        model.fill(rings.replace("sablona: prstence,", "sablona: prstence," + fields))
+        "type: dial,", "type: dial, template: rings,", 1)
+    for fields in ("", " rings: [],"):
+        model.fill(rings.replace("template: rings,", "template: rings," + fields))
         expect(page.locator("#chip.unavailable")).to_be_visible()
         expect(page.locator("#stage")).to_contain_text("at least one ring")
         for fmt in ("svg", "png", "pdf"):
             page.locator("#format").select_option(fmt)
             expect(button).to_be_disabled()
-        model.fill(rings.replace("sablona: prstence,",
-                                 "sablona: prstence, prstence: [{druh: hodiny, vnejsi: 240, pocet: 12}],"))
+        model.fill(rings.replace("template: rings,",
+                                 "template: rings, rings: [{kind: hours, outer: 240, count: 12}],"))
         expect(button).to_be_enabled()
         svg = ET.fromstring(download(page, "vezni-jici-bici-D-en-web", "svg"))
         if svg.find(".//{*}circle") is None or svg.find(".//*[@data-placeholder]") is not None:
             raise RuntimeError("A completed ring model must export the dial")
 
     # Changing the model can provide or remove a template without changing layers.
-    model.fill(tower.replace("typ: cifernik,", "typ: cifernik, sablona: koncentricky,", 1))
+    model.fill(tower.replace("type: dial,", "type: dial, template: concentric,", 1))
     expect(button).to_be_enabled()
     model.fill(tower)
     expect(page.locator("#chip.unavailable")).to_be_visible()
@@ -210,10 +210,48 @@ def check_models(page, base):
     draft = source.replace("zuby: 96", "zuby: 97", 1)
     model.fill(draft)
     page.locator('#lang [data-l="en"]').click()
-    expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    expect(page.locator("#bstr")).to_contain_text("97.great")
     expect(model).to_have_value(draft)
     expect(page.locator("#nSpec")).to_have_attribute("href", "spec/en.html")
     print("PASS: all English examples, clean language switch and edits preserved")
+
+    syntax = page.locator("#syntax")
+    syntax.select_option("en")
+    expect(model).to_have_value(re.compile(r"97\.great"))
+    syntax.select_option("yaml")
+    model.fill(draft.replace("zuby: 97", "zuby: 98", 1))
+    syntax.select_option("en")
+    expect(model).to_have_value(re.compile(r"98\.great"))
+    syntax.select_option("yaml")
+    model.fill(draft)
+    syntax.select_option("en")
+    english = "G: 96/12-90/12-Ew30"
+    czech = "J: 96/12-90/12-Kk30"
+    model.fill(english)
+    expect(page.locator("#bstr")).to_have_text(english)
+    page.locator("#calcLabel").click()
+    expect(page.locator("#results")).to_contain_text("h-1 → h-3    60")
+    diagram = page.locator("#stage svg").inner_html()
+    syntax.select_option("cs")
+    model.fill(czech)
+    expect(page.locator("#bstr")).to_have_text(english)
+    expect(page.locator("#chip.ok")).to_be_visible()
+    if page.locator("#stage svg").inner_html() != diagram:
+        raise RuntimeError("English and Czech train inputs disagree")
+    page.locator('#lang [data-l="cs"]').click()
+    expect(page.locator("#bstr")).to_have_text(czech)
+    model.fill("J: 96/")
+    expect(page.locator("#chip.err")).to_be_visible()
+    expect(page.locator("#download")).to_be_disabled()
+    syntax.select_option("en")
+    expect(model).to_have_value(english)
+    expect(page.locator("#bstr")).to_have_text(czech)
+    syntax.select_option("cs")
+    expect(model).to_have_value("J: 96/")
+    syntax.select_option("yaml")
+    expect(model).to_have_value(draft)
+    expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    print("PASS: Czech and English linear input, calculation, syntax error and YAML recovery")
 
 
 def check_initial_failure(page, base):
@@ -408,12 +446,12 @@ def check_sunset_edits(page, base):
     model = page.locator("#ed")
     stage = page.locator("#stage")
     source = model.input_value()
-    split = source.replace("vnejsi: 195", "vnejsi: 189", 1).replace(
-        "- druh: stupne", "- { druh: stupne, vnejsi: 195, vnitrni: 189, deleni: 10 }\n        - druh: stupne", 1)
+    split = source.replace("outer: 195", "outer: 189", 1).replace(
+        "- kind: degrees", "- { kind: degrees, outer: 195, inner: 189, division: 10 }\n        - kind: degrees", 1)
     model.fill(split)
     expect(stage).to_contain_text("zodiac divided every 10°")
     expect(stage).to_contain_text("arrow at 18 under XII")
-    model.fill(split.replace("{ u: 18, druh: ukazatel }, ", ""))
+    model.fill(split.replace("{ at: 18, kind: pointer }, ", ""))
     expect(page.locator("#chip.ok")).to_be_visible()
     expect(stage).not_to_contain_text("arrow at 18 under XII")
     expect(stage.locator('[data-scale="sunset"] text')).to_have_count(12)
@@ -514,7 +552,7 @@ def check_site(page, base):
     expect(page.locator("html")).to_have_attribute("lang", "en")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     model = page.locator("#ed")
-    expect(page.locator("#bstr")).to_contain_text("96.hlavni")
+    expect(page.locator("#bstr")).to_contain_text("96.great")
     check_small_editor(page)
     page.get_by_text("Calculations", exact=True).click()
     results = page.locator("#results")
@@ -587,13 +625,13 @@ def check_site(page, base):
     expect(results).to_contain_text("h-b    8 h")
     expect(results).not_to_contain_text(" or ")
     print("PASS: idler with no speed or tooth count, external and internal meshes")
-    model.fill(source.replace("zuby: 96", "zuby: 96.0", 1))
+    model.fill(source.replace("teeth: 96", "teeth: 96.0", 1))
     expect(results).to_contain_text("3600 beats/h")
-    expect(page.locator("#bstr")).to_contain_text("96.hlavni")
+    expect(page.locator("#bstr")).to_contain_text("96.great")
     if page.locator("#stage svg").inner_html() != before:
         raise RuntimeError("Integral tooth count changed the elevation")
-    model.fill(source.replace("zuby: 96", "zuby: 97", 1))
-    expect(page.locator("#bstr")).to_contain_text("97.hlavni")
+    model.fill(source.replace("teeth: 96", "teeth: 97", 1))
+    expect(page.locator("#bstr")).to_contain_text("97.great")
     expect(results).to_contain_text("7275/2 beats/h")
     expect(results).to_contain_text("h-stredni: computed")
     print("PASS: live Pyodide calculations and period warnings")

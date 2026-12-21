@@ -98,7 +98,7 @@ from a single source description.
 | Layer | What it is | For what | Status |
 |---|---|---|---|
 | **A — model** | a structured record of the movement (a text file) | source of truth; computed from | done in v0.1 |
-| **B — linear notation** | a short string for text/citation, e.g. `96/12-96/12-90/12-Kk30-Ko` | writing by hand, into an article | draft ([vrstva-b.md](vrstva-b.md), Czech) |
+| **B — linear notation** | a short string for text/citation, e.g. `96/12-96/12-90/12-Ew30-An` | writing by hand, into an article | draft ([vrstva-b.md](vrstva-b.md), Czech) |
 | **C — gear elevation** | a schematic **side** view of the movement | "how the movement is assembled" (axially) | prototype |
 | **D — dial view** | a schematic **front** view of the dial | "what is indicated and how" | prototype |
 | **E — front view of the gear train** | wheels as **pitch circles** | planar arrangement of the arbors (depthing) | prototype |
@@ -117,8 +117,8 @@ A movement is made up of five kinds of data:
 
 - **elements** — everything physical: wheels, pinions, escape wheel, anchor, pendulum,
   drums, weights, hammers, bells, hands, levers… Each has a **type** (from a controlled
-  vocabulary, §8.6) and, depending on the type, further fields (a wheel has `zuby`, a
-  drum has `prumer` and `otacky`).
+  vocabulary, §8.6) and, depending on the type, further fields (a wheel has `teeth`, a
+  drum has `diameter` and `turns`).
 - **arbors** — *axes*. Coaxial elements (a wheel + pinion on the same axis) share an
   arbor; a mesh arises between elements on **different** arbors. This also includes
   **concentric tubes** (Sun / Moon / zodiac hands stacked above one another).
@@ -151,7 +151,7 @@ Oechslin's elevation:
 - the **frame** is a rectangle around the gear train; a **dashed dividing line** separates
   off the *dial side* (complications outside the frame).
 - the **escape wheel** = a segment with **saw-tooth ends** (or **dots** for a pin-wheel
-  escapement), with the **anchor** above it, and a label *krok: <type>* to the right.
+  escapement), with the **anchor** above it, and a label *escapement: <type>* to the right.
 - **striking control** (levers) is drawn **right by its wheel** ("in-situ" layout); a
   **dashed edge with an arrowhead** = release (the arrow points at what is released), a
   **dotted one with a lock symbol** = locking.
@@ -182,7 +182,7 @@ The elevation shows the *mechanics*, not **how the indication looks from the fro
 Layer D draws a schematic front view. It has three templates: **concentric scales**
 (rings of hours, minutes, calendar), a **stereographic astrolabe** (astronomical
 clocks) and, since version 0.2 (draft), **rings from the model** — a dial described by
-the `prstence` field is drawn to scale from the rim to the centre. The dial's `sablona`
+the `rings` field is drawn to scale from the rim to the centre. The dial's `template`
 field chooses the template; without it the template is guessed from the indication
 names. In the ring template the labels have a halo in the colour of their ring, so
 dividing lines stop at the letters; ring outlines, marks and hands stay above them.
@@ -225,15 +225,15 @@ Two modes:
 - **schematic** (without new data) — the arbor positions are computed from the tooth
   counts (constant module; separate movements, e.g. going and striking, are drawn one
   below the other),
-- **faithful (depthing plan)** — when each toothed arbor has a `poloha: [x, y]` field
+- **faithful (depthing plan)** — when each toothed arbor has a `position: [x, y]` field
   (mm), it is drawn according to the actual measured positions and diameters
-  (`roztecny_prumer`, `vnejsi_prumer`; where missing, from the module of the movement).
+  (`pitch_diameter`, `outer_diameter`; where missing, from the module of the movement).
   The levels of the movement (between the plates × under the dial) get panels of their
   own at the same scale; an arbor parallel to the plates is drawn edge-on, and ratchets,
   pins and star wheels unlike meshing wheels. The renderer reports the largest deviation
   of touching circles from the centre distance.
 
-**Release of the striking.** The hammer is turned by the `spousteni` links: its head
+**Release of the striking.** The hammer is turned by the `trigger` links: its head
 points at the bell, its tail reaches the pin that lifts it, and its label reads *hammer
 (lifted by the pin)*. A single pin sits on the rim of its wheel on the hammer's side.
 Where the parts do not touch, a dashed release arrow runs between them.
@@ -266,76 +266,88 @@ This chapter contains the **complete notation record**: the file structure, the
 vocabulary and a full example. The format is textual (YAML), validated against a JSON
 Schema ([schema/](../schema/)).
 
+Use either English or Czech spelling throughout a file. For example,
+`{id: a, type: wheel, teeth: 96}` and `{id: a, typ: kolo, zuby: 96}` denote
+the same element. Identifiers, paths and free text are literal. A change of
+language leaves the links between parts intact. Earlier files still work.
+
+The same train reads `G: 96/12-90/12-Ew30` in English and
+`J: 96/12-90/12-Kk30` in Czech. The slash denotes a mesh and the hyphen
+joins parts on one arbor. The last wheel is the escape wheel. Use
+`python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"` for
+English YAML. The editor displays the linear form in the interface language.
+See §8.6 for the symbols.
+
 ### 8.1 File structure
 
 ```yaml
 horonotace: "0.1"
-hlavicka:  { … }     # metadata, citation (§8.2)
-stroj:
-  konstrukce: { … }  # frame or plate construction
-  ustroji: [ … ]     # level 1: assemblies
-  prvky:   [ … ]     # level 2: wheels, pinions, escapement, pendulum, bells, hands…
-  hridele: [ … ]     # shared axes (coaxial elements)
-  vazby:   [ … ]     # edges: mesh, flow, release, locking, power source, drive
+header:  { … }     # metadata, citation (§8.2)
+movement:
+  construction: { … }  # frame or plate construction
+  assemblies: [ … ]     # level 1: assemblies
+  elements:   [ … ]     # level 2: wheels, pinions, escapement, pendulum, bells, hands…
+  arbors: [ … ]     # shared axes (coaxial elements)
+  links:   [ … ]     # edges: mesh, flow, release, locking, power source, drive
 ```
 
-### 8.2 Header (`hlavicka`, citation)
+### 8.2 Header (`header`, citation)
 
 ```yaml
-hlavicka:
-  nazev: "Tower clock, church of St …"
-  autor: "Jan Prokeš ze Sobotky"   # maker / firm
-  misto: "Sobotka"
-  datace: "1868"                    # year or range “1860–1870”
-  typ: vezni                        # vezni|stolni|nastenne|skrinove|astronomicke|orloj|jine
-  inv: "H-1234"                     # inventory number
-  sbirka: "Hodinárium ČSH"
+header:
+  name: "Tower clock, church of St …"
+  author: "Jan Prokeš ze Sobotky"   # maker / firm
+  place: "Sobotka"
+  date: "1868"                    # year or range “1860–1870”
+  type: tower                        # tower|table|wall|longcase|astronomical|orloj|other
+  inventory: "H-1234"                     # inventory number
+  collection: "Hodinárium ČSH"
   wikidata: Q729370                 # optional (CIDOC CRM also planned)
-  pozn: "…"
+  note: "…"
 ```
 
-### 8.3 Element (`prvky[]`)
+### 8.3 Element (`elements[]`)
 
-Everything physical is a typed element. The common fields are `id`, `typ`; further fields
+Everything physical is a typed element. The common fields are `id`, `type`; further fields
 depend on the type (the model is extensible).
 
 ```yaml
 - id: stredni-kolo
-  typ: kolo
-  role: minutove       # functional role (optional)
-  ustroji: jdouci      # membership of a level 1 assembly
-  zuby: 96             # for wheels and pinions
-  pozn: "carries the minute hand"
+  type: wheel
+  role: center       # functional role (optional)
+  assembly: jdouci      # membership of a level 1 assembly
+  teeth: 96             # for wheels and pinions
+  note: "carries the minute hand"
 ```
 
-### 8.4 Arbor (`hridele[]`) — a shared axis
+### 8.4 Arbor (`arbors[]`) — a shared axis
 
 ```yaml
 - id: h-stredni
-  nese: [p-stredni, stredni-kolo]  # wheels and pinions on this arbor
-  perioda: "1 h"                   # time for one turn (optional)
+  carries: [p-stredni, stredni-kolo]  # wheels and pinions on this arbor
+  period: "1 h"                   # time for one turn (optional)
 - id: h-slunce
-  osa: os-astrolab                 # concentric tubes (Stützrohr) on a common axis →
-  nese: [kolo-slunce, rucka-slunce] #   layer C stacks these in a single column
-  poloha: [0, 0]                   # optional: actual position in the plate [x, y] in mm →
+  axis: os-astrolab                 # concentric tubes (Stützrohr) on a common axis →
+  carries: [kolo-slunce, rucka-slunce] #   layer C stacks these in a single column
+  position: [0, 0]                   # optional: actual position in the plate [x, y] in mm →
                                    #   used in the front view (layer E) for accurate depthing
 ```
 
-### 8.5 Links (`vazby[]`) — edges
+### 8.5 Links (`links[]`) — edges
 
 ```yaml
-- { typ: zaber, z: stredni-kolo, do: p-treti }   # ratio = zuby(z)/zuby(do)
+- { type: mesh, from: stredni-kolo, to: p-treti }   # ratio = teeth(from)/teeth(to)
 ```
 
-| `typ` | Meaning | `z` → `do` |
+| `type` | Meaning | `from` → `to` |
 |---|---|---|
-| `pohon` | the drive spins the first wheel | drive → wheel |
-| `zaber` | gear mesh | driving → driven (wheel or pinion) |
-| `tok` | flow of force/motion between trains (level 1) | train → train |
-| `spousteni` | the going train releases the striking; a lever frees a lever (let-off / actuation) | element/train → element/train |
-| `blokuje` | a member locks/blocks another (the striking-work lock, a pawl) | lever/wheel → train/element |
-| `pohani` | the train drives an indication element | element → hand/indication |
-| `spojka` **[0.2]** | a coupling without meshing (`druh`: `rohatka`, `treci`, `pevna`) | element → element |
+| `drive` | the drive spins the first wheel | drive → wheel |
+| `mesh` | gear mesh | driving → driven (wheel or pinion) |
+| `flow` | flow of force/motion between trains (level 1) | train → train |
+| `trigger` | the going train releases the striking; a lever frees a lever (let-off / actuation) | element/train → element/train |
+| `blocks` | a member locks/blocks another (the striking-work lock, a pawl) | lever/wheel → train/element |
+| `drives` | the train drives an indication element | element → hand/indication |
+| `coupling` **[0.2]** | a coupling without meshing (`kind`: `ratchet`, `friction`, `rigid`) | element → element |
 
 ### 8.5a Additions in 0.2 (draft)
 
@@ -348,29 +360,29 @@ without improvisation. For the vocabulary values see [slovnik-typu.md](slovnik-t
 
 | Where | Field / value | Meaning |
 |---|---|---|
-| `hlavicka` | `funkce: [slug, …]` | functions of the clock (e.g. `astronomicke`, `hodinovy-signal`) |
-| `konstrukce` | `pohled: zepredu \| zezadu` | the side the `poloha` plan is seen from (x right, y up, origin at the centre of the plates, mm) |
-| `ustroji` | `pohon: vlastni \| odvozeny` | a train without its own power (e.g. a signal driven by the going train) |
-| element | `zuby_nejistota` | ± on a tooth count |
-| element | `ozubeni: celni \| pricne \| korunove \| rohatkove \| koliky \| hvezdice` | kind of toothing; `rohatkove` = saw teeth that do not mesh |
-| element | `ulozeni: pevne \| treci \| volne` | how a wheel sits on its arbor (fixed, friction, loose) |
-| element | `roztecny_prumer`, `vnejsi_prumer`, `delka`, `zavity` (numbers, mm) | dimensions for faithful drawing |
-| element | `material`, `poloha: [x, y]` | material; position of an element off any arbor (hammer, bell) |
-| element | new types `struna-snekova`, `zarazka-natahu`, `koliky`, `hvezdice`; roles `pricne`, `vlozene` | fusee gut line, fusee stop, pins, star wheel, contrate and intermediate wheel |
-| indication | `cte: {stupnice, ukazatel}`, `nastaveni: rucni \| strojem`, `cil` | what an indication reads (scale on one carrier, pointer on another), how it is set, target period |
-| indication | `druh: aspekty` | aspect figure (trine, square, sextile, opposition) |
-| dial | `sablona: prstence \| astrolab \| koncentricky \| kalendar` | the model, not a guess from names, chooses the layer-D template |
-| dial | `prstence: [{druh, vnejsi, vnitrni, pohyb, …}]` | rings from the rim to the centre: hours, degrees, zodiac, inscriptions, lunation, aspects, disc, pointer, hand |
-| degree ring (`stupne`) | `stupnice_zapadu: true` | on the degree ring touching the outer edge of the zodiac, two rows of Latin sign initials for setting Italian hours replace the divisions over Gemini and Cancer |
-| arbor | `smer: kolma \| rovnobezna`, `azimut`, `vyska` | an arbor parallel to the plates (e.g. of a crown wheel): direction in degrees from +x, height above the dial-side plate |
-| link | `typ: spojka` + `druh: rohatka \| treci \| pevna` | a coupling of two elements without meshing (ratchet and click, friction, fixed) |
-| link | `zaber` + `druh: krokovy` | stepped transmission (a pin advances a star wheel by one ray) |
-| link | `uhel`, `pres` | angle between the axes of a mesh (contrate wheel 90°); the flexible member the drive runs over (gut line, chain) |
+| `header` | `functions: [slug, …]` | functions of the clock (e.g. `astronomical`, `hour-signal`) |
+| `construction` | `view: front \| back` | the side the `position` plan is seen from (x right, y up, origin at the centre of the plates, mm) |
+| `assemblies` | `drive: independent \| derived` | a train without its own power (e.g. a signal driven by the going train) |
+| element | `teeth_uncertainty` | ± on a tooth count |
+| element | `toothing: spur \| transverse \| crown \| ratchet \| pins \| star` | kind of toothing; `ratchet` = saw teeth that do not mesh |
+| element | `mounting: fixed \| friction \| loose` | how a wheel sits on its arbor (fixed, friction, loose) |
+| element | `pitch_diameter`, `outer_diameter`, `length`, `coils` (numbers, mm) | dimensions for faithful drawing |
+| element | `material`, `position: [x, y]` | material; position of an element off any arbor (hammer, bell) |
+| element | new types `fusee-line`, `stopwork`, `pins`, `star`; roles `transverse`, `idler` | fusee gut line, fusee stop, pins, star wheel, contrate and intermediate wheel |
+| indication | `reads: {scale, pointer}`, `setting: manual \| driven`, `target` | what an indication reads (scale on one carrier, pointer on another), how it is set, target period |
+| indication | `kind: aspects` | aspect figure (trine, square, sextile, opposition) |
+| dial | `template: rings \| astrolabe \| concentric \| calendar` | the model, not a guess from names, chooses the layer-D template |
+| dial | `rings: [{kind, outer, inner, motion, …}]` | rings from the rim to the centre: hours, degrees, zodiac, inscriptions, lunation, aspects, disc, pointer, hand |
+| degree ring (`degrees`) | `sunset_scale: true` | on the degree ring touching the outer edge of the zodiac, two rows of Latin sign initials for setting Italian hours replace the divisions over Gemini and Cancer |
+| arbor | `direction: perpendicular \| parallel`, `azimuth`, `height` | an arbor parallel to the plates (e.g. of a crown wheel): direction in degrees from +x, height above the dial-side plate |
+| link | `type: coupling` + `kind: ratchet \| friction \| rigid` | a coupling of two elements without meshing (ratchet and click, friction, fixed) |
+| link | `mesh` + `kind: stepping` | stepped transmission (a pin advances a star wheel by one ray) |
+| link | `angle`, `via` | angle between the axes of a mesh (contrate wheel 90°); the flexible member the drive runs over (gut line, chain) |
 
 The renderers use the new data as follows: **C** draws a crown wheel as the escape wheel
 of a verge escapement with the verge and foliot, the motion work under the dial beyond the
 frame (the same arbor joined by a dashed line), a ring for a wheel held by friction and a
-dashed stepped transmission; **D** draws the `prstence` template from the list of rings,
+dashed stepped transmission; **D** draws the `rings` template from the list of rings,
 to scale, with a legend from the rim to the centre; **E** draws a faithful plan from the
 true diameters, the levels (between the plates × under the dial) in separate panels, an
 arbor parallel to the plates edge-on, and ratchets, pins and the star wheel unlike
@@ -386,26 +398,26 @@ values see [slovnik-typu.md](slovnik-typu.md) (items marked **[0.3]**).
 
 | Where | Field / value | Meaning |
 |---|---|---|
-| arbor | `unasec: <arbor id>` | the arbor is carried by the arm that turns with the named arbor (planetary train); `perioda`, `smysl` and `pohyb` are then **relative to the arm** |
-| arbor | `pohyb`: `otacivy` · `pevny` · `kyvavy` | turns (default), stands still (fixed wheel), only rocks (lever, sector) |
-| arbor | `smysl`: `po-smeru` · `proti-smeru` | sense of rotation (clockwise, counter-clockwise) seen according to `konstrukce.pohled` |
-| element | `typ: sroub-bez-konce` + `chody` | worm; ratio = number of starts : teeth of the worm wheel |
-| element | `ozubeni`: `snekove` · `kuzelove` · `vnitrni` | worm wheel, bevel wheel, internal gearing (the mesh keeps the sense of rotation) |
-| element | `typ: rameno`, `segment`, `vacka`, `paka`, `kladka`, `lano`, `hraci-valec` | arm of a planetary train, toothed sector, cam, lever, pulley, pulling member (rope, cord, wire), pin barrel |
-| sector | `zuby`, `zuby_segmentu` | `zuby` = number for the full circle (so that the ratio holds), `zuby_segmentu` = how many the sector has |
-| element | `typ: vstup` + `odkud`, `typ: vystup` + `kam` | motion from another movement and to another movement; the link is `{ soubor, prvek }` with a path relative to the file |
-| assembly | `soubor`, `popis`, `misto: [column, row]` | link to the detailed record, a short note and the place in the overview of assemblies |
-| element, arbor, link, assembly | `jistota`: `dolozeno` · `odvozeno` · `predpoklad` · `chybi`, `doklad` | how certain the datum is (documented, derived, assumed, missing in the source) and what documents it (free text) |
-| dial | ring `druh: minuty`, `pocet`, `cislovani` | minute divisions; a number every `cislovani` divisions (default 5, 0 = no numbers) |
+| arbor | `carrier: <arbor id>` | the arbor is carried by the arm that turns with the named arbor (planetary train); `period`, `sense` and `motion` are then **relative to the arm** |
+| arbor | `motion`: `rotating` · `fixed` · `oscillating` | turns (default), stands still (fixed wheel), only rocks (lever, sector) |
+| arbor | `sense`: `clockwise` · `counterclockwise` | sense of rotation (clockwise, counter-clockwise) seen according to `construction.view` |
+| element | `type: worm` + `starts` | worm; ratio = number of starts : teeth of the worm wheel |
+| element | `toothing`: `worm` · `bevel` · `internal` | worm wheel, bevel wheel, internal gearing (the mesh keeps the sense of rotation) |
+| element | `type: arm`, `sector`, `cam`, `lever`, `pulley`, `rope`, `music-cylinder` | arm of a planetary train, toothed sector, cam, lever, pulley, pulling member (rope, cord, wire), pin barrel |
+| sector | `teeth`, `sector_teeth` | `teeth` = number for the full circle (so that the ratio holds), `sector_teeth` = how many the sector has |
+| element | `type: input` + `from`, `type: output` + `to` | motion from another movement and to another movement; the link is `{ file, element }` with a path relative to the file |
+| assembly | `file`, `description`, `position: [column, row]` | link to the detailed record, a short note and the place in the overview of assemblies |
+| element, arbor, link, assembly | `certainty`: `documented` · `inferred` · `assumed` · `missing`, `evidence` | how certain the datum is (documented, derived, assumed, missing in the source) and what documents it (free text) |
+| dial | ring `kind: minutes`, `count`, `numbering` | minute divisions; a number every `numbering` divisions (default 5, 0 = no numbers) |
 
 **Planetary trains.** The arm and the wheels that travel with it are described by the
 arbors, not by a special kind of mesh:
 
 ```yaml
-hridele:
-  - { id: h-rameno, nese: [vstup, rameno], perioda: "1 d", smysl: po-smeru }
-  - { id: h-pevna,  nese: [pevne], pohyb: pevny }                  # stands still, the wheels roll on it
-  - { id: h-rocni,  unasec: h-rameno, nese: [rocni], perioda: "365 d", smysl: po-smeru }
+arbors:
+  - { id: h-rameno, carries: [vstup, rameno], period: "1 d", sense: clockwise }
+  - { id: h-pevna,  carries: [pevne], motion: fixed }                  # stands still, the wheels roll on it
+  - { id: h-rocni,  carrier: h-rameno, carries: [rocni], period: "365 d", sense: clockwise }
 ```
 
 A mesh is judged in the frame of the arm (Willis' rule), and *absolute speed = speed
@@ -415,7 +427,7 @@ computed in exact fractions by `tools/periody.py`, which also reports a contradi
 between the tooth counts and a stated period, and a link that leads nowhere.
 
 **Limits.** The sense of rotation behind a bevel or worm mesh does not follow from the
-tooth counts, so it is written down (`smysl`); without it the absolute period has two
+tooth counts, so it is written down (`sense`); without it the absolute period has two
 possible values. The motion of rocking members (a lever on a cam, a sector) is not
 computed. The notation does not describe the shape of a cam.
 
@@ -439,111 +451,179 @@ Examples with invented tooth counts:
 
 ### 8.6 The complete controlled vocabulary
 
-The `typ`/`role`/`druh` values are **anchored to the horological glossary** (sources
-§14). The slug is ASCII without diacritics; the Czech term is the preferred form from the
-glossary.
+The `type`/`role`/`kind` values are **anchored to the horological glossary** (sources
+§14). Use the ASCII slug in the first column. The other columns give glossary terms.
 
 **Drive and winding**
 
-| `typ` | cs | en | de |
+| `type` | cs | en | de |
 |---|---|---|---|
-| `zavazi` | závaží | weight | Gewicht |
-| `buben` | lanový buben (`prumer`,`otacky`,`lano`) | drum | Trommel |
-| `pero` | péro tažné | mainspring | Zugfeder |
-| `perovnik` | perovník | mainspring barrel | Federhaus |
-| `snek` / `zavitek` | závitek / šnek | fusee | Schnecke |
-| `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette |
-| `rohatka` | rohatka | ratchet wheel | Sperrad |
-| `zapadka` | západka | pawl / click | Sperrklinke |
-| `klika` | natahovací klika | winding crank | Aufzugskurbel |
-| `natahovaci-ctyrhran` | natahovací čtyřhran | winding square | Aufzugsvierkant |
-| `klicek` | natahovací klíček | winding key | Aufzugschlüssel |
+| `weight` | závaží | weight | Gewicht |
+| `drum` | lanový buben (`diameter`,`turns`,`rope`) | drum | Trommel |
+| `mainspring` | péro tažné | mainspring | Zugfeder |
+| `barrel` | perovník | mainspring barrel | Federhaus |
+| `fusee` / `worm-thread` | závitek / šnek | fusee | Schnecke |
+| `fusee-chain` | řetízek šnekový | fusee chain | Schneckenkette |
+| `ratchet` | rohatka | ratchet wheel | Sperrad |
+| `click` | západka | pawl / click | Sperrklinke |
+| `crank` | natahovací klika | winding crank | Aufzugskurbel |
+| `winding-square` | natahovací čtyřhran | winding square | Aufzugsvierkant |
+| `key` | natahovací klíček | winding key | Aufzugschlüssel |
 
-**Gear train** — `kolo` (+ `role`), `pastorek`, `cevkovy-pastorek`
+**Gear train** — `wheel` (+ `role`), `pinion`, `lantern-pinion`
 
-| `role` (of `kolo`) | cs | en | de |
+| `role` (of `wheel`) | cs | en | de |
 |---|---|---|---|
-| `hlavni` | hlavní / hnací kolo | great wheel | Grundrad |
-| `spodni` | kolo spodní / hřídelové | barrel wheel | Federhausrad |
-| `minutove` | kolo minutové | center wheel | Minutenrad |
-| `mezitimni` | kolo mezilehlé | third wheel | Zwischenrad |
-| `sekundove` | kolo sekundové | fourth wheel | Sekundenrad |
-| `kolickove` | kolíčkové kolo | pin wheel | Hebnägelrad |
-| `stridne` | kolo střídné | minute wheel | Wechselrad |
-| `hodinove` | kolo hodinové | hour wheel | Stundenrad |
+| `great` | hlavní / hnací kolo | great wheel | Grundrad |
+| `barrel` | kolo spodní / hřídelové | barrel wheel | Federhausrad |
+| `center` | kolo minutové | center wheel | Minutenrad |
+| `third` | kolo mezilehlé | third wheel | Zwischenrad |
+| `fourth` | kolo sekundové | fourth wheel | Sekundenrad |
+| `pin` | kolíčkové kolo | pin wheel | Hebnägelrad |
+| `minute` | kolo střídné | minute wheel | Wechselrad |
+| `hour` | kolo hodinové | hour wheel | Stundenrad |
 
-| `typ` | cs | en | de |
+| `type` | cs | en | de |
 |---|---|---|---|
-| `pastorek` | pastorek (`zuby` = počet zubů pastorku) | pinion | Trieb |
-| `cevkovy-pastorek` | cévkový pastorek | lantern pinion | Laternengetriebe |
+| `pinion` | pastorek (`teeth` = počet zubů pastorku) | pinion | Trieb |
+| `lantern-pinion` | cévkový pastorek | lantern pinion | Laternengetriebe |
 
-**Escapement** — `krok` with a `druh` field (the escapement type, table below). The
+**Escapement** — `escapement` with a `kind` field (the escapement type, table below). The
 escapement is composed of **component symbols** — escape-wheel types and anchor/pallet
-types (for the mapping druh → components see [docs/kroky.md](../docs/kroky.md)):
+types (for the mapping kind → components see [docs/kroky.md](../docs/kroky.md)):
 
-- escape wheel: `krokove-kolo` (saw-tooth), `korunove-kolo` (crown — verge escapement),
-  `kolickove-kolo` (pin-wheel — Amant), `cylindrove-kolo`;
-- anchor / member: `kotva` (recoil), `kotva-grahamova` (deadbeat), `vreteno`,
-  `kotva-pakova` (lever), `paleta-kolikova`, `cylindr`, `detent`, `paleta`.
+- escape wheel: `escape-wheel` (saw-tooth), `crown-wheel` (crown — verge escapement),
+  `pin-wheel` (pin-wheel — Amant), `cylinder-wheel`;
+- anchor / member: `anchor` (recoil), `deadbeat-anchor` (deadbeat), `verge`,
+  `lever-anchor` (lever), `pin-pallet`, `cylinder`, `detent`, `pallet`.
 
-| `druh` | cs | en | de |
+| `kind` | cs | en | de |
 |---|---|---|---|
-| `vretenovy` | vřetenový krok | verge | Spindelhemmung |
-| `kotvovy` | kotvový (vratný) krok | recoil anchor | Hakengang |
-| `grahamuv` | Grahamův krok | deadbeat | ruhende Hemmung |
-| `amantuv` | Amantův krok | pin-pallet (Amant) | Stiftenhemmung |
-| `robertuv` | Robertův krok | Robert | älterer Stiftengang |
-| `brocotuv` | Brocotův krok | Brocot | Brocot-Hemmung |
-| `valeckovy` | válečkový / cylindrový | cylinder | Zylinderhemmung |
-| `chronometrovy` | chronometrový krok | chronometer / detent | Chronometerhemmung |
-| `volny-kotvovy` | volný kotvový (pákový) krok | lever | freie Ankerhemmung |
-| `hippuv` | Hippův přerušovač | Hipp toggle | Hipp-Hemmung |
+| `verge` | vřetenový krok | verge | Spindelhemmung |
+| `recoil-anchor` | kotvový (vratný) krok | recoil anchor | Hakengang |
+| `deadbeat` | Grahamův krok | deadbeat | ruhende Hemmung |
+| `amant` | Amantův krok | pin-pallet (Amant) | Stiftenhemmung |
+| `robert` | Robertův krok | Robert | älterer Stiftengang |
+| `brocot` | Brocotův krok | Brocot | Brocot-Hemmung |
+| `cylinder` | válečkový / cylindrový | cylinder | Zylinderhemmung |
+| `detent` | chronometrový krok | chronometer / detent | Chronometerhemmung |
+| `lever` | volný kotvový (pákový) krok | lever | freie Ankerhemmung |
+| `hipp` | Hippův přerušovač | Hipp toggle | Hipp-Hemmung |
 
 **Oscillator**
 
-| `typ` | cs | en | de |
+| `type` | cs | en | de |
 |---|---|---|---|
-| `kyvadlo` | kyvadlo (`perioda`, `kompenzace`: `rostove`/`rtutove`/`invarove`) | pendulum | Pendel |
-| `lihyr` / `foliot` | lihýř / foliot | foliot | Waag |
-| `setrvacka` | setrvačka | balance | Unruhe |
-| `vlasek` | vlásek | hairspring | Spirale |
+| `pendulum` | kyvadlo (`period`, `compensation`: `gridiron`/`mercury`/`invar`) | pendulum | Pendel |
+| `balance-bar` / `foliot` | lihýř / foliot | foliot | Waag |
+| `balance` | setrvačka | balance | Unruhe |
+| `hairspring` | vlásek | hairspring | Spirale |
 
 **Striking train and control** — two systems: count-wheel (locking-plate) and
 rack-and-snail. Documentation [docs/bici-regulace.md](../docs/bici-regulace.md).
 
-| `typ` | cs | en | de |
+| `type` | cs | en | de |
 |---|---|---|---|
-| `zaverka` | závěrkové kolo | locking plate | Schloßscheibe |
-| `pocitadlo` | počitadlo | count wheel | Schloßscheibe |
-| `pocetnik` | početník | rack | Rechen |
-| `stupnice` | stupnice | snail | Staffel |
-| `srdcovka` | srdcovka | hoop wheel | Herzrad |
-| `posuvka` | posůvka | gathering pallet | Schöpfer |
-| `vypousteci-kolo` | vypouštěcí kolo | let-off wheel | Auslösescheibe |
-| `vypousteci-paka` | vypouštěcí páka | lifting piece | Auslösehebel |
-| `zaverna-paka` | závěrná páka | locking-plate detent | Einfallhebel |
-| `zapadka-pocetniku` | západka početníku | rack hook | Sperrklinke |
-| `sberaci-palec` | sběrací palec (= posůvka) | gathering pallet | Schöpfer |
-| `vetrnik` | větrník | fly | Windfang |
-| `kladivko` | kladivo | hammer | Hammer |
-| `cimbal` / `zvon` | cimbál / zvon (`pocet`) | bell | Glocke |
+| `locking-plate` | závěrkové kolo | locking plate | Schloßscheibe |
+| `count-wheel` | počitadlo | count wheel | Schloßscheibe |
+| `rack` | početník | rack | Rechen |
+| `snail` | stupnice | snail | Staffel |
+| `hoop-wheel` | srdcovka | hoop wheel | Herzrad |
+| `gathering-pallet` | posůvka | gathering pallet | Schöpfer |
+| `let-off-wheel` | vypouštěcí kolo | let-off wheel | Auslösescheibe |
+| `lifting-piece` | vypouštěcí páka | lifting piece | Auslösehebel |
+| `locking-lever` | závěrná páka | locking-plate detent | Einfallhebel |
+| `rack-hook` | západka početníku | rack hook | Sperrklinke |
+| `gathering-pin` | sběrací palec (= posůvka) | gathering pallet | Schöpfer |
+| `fly` | větrník | fly | Windfang |
+| `hammer` | kladivo | hammer | Hammer |
+| `chime-bell` / `bell` | cimbál / zvon (`count`) | bell | Glocke |
 
 **Motion work and indication**
 
-| `typ` | cs | en | de |
+| `type` | cs | en | de |
 |---|---|---|---|
-| `cifernik` | ciferník | dial | Zifferblatt |
-| `rucka` | ručka (`ukazuje`: `hodiny`/`minuty`/`vteriny`/`datum`/`mesic`/…) | hand | Zeiger |
-| `soukoli-rucek` | kvadratura (převod ručiček) | motion work | Wechselgetriebe |
-| `indikace` | indikace (`druh`: `kalendar`/`lunace`/`faze-mesice`/`equation`/`astrolab`/`tellurium`/`planetarium`) | indication | Anzeige |
+| `dial` | ciferník | dial | Zifferblatt |
+| `hand` | ručka (`shows`: `hours`/`minutes`/`seconds`/`date`/`moon`/…) | hand | Zeiger |
+| `motion-work` | kvadratura (převod ručiček) | motion work | Wechselgetriebe |
+| `indication` | indikace (`kind`: `calendar`/`lunation`/`moon-phase`/`equation`/`astrolabe`/`tellurium`/`planetarium`) | indication | Anzeige |
 
-**Construction** (`stroj.konstrukce.typ`)
+**Construction** (`movement.construction.type`)
 
-| `typ` | cs | en | de |
+| `type` | cs | en | de |
 |---|---|---|---|
-| `desky` | plotny / desky | plates | Platinen |
-| `klecovy-ram` | klecový rám | birdcage / posted frame | Vogelkäfig-Gestell |
-| `flatbed-ram` | flatbed rám | flatbed frame | Flachbett-Gestell |
+| `plates` | plotny / desky | plates | Platinen |
+| `birdcage` | klecový rám | birdcage / posted frame | Vogelkäfig-Gestell |
+| `flatbed` | flatbed rám | flatbed frame | Flachbett-Gestell |
+
+**Linear notation (B) and YAML types (A)**
+
+Going, striking and chiming trains use `G:`, `S:`, `C:` in English and
+`J:`, `B:`, `Z:` in Czech. For example, `&G.drive` refers to the same assembly
+as `&J.pohon`. Keep operators, numbers, references and periods unchanged.
+Write a role after a dot, a kind after a colon and literal text after an equals
+sign, as in `96.center(>Ha=minutes)/12-Ew30`. A type without a symbol goes
+in angle brackets, for example `<lever>` or `<paka>`.
+
+| YAML (CS) | B (CS) | YAML (EN) | B (EN) |
+|---|---|---|---|
+| `kolo` | `K` | `wheel` | `W` |
+| `pastorek` | `P` | `pinion` | `P` |
+| `zavazi` | `Zv` | `weight` | `Wt` |
+| `buben` | `Bu` | `drum` | `Dr` |
+| `pero` | `Pe` | `mainspring` | `Ms` |
+| `perovnik` | `Pv` | `barrel` | `Ba` |
+| `snek` | `Sn` | `fusee` | `Fu` |
+| `retizek-snekovy` | `Rs` | `fusee-chain` | `Fc` |
+| `rohatka` | `Ro` | `ratchet` | `Rt` |
+| `zapadka` | `Zp` | `click` | `Ck` |
+| `klika` | `Kl` | `crank` | `Cr` |
+| `natahovaci-ctyrhran` | `Ct` | `winding-square` | `Ws` |
+| `klicek` | `Kc` | `key` | `Ke` |
+| `cevkovy-pastorek` | `Cp` | `lantern-pinion` | `Lp` |
+| `krok` | `Kr` | `escapement` | `Es` |
+| `krokove-kolo` | `Kk` | `escape-wheel` | `Ew` |
+| `korunove-kolo` | `Kn` | `crown-wheel` | `Cw` |
+| `kolickove-kolo` | `Ki` | `pin-wheel` | `Pw` |
+| `cylindrove-kolo` | `Cy` | `cylinder-wheel` | `Yw` |
+| `kotva` | `Ko` | `anchor` | `An` |
+| `kotva-grahamova` | `Kg` | `deadbeat-anchor` | `Da` |
+| `kotva-pakova` | `Kp` | `lever-anchor` | `La` |
+| `vreteno` | `Vr` | `verge` | `Vg` |
+| `paleta-kolikova` | `Pk` | `pin-pallet` | `Pp` |
+| `cylindr` | `Cl` | `cylinder` | `Yl` |
+| `detent` | `De` | `detent` | `De` |
+| `paleta` | `Pa` | `pallet` | `Pa` |
+| `kyvadlo` | `Ky` | `pendulum` | `Pd` |
+| `lihyr` | `Li` | `balance-bar` | `Bb` |
+| `foliot` | `Fo` | `foliot` | `Fo` |
+| `setrvacka` | `Se` | `balance` | `Bl` |
+| `vlasek` | `Vl` | `hairspring` | `Hs` |
+| `zaverka` | `Za` | `locking-plate` | `Lk` |
+| `pocitadlo` | `Po` | `count-wheel` | `Co` |
+| `pocetnik` | `Pc` | `rack` | `Rk` |
+| `stupnice` | `St` | `snail` | `Sl` |
+| `srdcovka` | `Sd` | `hoop-wheel` | `Hw` |
+| `posuvka` | `Ps` | `gathering-pallet` | `Gp` |
+| `vypousteci-kolo` | `Vk` | `let-off-wheel` | `Lw` |
+| `vypousteci-paka` | `Vp` | `lifting-piece` | `Lt` |
+| `zaverna-paka` | `Zr` | `locking-lever` | `Ll` |
+| `zapadka-pocetniku` | `Zc` | `rack-hook` | `Rh` |
+| `sberaci-palec` | `Sb` | `gathering-pin` | `Gi` |
+| `vetrnik` | `Ve` | `fly` | `Fl` |
+| `kladivko` | `Kd` | `hammer` | `Hm` |
+| `cimbal` | `Ci` | `chime-bell` | `Cb` |
+| `zvon` | `Zn` | `bell` | `Be` |
+| `cifernik` | `Cf` | `dial` | `Di` |
+| `rucka` | `Ru` | `hand` | `Ha` |
+| `soukoli-rucek` | `Sr` | `motion-work` | `Mw` |
+| `indikace` | `In` | `indication` | `In` |
+| `sroub-bez-konce` | `Sk` | `worm` | `Wo` |
+| `vstup` | `Vs` | `input` | `Ip` |
+| `vystup` | `Vy` | `output` | `Op` |
+| `rameno` | `Ra` | `arm` | `Ar` |
+| `segment` | `Sg` | `sector` | `Sc` |
+| `vacka` | `Va` | `cam` | `Ca` |
 
 ### 8.7 A complete example — a simple weight-driven movement with an escapement
 
@@ -552,44 +632,44 @@ anchor escapement, a seconds pendulum, and a minute and hour hand.
 
 ```yaml
 horonotace: "0.1"
-hlavicka:
-  nazev: "Example going movement"
-  typ: nastenne
-  datace: "illustrative"
-stroj:
-  konstrukce: { typ: desky, material: "brass" }
-  ustroji:
-    - { id: pohon,     typ: pohon,         nazev: "Weight drive" }
-    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Going train" }
-    - { id: krok,      typ: krok,          nazev: "Escapement" }
-    - { id: oscilator, typ: oscilator,     nazev: "Pendulum" }
-    - { id: ukazovaci, typ: ukazovaci,     nazev: "Hands" }
-  prvky:
-    - { id: zavazi, typ: zavazi, ustroji: pohon }
-    - { id: buben,  typ: buben,  ustroji: pohon, prumer: "40 mm", otacky: 6, lano: "line" }
-    - { id: hlavni-kolo, typ: kolo, role: hlavni,   ustroji: jdouci, zuby: 96 }
-    - { id: p-stredni,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
-    - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90 }
-    - { id: p-krokove,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
-    - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30 }
-    - { id: kotva,    typ: kotva,  ustroji: krok }
-    - { id: krok-typ, typ: krok,   druh: kotvovy, ustroji: krok }
-    - { id: kyvadlo,  typ: kyvadlo, ustroji: oscilator, perioda: "2 s" }
-    - { id: rucka-m,  typ: rucka, ukazuje: minutes,  ustroji: ukazovaci }
-    - { id: rucka-h,  typ: rucka, ukazuje: hours,  ustroji: ukazovaci }
-    - { id: kvadratura, typ: soukoli-rucek, ustroji: ukazovaci }
-  hridele:
-    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }
-    - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
-    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva] }
-  vazby:
-    - { typ: pohon, z: zavazi, do: buben }
-    - { typ: zaber, z: hlavni-kolo, do: p-stredni }
-    - { typ: zaber, z: stredni-kolo, do: p-krokove }
-    - { typ: tok,    z: jdouci, do: krok }
-    - { typ: tok,    z: krok,   do: oscilator }
-    - { typ: pohani, z: stredni-kolo, do: rucka-m }
-    - { typ: pohani, z: kvadratura,   do: rucka-h }
+header:
+  name: "Example going movement"
+  type: wall
+  date: "illustrative"
+movement:
+  construction: { type: plates, material: "brass" }
+  assemblies:
+    - { id: pohon,     type: drive,         name: "Weight drive" }
+    - { id: jdouci,    type: going-train, name: "Going train" }
+    - { id: krok,      type: escapement,          name: "Escapement" }
+    - { id: oscilator, type: oscillator,     name: "Pendulum" }
+    - { id: ukazovaci, type: indication,     name: "Hands" }
+  elements:
+    - { id: zavazi, type: weight, assembly: pohon }
+    - { id: buben,  type: drum,  assembly: pohon, diameter: "40 mm", turns: 6, rope: "line" }
+    - { id: hlavni-kolo, type: wheel, role: great,   assembly: jdouci, teeth: 96 }
+    - { id: p-stredni,   type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: stredni-kolo, type: wheel, role: center, assembly: jdouci, teeth: 90 }
+    - { id: p-krokove,   type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: krokove-kolo, type: escape-wheel, assembly: krok, teeth: 30 }
+    - { id: kotva,    type: anchor,  assembly: krok }
+    - { id: krok-typ, type: escapement,   kind: recoil-anchor, assembly: krok }
+    - { id: kyvadlo,  type: pendulum, assembly: oscilator, period: "2 s" }
+    - { id: rucka-m,  type: hand, shows: minutes,  assembly: ukazovaci }
+    - { id: rucka-h,  type: hand, shows: hours,  assembly: ukazovaci }
+    - { id: kvadratura, type: motion-work, assembly: ukazovaci }
+  arbors:
+    - { id: h-barrel,  carries: [buben, hlavni-kolo], period: "6 h" }
+    - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
+    - { id: h-krokove, carries: [p-krokove, krokove-kolo, kotva] }
+  links:
+    - { type: drive, from: zavazi, to: buben }
+    - { type: mesh, from: hlavni-kolo, to: p-stredni }
+    - { type: mesh, from: stredni-kolo, to: p-krokove }
+    - { type: flow,    from: jdouci, to: krok }
+    - { type: flow,    from: krok,   to: oscilator }
+    - { type: drives, from: stredni-kolo, to: rucka-m }
+    - { type: drives, from: kvadratura,   to: rucka-h }
 ```
 
 From this record both the gear ratio and the beat count are computed (§11), and both the
@@ -608,10 +688,10 @@ For each type there is a schematic **symbol**. The complete sheet (48 symbols):
 
 
 In the diagrams the escapement is **not assembled from separate pictures of each type**,
-but from component symbols — **escape-wheel types** (saw-tooth `krokove-kolo`, crown
-`korunove-kolo` for the verge escapement with a foliot, pin `kolickove-kolo` for the
+but from component symbols — **escape-wheel types** (saw-tooth `escape-wheel`, crown
+`crown-wheel` for the verge escapement with a foliot, pin `pin-wheel` for the
 Amant escapement, cylinder) and **anchor/pallet types** (recoil, deadbeat Graham, verge,
-lever, pin pallet, cylinder, detent). For the mapping `druh` → components see
+lever, pin pallet, cylinder, detent). For the mapping `kind` → components see
 [docs/kroky.md](../docs/kroky.md).
 
 Documentation: [docs/symboly.md](../docs/symboly.md), [docs/kroky.md](../docs/kroky.md),
@@ -647,7 +727,7 @@ mostly does not give the tooth counts.
 ## 11. What is computed from the model
 
 - the **overall gear ratio** of the train = the product of the tooth-count ratios along
-  the path of meshes (`i = (Z₁/z₁)(Z₂/z₂)…`),
+  the path of meshes (`i = (Z₁/from₁)(Z₂/from₂)…`),
 - the **beat count per hour** of the oscillator from the ratio between the center and
   escape wheels and the escape wheel's tooth count,
 - the **running duration / time** from the drum diameter, the number of turns and the

@@ -4,6 +4,11 @@ Status: **návrh B/0.1 k připomínkám.** Referenční implementace (kanonizát
 [tools/terse.py](../tools/terse.py). Vrstvy A, C, D a E popisuje
 [horonotace-0.1.md](horonotace-0.1.md).
 
+Anglická varianta odpovídá české. Soukolí `J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko`
+se zapíše `G: Wt>>Dr-96/12-90(>Ha=minutes)/12-Ew30-An`. Přepínač `--lang=en` platí
+pro čtení i výpis vrstvy B a výstup YAML z `--parse`. Vstupní YAML se rozpozná podle
+klíčů. Viz [specifikaci, §8.6](specifikace.md) pro společnou tabulku zkratek.
+
 ## 1. K čemu je
 
 Vrstva B je **jednořádkový zápis celého stroje** – pro psaní rukou, citaci v textu

@@ -22,8 +22,20 @@ Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
-zachovávají klíče, identifikátory a řízený slovník. Přeložené jsou komentáře, názvy
-a popisné údaje. V editoru se při přepnutí jazyka vymění jen neupravený vzor.
+používají [anglické klíče a řízený slovník](schema/horonotace.en.schema.json).
+Identifikátory a odkazy zůstávají stejné. Editor ukazuje zkratky v jazyce rozhraní.
+Anglický zápis vypíše `python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml`.
+Opačný převod do YAML provede `python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"`.
+Přehled zkratek je v §8.6 [specifikace](spec/specifikace.md).
+Anglické schéma obnovíte příkazem `python3 tools/schema_en.py` a obě varianty ověříte
+příkazem `python3 tools/test_notation.py`.
+
+Ve **Vstupu** vyberte **A · YAML**, **B · CS** nebo **B · EN**. Krátký zápis vychází
+z aktuálního YAML. Jakmile ho upravíte, editor si během práce na stejném příkladu
+pamatuje rozepsané varianty odděleně. Změny v B se do A nepřenášejí, protože
+z krátkého zápisu nelze obnovit například poznámky ani rozměry.
+
+V editoru se při přepnutí jazyka vymění jen neupravený vzor.
 Když se příklad nenačte, můžete vložit vlastní YAML. Přepnutí jazyka ho zachová.
 Pokud pole zůstalo prázdné, editor zkusí načíst příklad ve zvoleném jazyce.
 

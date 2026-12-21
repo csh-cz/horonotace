@@ -81,7 +81,7 @@
     </div>
     <div class="train">
       <h3 data-i18n="line">Od minutového kola ke kroku</h3>
-      <code>96/12-90/12-Kk30</code>
+      <code data-i18n="train">96/12-90/12-Kk30</code>
       <p data-i18n="mesh">Kolo s 96 zuby zabírá do pastorku s 12 zuby. Záběr značí lomítko. Pomlčka spojuje pastorek s kolem o 90 zubech na téže hřídeli. Druhý pastorek má společnou hřídel s krokovým kolem o 30 zubech.</p>
       <p data-i18n="beats">Minutové kolo se otočí jednou za hodinu. Krokové kolo se za tu dobu otočí 96/12 × 90/12 = 60krát. Při dvou kyvech na zub to dává 3 600 kyvů za hodinu.</p>
       <a href="editor.html?example=vezni-jici-bici&amp;layer=C" data-i18n="verify">Ověřit výpočet v editoru</a>
@@ -98,7 +98,7 @@
       </li>
       <li><h3><a href="editor.html" data-i18n="edit">Změňte počet zubů</a></h3>
         <p><span data-i18n="try">V živém editoru počkejte na načtení věžního stroje. V zápisu YAML změňte první</span>
-          <code>zuby: 96</code> <span data-i18n="to">na</span> <code>zuby: 97</code>.
+          <code data-i18n="oldCount">zuby: 96</code> <span data-i18n="to">na</span> <code data-i18n="newCount">zuby: 97</code>.
           <span data-i18n="result">Rozbalte Výpočty. Celkový převod se změní ze 480 na 485. Proč teď nesouhlasí doba otáčky minutového kola? Změny se neukládají.</span></p>
       </li>
     </ol>
@@ -121,9 +121,9 @@
 <script>
 const samples = {
   A: ["Buben a hlavní kolo jsou na stejné hřídeli. V zápisu YAML je najdete v seznamu nese. Hřídel se otočí jednou za osm hodin.",
-      "The barrel and great wheel share an arbor. The YAML field nese lists both parts. The arbor turns once every eight hours."],
-  B: ["Lomítko označuje záběr a pomlčka společnou hřídel. Na poslední hřídeli je pastorek s osmi zuby a korunové kolo s patnácti zuby.",
-      "In this excerpt a slash marks a mesh and a hyphen a shared arbor. The last pinion has eight leaves and shares an arbor with a 15-tooth crown wheel."],
+      "The barrel and great wheel share an arbor. The YAML field carries lists both parts. The arbor turns once every eight hours."],
+  B: ["Lomítko označuje záběr a pomlčka společnou hřídel. Na poslední hřídeli je pastorek s osmi zuby a korunové kolo s patnácti zuby. V editoru vyberte vstup B · CS a zkuste zápis upravit.",
+      "In this excerpt a slash marks a mesh and a hyphen a shared arbor. The last pinion has eight leaves and shares an arbor with a 15-tooth crown wheel. In the editor, choose B · EN under Input to edit the notation."],
   C: ["Každá svislice představuje jednu hřídel. Od bubnu se závažím sledujte pohyb až ke korunovému kolu vřetenového kroku.",
       "Each vertical line represents an arbor. Trace the movement from the weight-driven barrel to the crown wheel of the verge escapement."],
   D: ["Najděte dvě stupnice. Jedna dělí den na dva dvanáctihodinové úseky, druhá počítá všech 24 hodin od západu Slunce.",
@@ -132,6 +132,7 @@ const samples = {
       "The centre of each circle marks the axis of an arbor. Find where a large wheel meets the small pinion on the next arbor."]
 };
 const arbor = "hridele:\n  - id: h-barrel\n    nese: [buben, hlavni-kolo]\n    perioda: \"8 h\"";
+const englishArbor = "arbors:\n  - id: h-barrel\n    carries: [buben, hlavni-kolo]\n    period: \"8 h\"";
 const views = {C:"", D:"-cifernik", E:"-front"};
 function showLayer(layer, lang) {
   const link = document.querySelector("#sheet"), image = link.querySelector("img");
@@ -142,8 +143,8 @@ function showLayer(layer, lang) {
   image.hidden = !diagram;
   code.hidden = diagram;
   if (diagram) image.src = "render/italske-vezni" + views[layer] + (en ? "-en" : "") + ".svg";
-  else code.textContent = layer === "A" ? arbor :
-    "96.minutove(>Ru=" + (en ? "minutes" : "minuty") + ")/12-84.mezitimni/8-Kn15";
+  else code.textContent = layer === "A" ? (en ? englishArbor : arbor) :
+    (en ? "96.center(>Ha=minutes)/12-84.third/8-Cw15" : "96.minutove(>Ru=minuty)/12-84.mezitimni/8-Kn15");
   link.href = (diagram ? "gallery.html" : "editor.html") + "?example=italske-vezni&layer=" + (diagram ? layer : "C") + "&lang=" + lang;
   document.querySelector("#sampleLink").textContent = diagram ? (en ? "View in gallery" : "Zobrazit v galerii")
     : (en ? "See full model in editor" : "Zobrazit celý model v editoru");
@@ -163,6 +164,7 @@ const applyLanguage = setupLanguage({
   trace:"Trace the tower clock train",
   layers:"The five layers in the specification", line:"From the minute wheel to the escapement",
   mesh:"A 96-tooth wheel meshes with a 12-leaf pinion. The slash marks the mesh. The hyphen puts the pinion and a 90-tooth wheel on the same arbor. The second pinion shares its arbor with a 30-tooth escape wheel.",
+  train:"96/12-90/12-Ew30", oldCount:"teeth: 96", newCount:"teeth: 97",
   beats:"The minute wheel turns once an hour. In that time the escape wheel makes 96/12 × 90/12 = 60 turns. Two beats per tooth give 3,600 beats per hour.",
   verify:"Check the calculation in the editor",
   proposal:"A proposal for discussion",

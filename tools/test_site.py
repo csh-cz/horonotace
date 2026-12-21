@@ -31,8 +31,11 @@ def check_guide(page, base, lang):
         assert parse_qs(link.query)["example"] == ["italske-vezni"]
         if layer in "AB":
             assert link.path.endswith("editor.html")
-            hand = "minutes" if lang == "en" else "minuty"
-            expect(page.locator("#excerpt")).to_contain_text("h-barrel" if layer == "A" else "Ru=" + hand)
+            hand = "Ha=minutes" if lang == "en" else "Ru=minuty"
+            arbor = "carries:" if lang == "en" else "nese:"
+            expect(page.locator("#excerpt")).to_contain_text(arbor if layer == "A" else hand)
+            expect(page.locator('[data-i18n="oldCount"]')).to_have_text("teeth: 96" if lang == "en" else "zuby: 96")
+            expect(page.locator('[data-i18n="train"]')).to_contain_text("Ew30" if lang == "en" else "Kk30")
         else:
             assert link.path.endswith("gallery.html") and parse_qs(link.query)["layer"] == [layer]
             page.locator("#sheet img").evaluate("img => img.decode()")
@@ -49,7 +52,7 @@ def check_guide_history(page, base, lang):
         expect(page.locator("#lang [aria-pressed=true]")).to_have_attribute("data-l", code)
         en = code == "en"
         expect(page.locator("#navod h2")).to_have_text("First steps" if en else "Jak začít")
-        expect(page.locator("#excerpt")).to_contain_text("Ru=minutes" if en else "Ru=minuty")
+        expect(page.locator("#excerpt")).to_contain_text("Ha=minutes" if en else "Ru=minuty")
         expect(page.locator(".detail img")).to_have_attribute(
             "src", "render/cech-1525-cifernik" + ("-en" if en else "") + ".svg")
         expect(page.locator("#nSpec")).to_have_attribute("href", "spec/en.html" if en else "spec/index.html")
@@ -353,7 +356,8 @@ def check_rotation(page, base, lang):
     rotate(page.locator("#sec-10"), "#sec-10", target)
     # Scroll without changing the fragment. The actual row, not the old URL
     # or the start of this long vocabulary, must be visible after rotating back.
-    row = page.locator("article tr").filter(has=page.get_by_text("kyvadlo", exact=True))
+    row = page.locator("article tr").filter(has=page.get_by_text("kyvadlo", exact=True)).filter(
+        has=page.get_by_text("Pd", exact=True))
     row.evaluate("""el => window.scrollBy(0, el.getBoundingClientRect().top -
         parseFloat(getComputedStyle(document.querySelector("#sec-8-6")).scrollMarginTop))""")
     expect(page).to_have_url(target + "#sec-10")
