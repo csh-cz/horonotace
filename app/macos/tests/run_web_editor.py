@@ -462,6 +462,15 @@ def check_gallery(page, base):
         for option in page.locator("#ex option").all():
             page.locator("#ex").select_option(option.get_attribute("value"))
             name = parse_qs(urlsplit(page.url).query)["example"][0]
+            has_model = name in ("cremona-torrazzo", "clusone-fanzago")
+            # Switching directly between two 3D examples retains the selected view.
+            if parse_qs(urlsplit(page.url).query)["layer"] == ["3D"]:
+                assert has_model
+                expect(page.locator("#player iframe")).to_have_attribute(
+                    "src", f"model3d/{name}/viewer.html?lang={lang}")
+                page.locator("#tabs button").first.click()
+            expect(page.locator("#player iframe")).to_have_count(0)
+            expect(page.get_by_role("button", name="3D model")).to_have_count(int(has_model))
             note = page.locator("#orloj")
             if name in ("praga-orloj", "praga-orloj-taborsky"):
                 expect(note).to_be_visible()
@@ -482,6 +491,16 @@ def check_gallery(page, base):
                 for tab in page.locator("#tabs button").all() or [None]:
                     if tab is not None:
                         tab.click()
+                        if tab.inner_text() == "3D model":
+                            expect(page.locator(".stage")).to_be_hidden()
+                            expect(page.locator("#styl")).to_be_hidden()
+                            expect(page.locator("#player iframe")).to_have_attribute(
+                                "src", f"model3d/{name}/viewer.html?lang={lang}")
+                            expect(page.locator("#glb")).to_have_attribute(
+                                "href", f"model3d/{name}/{name}.glb")
+                            expect(page.locator("#nEd")).to_have_attribute("href", re.compile("layer=C"))
+                            expect(page).to_have_url(re.compile("layer=3D"))
+                            continue
                     src = view.get_attribute("src")
                     if not src or src in seen or src.endswith("-en.svg") != (lang == "en"):
                         raise RuntimeError(f"Unexpected or repeated gallery image ({lang}): {src}")

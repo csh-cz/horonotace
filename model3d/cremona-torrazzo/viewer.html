@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cremona · Torrazzo 1583</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111b20;color:#fff4dc;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}
+header,footer{display:flex;gap:12px;align-items:center;padding:14px 3vw;flex-wrap:wrap}
+header{border-bottom:1px solid #435055}
+strong{font:24px Georgia,serif;margin-right:auto}
+small,output{color:#e6bc7e;font-variant-numeric:tabular-nums}
+main{flex:1;min-height:0;position:relative}
+canvas{display:block;width:100%;height:100%}
+footer{border-top:1px solid #435055}
+button,select{background:#223237;color:inherit;border:1px solid #58666a;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#e6bc7e}
+#play{background:#ebc48a;color:#142226;min-width:94px}
+input{flex:1;accent-color:#e6bc7e;min-width:120px}
+p{margin:0;color:#b9c9cc;font-size:13px;width:100%}
+@media(max-width:650px){header,footer{gap:7px;padding:9px}strong{font-size:19px}button,select{padding:6px}input{flex-basis:100%}}
+</style>
+<header><strong>Cremona <small> · Torrazzo 1583</small></strong>
+<select id="view" aria-label="Pohled"><option>Číselník</option><option>Astrárium</option><option>Náhon Draka</option><option>Vstupní pastorek</option><option>Celý stroj</option></select>
+<output id="time"></output></header>
+<main><canvas></canvas></main>
+<footer><button id="play">Pauza</button><button id="reset">Začátek</button>
+<select id="speed" aria-label="Délka simulace za 48 sekund">
+<option value="0.041666666666666664">1 hodina</option><option value="1" selected>1 den</option>
+<option value="30">30 dní</option><option value="365">365 dní</option><option value="7200">7 200 dní</option>
+</select>
+<input type="range" min="0" max="1" step="any" value="0" aria-label="Poloha v intervalu">
+<p id="note">Načítám model…</p></footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+const $ = id => document.querySelector(id);
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const view=$('#view'), speed=$('#speed'), slider=$('input'), note=$('#note');
+if(en){
+  document.documentElement.lang='en';
+  view.setAttribute('aria-label','View');
+  speed.setAttribute('aria-label','Time simulated in 48 seconds');
+  slider.setAttribute('aria-label','Position in the interval');
+  const views=['Dial','Astronomical train','Dragon drive','Input pinion','Entire clock'];
+  const intervals=['1 hour','1 day','30 days','365 days','7,200 days'];
+  views.forEach((v,i)=>view.options[i].textContent=v);
+  intervals.forEach((v,i)=>speed.options[i].textContent=v);
+  $('#play').textContent='Pause';
+  $('#reset').textContent='Reset';
+  note.textContent='Loading model…';
+}
+async function start(){
+  const [T,{GLTFLoader},{OrbitControls}]=await Promise.all([
+    import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/controls/OrbitControls.js')
+  ]);
+  const glb = window.embedded ? Uint8Array.from(atob(window.embedded), c=>c.charCodeAt(0)).buffer :
+    await (await fetch('cremona-torrazzo.glb')).arrayBuffer();
+  const {scene:model} = await new GLTFLoader().parseAsync(glb,'');
+  const canvas = $('canvas'), renderer = new T.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(42,1,.005,100);
+  scene.background = new T.Color(0x171f23);
+  const sky=new T.HemisphereLight(0xfff8ec,0xcacdd4,1.55);
+  scene.add(model,sky);
+  const key = new T.DirectionalLight(0xffedd6,2.1), fill=new T.DirectionalLight(0xe5f2ff,1.6);
+  key.position.set(-4,5,6); fill.position.set(3,3,-4); scene.add(key,fill);
+  const orbit = new OrbitControls(camera,canvas);
+  const objects=[],axes=[];
+  model.traverse(o=>{
+    if(o.isMesh) objects.push(o);
+    if(o.userData.turns_per_day !== undefined) axes.push(o);
+  });
+  function frame(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    const i=view.selectedIndex;
+    const detail=i>0 && i<4;
+    scene.background.setHex(detail ? 0xb9c4c6 : 0x171f23);
+    key.intensity=detail ? 6 : 2.1;
+    fill.intensity=detail ? 5 : 1.6;
+    sky.intensity=detail ? 4 : 1.55;
+    for(const o of objects){
+      let p=o;
+      while(p && p.userData.turns_per_day===undefined) p=p.parent;
+      o.visible=i===0 || (i===4 && o.name!=="skrin-stena-p") || (!!p && !/^(rucka|zemekoule|slunecni-kotouc|mesicni-kotouc)/.test(o.name)
+        && (i!==2 || ['h-30d','h-pricna','h-sroub','h-drak'].includes(p.name)));
+    }
+    if(i===3) for(const o of objects) o.visible=o.parent.name==='h-stroj' || o.name.startsWith('kolo-zeme');
+    const [x,y,z,dx,dy,dz]=[
+      [0,0,0,0,0,12.5],[0,.32,-1.15,-1.15,.52,-3.95],[.22,.81,-.83,.56,.54,.95],
+      [-.23,.74,-1.4,-.19,.13,-.34],[0,.1,-3,9,3,-4]
+    ][i];
+    orbit.target.set(x,y,z);
+    camera.position.set(dx,dy,dz).multiplyScalar(Math.max(1,1/camera.aspect)).add(orbit.target);
+    orbit.update();
+  }
+  view.onchange=frame;
+  new ResizeObserver(frame).observe(canvas);
+  frame();
+  let days=0,base=0,last=performance.now(),playing;
+  function play(run){
+    playing=run;
+    $('#play').textContent=run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
+    last=performance.now();
+  }
+  play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  $('#play').onclick=()=>play(!playing);
+  $('#reset').onclick=()=>{days=base=0;play(playing)};
+  function instructions(){
+    const fast=Number(speed.value)>1;
+    note.textContent=en
+      ? 'The selected interval takes 48 seconds. Drag to rotate and scroll to zoom. '+
+        (fast?'At high speeds, fast wheels may appear to turn backwards.':'The going and striking trains in the cage are stationary.')
+      : 'Za 48 sekund uplyne zvolený interval. Tažením otáčíte pohled, kolečkem přibližujete. '+
+        (fast?'Při vysokém zrychlení se rychlá kola mohou zdánlivě otáčet opačně.':'Jicí a bicí stroj v kleci jsou statické.');
+  }
+  instructions();
+  speed.onchange=()=>{base=days;play(playing);instructions()};
+  slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
+  const axis=new T.Vector3(0,1,0);
+  function draw(now){
+    const span=Number(speed.value);
+    if(playing) days+=Math.max(0,now-last)*span/48000;
+    last=now;
+    if(days-base>=span && playing) base+=Math.floor((days-base)/span)*span;
+    slider.value=(days-base)/span;
+    for(const o of axes) o.quaternion.setFromAxisAngle(axis,2*Math.PI*((days*o.userData.turns_per_day)%1));
+    const s=Math.floor(days*86400);
+    $('#time').textContent='+'+Math.floor(s/86400)+' d  '+[s/3600,s/60,s].map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
+    renderer.render(scene,camera);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+start().catch(error=>{
+  note.textContent=en ? 'Unable to display the model. Check your connection and WebGL support.'
+                      : 'Model se nepodařilo zobrazit. Zkontrolujte připojení a podporu WebGL.';
+  document.querySelectorAll('button,select,input').forEach(el=>el.disabled=true);
+  console.error(error);
+});
+</script>

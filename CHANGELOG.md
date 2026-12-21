@@ -6,6 +6,36 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Fanzagův orloj v Clusone (1583)](examples/clusone-fanzago.yaml) česky
+  i [anglicky](examples/en/clusone-fanzago.yaml), s elevací, čelním pohledem a číselníkem
+  v galerii. Astronomické ústrojí podle rukopisného listu z konce 18. století a výukového
+  panelu z roku 2013: náhon 8/32, kola Slunce (57) a Měsíce (59) na společném kuželovém
+  pastorku s 19 zuby a zvěrokruh odvozený z Měsíce převody 20/40, 15/36 a 26/67 na kole
+  Slunce. Kola fází Měsíce (40/40) a jicí i bicí stroj jsou zapsány s nižší jistotou.
+  Nový druh indikace `delka-noci` ve [slovníku typů](spec/slovnik-typu.md).
+- Číselník (vrstva D): prstenec hodin respektuje pole `smer`, takže číslice mohou růst
+  proti směru hodinových ruček.
+- [Orloj na Torrazzu v Cremoně (1583)](examples/cremona-torrazzo.yaml) česky
+  i [anglicky](examples/en/cremona-torrazzo.yaml), s elevací, čelním pohledem a číselníkem
+  v galerii. Soukolí podle studie M. Margottiho (2013) a schématu V. Ferraroniho: hodiny,
+  Měsíc, Slunce a uzly měsíční dráhy na čtyřech soustředných hřídelích. Rozměry číselníku
+  jsou ověřené na fotografii, dějiny a tři stroje podle Museo Verticale. Kolíčkový krok
+  s kyvadlem a závěrkové kolo pro dvojí bití (francouzské a italské hodiny, 1786) podle
+  studií A.R.A.S.S. z let 2019 a 2022. Nové druhy indikace
+  `drakonicky-mesic`, `drakonicky-rok` a `zatmeni` ve [slovníku typů](spec/slovnik-typu.md).
+- [3D model orloje na Torrazzu](model3d/cremona-torrazzo/README.md), sestavený v Blenderu
+  ze zápisu: číselník s ručkami, astronomické ústrojí ve výklenku, šikmá hřídel od jicího
+  stroje a kovaná klec s jicím a bicím strojem. Stavba stroje odpovídá fotografiím.
+  U každého rozměru je uvedeno, zda je doložený, odměřený nebo odhadnutý z fotografie,
+  nebo předpokládaný.
+- [3D model Fanzagova orloje v Clusone](model3d/clusone-fanzago/README.md), sestavený
+  v Blenderu ze zápisu: číselník se třemi otočnými kotouči, astronomické soukolí mezi zdí
+  a klecí s unášenými hřídelemi na kole Slunce, kovaná klec s jicím a bicím strojem, kyvadlo
+  a natahovací kolo. Stavba odpovídá fotografiím stroje z roku 2018. Animace otáčí osmi
+  hřídelemi zápisu a kontrola `check_motion.py` ji ověřuje proti počtům zubů. Díly kol
+  a kreslení textur jsou ve sdílených modulech `model3d/parts.py` a `model3d/textures.py`.
+- Číselník (vrstva D): stupnice lunace respektuje pole `smer`, takže čísla mohou růst
+  proti směru hodinových ruček. Dlouhý výčet nápisů se v legendě zkrátí.
 - [Anglické modely](examples/en/) mají vlastní klíče, řízený slovník a [schéma](schema/horonotace.en.schema.json).
   Editor přijímá český i anglický lineární zápis a uchovává ho odděleně od YAML. Jazyk výpisu volí podle rozhraní,
   `tools/terse.py` podle `--lang=cs` nebo `--lang=en`. Obě varianty popisuje §8.6 specifikace.

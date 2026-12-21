@@ -1,0 +1,202 @@
+# Fanzago's astronomical clock in Clusone (Orologio planetario Fanzago): the astronomical
+# train and the dial. Pietro Fanzago, 1583; town-hall tower on Piazza dell'Orologio.
+#
+# Sources
+#   - Teaching panel "Esploso del meccanismo astronomico dell'Orologio planetario Fanzago
+#     di Clusone" (Progetto BergamoScienza 2013), on display in Clusone. Tooth counts of the
+#     Sun wheel (2), the Moon wheel (3) and the zodiac train (4–9), the 19-leaf pinion and
+#     the pivoting of wheels 5–8 on the rim of the Sun wheel. Below "panel 2013".
+#   - Manuscript sheet with a section of the movement, on display in Clusone. A numbered
+#     list of wheels 1–11 with tooth counts and turns, a key A–G to the discs of the dial
+#     and a table of epacts for 1786–1804, which dates the sheet to the end of the
+#     18th century. Below "manuscript".
+#   - Museum board "L'orologio planetario Fanzago indica" and sheets with an exploded
+#     view of the three moving parts of the dial, on display in Clusone. Below "board".
+#   - S. Casu, L'Orologio Fanzago, a sheet from the set "Clusone tra Arte e Tempo"
+#     (ISIS A. Fantoni, CAI Bergamo 2023). Description of the dial. Below "Casu 2023".
+#   - Photographs by D. Knespl of 14 August 2018: the dial on the tower, the movement in
+#     the tower, the panel, the manuscript and the board. The tooth counts were read and
+#     the proportions of the dial measured from them.
+#   - A drawing of the moving disc with the months, the signs and the hours of darkness,
+#     and its measurement in GeoGebra (D. Knespl, 2018).
+#   - The articles "Fanzago's astronomical clock" (en.wikipedia) and "Orologio planetario
+#     Fanzago" (it.wikipedia), the pages of italia.it and FAI: dial diameter, width of the
+#     hour ring, repairs and daily winding.
+#
+# What is documented: the tooth counts of all eleven wheels of the astronomical train.
+# The manuscript and panel 2013 agree on them; wheel numbers in the notes are those of
+# the manuscript (R1–R11), followed after a slash by those of the panel. The take-off
+# from the going train (R1, R2) is given by the manuscript only.
+#
+# The sources do not describe the going and striking trains. The manuscript draws a cage
+# with the three arbors of the going train, an anchor above the escape wheel and a
+# pendulum on a bracket outside the cage. The photographs of 2018 show a wrought-iron
+# cage on wooden beams, two wooden barrels with rope, a wheel with pins on the side of
+# its rim and a winding hand wheel on a long arbor. The tooth counts of these trains are
+# not known, so they remain blocks without gear wheels.
+#
+# Planetary train: the arbors of wheels 40+15 and 36+26 are pivoted on the rim of the
+# Sun wheel, which is therefore also the arm (`unasec: h-slunce`). Their `perioda` is
+# relative to the Sun wheel. The zodiac disc turns once in 364.89 days relative to the
+# Sun pointer and once in 23 h 56 min 4 s relative to the tower, a sidereal day.
+#
+# Directions: the Sun pointer runs anticlockwise, because the dial faces south and the
+# Sun moves from left to right only for someone standing with their back to the dial.
+# The months, the signs and the days of the lunation are written clockwise on the discs.
+#
+# Where the sources disagree:
+#   - Hour ring: panel 2013 and Casu 2023 speak of 24 hours. In the photograph of 2018
+#     the ring has I–XII twice, with XII at the top and at the bottom.
+#   - Zodiac: according to the manuscript the disc "falls back" by one turn a year
+#     relative to the Sun. The tooth counts and the pivoting of the wheels on the Sun
+#     wheel give the opposite sense (366 turns of the disc to 365 turns of the Sun);
+#     panel 2013 says the same and the order of the months on the disc agrees with it.
+#   - Dial diameter: 3.5 m (en.wikipedia), "about 3 m" (FAI).
+#
+# The circles on the moving disc are not concentric. According to a measurement of the
+# drawing (D. Knespl 2018) the centre of the calendar ring lies about 4 % of the radius
+# off the axis of rotation and the ring of the hours of darkness is shifted the opposite
+# way. The fields of the months and of the hours of darkness differ in width. The rings
+# are recorded here as concentric and the fields are drawn equally wide.
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
+
+horonotace: "0.3"
+
+header:
+  name: "The Fanzago astronomical clock, Clusone (1583)"
+  author: "Pietro Fanzago"
+  place: "Clusone, town-hall tower (Piazza dell'Orologio)"
+  date: "1583"
+  type: orloj
+  functions: [astronomical, calendar]
+  note: "Orologio planetario Fanzago. Three concentric arbors carry the Sun pointer with the disc of the days of the lunation, the central Moon disc and the zodiac disc with the months and the hours of darkness. A single pointer shows the hour, the date, the sign and the length of the night; the age and phase of the Moon and the aspects are shown by the central disc. The pointer runs anticlockwise. The movement is wound by hand every day. Repairs are recorded for 1873, 1928 and 2006 (en.wikipedia). Below the dial is the inscription: SYDERA VIX ALIJ OBSCVRA RATIONE MOVERI FANZAGVS MANIBVS LVMINIBVSQVE PROBAT 1583."
+
+movement:
+  construction: { type: birdcage, material: "wrought iron", note: "The wrought-iron cage stands on wooden beams in the room behind the dial (photographs of 2018). A bundle of three concentric arbors passes through the wall to the dial; the wheels of the astronomical train sit on its end next to the cage. The sources give no dimensions." }
+
+  assemblies:
+    - { id: pohon, type: drive, name: "Drive", certainty: inferred, evidence: "Manuscript: the arbor of the time wheel carries a barrel with a rope and a weight. Photographs of 2018: two wooden barrels with rope in the cage, a winding hand wheel with pins on a long arbor outside the cage. it.wikipedia, FAI, Casu 2023: the movement is wound by hand every day." }
+    - { id: stroj, type: going-train, name: "Going movement", description: "1 turn / 2 h", certainty: missing, evidence: "Manuscript, no. 1: the arbor of the time wheel (Asse della Ruota del Tempo) turns twelve times in 24 hours. The drawing in the manuscript has three arbors: the arbor with the barrel and the great wheel, an intermediate arbor and the escape-wheel arbor. No source gives the tooth counts." }
+    - { id: krok,      type: escapement,      name: "Anchor escapement" }
+    - { id: oscilator, type: oscillator, name: "Pendulum" }
+    - { id: bici, type: striking-train, name: "Striking movement", certainty: inferred, evidence: "Photographs of 2018: a second wooden barrel with rope and a large wheel with pins on the side of its rim. The sources do not describe the striking train; neither the tooth counts nor the manner of striking are known." }
+    - { id: nahon,     type: complication, drive: derived, name: "Drive of the sphere", description: "3 turns / d" }
+    - { id: slunce,    type: indication,  drive: derived, name: "Sun (hour pointer)", description: "1 turn / d" }
+    - { id: mesic,     type: complication, drive: derived, name: "Moon", description: "29.5 d" }
+    - { id: zverokruh, type: complication, drive: derived, name: "Zodiac and calendar", description: "364.89 d" }
+
+  elements:
+    # --- drive, escapement and pendulum of the going train ---
+    - { id: zavazi, type: weight, assembly: pohon, certainty: inferred, evidence: "drawing in the manuscript: a weight on the rope from the barrel", note: "the sources do not give its mass" }
+    - { id: buben, type: drum, assembly: pohon, rope: "rope", certainty: inferred, evidence: "drawing in the manuscript: barrel on the arbor of the time wheel; photographs of 2018: wooden barrel with rope", note: "the sources give neither the diameter nor the number of turns" }
+    - { id: krokove-kolo, type: escape-wheel, assembly: krok, certainty: inferred, evidence: "drawing in the manuscript: a wheel with pointed teeth on the top arbor of the cage; photographs of 2018: a small brass wheel at the top of the cage", note: "the sources do not give the number of teeth" }
+    - { id: kotva, type: anchor, assembly: krok, certainty: inferred, evidence: "drawing in the manuscript: an anchor above the escape wheel" }
+    - { id: krok-typ, type: escapement, kind: recoil-anchor, assembly: krok, certainty: inferred, evidence: "the classification follows from the drawing in the manuscript of the end of the 18th century; the sources do not describe the escapement of 1583" }
+    - { id: kyvadlo, type: pendulum, assembly: oscilator, certainty: inferred, evidence: "drawing in the manuscript: a pendulum on a bracket outside the cage, on the dial side", note: "the sources give neither its length nor its period" }
+
+    # --- drive of the sphere: 8/32, with the long conical pinion 19 on the arbor of wheel 32 ---
+    - { id: p-cas,   type: pinion, assembly: nahon, teeth: 8, evidence: "manuscript, no. 1", note: "R1: on the arbor of the time wheel, drives the whole train of the sphere; 12 turns in 24 h" }
+    - { id: kolo-32, type: wheel, assembly: nahon, teeth: 32, evidence: "manuscript, no. 2", note: "R2: 3 turns in 24 h" }
+    - { id: p-19,    type: pinion, assembly: nahon, teeth: 19, evidence: "manuscript, no. 3; panel 2013", note: "R3: long conical pinion (Carello conico lungo) on the arbor of wheel R2, one turn in 8 h. It meshes with the Sun wheel and the Moon wheel at once; its taper makes up for their different diameters at the same centre distance." }
+
+    # --- Sun: 19/57, one turn in 24 h ---
+    - { id: kolo-slunce, type: wheel, role: sun, assembly: slunce, teeth: 57, evidence: "manuscript, no. 5; panel 2013, wheel 2", note: "R5 / 2: on the first (inner) tube. The arbors of wheels R7+R8 and R9+R10 are pivoted on its rim, so the wheel is the arm of the planetary train." }
+    - { id: rucka-slunce, type: hand, assembly: slunce, shows: "hours (2 × 12 h)", note: "the great pointer (indice maestro) with a gilt Sun face half-way along it and a star at the tip; anticlockwise. Its tip shows the hour, the half-hour and the quarter on the fixed ring; on the zodiac disc the month and day, the sign and the length of the night. It is carried by the second moving disc with the scale of the days of the lunation." }
+
+    # --- Moon: 19/59, it falls back two teeth a day ---
+    - { id: kolo-mesic, type: wheel, role: moon, assembly: mesic, teeth: 59, evidence: "manuscript, no. 4; panel 2013, wheel 3", note: "R4 / 3: on the inner arbor of the sphere. 352½ turns a year, 12½ fewer than the Sun wheel (manuscript)." }
+    - { id: rucka-mesic, type: hand, assembly: mesic, shows: "age of the Moon", note: "the longer arrow on the central disc, starting at the Moon window. The shorter arrow opposite it shows the days after full Moon (board)." }
+    - { id: stari-mesice, type: indication, kind: lunation, assembly: mesic, shows: "age of the Moon", reads: { scale: rucka-slunce, pointer: rucka-mesic }, target: "29.53059 d (synodic month)", note: "scale of 29½ divisions on the second moving disc, read by the arrow of the central disc. From the train 29.5 d: it falls a day behind in 33 lunations." }
+    - { id: aspekty, type: indication, kind: aspects, assembly: mesic, shows: "aspects", reads: { scale: rucka-mesic, pointer: rucka-slunce }, note: "gold lines on the blue central disc: trine, square, sextile and opposition (board). In the middle an eight-pointed star, the Earth." }
+    # Moon phase: 40/40 between the Sun tube and the Moon disc
+    - { id: kolo-f, type: wheel, assembly: mesic, teeth: 40, evidence: "manuscript, key F", note: "F: iron wheel on the inner tube, turning with it (with the Sun)" }
+    - { id: kolo-g, type: wheel, assembly: mesic, teeth: 40, evidence: "manuscript, key G: iron wheel joined to the copper disc E, produces the phases of the Moon", note: "G: on the central Moon disc" }
+    - { id: faze-mesice, type: indication, kind: moon-phase, assembly: mesic, shows: "Moon phase", certainty: inferred, evidence: "board: the phases in a circular window filled by a gilt disc. Manuscript: wheels F and G of 40 teeth each. That wheel G sits off the centre of the disc and meshes with wheel F follows from the drawing in the manuscript; the sources do not say so in words.", note: "circular window at the edge of the central disc; the disc behind it turns once a lunation relative to the window" }
+
+    # --- zodiac: 20/40 · 15/36 · 26/67 on the Sun wheel ---
+    - { id: p-20,    type: pinion, assembly: zverokruh, teeth: 20, evidence: "manuscript, no. 6; panel 2013, wheel 4", note: "R6 / 4: on the inner arbor of the sphere, turning with the Moon wheel" }
+    - { id: kolo-40, type: wheel, assembly: zverokruh, teeth: 40, evidence: "manuscript, no. 7; panel 2013, wheel 5", note: "R7 / 5: one turn in 59 d relative to the Sun wheel" }
+    - { id: p-15,    type: pinion, assembly: zverokruh, teeth: 15, evidence: "manuscript, no. 8; panel 2013, wheel 6", note: "R8 / 6: on the arbor of wheel R7" }
+    - { id: kolo-36, type: wheel, assembly: zverokruh, teeth: 36, evidence: "manuscript, no. 9; panel 2013, wheel 7", note: "R9 / 7: one turn in 141.6 d relative to the Sun wheel" }
+    - { id: p-26,    type: pinion, assembly: zverokruh, teeth: 26, evidence: "manuscript, no. 10; panel 2013, wheel 8", note: "R10 / 8: on the arbor of wheel R9" }
+    - { id: kolo-67, type: wheel, assembly: zverokruh, teeth: 67, evidence: "manuscript, no. 11; panel 2013, wheel 9", note: "R11 / 9: on the outer tube of the sphere, carries the zodiac disc" }
+    - { id: kotouc-zverokruhu, type: indication, kind: zodiac, assembly: zverokruh, shows: "Sun in the zodiac", note: "the first moving disc (manuscript: the large copper disc C) with three bands: months, signs and hours of darkness. It is read by the Sun pointer. The solstices lie on the boundaries Gemini/Cancer and Sagittarius/Capricorn (Casu 2023)." }
+    - { id: kalendar, type: indication, kind: calendar, assembly: zverokruh, shows: "date (month and day)", reads: { scale: kotouc-zverokruhu, pointer: rucka-slunce }, target: "365.2422 d (tropical year)", note: "outer band of the disc with the names of the months and day divisions. From the train 364.89 d: the disc has to be moved on by a day about once in three years." }
+    - { id: delka-noci, type: indication, kind: delka-noci, assembly: zverokruh, shows: "length of the night", reads: { scale: kotouc-zverokruhu, pointer: rucka-slunce }, note: "inner band of the disc: gold Roman numerals VIII to XV on a black ground, 8 hours of darkness in June and 15 in December. The width of a field matches the time for which the night has that length." }
+
+    - id: cifernik
+      type: dial
+      assembly: slunce
+      template: rings
+      note: "The diameter of 3.5 m is from en.wikipedia (FAI: about 3 m), the width of the hour ring, 71.5 cm, from italia.it; the proportion of the ring to the disc in the photograph of 2018 agrees with it. The diameter of the moving disc (2 m) is an estimate from the same photograph. The diameters of the bands on the disc are measured from the drawing of the disc (±5 %). The real circles on the disc are not concentric, see the introduction."
+      rings:                       # from the edge to the centre
+        - { kind: hours, outer: 3500, inner: 2070, motion: fixed, numerals: roman, count: 12, repeats: 2, top: "12", direction: counterclockwise, note: "white fixed ring: I–XII twice, anticlockwise, XII at the top and at the bottom (photograph of 2018). On the inner edge black dots at the hours, longer arrows at the half-hours and shorter ones at the quarters." }
+        - kind: inscription
+          element: kalendar
+          carrier: kotouc-zverokruhu
+          motion: driven
+          outer: 2000
+          inner: 1670
+          direction: clockwise
+          texts: { gennajo: GENNAJO, febbrajo: FEBBRAJO, marzo: MARZO, aprile: APRILE, maggio: MAGGIO, giugno: GIVGNO, luglio: LVGLIO, agosto: AGOSTO, settembre: SETTEMBRE, ottobre: OTTOBRE, novembre: NOVEMBRE, dicembre: DICEMBRE }
+          note: "band A: Italian names of the months with day divisions, clockwise"
+        - { kind: zodiac, element: kotouc-zverokruhu, carrier: kotouc-zverokruhu, motion: driven, outer: 1670, inner: 1120, top: aries, direction: clockwise, note: "band B: gold figures of the signs with their symbols on a blue-green ground. The boundaries of the signs fall around the 21st of the month. The disc turns; the position with Aries at the top is only for illustration." }
+        - kind: inscription
+          element: delka-noci
+          carrier: kotouc-zverokruhu
+          motion: driven
+          outer: 1120
+          inner: 780
+          texts: { h08: VIII, h09: VIIII, h10: X, h11: XI, h12: XII, h13: XIII, h14: XIIII, h15: XV }
+          note: "band C: hours of darkness, fourteen fields from VIII through XV back to VIIII"
+        - { kind: lunation, element: stari-mesice, carrier: rucka-slunce, motion: driven, outer: 780, inner: 580, direction: clockwise, note: "the second moving disc (manuscript: D): white band of 29½ divisions, the numbers increase clockwise" }
+        - { kind: pointer, element: rucka-slunce, carrier: rucka-slunce, motion: driven, symbol: sun, length: 1100, note: "the great pointer reaches across the zodiac disc to the marks on the fixed ring" }
+        - { kind: disc, element: faze-mesice, carrier: rucka-mesic, motion: driven, outer: 580, note: "central disc (manuscript: E): the blue vault of heaven with the Moon window" }
+        - { kind: aspects, element: aspekty, carrier: rucka-mesic, motion: driven, outer: 540 }
+        - { kind: pointer, element: rucka-mesic, carrier: rucka-mesic, motion: driven, length: 380 }
+
+  arbors:
+    - { id: h-cas, carries: [buben, p-cas], period: "2 h", sense: counterclockwise, note: "arbor of the time wheel (Asse della Ruota del Tempo); pinion R1 sits on its end outside the cage" }
+    - { id: h-32,  carries: [kolo-32, p-19], period: "8 h", sense: clockwise }
+    # Centre: the inner arbor with two tubes on it. From the centre outwards: Moon · Sun · zodiac.
+    - { id: h-mesic,     axis: stred, carries: [kolo-mesic, p-20, rucka-mesic], period: "59/57 d", sense: counterclockwise, note: "A: inner arbor of the sphere; 24 h 50 min 32 s" }
+    - { id: h-slunce,    axis: stred, carries: [kolo-slunce, kolo-f, rucka-slunce], period: "1 d", sense: counterclockwise, note: "the first (inner) tube" }
+    - { id: h-zverokruh, axis: stred, carries: [kolo-67, kotouc-zverokruhu], period: "23718/23783 d", sense: counterclockwise, note: "outer tube; 23 h 56 min 4 s" }
+    # Arbors on the rim of the Sun wheel; period and sense are relative to the Sun wheel.
+    - { id: h-a, carrier: h-slunce, carries: [kolo-40, p-15], period: "59 d", sense: counterclockwise }
+    - { id: h-b, carrier: h-slunce, carries: [kolo-36, p-26], period: "141.6 d", sense: clockwise }
+    # Phase wheel on the Moon disc; period and sense are relative to the Moon disc.
+    - { id: h-faze, carrier: h-mesic, carries: [kolo-g], period: "29.5 d", sense: clockwise, certainty: inferred, evidence: "drawing in the manuscript: wheel G below the centre of disc E" }
+
+  links:
+    - { type: flow, from: pohon,  to: stroj }
+    - { type: flow, from: stroj,  to: krok }
+    - { type: flow, from: krok,   to: oscilator }
+    - { type: flow, from: pohon,  to: bici }
+    - { type: flow, from: stroj,  to: nahon }
+    - { type: flow, from: nahon,  to: slunce }
+    - { type: flow, from: nahon,  to: mesic }
+    - { type: flow, from: mesic,  to: zverokruh }
+    # drive of the sphere
+    - { type: mesh, from: p-cas, to: kolo-32 }                        # 8 : 32 → 8 h
+    # Sun and Moon on a common pinion
+    - { type: mesh, from: p-19, to: kolo-slunce }                     # 19 : 57 → 24 h
+    - { type: mesh, from: p-19, to: kolo-mesic }                      # 19 : 59 → 59/57 d
+    - { type: drives, from: kolo-slunce, to: rucka-slunce }
+    - { type: drives, from: kolo-mesic, to: rucka-mesic }
+    # Moon phase
+    - { type: mesh, from: kolo-f, to: kolo-g, certainty: inferred, evidence: "drawing in the manuscript" }   # 40 : 40 → 29.5 d relative to the disc
+    # zodiac
+    - { type: mesh, from: p-20, to: kolo-40 }                         # 20 : 40 → 59 d relative to the Sun
+    - { type: mesh, from: p-15, to: kolo-36 }                         # 15 : 36 → 141.6 d
+    - { type: mesh, from: p-26, to: kolo-67 }                         # 26 : 67 → 364.89 d
+    - { type: drives, from: kolo-67, to: kotouc-zverokruhu }
+
+references:
+  - "Esploso del meccanismo astronomico dell'Orologio planetario Fanzago di Clusone, teaching panel, Progetto BergamoScienza 2013 (on display in Clusone)."
+  - "Manuscript sheet with a section of the movement, a list of wheels 1–11, a key A–G and a table of epacts for 1786–1804, end of the 18th century (on display in Clusone)."
+  - "L'orologio planetario Fanzago indica, museum board and sheets with an exploded view of the moving parts of the dial (on display in Clusone)."
+  - "S. Casu, L'Orologio Fanzago, in: Clusone tra Arte e Tempo, sheets by ISIS A. Fantoni, CAI Bergamo 2023 (caibergamo.it)."
+  - "Fanzago's astronomical clock, en.wikipedia.org; Orologio planetario Fanzago, it.wikipedia.org (CC BY-SA 4.0)."
+  - "Orologio planetario Fanzago, italia.it; Municipio di Clusone e Orologio astronomico Fanzago, fondoambiente.it."
+  - "D. Knespl, photographs from Clusone of 14 August 2018 and a measurement of the dial drawing in GeoGebra (2018), unpublished."

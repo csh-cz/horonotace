@@ -490,8 +490,9 @@ def rings(doc, cif, cx, cy, R, lx):
             setting = sunset and it.get("pohyb") == "otocny" and n == 24 and marks.get(18) == "ukazatel"
             if setting:
                 turn = centre - (18 - top) * step
+            hdir = -1 if it.get("smer") == "proti-smeru" else 1    # kterým směrem čísla rostou
             for j in range(tot):
-                a = turn + j * step
+                a = turn + hdir * j * step
                 num = (top - 1 + j) % n + 1
                 tick(a + step / 2, ri, ro, 0.5)
                 txt = roman(num) if it.get("cislice") == "rimske" else str(num)
@@ -517,6 +518,7 @@ def rings(doc, cif, cx, cy, R, lx):
             main = T("číslice ", "numerals ") + rng
             if rep_ == 2: main += T(" (dvakrát)", " (twice)")
             elif rep_ > 2: main += f" ({rep_}×)"
+            if hdir < 0: main += T(", proti směru hodinových ruček", ", anticlockwise")
             if it.get("prvek"): main += " — " + name(it["prvek"])
         elif d == "minuty":
             n, every = int(it.get("pocet", 60)), int(it.get("cislovani", 5))
@@ -570,20 +572,23 @@ def rings(doc, cif, cx, cy, R, lx):
                     if tx[sg] not in seen: seen.append(tx[sg])
             for kx, v in tx.items():
                 if kx not in SIGNS and v not in seen: seen.append(v)
+            if len(seen) > 4:                        # dlouhý výčet by přetekl přes okraj legendy
+                seen = [" · ".join(seen[:2]) + " … " + seen[-1] + f" ({len(seen)})"]
             main = T("nápisy: ", "inscriptions: ") + " · ".join(seen)
         elif d == "lunace":
             a0 = ang.get(it.get("nosic"), 0.0)
+            sgn = -1 if it.get("smer") == "proti-smeru" else 1     # kterým směrem čísla rostou
             s.append(f'<circle cx="{cx}" cy="{cy}" r="{ro:.1f}" fill="#efe2bd"/>')
             ring(ro, ri)
             for dday in range(1, 30):
-                a = a0 + dday / LUNATION * 360
+                a = a0 + sgn * dday / LUNATION * 360
                 tick(a, ro, ro - wid * 0.3, 0.6)
                 label(a, ri + wid * 0.36, str(dday), round(min(7.0, wid * 0.42), 1), INK)
             tick(a0, ro, ri, 1.0)
             main = T("stupnice stáří Měsíce 1–29½", "scale of the age of the Moon 1–29½")
             rd = P.get(it.get("prvek"), {}).get("cte") or {}
             if rd.get("ukazatel") in ang and rd.get("stupnice") in ang:
-                age = ((ang[rd["ukazatel"]] - ang[rd["stupnice"]]) % 360) / 360 * LUNATION
+                age = ((ang[rd["ukazatel"]] - ang[rd["stupnice"]]) * sgn % 360) / 360 * LUNATION
                 main += T(f" (zde {fnum(round(age, 1))} d)", f" (here {fnum(round(age, 1))} d)")
         elif d == "aspekty":
             a0 = ang.get(it.get("nosic"), 0.0)

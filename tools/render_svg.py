@@ -653,7 +653,8 @@ def render(B, regions=None):
     arms = []                                    # (hřídel ramene, x osy, [sloupce], y nahoře, y dole)
     def inner(a): return 1 + max([inner(b) for b in HR if HR[b].get("unasec") == a and b != a
                                   and any(q.get("unasec") == b for q in HR.values())] or [0])
-    for a in sorted({h["unasec"] for h in HR.values() if h.get("unasec") in HR}, key=inner, reverse=True):
+    # dict.fromkeys drží pořadí ze zápisu, takže dvě stejně hluboká ramena se kreslí vždy stejně
+    for a in sorted(dict.fromkeys(h["unasec"] for h in HR.values() if h.get("unasec") in HR), key=inner, reverse=True):
         for side_ in (True, False):              # v rámu a na straně ciferníku má rameno každé svou klec
             cols = [c for c in corder if c in B["carried"](a) and in_frame(c) == side_]
             ca = next((c for c in corder if a in col_arbors[c] and in_frame(c) == side_), None) \

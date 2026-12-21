@@ -132,6 +132,21 @@ TR = {
     "1 výjev za hodinu": "1 scene per hour", "1× za hodinu": "once per hour", "po bití": "after striking",
     "Pohon jicího soukolí (závaží)": "Going-train drive (weight)", "Pohon bicího soukolí (závaží)": "Striking-train drive (weight)",
     "Ukazovací ústrojí (ručky)": "Motion work (hands)",
+    # --- orloj na Torrazzu v Cremoně (1583): názvy z modelu ---
+    "Orloj na Torrazzu v Cremoně (1583)": "Astronomical clock of the Torrazzo, Cremona (1583)",
+    "Giovanni Battista a Francesco Divizioli · 1582–1583": "Giovanni Battista and Francesco Divizioli · 1582–1583",
+    "Hodinový stroj": "Clock movement", "Země (hodinová ručka)": "Earth (hour hand)",
+    "Společný náhon": "Common drive", "Slunce a datum": "Sun and date",
+    "Drak (uzly měsíční dráhy)": "Dragon (lunar nodes)",
+    "uzly měsíční dráhy": "lunar nodes", "fáze Měsíce": "Moon phase",
+    "datum (měsíc a den)": "date (month and day)", "drakonický měsíc": "draconic month",
+    "drakonický rok": "draconic year", "zatmění Slunce a Měsíce": "eclipses of the Sun and Moon",
+    "27,2875 d": "27.2875 d",
+    # --- Fanzagův orloj v Clusone (1583): názvy z modelu ---
+    "Fanzagův orloj v Clusone (1583)": "The Fanzago astronomical clock, Clusone (1583)",
+    "Náhon sféry": "Drive of the sphere", "Slunce (ukazatel hodin)": "Sun (hour pointer)",
+    "Zvěrokruh a kalendář": "Zodiac and calendar", "hodiny (2 × 12 h)": "hours (2 × 12 h)",
+    "Kotvový krok": "Anchor escapement", "délka noci": "length of the night",
     # --- vrstva D bez šablony číselníku ---
     "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
         "Dial view (layer D) — schematic. Indicator positions are illustrative.",

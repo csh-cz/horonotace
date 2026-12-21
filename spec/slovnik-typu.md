@@ -241,6 +241,23 @@ Hodnoty `indikace.druh` (řízené, rozšiřitelné): `kalendar`, `lunace`, `faz
 **[0.2]** `aspekty` (obrazec aspektů: trojúhelník, čtverec, šesticípá hvězda). `lunace`
 je stáří Měsíce (dny od novu), `faze-mesice` jeho zobrazená fáze.
 
+Indikace vázané na ukazatel uzlů měsíční dráhy („dračí ručku“; cs „drakonický měsíc“,
+en *draconic month*, it. *mese draconitico* u Margottiho 2013). Poprvé je používá
+[orloj na Torrazzu v Cremoně](../examples/cremona-torrazzo.yaml):
+
+| `druh` | cs | en | poznámka |
+|---|---|---|---|
+| `drakonicky-mesic` | drakonický měsíc | draconic month | návrat Měsíce k výstupnému uzlu; čte se polohou ukazatele Měsíce vůči hlavě Draka (`cte`) |
+| `drakonicky-rok` | drakonický rok | draconic year | návrat Slunce k výstupnému uzlu; čte se polohou ukazatele Slunce vůči hlavě Draka (`cte`) |
+| `zatmeni` | zatmění Slunce a Měsíce | eclipses | ukazatele Slunce a Měsíce stojí oba u uzlů; pole `cte` pojme jen dva prvky, proto se podmínka popisuje v `pozn` |
+
+Délka noci na otočném kotouči zvěrokruhu. Poprvé ji používá
+[Fanzagův orloj v Clusone](../examples/clusone-fanzago.yaml):
+
+| `druh` | cs | en | poznámka |
+|---|---|---|---|
+| `delka-noci` | délka noci (hodiny tmy) | length of the night (hours of darkness) | it. *ore di buio*; pás s počtem hodin tmy na kotouči s kalendářem, čte ho ukazatel Slunce (`cte`) |
+
 **Pole indikace [0.2]:**
 
 | pole | význam |
@@ -255,12 +272,12 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 
 | `druh` | cs | hlavní pole |
 |---|---|---|
-| `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `znacky`, `hmatniky` |
+| `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `smer` (kterým směrem čísla rostou), `znacky`, `hmatniky` |
 | `minuty` **[0.3]** | minutové dělení | `pocet` (výchozí 60), `cislovani` (číslo po kolika dílcích, výchozí 5; 0 = bez čísel) |
 | `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních), `stupnice_zapadu` (stupnice pro nastavení italských hodin) |
 | `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |
 | `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč) |
-| `lunace` | stupnice stáří Měsíce 1–29½ | `nosic` |
+| `lunace` | stupnice stáří Měsíce 1–29½ | `nosic`, `smer` (kterým směrem čísla rostou) |
 | `aspekty` | obrazec aspektů | `nosic` |
 | `kotouc` | hladký kotouč | `nosic` |
 | `ukazatel` | ukazatel nesený kotoučem | `prvek`, `delka`, `znak` (`slunce` · `mesic`) |

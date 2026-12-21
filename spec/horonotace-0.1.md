@@ -272,6 +272,16 @@ Příklady s vymyšlenými počty zubů:
   věrný zápis astrolábu (společný pastorek 24 z → kola 365/366/379), fáze Měsíce
   (57z věnec + dvouchodý šnek), kalendárium a staročeský čas; kovaný klecový rám.
   Doložené počty zubů (Horský & Procházka 1964, orloj.eu).
+- [examples/cremona-torrazzo.yaml](../examples/cremona-torrazzo.yaml) — **orloj na
+  Torrazzu v Cremoně** (1583): čtyři soustředné hřídele pro hodiny, Měsíc, Slunce a uzly
+  měsíční dráhy, převod ke šroubu bez konce přes zkřížené pastorky, indikace čtené ze
+  vzájemné polohy ruček (lunace, drakonický měsíc a rok, zatmění). Počty zubů podle
+  Margottiho (2013); hodinový stroj prameny nepopisují (`jistota: chybi`).
+- [examples/clusone-fanzago.yaml](../examples/clusone-fanzago.yaml) — **Fanzagův orloj
+  v Clusone** (1583): Slunce a Měsíc na společném kuželovém pastorku (57 a 59 zubů),
+  zvěrokruh odvozený z Měsíce planetovým soukolím, jehož ramenem je kolo Slunce, ukazatel
+  jdoucí proti směru hodinových ruček. Počty zubů podle rukopisného listu z konce
+  18. století a výukového panelu z roku 2013; jicí stroj prameny nepopisují.
 - [examples/ukazka-rozvod.yaml](../examples/ukazka-rozvod.yaml),
   [examples/ukazka-planetova.yaml](../examples/ukazka-planetova.yaml),
   [examples/ukazka-prehled.yaml](../examples/ukazka-prehled.yaml) — vymyšlené ukázky

@@ -9,5 +9,8 @@ venv/
 /tmp/
 *.tmp
 
+# 3D models: intermediate files (parameters, textures, .blend)
+model3d/*/build/
+
 # dev
 .claude/
