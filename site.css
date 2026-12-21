@@ -44,7 +44,14 @@ h1 em { display:block; color:var(--accent); }
 .dial > span { display:flex; align-items:center; justify-content:center; gap:9px; font-style:italic; font-size:.96rem; margin-top:10px; }
 .dial:hover { color:var(--accent); }
 
-#navod { border-top:1px solid var(--line); }
+#navod, #review { border-top:1px solid var(--line); }
+.review-link { display:inline-block; margin-top:18px; }
+#review { padding-top:36px; }
+#review > p { margin-top:16px; max-width:68ch; font-size:1.12rem; }
+#review .steps { margin-bottom:36px; counter-reset:review; }
+#review .steps li::before { content:counter(review) "."; }
+#review .steps li { counter-increment:review; display:flex; flex-direction:column; align-items:flex-start; }
+#review .steps p { margin-bottom:.75rem; flex:1; }
 #navod, #galerie { padding:36px 0 42px; }
 .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; list-style:none; margin:28px 0 0; padding:0; }
 .steps li { position:relative; padding-left:2.25rem; }
