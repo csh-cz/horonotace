@@ -1,76 +1,103 @@
-<svg viewBox="0 0 800.4 490" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
+<svg viewBox="0 0 710 625" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
 <title>Astronomical indication — astrolabe (example)</title><desc>Schematic gear elevation (horonotace, layer C).</desc>
-<rect width="800.4" height="490" fill="#f4eedd"/>
+<rect width="710" height="625" fill="#f4eedd"/>
 <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#33506b"/></marker></defs>
-<line x1="80" y1="168" x2="642.4" y2="168" stroke="#1f1c14" stroke-width="2.2"/>
-<line x1="80" y1="320" x2="642.4" y2="320" stroke="#1f1c14" stroke-width="2.2"/>
-<path d="M124.0,146 L124.0,138 L476.0,138 L476.0,146" fill="none" stroke="#5b4b8a" stroke-width="1.2"/>
-<path d="M524.4,146 L524.4,138 L576.4,138 L576.4,146" fill="none" stroke="#b5702a" stroke-width="1.2"/>
-<line x1="150.0" y1="168" x2="150.0" y2="320" stroke="#5b4b8a" stroke-opacity="0.6" stroke-width="1.2"/>
-<line x1="145.5" y1="168" x2="154.5" y2="168" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="145.5" y1="320" x2="154.5" y2="320" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="300.0" y1="168" x2="300.0" y2="320" stroke="#5b4b8a" stroke-opacity="0.6" stroke-width="1.2"/>
-<line x1="295.5" y1="168" x2="304.5" y2="168" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="295.5" y1="320" x2="304.5" y2="320" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="450.0" y1="168" x2="450.0" y2="320" stroke="#5b4b8a" stroke-opacity="0.6" stroke-width="1.2"/>
-<line x1="445.5" y1="168" x2="454.5" y2="168" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="445.5" y1="320" x2="454.5" y2="320" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="550.4" y1="168" x2="550.4" y2="320" stroke="#b5702a" stroke-opacity="0.6" stroke-width="1.2"/>
-<line x1="545.9" y1="168" x2="554.9" y2="168" stroke="#1f1c14" stroke-width="1.8"/>
-<line x1="545.9" y1="320" x2="554.9" y2="320" stroke="#1f1c14" stroke-width="1.8"/>
-<path d="M512.0,232 H526.3499999999999 V232 H540.6999999999999" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<line x1="523.3499999999999" y1="229.0" x2="529.3499999999999" y2="235.0" stroke="#1f1c14" stroke-width="1"/>
-<line x1="90.1" y1="232" x2="209.9" y2="232" stroke="#5b4b8a" stroke-width="1.9"/>
-<line x1="90.1" y1="227" x2="90.1" y2="237" stroke="#5b4b8a" stroke-width="1.3"/>
-<line x1="209.9" y1="227" x2="209.9" y2="237" stroke="#5b4b8a" stroke-width="1.3"/>
-<rect x="147.0" y="229" width="6" height="6" fill="#5b4b8a"/>
-<line x1="240.3" y1="232" x2="359.7" y2="232" stroke="#5b4b8a" stroke-width="1.9"/>
-<line x1="240.3" y1="227" x2="240.3" y2="237" stroke="#5b4b8a" stroke-width="1.3"/>
-<line x1="359.7" y1="227" x2="359.7" y2="237" stroke="#5b4b8a" stroke-width="1.3"/>
-<rect x="297.0" y="229" width="6" height="6" fill="#5b4b8a"/>
-<line x1="388.0" y1="232" x2="512.0" y2="232" stroke="#5b4b8a" stroke-width="1.9"/>
-<line x1="388.0" y1="227" x2="388.0" y2="237" stroke="#5b4b8a" stroke-width="1.3"/>
-<line x1="512.0" y1="227" x2="512.0" y2="237" stroke="#5b4b8a" stroke-width="1.3"/>
-<rect x="447.0" y="229" width="6" height="6" fill="#5b4b8a"/>
-<line x1="540.6999999999999" y1="232" x2="560.1" y2="232" stroke="#b5702a" stroke-width="1.9"/>
-<line x1="540.6999999999999" y1="227" x2="540.6999999999999" y2="237" stroke="#b5702a" stroke-width="1.3"/>
-<line x1="560.1" y1="227" x2="560.1" y2="237" stroke="#b5702a" stroke-width="1.3"/>
-<rect x="547.4" y="229" width="6" height="6" fill="#b5702a"/>
-<line x1="550.4" y1="232" x2="550.4" y2="98" stroke="#b5702a" stroke-width="1.3"/>
-<rect x="150" y="451" width="9" height="9" fill="#1f1c14"/>
-<line x1="400" y1="449" x2="400" y2="462" stroke="#6b6253" stroke-width="1.1"/>
-<line x1="397" y1="452" x2="397" y2="462" stroke="#6b6253" stroke-width="1"/>
-<line x1="403" y1="452" x2="403" y2="462" stroke="#6b6253" stroke-width="1"/>
-<line x1="394" y1="455" x2="394" y2="462" stroke="#6b6253" stroke-width="1"/>
-<line x1="406" y1="455" x2="406" y2="462" stroke="#6b6253" stroke-width="1"/>
+<line x1="80" y1="175" x2="434.6" y2="175" stroke="#1f1c14" stroke-width="2.2"/>
+<line x1="80" y1="455" x2="434.6" y2="455" stroke="#1f1c14" stroke-width="2.2"/>
+<path d="M124.0,153 L124.0,145 L268.3,145 L268.3,153" fill="none" stroke="#5b4b8a" stroke-width="1.2"/>
+<path d="M316.6,153 L316.6,145 L368.6,145 L368.6,153" fill="none" stroke="#b5702a" stroke-width="1.2"/>
+<line x1="150.0" y1="175" x2="150.0" y2="455" stroke="#5b4b8a" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="145.5" y1="175" x2="154.5" y2="175" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="145.5" y1="455" x2="154.5" y2="455" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="242.3" y1="455" x2="242.3" y2="90" stroke="#2e5e8c" stroke-width="1.2"/>
+<line x1="236.3" y1="455" x2="236.3" y2="105" stroke="#2f7d5a" stroke-width="1.2"/>
+<line x1="248.3" y1="455" x2="248.3" y2="105" stroke="#2f7d5a" stroke-width="1.2"/>
+<line x1="230.3" y1="455" x2="230.3" y2="120" stroke="#9a5a2e" stroke-width="1.2"/>
+<line x1="254.3" y1="455" x2="254.3" y2="120" stroke="#9a5a2e" stroke-width="1.2"/>
+<line x1="228.3" y1="175" x2="256.3" y2="175" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="228.3" y1="455" x2="256.3" y2="455" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="342.6" y1="175" x2="342.6" y2="455" stroke="#b5702a" stroke-opacity="0.6" stroke-width="1.2"/>
+<line x1="338.1" y1="175" x2="347.1" y2="175" stroke="#1f1c14" stroke-width="1.8"/>
+<line x1="338.1" y1="455" x2="347.1" y2="455" stroke="#1f1c14" stroke-width="1.8"/>
+<path d="M153.9,239 H168.15 V239 H182.4" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="165.15" y1="236.0" x2="171.15" y2="242.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M153.9,303 H168.25 V303 H182.60000000000002" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="165.25" y1="300.0" x2="171.25" y2="306.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M153.9,367 H167.10000000000002 V367 H180.3" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="164.10000000000002" y1="364.0" x2="170.10000000000002" y2="370.0" stroke="#1f1c14" stroke-width="1"/>
+<path d="M304.3,367 H318.6 V367 H332.90000000000003" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="315.6" y1="364.0" x2="321.6" y2="370.0" stroke="#1f1c14" stroke-width="1"/>
+<line x1="146.1" y1="239" x2="153.9" y2="239" stroke="#5b4b8a" stroke-width="1.9"/>
+<line x1="146.1" y1="234" x2="146.1" y2="244" stroke="#5b4b8a" stroke-width="1.3"/>
+<line x1="153.9" y1="234" x2="153.9" y2="244" stroke="#5b4b8a" stroke-width="1.3"/>
+<rect x="147.0" y="236" width="6" height="6" fill="#5b4b8a"/>
+<line x1="146.1" y1="303" x2="153.9" y2="303" stroke="#5b4b8a" stroke-width="1.9"/>
+<line x1="146.1" y1="298" x2="146.1" y2="308" stroke="#5b4b8a" stroke-width="1.3"/>
+<line x1="153.9" y1="298" x2="153.9" y2="308" stroke="#5b4b8a" stroke-width="1.3"/>
+<rect x="147.0" y="300" width="6" height="6" fill="#5b4b8a"/>
+<line x1="146.1" y1="367" x2="153.9" y2="367" stroke="#5b4b8a" stroke-width="1.9"/>
+<line x1="146.1" y1="362" x2="146.1" y2="372" stroke="#5b4b8a" stroke-width="1.3"/>
+<line x1="153.9" y1="362" x2="153.9" y2="372" stroke="#5b4b8a" stroke-width="1.3"/>
+<rect x="147.0" y="364" width="6" height="6" fill="#5b4b8a"/>
+<line x1="182.4" y1="239" x2="302.2" y2="239" stroke="#2e5e8c" stroke-width="1.9"/>
+<line x1="182.4" y1="234" x2="182.4" y2="244" stroke="#2e5e8c" stroke-width="1.3"/>
+<line x1="302.2" y1="234" x2="302.2" y2="244" stroke="#2e5e8c" stroke-width="1.3"/>
+<rect x="239.3" y="236" width="6" height="6" fill="#2e5e8c"/>
+<line x1="182.60000000000002" y1="303" x2="302.0" y2="303" stroke="#2f7d5a" stroke-width="1.9"/>
+<line x1="182.60000000000002" y1="298" x2="182.60000000000002" y2="308" stroke="#2f7d5a" stroke-width="1.3"/>
+<line x1="302.0" y1="298" x2="302.0" y2="308" stroke="#2f7d5a" stroke-width="1.3"/>
+<rect x="233.3" y="300" width="6" height="6" fill="#2f7d5a"/>
+<rect x="245.3" y="300" width="6" height="6" fill="#2f7d5a"/>
+<line x1="180.3" y1="367" x2="304.3" y2="367" stroke="#9a5a2e" stroke-width="1.9"/>
+<line x1="180.3" y1="362" x2="180.3" y2="372" stroke="#9a5a2e" stroke-width="1.3"/>
+<line x1="304.3" y1="362" x2="304.3" y2="372" stroke="#9a5a2e" stroke-width="1.3"/>
+<rect x="227.3" y="364" width="6" height="6" fill="#9a5a2e"/>
+<rect x="251.3" y="364" width="6" height="6" fill="#9a5a2e"/>
+<line x1="332.90000000000003" y1="367" x2="352.3" y2="367" stroke="#b5702a" stroke-width="1.9"/>
+<line x1="332.90000000000003" y1="362" x2="332.90000000000003" y2="372" stroke="#b5702a" stroke-width="1.3"/>
+<line x1="352.3" y1="362" x2="352.3" y2="372" stroke="#b5702a" stroke-width="1.3"/>
+<rect x="339.6" y="364" width="6" height="6" fill="#b5702a"/>
+<line x1="342.6" y1="367" x2="342.6" y2="98" stroke="#b5702a" stroke-width="1.3"/>
+<rect x="150" y="586" width="9" height="9" fill="#1f1c14"/>
+<line x1="400" y1="584" x2="400" y2="597" stroke="#6b6253" stroke-width="1.1"/>
+<line x1="397" y1="587" x2="397" y2="597" stroke="#6b6253" stroke-width="1"/>
+<line x1="403" y1="587" x2="403" y2="597" stroke="#6b6253" stroke-width="1"/>
+<line x1="394" y1="590" x2="394" y2="597" stroke="#6b6253" stroke-width="1"/>
+<line x1="406" y1="590" x2="406" y2="597" stroke="#6b6253" stroke-width="1"/>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="11.55" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Astronomical indication — astrolabe (example)</text>
 <text x="150" y="38" font-size="21" fill="#1f1c14">Astronomical indication — astrolabe (example)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd"></text>
 <text x="150" y="59" font-size="12" fill="#6b6253"></text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="642.4" y="163" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
-<text x="642.4" y="163" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="642.4" y="315" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
-<text x="642.4" y="315" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="300.0" y="133" font-size="12.5" fill="#f4eedd" text-anchor="middle">Astrolabe indication</text>
-<text x="300.0" y="133" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Astrolabe indication</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="514.8" y="133" font-size="12.5" fill="#f4eedd" text-anchor="middle">Moon phase</text>
-<text x="514.8" y="133" font-size="12.5" fill="#b5702a" text-anchor="middle">Moon phase</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">366</text>
-<text x="150.0" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">366</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="300.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">365</text>
-<text x="300.0" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">365</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="450.0" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">379</text>
-<text x="450.0" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">379</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="550.4" y="224" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">59</text>
-<text x="550.4" y="224" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">59</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="550.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ Moon phase</text>
-<text x="550.4" y="93" font-size="11.5" text-anchor="middle" fill="#b5702a">▲ Moon phase</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="460" font-size="11" fill="#f4eedd">squares = wheel fixed to its path</text>
-<text x="164" y="460" font-size="11" fill="#6b6253">squares = wheel fixed to its path</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="414" y="460" font-size="11" fill="#f4eedd">axis (longest) + shorter tubes → indicators</text>
-<text x="414" y="460" font-size="11" fill="#6b6253">axis (longest) + shorter tubes → indicators</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="150" y="478" font-size="10" fill="#f4eedd" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
-<text x="150" y="478" font-size="10" fill="#6b6253" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="770.4" y="476" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · layer C</text>
-<text x="770.4" y="476" font-size="10" fill="#6b6253" text-anchor="end" font-style="italic">horonotace · layer C</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="434.6" y="170" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
+<text x="434.6" y="170" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="434.6" y="450" font-size="12" fill="#f4eedd" text-anchor="end" font-style="italic">plate</text>
+<text x="434.6" y="450" font-size="12" fill="#6b6253" text-anchor="end" font-style="italic">plate</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="158.4" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Astrolabe indication</text>
+<text x="158.4" y="140" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Astrolabe indication</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="307.0" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Moon phase</text>
+<text x="307.0" y="140" font-size="12.5" fill="#b5702a" text-anchor="middle">Moon phase</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="231" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">24</text>
+<text x="150.0" y="231" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">24</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="295" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">24</text>
+<text x="150.0" y="295" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">24</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="150.0" y="359" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">24</text>
+<text x="150.0" y="359" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">24</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="242.3" y="231" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">366</text>
+<text x="242.3" y="231" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">366</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="242.3" y="295" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">365</text>
+<text x="242.3" y="295" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">365</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="242.3" y="359" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">379</text>
+<text x="242.3" y="359" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">379</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="342.6" y="359" font-size="12.5" font-style="italic" fill="#f4eedd" text-anchor="middle">59</text>
+<text x="342.6" y="359" font-size="12.5" font-style="italic" fill="#1f1c14" text-anchor="middle">59</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="342.6" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ Moon phase</text>
+<text x="342.6" y="93" font-size="11.5" text-anchor="middle" fill="#b5702a">▲ Moon phase</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="595" font-size="11" fill="#f4eedd">squares = wheel fixed to its path</text>
+<text x="164" y="595" font-size="11" fill="#6b6253">squares = wheel fixed to its path</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="414" y="595" font-size="11" fill="#f4eedd">axis (longest) + shorter tubes → indicators</text>
+<text x="414" y="595" font-size="11" fill="#6b6253">axis (longest) + shorter tubes → indicators</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="150" y="613" font-size="10" fill="#f4eedd" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
+<text x="150" y="613" font-size="10" fill="#6b6253" font-style="italic">colour = individual path (arbor/tube) · wheel-bar length ∝ pitch diameter (∝ z)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="680" y="611" font-size="10" fill="#f4eedd" text-anchor="end" font-style="italic">horonotace · layer C</text>
+<text x="680" y="611" font-size="10" fill="#6b6253" text-anchor="end" font-style="italic">horonotace · layer C</text>
 </svg>

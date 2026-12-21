@@ -311,8 +311,8 @@ B: Zv-Za:pocitadlo, Ci, Kd, Ve
 
 ```
 J: Pe, &J~&astrolab;
-astrolab: 365.hvezdny{23 h 56 min (hvězdný den)}(-Ru=hvezdy)/1^1, 366.slunecni{24 h (sluneční den)}(/^1)-Ru=slunce, 379.mesicni(/^1)(/^2)-Ru=mesic;
-faze: K59^2->In:faze-mesice
+astrolab: 24(/365.hvezdny@1-Ru=hvezdy)-24(/366.slunecni{24 h (sluneční den)}@1-Ru=slunce)-24/379.mesicni@1(/^1)-Ru=mesic;
+faze: K59^1->In:faze-mesice
 ```
 
 **Staroměstský orloj** – `praga-orloj.yaml`

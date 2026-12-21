@@ -1,11 +1,11 @@
-# Astronomická indikace — pohon astrolábu třemi souosými koly na společném pastorku.
+# Astroláb se třemi pastorky na jedné hnací hřídeli. Každé velké kolo má vlastní trubku.
 # Vychází z konvence pražského orloje: 365 / 366 / 379 zubů =
-#   střední sluneční den / hvězdný den / střední pohyb Měsíce.
-# K tomu indikace fáze Měsíce (59zubé kolo = 2 × 29,5).
+#   hvězdný den / střední sluneční den / střední pohyb Měsíce.
+# Kolo fáze s 59 zuby ukazuje jen další záběr, nikoli celý mechanismus fáze.
 # Počty zubů jsou ILUSTRATIVNÍ ke struktuře; reálný orloj má vlastní soukolí.
 # yaml-language-server: $schema=../schema/horonotace.schema.json
 
-horonotace: "0.1"
+horonotace: "0.2"
 
 hlavicka:
   nazev: "Astronomická indikace — astroláb (ukázka)"
@@ -21,15 +21,17 @@ stroj:
 
   prvky:
     - { id: pero, typ: pero, ustroji: pohon }
-    # společný hnací pastorek pohánějící tři souosé indikační kruhy
-    - { id: p-spol, typ: pastorek, ustroji: astrolab, zuby: 1, pozn: "společný hnací pastorek (schematicky)" }
+    # Ilustrační rozměry v mm. Pro osovou vzdálenost 195 mm má každá dvojice modul 390 / (24 + z).
+    - { id: p-hvezd, typ: pastorek, ustroji: astrolab, zuby: 24, roztecny_prumer: 24.061697 }
+    - { id: p-slunce, typ: pastorek, ustroji: astrolab, zuby: 24, roztecny_prumer: 24.000000 }
+    - { id: p-mesic, typ: pastorek, ustroji: astrolab, zuby: 24, roztecny_prumer: 23.225806 }
     # tři souosá kola astrolábu
     # Přiřazení dle Horský & Procházka 1964: 365=zvěrokruh/hvězdný den, 366=Slunce/sluneční den.
-    - { id: kolo-hvezd, typ: kolo, role: hvezdny, ustroji: astrolab, zuby: 365, pozn: "ekliptika/zvěrokruh, hvězdný den (siderický)" }
-    - { id: kolo-slunce, typ: kolo, role: slunecni, ustroji: astrolab, zuby: 366, pozn: "sluneční ručka, střední sluneční den (24 h)" }
-    - { id: kolo-mesic, typ: kolo, role: mesicni, ustroji: astrolab, zuby: 379, pozn: "střední pohyb Měsíce. Věrný stroj viz praga-orloj.yaml" }
+    - { id: kolo-hvezd, typ: kolo, role: hvezdny, ustroji: astrolab, zuby: 365, roztecny_prumer: 365.938303, pozn: "ekliptika/zvěrokruh, hvězdný den (siderický)" }
+    - { id: kolo-slunce, typ: kolo, role: slunecni, ustroji: astrolab, zuby: 366, roztecny_prumer: 366.000000, pozn: "sluneční ručka, střední sluneční den (24 h)" }
+    - { id: kolo-mesic, typ: kolo, role: mesicni, ustroji: astrolab, zuby: 379, roztecny_prumer: 366.774194, pozn: "střední pohyb Měsíce. Věrný stroj viz praga-orloj.yaml" }
     # indikace fáze Měsíce
-    - { id: kolo-faze, typ: kolo, ustroji: faze, zuby: 59, pozn: "2 × 29,5 dne" }
+    - { id: kolo-faze, typ: kolo, ustroji: faze, zuby: 59, roztecny_prumer: 57.096774, pozn: "pouze ukázka dalšího záběru, bez převodu na synodický měsíc" }
     - { id: indikace-faze, typ: indikace, druh: faze-mesice, ustroji: faze }
     # ukazovací prvky astrolábu
     - { id: rucka-slunce, typ: rucka, ukazuje: slunce, ustroji: astrolab }
@@ -37,19 +39,20 @@ stroj:
     - { id: rucka-hvezd, typ: rucka, ukazuje: hvezdy, ustroji: astrolab }
 
   hridele:
-    # tři kola jsou souosá, ale každé na vlastní trubce (kinematicky různé osy otáčení)
-    - { id: h-slunce, nese: [kolo-slunce, rucka-slunce], perioda: "24 h (sluneční den)" }
-    - { id: h-hvezd, nese: [kolo-hvezd, rucka-hvezd], perioda: "23 h 56 min (hvězdný den)" }
-    - { id: h-mesic, nese: [kolo-mesic, rucka-mesic] }
-    - { id: h-faze, nese: [kolo-faze, indikace-faze] }
+    - { id: h-pohon, poloha: [-195, 0], nese: [p-slunce, p-hvezd, p-mesic] }
+    # Tři kola mají společnou osu. Každé se otáčí nezávisle na vlastní trubce.
+    - { id: h-slunce, poloha: [0, 0], osa: os-astrolab, nese: [kolo-slunce, rucka-slunce], perioda: "24 h (sluneční den)" }
+    - { id: h-hvezd, poloha: [0, 0], osa: os-astrolab, nese: [kolo-hvezd, rucka-hvezd], pozn: "Přibližně 23 h 56 min, odvozeno ze slunečního dne." }
+    - { id: h-mesic, poloha: [0, 0], osa: os-astrolab, nese: [kolo-mesic, rucka-mesic] }
+    - { id: h-faze, poloha: [211.935484, 0], nese: [kolo-faze, indikace-faze] }
 
   vazby:
     - { typ: tok, z: pohon, do: jdouci }
     - { typ: tok, z: jdouci, do: astrolab }
-    # společný pastorek zabírá do všech tří souosých kol (různé převody → různé periody)
-    - { typ: zaber, z: kolo-slunce, do: p-spol }
-    - { typ: zaber, z: kolo-hvezd, do: p-spol }
-    - { typ: zaber, z: kolo-mesic, do: p-spol }
+    # Každý pastorek pohání jediné kolo ve své rovině.
+    - { typ: zaber, z: p-slunce, do: kolo-slunce }
+    - { typ: zaber, z: p-hvezd, do: kolo-hvezd }
+    - { typ: zaber, z: p-mesic, do: kolo-mesic }
     # fáze Měsíce odvozená z měsíčního kola
     - { typ: zaber, z: kolo-mesic, do: kolo-faze }
     - { typ: pohani, z: kolo-faze, do: indikace-faze }
