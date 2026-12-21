@@ -1,11 +1,11 @@
-# Astronomical display with three coaxial astrolabe wheels driven by one pinion.
+# Three pinions on one drive arbor. Each coaxial astrolabe wheel turns on its own tube.
 # Following the Prague astronomical clock, 365 / 366 / 379 teeth represent
-#   the mean solar day, the sidereal day and mean lunar motion respectively.
-# The Moon phase display uses a 59-tooth wheel (2 × 29.5 days).
+#   the sidereal day, the mean solar day and mean lunar motion respectively.
+# The Moon phase display uses a 59-tooth wheel (illustrative extra mesh only, without reduction to a synodic month).
 # The tooth counts illustrate the layout. The actual clock has its own train.
 # yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
-horonotace: "0.1"
+horonotace: "0.2"
 
 header:
   name: "Astronomical indication — astrolabe (example)"
@@ -21,15 +21,17 @@ movement:
 
   elements:
     - { id: pero, type: mainspring, assembly: pohon }
-    # common pinion driving three coaxial display rings
-    - { id: p-spol, type: pinion, assembly: astrolab, teeth: 1, note: "common driving pinion (schematic)" }
+    # Illustrative dimensions in mm. At 195 mm centre distance each pair has module 390 / (24 + z).
+    - { id: p-hvezd, type: pinion, assembly: astrolab, teeth: 24, pitch_diameter: 24.061697 }
+    - { id: p-slunce, type: pinion, assembly: astrolab, teeth: 24, pitch_diameter: 24.000000 }
+    - { id: p-mesic, type: pinion, assembly: astrolab, teeth: 24, pitch_diameter: 23.225806 }
     # three coaxial wheels of the astrolabe
     # After Horský & Procházka 1964, 365 = zodiac/sidereal day, 366 = Sun/solar day.
-    - { id: kolo-hvezd, type: wheel, role: sidereal, assembly: astrolab, teeth: 365, note: "ecliptic/zodiac, sidereal day" }
-    - { id: kolo-slunce, type: wheel, role: solar, assembly: astrolab, teeth: 366, note: "Sun hand, mean solar day (24 h)" }
-    - { id: kolo-mesic, type: wheel, role: lunar, assembly: astrolab, teeth: 379, note: "mean lunar motion. See praga-orloj.yaml for the actual movement" }
+    - { id: kolo-hvezd, type: wheel, role: sidereal, assembly: astrolab, teeth: 365, pitch_diameter: 365.938303, note: "ecliptic/zodiac, sidereal day" }
+    - { id: kolo-slunce, type: wheel, role: solar, assembly: astrolab, teeth: 366, pitch_diameter: 366.000000, note: "Sun hand, mean solar day (24 h)" }
+    - { id: kolo-mesic, type: wheel, role: lunar, assembly: astrolab, teeth: 379, pitch_diameter: 366.774194, note: "mean lunar motion. See praga-orloj.yaml for the actual movement" }
     # Moon phase display
-    - { id: kolo-faze, type: wheel, assembly: faze, teeth: 59, note: "2 × 29.5 days" }
+    - { id: kolo-faze, type: wheel, assembly: faze, teeth: 59, pitch_diameter: 57.096774, note: "illustrative extra mesh only, without reduction to a synodic month" }
     - { id: indikace-faze, type: indication, kind: moon-phase, assembly: faze }
     # astrolabe indicators
     - { id: rucka-slunce, type: hand, shows: Sun, assembly: astrolab }
@@ -37,19 +39,20 @@ movement:
     - { id: rucka-hvezd, type: hand, shows: stars, assembly: astrolab }
 
   arbors:
+    - { id: h-pohon, position: [-195, 0], carries: [p-slunce, p-hvezd, p-mesic] }
     # three coaxial wheels, each on its own tube so they can turn independently
-    - { id: h-slunce, carries: [kolo-slunce, rucka-slunce], period: "24 h (solar day)" }
-    - { id: h-hvezd, carries: [kolo-hvezd, rucka-hvezd], period: "23 h 56 min (sidereal day)" }
-    - { id: h-mesic, carries: [kolo-mesic, rucka-mesic] }
-    - { id: h-faze, carries: [kolo-faze, indikace-faze] }
+    - { id: h-slunce, position: [0, 0], axis: os-astrolab, carries: [kolo-slunce, rucka-slunce], period: "24 h (solar day)" }
+    - { id: h-hvezd, position: [0, 0], axis: os-astrolab, carries: [kolo-hvezd, rucka-hvezd], note: "About 23 h 56 min, derived from the solar day." }
+    - { id: h-mesic, position: [0, 0], axis: os-astrolab, carries: [kolo-mesic, rucka-mesic] }
+    - { id: h-faze, position: [211.935484, 0], carries: [kolo-faze, indikace-faze] }
 
   links:
     - { type: flow, from: pohon, to: jdouci }
     - { type: flow, from: jdouci, to: astrolab }
-    # common pinion meshing with three coaxial wheels (different ratios give different periods)
-    - { type: mesh, from: kolo-slunce, to: p-spol }
-    - { type: mesh, from: kolo-hvezd, to: p-spol }
-    - { type: mesh, from: kolo-mesic, to: p-spol }
+    # Each pinion drives a single wheel in its own plane.
+    - { type: mesh, from: p-slunce, to: kolo-slunce }
+    - { type: mesh, from: p-hvezd, to: kolo-hvezd }
+    - { type: mesh, from: p-mesic, to: kolo-mesic }
     # Moon phase driven by the lunar wheel
     - { type: mesh, from: kolo-mesic, to: kolo-faze }
     - { type: drives, from: kolo-faze, to: indikace-faze }
