@@ -268,6 +268,7 @@ def check_yaml_conversion(page, base):
         expect(button).to_have_text("YAML do angličtiny")
         button.click()
         expect(button).to_have_text("YAML do češtiny")
+        expect(page.locator("#suggestYaml")).to_have_text("Doplnit · EN")
         expect(page.locator("html")).to_have_attribute("lang", "cs")
         english = editor.input_value()
         for value in ("type: astronomical-clock", "teeth: 169", "kind: draconic-month",
@@ -825,7 +826,7 @@ def check_small_editor(page):
                     const height = ed.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
                     const bottom = document.querySelector(".pane.left .bline:last-child").getBoundingClientRect().bottom;
                     return height >= 3 * parseFloat(css.lineHeight) &&
-                        bottom <= ed.parentElement.getBoundingClientRect().bottom + 1;
+                        bottom <= ed.closest(".pane.left").getBoundingClientRect().bottom + 1;
                 }""")
                 if not usable:
                     raise RuntimeError(f"Clipped editor at {width}x{height}, calculations open: {expanded}")
@@ -993,6 +994,74 @@ def check_site(page, base):
     print("PASS: guide, gallery, language, editor and return to gallery")
 
 
+def check_yaml_editing(page, base):
+    model = page.locator("#ed")
+    menu = page.locator("#yamlMenu")
+    button = page.locator("#suggestYaml")
+    for ui, label, root, elements, count in (
+        ("cs", "Doplnit · EN", "movement", "elements", "teeth"),
+        ("en", "Suggest · CS", "stroj", "prvky", "zuby"),
+    ):
+        page.goto(base + "editor.html?lang=" + ui)
+        expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+        original = model.input_value()
+        prefix = f'horonotace: "0.3"\n{root}: # test'
+        model.fill("")
+        model.press("Control+Space")
+        for key in ("movement", "stroj"):
+            expect(menu.get_by_role("option", name=key, exact=True)).to_be_visible()
+        model.press("Escape")
+        model.fill(prefix)
+        model.press("Enter")
+        expect(model).to_have_value(prefix + "\n  ")
+        expect(button).to_have_text(label)
+        expect(page.locator("#lineNumbers")).to_have_text("1\n2\n3")
+        expect(page.locator(".y-key")).to_have_text(["horonotace", root])
+        expect(page.locator(".y-string")).to_have_text('"0.3"')
+        expect(page.locator(".y-comment")).to_have_text("# test")
+        model.press_sequentially(elements[:3])
+        expect(menu.locator("[aria-selected=true]")).to_have_text(elements)
+        model.press("Tab")
+        model.press("Enter")
+        block = prefix + f"\n  {elements}: \n    "
+        expect(model).to_have_value(block)
+        model.fill(block + "- id: wheel")
+        model.press("Enter")
+        model.press("Control+Space")
+        expect(menu.get_by_role("option", name=count, exact=True)).to_be_visible()
+        model.press("ArrowDown")
+        expect(menu.get_by_role("option").nth(1)).to_have_attribute("aria-selected", "true")
+        model.press("Escape")
+        expect(menu).to_be_hidden()
+        model.press_sequentially(count[:2])
+        model.press("Enter")
+        expect(model).to_have_value(block + f"- id: wheel\n      {count}: ")
+        model.fill(block + "- {id: wheel, ")
+        button.click()
+        menu.get_by_role("option", name=count, exact=True).click()
+        expect(model).to_have_value(block + "- {id: wheel, " + count + ": ")
+        kind, wheel = ("type", "wheel") if root == "movement" else ("typ", "kolo")
+        inline = block + "- {id: wheel, " + kind + ": "
+        model.fill(inline)
+        model.press_sequentially(wheel[:3])
+        expect(menu.get_by_role("option", name=wheel, exact=True)).to_be_visible()
+        model.press("Enter")
+        expect(model).to_have_value(inline + wheel)
+        for tail in ("# ", "  '", "  id: ", "  id: |\n    "):
+            model.fill(prefix + "\n" + tail)
+            model.press_sequentially(elements[:3])
+            model.press("Control+Space")
+            expect(menu).to_be_hidden()
+        model.fill(original)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        page.locator("#syntax").select_option(ui)
+        expect(button).to_be_hidden()
+        expect(page.locator("#lineNumbers")).to_be_hidden()
+        page.locator("#syntax").select_option("yaml")
+        expect(model).to_have_value(original)
+    print("PASS: YAML highlighting, line numbers, indentation and schema completion across UI languages")
+
+
 def check_diagnostics(page, base):
     model = page.locator("#ed")
     for lang, folder, count, label in (("cs", "en", "teeth", "Řádek"), ("en", "", "zuby", "Line")):
@@ -1007,6 +1076,11 @@ def check_diagnostics(page, base):
         warning.click()
         selection = "e => e.value.slice(e.selectionStart, e.selectionEnd)"
         assert "h-stredni" in model.evaluate(selection)
+        page.wait_for_function("""() => {
+            const ed = document.querySelector('#ed');
+            return ['#lineNumbers', '#yamlPaint'].every(id =>
+                Math.abs(document.querySelector(id).scrollTop - ed.scrollTop) <= 1);
+        }""")
         assert model.input_value() == changed
 
         invalid = "# another line\n" + changed.replace(count + ": 97", count + ": 0")
@@ -1156,6 +1230,7 @@ def main():
             check_history(page, base)
             check_sunset_edits(page, base)
             check_front_export(page, base)
+            check_yaml_editing(page, base)
             check_diagnostics(page, base)
             check_documents(page, base)
             check_editor(page, base)

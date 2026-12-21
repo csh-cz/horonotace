@@ -87,6 +87,13 @@ Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
 
+In **A · YAML**, the editor numbers lines and highlights keys, values and
+comments. Enter keeps the current indentation and adds two spaces after a
+key with no value. Start typing a key, press **Ctrl+Space** or click **Suggest**.
+Use the arrow keys to select a suggestion, Enter or Tab to accept it and Esc to
+dismiss the list. CS or EN on the button indicates the YAML language. Until
+the editor can identify it, suggestions come from both schemas.
+
 Open **Diagnostics** below **A · YAML**. Click a message or press Enter to
 select the corresponding source line. The document determines the schema and
 the interface determines the message language. The editor checks syntax, value
