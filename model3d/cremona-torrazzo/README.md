@@ -25,6 +25,47 @@ vzhled a přibližnou velikost ze snímků, ne doložený převod.
 | [nahledy/sal.jpg](nahledy/sal.jpg) | místnost: astrário, šikmá hřídel, klec | |
 | [nahledy/bocni-pohled.jpg](nahledy/bocni-pohled.jpg) | boční pohled, zeď v řezu osou | |
 
+## Přehrávání
+
+V GLB je jediný klip o délce 48 sekund. Jedna sekunda odpovídá 30 minutám
+chodu. Po 24 hodinách se hodinová ručka vrátí na začátek, ostatní tři ručky
+pokračují dál. Opakování klipu v běžném přehrávači je proto vrátí skokem.
+V Blenderu má soubor `build/cremona-torrazzo.blend` rozsah 0–1440 při 30 snímcích
+za sekundu. Klávesou mezerník spustíte přehrávání. Pro delší chod lze zvýšit
+koncový snímek, křivky mají lineární extrapolaci.
+
+[Prohlížeč](viewer.html) používá rychlosti z GLB a počítá polohy průběžně i za
+koncem klipu. Webová verze potřebuje HTTP server a načítá Three.js 0.180.0
+z jsDelivr. Pro místní spuštění přes HTTP zadejte ve složce modelu
+`python3 -m http.server 8000 --bind 127.0.0.1` a otevřete
+[prohlížeč modelu](http://127.0.0.1:8000/viewer.html).
+
+Pro použití bez připojení k síti lze z přiloženého GLB vytvořit samostatný HTML
+soubor. Potřebujete Node.js a npm. Ve složce tohoto modelu spusťte
+
+```bash
+mkdir -p build/player
+npm install --prefix ./build/player --no-save three@0.180.0 esbuild@0.28.2
+node viewer.mjs
+```
+
+Otevřete `build/cremona.html`. Zvolte číselník, astrárium, náhon Draka, vstupní
+pastorek nebo celý stroj. V nabídce dole se volí doba chodu za 48 sekund.
+Při velkém zrychlení může vzorkování obrazu zdánlivě obrátit chod rychlých kol.
+Pro kontrolu záběru R1 s R2 zvolte jednu hodinu.
+
+`prepare.py` počítá rychlosti z vazeb zápisu pomocí `tools/periody.py`.
+Vstup se otočí 24krát za den. Hodinová ručka a Drak se při pohledu z náměstí
+otáčejí po směru hodinových ruček s periodami 1 a 7 200 dní. Měsíc a Slunce
+jdou proti směru s periodami 27,2875 a 365 dní. Stáří Měsíce se tak mění
+vzájemným pohybem kotoučů. Směr příčných hřídelí vychází z polohy záběru
+kol 12 a 13 v modelu. Tomu odpovídá zvolená levá šroubovice šneku.
+
+Pohyb je plynulý podle středních převodů. Model nezahrnuje ruční korekce,
+jednotlivá vypouštění krokem ani dynamiku styku zubů. V kleci zůstávají
+jicí a bicí stroj v klidu. Kontrola `python3 check_motion.py` ověří vzorky
+animace všech deseti hřídelí a šikmého přívodu přímo ve vyvezeném GLB.
+
 ## Sestavení
 
 ```bash

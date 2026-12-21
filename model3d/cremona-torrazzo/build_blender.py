@@ -283,8 +283,10 @@ def worm(w, arbor_r):
     steps = int(seg * turns)
     v, f = [], []
     for i in range(steps + 1):
-        t = TAU * i / seg
+        # Positive rotation about X advances the thread towards +X,
+        # matching the top of the clockwise Dragon wheel.
         zz = -ln / 2 + lead * i / seg
+        t = w["rot"] - TAU * zz / lead
         c, s = math.cos(t), math.sin(t)
         v += [(core * c, core * s, zz - 0.28 * lead), (tip * c, tip * s, zz - 0.07 * lead),
               (tip * c, tip * s, zz + 0.07 * lead), (core * c, core * s, zz + 0.28 * lead)]
@@ -692,7 +694,11 @@ def build():
     p_hi = (c1[0], by_id["h-stroj"]["span"][1] + 30, c1[1])
     p_lo = (xm, gb["span"][0] - 30, gb["z"])
     g = Geo().bar(p_hi, p_lo, 46, 30, up=(0.0, 0.0, 1.0)).ball(p_hi, 34).ball(p_lo, 34)
-    obj("hridel-casu", g, m_black, C["astrario"])
+    # The long input shaft points from the cage towards R1.
+    axis = Vector(p_hi) - Vector(p_lo)
+    mount = Matrix.Translation(Vector(p_lo) * S) @ axis.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    shaft = empty("vstup-astraria", C["astrario"], mount)
+    obj("hridel-casu", g, m_black, C["astrario"], shaft, mount.inverted())
 
     # --- iron cage of the movement ---
     W, L = M["sirka"], M["delka"]
@@ -933,17 +939,57 @@ def render(scene, only=None):
         o.hide_render = False
 
 
+def animate(scene):
+    from bpy_extras.anim_utils import action_get_channelbag_for_slot
+
+    scene.render.fps = 30
+    scene.frame_start, scene.frame_end = 0, 1440  # 2 seconds per simulated hour
+    rates = dict(P["turns_per_day"])
+    rates["vstup-astraria"] = rates["h-stroj"]
+    scene.frame_set(0)
+    for name, rate in rates.items():
+        shaft = bpy.data.objects[name]
+        # Isolate the fixed mounting and initial dial reading from the local
+        # spin. Euler Z preserves whole revolutions before glTF sampling.
+        mount = empty(name + "-osa", shaft.users_collection[0], shaft.matrix_world.copy())
+        shaft.parent = mount
+        shaft.matrix_basis = Matrix.Identity(4)
+        shaft["turns_per_day"] = rate
+        for frame, angle in ((0, 0), (scene.frame_end, TAU * rate)):
+            shaft.rotation_euler.z = angle
+            shaft.keyframe_insert("rotation_euler", index=2, frame=frame)
+        ad = shaft.animation_data
+        curve = action_get_channelbag_for_slot(ad.action, ad.action_slot).fcurves[0]
+        curve.extrapolation = "LINEAR"
+        for key in curve.keyframe_points:
+            key.interpolation = "LINEAR"
+    scene.frame_set(0)
+    for hour in range(0, 25, 6):
+        scene.timeline_markers.new(f"+{hour} h", frame=hour * 60)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only = [a.split("=", 1)[1].split(",") for a in args if a.startswith("--views=")]
     scene = build()
     lights(scene)
+    animate(scene)
+    scene.camera = camera("pohled-cifernik", (0, -40, 0), (0, 0, 0), ortho=9.6)
+    scene.render.resolution_x = scene.render.resolution_y = 1080
+    bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BUILD, "cremona-torrazzo.blend"))
     if "--no-export" not in args:
         bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, "cremona-torrazzo.glb"), export_format="GLB",
-                                  export_apply=True, export_cameras=False, export_lights=False)
+                                  export_apply=True, export_cameras=False, export_lights=False,
+                                  export_animation_mode="SCENE", export_anim_scene_split_object=False,
+                                  export_frame_range=True,
+                                  export_force_sampling=True, export_extras=True,
+                                  export_optimize_animation_size=False)
     if "--no-render" not in args:
+        view = scene.camera
         render(scene, only[0] if only else None)
+        scene.camera = view
+        scene.render.resolution_x = scene.render.resolution_y = 1080
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BUILD, "cremona-torrazzo.blend"))
     n = sum(len(o.data.polygons) for o in bpy.data.objects if o.type == "MESH")
     print("objects", len(bpy.data.objects), "faces", n)

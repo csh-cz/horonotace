@@ -68,6 +68,33 @@ ZR0, ZR1 = -430.0, 430.0    # underside of the bottom rails, top of the top rail
 BOX = -540.0                # top of the wooden box the cage stands on
 
 
+def turns_per_day(model):
+    """Signed local Z turns, solved from the hourly input and the actual meshes."""
+    sys.path.insert(0, ROOT)
+    from tools.periody import Solver
+
+    train = Solver(model)
+    train.solve()
+    if train.problems or set(train.seeds) != {"h-stroj"}:
+        raise ValueError(f"Expected a single hourly input: {train.seeds}, {train.problems}")
+    rates = {}
+    for h in train.H:
+        rate, known = train.relative(h)
+        # Solver uses clockwise positive. The two perpendicular meshes leave
+        # the transverse pair ambiguous. At +X on R12 and +Y on R13 the
+        # contact velocities both point down, so R13 turns about -X.
+        if h == "h-pricna":
+            local = -abs(rate)
+        elif h == "h-sroub":
+            local = abs(rate)
+        elif known:
+            local = -rate
+        else:
+            raise ValueError(f"Unknown direction: {h}")
+        rates[h] = float(local)
+    return rates
+
+
 def teeth(model):
     return {p["id"]: p["zuby"] for p in model["stroj"]["prvky"] if "zuby" in p}
 
@@ -183,6 +210,11 @@ def geometry(model, st):
     a9 = mesh_phase(way(c3, c4), a4, z["p-vlozeny"], z["kolo-30d"])
     a10 = mesh_phase(way(c2, c4), a11, z["kolo-slunce"], z["p-slunce"])
 
+    # Local XY of the cross shafts corresponds to world -Z, +Y.
+    a15 = mesh_phase(math.atan2(y9 - y8, h4 - h9), 0, z["p-drak-18"], z["kolo-drak-24"])
+    # Centre the thread in a gap at the top of R17.
+    worm_phase = (math.pi / 2 - a17) * z["kolo-drak"] + math.pi
+
     def wheel(id_, name, arbor, kind, zz, r, at, rot=0.0, mat="cerne", **kw):
         d = dict(id=id_, name=name, arbor=arbor, kind=kind, z=zz, r=round(r, 2), at=round(at, 1),
                  rot=round(rot, 5), mat=mat)
@@ -207,8 +239,8 @@ def geometry(model, st):
         wheel("p-drak-a", "12", "h-30d", "pin", z["p-drak-a"], r12, y12, 0.0, length=45),
         wheel("p-drak-b", "13", "h-pricna", "lantern", z["p-drak-b"], r13, r12, math.pi / 8, length=60),
         wheel("p-drak-18", "R14", "h-pricna", "lantern", z["p-drak-18"], r14, xd, 0.0, length=60),
-        wheel("kolo-drak-24", "R15", "h-sroub", "flat", z["kolo-drak-24"], r15, xd, 0.0, rim=24, spokes=4, **big),
-        wheel("sroub-drak", "16", "h-sroub", "worm", 1, rworm, 0.0, 0.0, length=150,
+        wheel("kolo-drak-24", "R15", "h-sroub", "flat", z["kolo-drak-24"], r15, xd, a15, rim=24, spokes=4, **big),
+        wheel("sroub-drak", "16", "h-sroub", "worm", 1, rworm, 0.0, worm_phase % math.tau, length=150,
               lead=round(2 * math.pi * r17 / z["kolo-drak"], 2)),
         wheel("kolo-drak", "R17", "h-drak", "flat", z["kolo-drak"], r17, y9, a17, rim=70, spokes=6, **big),
     ]
@@ -547,6 +579,7 @@ def main():
         when = dt.datetime.fromisoformat(sys.argv[1])
     model = yaml.safe_load(open(os.path.join(ROOT, "examples", "cremona-torrazzo.yaml"), encoding="utf-8"))
     params = geometry(model, state(when))
+    params["turns_per_day"] = turns_per_day(model)
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "params.json"), "w", encoding="utf-8") as f:
         json.dump(params, f, ensure_ascii=False, indent=1)
