@@ -28,6 +28,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   stroje a kovaná klec s jicím a bicím strojem. Stavba stroje odpovídá fotografiím.
   U každého rozměru je uvedeno, zda je doložený, odměřený nebo odhadnutý z fotografie,
   nebo předpokládaný.
+- [3D model Fanzagova orloje v Clusone](model3d/clusone-fanzago/README.md), sestavený
+  v Blenderu ze zápisu: číselník se třemi otočnými kotouči, astronomické soukolí mezi zdí
+  a klecí s unášenými hřídelemi na kole Slunce, kovaná klec s jicím a bicím strojem, kyvadlo
+  a natahovací kolo. Stavba odpovídá fotografiím stroje z roku 2018. Animace otáčí osmi
+  hřídelemi zápisu a kontrola `check_motion.py` ji ověřuje proti počtům zubů. Díly kol
+  a kreslení textur jsou ve sdílených modulech `model3d/parts.py` a `model3d/textures.py`.
 - Číselník (vrstva D): stupnice lunace respektuje pole `smer`, takže čísla mohou růst
   proti směru hodinových ruček. Dlouhý výčet nápisů se v legendě zkrátí.
 - [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu

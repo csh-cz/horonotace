@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clusone · Fanzagův orloj 1583</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10191d;color:#fff6e2;font:15px system-ui;display:flex;flex-direction:column;height:100dvh}
+header,footer{display:flex;gap:12px;align-items:center;padding:14px 3vw;flex-wrap:wrap}
+header{border-bottom:1px solid #4d5d62}
+strong{font:24px Georgia,serif;margin-right:auto}
+small,output{color:#f0cb8c;font-variant-numeric:tabular-nums}
+main{flex:1;min-height:0;position:relative}
+canvas{display:block;width:100%;height:100%}
+footer{border-top:1px solid #4d5d62}
+button,select{background:#20333a;color:#fff6e2;border:1px solid #7b8c91;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#f0cb8c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f0cb8c;outline-offset:2px}
+#play{background:#f0cb8c;color:#10191d;min-width:94px}
+input{flex:1;accent-color:#f0cb8c;min-width:120px}
+p{margin:0;color:#d5e0e2;font-size:13px;width:100%}
+@media(max-width:650px){header,footer{gap:7px;padding:9px}strong{font-size:19px}button,select{padding:6px}input{flex-basis:100%}}
+</style>
+<header><strong>Clusone <small> · Fanzagův orloj 1583</small></strong>
+<select id="view" aria-label="Pohled"><option>Číselník</option><option>Střed číselníku</option><option>Soukolí u zdi</option><option>Stroj z boku</option><option>Celý stroj</option><option>Bez zdi</option><option>Planetové soukolí</option></select>
+<output id="time"></output></header>
+<main><canvas></canvas></main>
+<footer><button id="play">Pauza</button><button id="reset">Začátek</button>
+<select id="speed" aria-label="Délka simulace za 48 sekund">
+<option value="0.08333333333333333">2 hodiny</option><option value="1" selected>1 den</option>
+<option value="29.5">29,5 dne</option><option value="365">365 dní</option>
+</select>
+<input type="range" min="0" max="1" step="any" value="0" aria-label="Poloha v intervalu">
+<p id="note">Načítám model…</p></footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+const $ = id => document.querySelector(id);
+// The gallery opens the viewer with ?lang=en; Czech is the default.
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const view=$('#view'), speed=$('#speed'), slider=$('input'), note=$('#note');
+if(en){
+  document.documentElement.lang='en';
+  document.title='Clusone · the Fanzago clock, 1583';
+  $('small').textContent=' · the Fanzago clock, 1583';
+  view.setAttribute('aria-label','View');
+  speed.setAttribute('aria-label','Time simulated in 48 seconds');
+  slider.setAttribute('aria-label','Position in the interval');
+  ['Dial','Centre of the dial','Train by the wall','Movement from the side','Entire movement','Without the wall','Planetary train']
+    .forEach((v,i)=>view.options[i].textContent=v);
+  ['2 hours','1 day','29.5 days','365 days'].forEach((v,i)=>speed.options[i].textContent=v);
+  $('#play').textContent='Pause';
+  $('#reset').textContent='Reset';
+  note.textContent='Loading model…';
+}
+async function start(){
+  const [T,{GLTFLoader},{OrbitControls}]=await Promise.all([
+    import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/controls/OrbitControls.js')
+  ]);
+  const glb = window.embedded ? Uint8Array.from(atob(window.embedded), c=>c.charCodeAt(0)).buffer :
+    await (await fetch('clusone-fanzago.glb')).arrayBuffer();
+  const {scene:model} = await new GLTFLoader().parseAsync(glb,'');
+  const canvas = $('canvas'), renderer = new T.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(42,1,.005,100);
+  scene.background = new T.Color(0x171f23);
+  const sky=new T.HemisphereLight(0xfff8ec,0xcacdd4,1.5);
+  scene.add(model,sky);
+  const key = new T.DirectionalLight(0xffedd6,2.0), fill=new T.DirectionalLight(0xe5f2ff,1.6);
+  key.position.set(-4,5,6); fill.position.set(4,3,-5); scene.add(key,fill);
+  const orbit = new OrbitControls(camera,canvas);
+  const objects=[],axes=[];
+  model.traverse(o=>{
+    if(o.isMesh) objects.push(o);
+    if(o.userData.turns_per_day !== undefined) axes.push(o);
+  });
+  // glTF frame: x to the right on the dial, y up, z out of the dial towards the square.
+  const views=[
+    [0,0,0, 0,0,5.3],[0,0,0, -.45,.35,1.5],[0,.08,-1.1, .8,.28,.32],
+    [0,.25,-2.2, 3.5,.5,.1],[0,.15,-2.1, 3.4,1.9,-3.0],[0,.1,-1.3, 4.6,1.0,2.2],
+    [0,0,-1.065, .14,.09,.26]
+  ];
+  // Isolate both satellites and the central gears they mesh with.
+  const planetary = new Set(['p-20','kolo-40','p-15','kolo-36','p-26','kolo-67',
+                             'h-a-hridel','h-b-hridel','kolo-slunce']);
+  // Make both carried arbors legible through the solid Sun wheel in the detail view only.
+  const highlights=new Map();
+  for(const o of objects){
+    if(!planetary.has(o.name)) continue;
+    const paint=o.material.clone();
+    if(o.name==='kolo-slunce'){
+      paint.transparent=true;paint.opacity=.16;paint.depthWrite=false;
+    }else if(o.parent.name==='h-a' || o.parent.name==='h-b'){
+      paint.color.setHex(o.parent.name==='h-a' ? 0xcd8532 : 0x287a8a);
+      paint.metalness=.35;
+    }
+    highlights.set(o,[o.material,paint]);
+  }
+  function frame(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    const i=view.selectedIndex, inside=i>1;
+    scene.background.setHex(inside ? 0xaab6b9 : 0x171f23);
+    key.intensity=inside ? 4 : 2.0;
+    fill.intensity=inside ? 4.5 : 1.6;
+    sky.intensity=inside ? 3 : 1.5;
+    for(const o of objects) o.visible=i===6 ? planetary.has(o.name) : (i!==5 && i!==2) || o.name!=='zed';   // the wall would hide the train
+    for(const [o,materials] of highlights) o.material=materials[i===6 ? 1 : 0];
+    const [x,y,z,dx,dy,dz]=views[i];
+    orbit.target.set(x,y,z);
+    camera.position.set(dx,dy,dz).multiplyScalar(Math.max(1,1/camera.aspect)).add(orbit.target);
+    orbit.update();
+  }
+  view.onchange=frame;
+  new ResizeObserver(frame).observe(canvas);
+  frame();
+  let days=0,base=0,last=performance.now(),playing;
+  function play(run){
+    playing=run;
+    $('#play').textContent=run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
+    last=performance.now();
+  }
+  play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function instructions(){
+    const fast=Number(speed.value)>1;
+    note.textContent=en
+      ? 'The selected interval takes 48 seconds. Drag to rotate and scroll to zoom. '+
+        (fast?'At high speeds, fast wheels may appear to turn backwards. ':'')+
+        'Only the time arbor and astronomical train are animated.'
+      : 'Za 48 sekund uplyne zvolený interval. Tažením otáčíte pohled, kolečkem přibližujete. '+
+        (fast?'Při vysokém zrychlení se rychlá kola mohou zdánlivě otáčet opačně. ':'')+
+        'V pohybu je hřídel kola času a astronomické soukolí.';
+  }
+  instructions();
+  $('#play').onclick=()=>play(!playing);
+  $('#reset').onclick=()=>{days=base=0;play(playing)};
+  speed.onchange=()=>{base=days;play(playing);instructions()};
+  slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
+  const axis=new T.Vector3(0,1,0);
+  function draw(now){
+    const span=Number(speed.value);
+    if(playing) days+=Math.max(0,now-last)*span/48000;
+    last=now;
+    if(days-base>=span && playing) base+=Math.floor((days-base)/span)*span;
+    slider.value=(days-base)/span;
+    for(const o of axes) o.quaternion.setFromAxisAngle(axis,2*Math.PI*((days*o.userData.turns_per_day)%1));
+    const s=Math.floor(days*86400);
+    $('#time').textContent='+'+Math.floor(s/86400)+' d  '+[s/3600,s/60,s].map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
+    renderer.render(scene,camera);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+start().catch(error=>{
+  note.textContent=en ? 'Unable to display the model. Check your connection and WebGL support.'
+                      : 'Model se nepodařilo zobrazit. Zkontrolujte připojení a podporu WebGL.';
+  document.querySelectorAll('button,select,input').forEach(el=>el.disabled=true);
+  console.error(error);
+});
+</script>

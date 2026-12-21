@@ -105,7 +105,7 @@ function renderTabs(){
   const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
   if(e.id==="__sym"){ layer="S"; return; }
   if(e.overview){ layer="C"; return; }
-  const views=e.id==="cremona-torrazzo" ? [...e.L,"3D"] : e.L;
+  const views=e.model3d ? [...e.L,"3D"] : e.L;
   if(!views.includes(layer)) layer=views[0];
   views.forEach(L=>{
     const d=document.createElement("button");
@@ -150,7 +150,9 @@ function draw(){
   $("#yaml").hidden=e.id==="__sym";
   $("#yaml").href=modelPath(e.id,lang);
   const notes = {
-    "3D":["Zvolte pohled Astrárium a sledujte, jak se pohyb přenáší na čtyři soustředné hřídele. Převody jicího a bicího stroje v kleci nejsou doložené, proto jsou tyto části v klidu.",
+    "clusone-fanzago":["V pohledu Planetové soukolí sledujte dvě hřídele, které nese kolo Slunce. V pohledu Střed číselníku zvolte 29,5 dne a posuvníkem projděte jednu lunaci.",
+                       "In Planetary train, follow the two arbors carried by the Sun wheel. Switch to Centre of the dial, select 29.5 days and use the slider to follow one lunation."],
+    "cremona-torrazzo":["Zvolte pohled Astrárium a sledujte, jak se pohyb přenáší na čtyři soustředné hřídele. Převody jicího a bicího stroje v kleci nejsou doložené, proto jsou tyto části v klidu.",
           "Choose Astronomical train to follow the motion to the four concentric arbors. The going and striking trains in the cage remain stationary because their gear ratios are undocumented."],
     C:["V elevaci čtěte jednu svislici jako hřídel. Čísla u kol udávají počty zubů. U věžních hodin s bitím sledujte obě cesty od závaží až ke kroku a ke kladivu.",
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts. In the striking tower clock you can trace the two paths from the weights to the escapement and the hammer."],
@@ -164,7 +166,7 @@ function draw(){
             "Look above Gemini and Cancer for two rows of initials. In David Knespl’s interpretation the arrow at 18 is set to the Sun’s zodiac sign. At the equinox it lies under XII and the double pin at 24 points to VI in the evening."]
   };
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
-  $("#reading").textContent=notes[key][lang==="en"?1:0];
+  $("#reading").textContent=notes[model ? e.id : key][lang==="en"?1:0];
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").textContent;
   $("#styl").querySelectorAll("button").forEach(x=>{
