@@ -21,6 +21,12 @@ Znovu ho otevřete klepnutím na záhlaví nebo odkazem v patičce.
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
+V [čelním pohledu zjednodušeného astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=E)
+zvolte **Slunce**, **Zvěrokruh** nebo **Měsíc**. Zvýrazní se obě kola v záběru
+a místo dotyku. Popisek ukáže počty zubů, identifikátory z YAML a polohu
+pastorku v elevaci. Výběr se přenese do editoru i do staženého výkresu.
+Volba **Všechny** vrátí úplný pohled.
+
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
 používají [anglické klíče a řízený slovník](schema/horonotace.en.schema.json).
 [Přehled klíčů a hodnot CS → EN](spec/yaml-cs-en.md) uvádí překlad pro každé pole zvlášť.

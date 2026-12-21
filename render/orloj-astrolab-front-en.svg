@@ -48,4 +48,47 @@
 <text x="286.0" y="634.0" font-size="10" text-anchor="start"  fill="#8a8170">Point of mesh</text>
 <text x="512" y="655" font-size="10" text-anchor="end" font-style="italic" aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">horonotace · layer E</text>
 <text x="512" y="655" font-size="10" text-anchor="end" font-style="italic" fill="#8a8170">horonotace · layer E</text>
+<style class="mesh-switch">.astro-mesh:target { display: inline }</style>
+<g id="mesh-sun" class="astro-mesh" display="none" text-anchor="middle" fill="#1f1c14">
+<rect y="118" width="552" height="472.0" fill="#f4eedd" opacity="0.88"/>
+<circle cx="276.00" cy="354.00" r="177.38" fill="#96530d" fill-opacity="0.05" stroke="#96530d" stroke-width="3"/>
+<circle cx="86.99" cy="354.00" r="11.63" fill="#96530d" fill-opacity="0.35" stroke="#96530d" stroke-width="3"/>
+<line x1="86.99" y1="354.00" x2="276.00" y2="354.00" stroke="#96530d" stroke-width="1.2" stroke-dasharray="4 4"/>
+<circle cx="86.99" cy="354.00" r="2.5"/>
+<circle cx="276.00" cy="354.00" r="2.5"/>
+<circle cx="98.62" cy="354.00" r="5" fill="#f4eedd" stroke="#96530d" stroke-width="2.5"/>
+<g transform="translate(276.00 354.00) scale(0.9965)">
+<text y="-72" fill="#96530d" font-size="24">Sun</text>
+<text y="-32" font-size="30">24 → 366</text>
+<text y="44" font-size="17">Top pinion in elevation</text>
+<text y="70" font-size="15.0" fill="#96530d">p-slunce → kolo-slunce</text>
+</g></g>
+<g id="mesh-zodiac" class="astro-mesh" display="none" text-anchor="middle" fill="#1f1c14">
+<rect y="118" width="552" height="472.0" fill="#f4eedd" opacity="0.88"/>
+<circle cx="276.00" cy="354.00" r="177.35" fill="#5b4b8a" fill-opacity="0.05" stroke="#5b4b8a" stroke-width="3"/>
+<circle cx="86.99" cy="354.00" r="11.66" fill="#5b4b8a" fill-opacity="0.35" stroke="#5b4b8a" stroke-width="3"/>
+<line x1="86.99" y1="354.00" x2="276.00" y2="354.00" stroke="#5b4b8a" stroke-width="1.2" stroke-dasharray="4 4"/>
+<circle cx="86.99" cy="354.00" r="2.5"/>
+<circle cx="276.00" cy="354.00" r="2.5"/>
+<circle cx="98.65" cy="354.00" r="5" fill="#f4eedd" stroke="#5b4b8a" stroke-width="2.5"/>
+<g transform="translate(276.00 354.00) scale(0.9963)">
+<text y="-72" fill="#5b4b8a" font-size="24">Zodiac</text>
+<text y="-32" font-size="30">24 → 365</text>
+<text y="44" font-size="17">Middle pinion in elevation</text>
+<text y="70" font-size="15.0" fill="#5b4b8a">p-hvezd → kolo-hvezd</text>
+</g></g>
+<g id="mesh-moon" class="astro-mesh" display="none" text-anchor="middle" fill="#1f1c14">
+<rect y="118" width="552" height="472.0" fill="#f4eedd" opacity="0.88"/>
+<circle cx="276.00" cy="354.00" r="177.75" fill="#166666" fill-opacity="0.05" stroke="#166666" stroke-width="3"/>
+<circle cx="86.99" cy="354.00" r="11.26" fill="#166666" fill-opacity="0.35" stroke="#166666" stroke-width="3"/>
+<line x1="86.99" y1="354.00" x2="276.00" y2="354.00" stroke="#166666" stroke-width="1.2" stroke-dasharray="4 4"/>
+<circle cx="86.99" cy="354.00" r="2.5"/>
+<circle cx="276.00" cy="354.00" r="2.5"/>
+<circle cx="98.25" cy="354.00" r="5" fill="#f4eedd" stroke="#166666" stroke-width="2.5"/>
+<g transform="translate(276.00 354.00) scale(0.9986)">
+<text y="-72" fill="#166666" font-size="24">Moon</text>
+<text y="-32" font-size="30">24 → 379</text>
+<text y="44" font-size="17">Bottom pinion in elevation</text>
+<text y="70" font-size="15.0" fill="#166666">p-mesic → kolo-mesic</text>
+</g></g>
 </svg>

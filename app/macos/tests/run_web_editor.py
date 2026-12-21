@@ -513,6 +513,79 @@ def check_gallery(page, base):
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
 
+def check_astrolabe_pairs(page, base):
+    initial = page.viewport_size
+    picker = page.locator("#meshes")
+    view = page.locator("#view")
+    try:
+        for lang in ("cs", "en"):
+            page.set_viewport_size({"width": 360 if lang == "cs" else 1280, "height": 840})
+            page.goto(base + f"gallery.html?example=orloj-astrolab&layer=E&lang={lang}&styl=web")
+            expect(picker).to_be_visible()
+            expect(picker).to_contain_text("Zvěrokruh" if lang == "cs" else "Zodiac")
+            images = set()
+            for pair in ("", "sun", "moon", "zodiac"):
+                button = picker.locator(f'[data-pair="{pair}"]')
+                button.press("Enter")
+                expect(button).to_have_attribute("aria-pressed", "true")
+                fragment = "#mesh-" + pair if pair else ""
+                assert view.get_attribute("src").endswith(".svg" + fragment)
+                assert page.locator(".stage").get_attribute("href").endswith(".svg" + fragment)
+                view.evaluate("img => img.decode()")
+                images.add(view.screenshot())
+            assert len(images) == 4, "Each fragment must change the visible gallery drawing"
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+            # Switching examples reuses the same gallery document and its controls.
+            def select_example(example):
+                label = page.locator(f'#sheets a[href*="example={example}&"] span').text_content()
+                page.locator("#ex").select_option(label=label)
+
+            select_example("cremona-torrazzo")
+            page.get_by_role("button", name="3D model").click()
+            expect(picker).to_be_hidden()
+            assert "pair=" not in page.url and "pair=" not in page.locator("#nEd").get_attribute("href")
+            select_example("clusone-fanzago")
+            expect(page.locator("#player iframe")).to_have_attribute(
+                "src", f"model3d/clusone-fanzago/viewer.html?lang={lang}")
+            select_example("orloj-astrolab")
+            expect(page.locator("#player iframe")).to_have_count(0)
+            page.locator("#tabs button").filter(has_text=re.compile("^E")).click()
+            expect(picker.locator('[data-pair=""]')).to_have_attribute("aria-pressed", "true")
+            picker.locator('[data-pair="zodiac"]').click()
+            page.locator("#nEd").click()
+            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            selected = page.locator("#stage .astro-mesh")
+            expect(selected).to_have_id("mesh-zodiac")
+            source = page.locator("#ed").input_value()
+            for pair, name, count in (("sun", "slunce", 366), ("zodiac", "hvezd", 365), ("moon", "mesic", 379)):
+                picker.locator(f'[data-pair="{pair}"]').click()
+                expect(selected).to_have_count(1)
+                expect(selected).to_be_visible()
+                expect(selected).to_contain_text(f"24 → {count}")
+                expect(selected).to_contain_text(f"p-{name} → kolo-{name}")
+                expect(page.locator("#ed")).to_have_value(source)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            stem = f"orloj-astrolab-E-{lang}-web-moon"
+            svg = ET.fromstring(download(page, stem, "svg"))
+            assert [g.get("id") for g in svg.findall(".//{*}g[@class='astro-mesh']")] == ["mesh-moon"]
+            if lang == "en":
+                png = check_png(download(page, stem, "png"), preview_pixels(page))
+                check_pdf(download(page, stem, "pdf"), png)
+            field = "teeth" if lang == "en" else "zuby"
+            page.locator("#ed").fill(source.replace(f"{field}: 379", f"{field}: 380"))
+            expect(selected).to_contain_text("24 → 380")
+            picker.locator('[data-pair=""]').click()
+            expect(selected).to_have_count(0)
+            assert "pair=" not in page.url
+            page.locator("#tC").click()
+            expect(picker).to_be_hidden()
+            expect(page.locator("#chip.ok")).to_be_visible()
+            print(f"PASS: astrolabe mesh selection, export, live edits and reset ({lang})")
+    finally:
+        page.set_viewport_size(initial)
+
+
 def check_style_fallback(page):
     # Moving from an available print sample to a web-only example preserves
     # the print request exclusively in the caption's alternative link.
@@ -812,6 +885,7 @@ def main():
             check_overview_edit(page, base)
             check_models(page, base)
             check_notation_inputs(page, base)
+            check_astrolabe_pairs(page, base)
             check_gallery(page, base)
             check_site(page, base)
             check_history(page, base)

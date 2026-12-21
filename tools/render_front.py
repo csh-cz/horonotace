@@ -378,6 +378,41 @@ def is_faithful(B):
     return bool(gear_h) and len(have) == len(gear_h)
 
 
+def astrolabe_overlay(pair, title, color, pinion, wheel, a, b, rp, rw, contact, panel, order):
+    """Draw the selected mesh above the complete plan, including coincident outlines."""
+    px, py = a
+    x, y = b
+    cx, cy = contact
+    width, top, height = panel
+    position = ""
+    if len(order) == 3 and pinion["id"] in order:
+        position = (T("Horní pastorek v elevaci", "Top pinion in elevation"),
+                    T("Prostřední pastorek v elevaci", "Middle pinion in elevation"),
+                    T("Dolní pastorek v elevaci", "Bottom pinion in elevation"))[order.index(pinion["id"])]
+    ids = f'{pinion["id"]} → {wheel["id"]}'
+    size = min(15, 432 / len(ids))
+    # Keep the annotations inside the driven wheel even when its dimensions change.
+    return [
+        f'<g id="mesh-{pair}" class="astro-mesh" display="none" text-anchor="middle" fill="{INK}">',
+        f'<rect y="{top}" width="{width}" height="{height}" fill="{PAPER}" opacity="0.88"/>',
+        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rw:.2f}" fill="{color}" fill-opacity="0.05" '
+        f'stroke="{color}" stroke-width="3"/>',
+        f'<circle cx="{px:.2f}" cy="{py:.2f}" r="{rp:.2f}" fill="{color}" fill-opacity="0.35" '
+        f'stroke="{color}" stroke-width="3"/>',
+        f'<line x1="{px:.2f}" y1="{py:.2f}" x2="{x:.2f}" y2="{y:.2f}" '
+        f'stroke="{color}" stroke-width="1.2" stroke-dasharray="4 4"/>',
+        f'<circle cx="{px:.2f}" cy="{py:.2f}" r="2.5"/>',
+        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.5"/>',
+        f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="5" fill="{PAPER}" stroke="{color}" stroke-width="2.5"/>',
+        f'<g transform="translate({x:.2f} {y:.2f}) scale({rw/178:.4f})">',
+        f'<text y="-72" fill="{color}" font-size="24">{title}</text>',
+        f'<text y="-32" font-size="30">{pinion["zuby"]} → {wheel["zuby"]}</text>',
+        f'<text y="44" font-size="17">{position}</text>',
+        f'<text y="70" font-size="{size:.1f}" fill="{color}">{esc(ids)}</text>',
+        '</g></g>',
+    ]
+
+
 def plan(B, regions=None):
     """Věrný čelní pohled: skutečné polohy hřídelí a průměry kol (mm), patra v samostatných panelech."""
     doc, P, vazby = B["doc"], B["P"], B["vazby"]
@@ -461,6 +496,12 @@ def plan(B, regions=None):
 
     # --- záběry: bod dotyku, odchylka od osové vzdálenosti ---
     devs, contacts, steps, side = [], [], [], {}
+    # Use the actual driving pinion and pitch circles before the plan merges
+    # nearly coincident outlines. A role identifies the wheel in either language.
+    roles = {"slunecni": ("sun", T("Slunce", "Sun"), "#96530d"),
+             "hvezdny": ("zodiac", T("Zvěrokruh", "Zodiac"), "#5b4b8a"),
+             "mesicni": ("moon", T("Měsíc", "Moon"), "#166666")}
+    overlays = {}
     for v in vazby:
         if v.get("typ") != "zaber": continue
         z, d = v.get("z"), v.get("do")
@@ -489,6 +530,15 @@ def plan(B, regions=None):
         t_ = r1 / (r1 + r2)
         contacts.append((level(z), (x1 + (x2 - x1) * t_, y1 + (y2 - y1) * t_)))
         a, b = P2(level(z), (x1, y1)), P2(level(z), (x2, y2))
+        role = P[d].get("role")
+        if (P[d].get("ustroji") == "astrolab" and P[d].get("typ") == "kolo"
+                and P[z].get("typ") == "pastorek" and isinstance(role, str) and role in roles
+                and all(type(P[e].get("zuby")) is int for e in (z, d)) and level(z) == level(d)):
+            pair, title, accent = roles[role]
+            order = sorted((e for e in hz.get("nese", []) if P.get(e, {}).get("typ") == "pastorek"),
+                           key=lambda e: B["row"].get(e, 0))
+            overlays[pair] = astrolabe_overlay(pair, title, accent, P[z], P[d], a, b, r1 * k, r2 * k,
+                                                P2(*contacts[-1]), (W, TOP, 2 * S), order)
         A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
           f'stroke="{THIN}" stroke-width="0.6" stroke-dasharray="2 3"/>')
 
@@ -829,8 +879,13 @@ def plan(B, regions=None):
     hl = doc.get("hlavicka", {})
     name = hl.get("nazev", "Soukolí")
     if styly.keep("title"):
-        sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
-                raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
+        if overlays and not styly.keep("subtitle"):
+            # The larger slide font leaves no room for the view name alongside the title.
+            sh.text(MARGIN, 40, name, 17, INK)
+            sh.text(MARGIN, 62, T("Čelní pohled", "Front view"), 12, THIN)
+        else:
+            sh.text(MARGIN, 40, name + " — čelní pohled", 17, INK,
+                    raw=f'{esc(name)} <tspan font-size="12" fill="{THIN}">— čelní pohled</tspan>')
     view = {"zezadu": T("pohled od víka (zezadu); ze strany ciferníku je obraz zrcadlový",
                         "seen from the back (lid side); mirrored when seen from the dial"),
             "zepredu": T("pohled od ciferníku (zepředu)", "seen from the dial (front)")}.get(konstr.get("pohled"), "")
@@ -897,6 +952,11 @@ def plan(B, regions=None):
         sh.text(W - MARGIN, H - 12, "horonotace · vrstva E", 10, THIN, "end", 'font-style="italic"')
     worst = max(devs)[0] * 100 if devs else 0.0
     plan.report = (len(devs), worst)
+    if overlays:
+        # SVG fragment links work in the static gallery and in the full-size drawing.
+        sh.t.append('<style class="mesh-switch">.astro-mesh:target { display: inline }</style>')
+        for group in overlays.values():
+            sh.t.extend(group)
     return sh.svg(W, H, name)
 
 
