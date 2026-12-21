@@ -35,9 +35,11 @@ FIELDS = {
                    "toothing mounting pitch_diameter outer_diameter length coils material diameter turns rope "
                    "kind shows count position reads setting target template rings note period compensation"),
     "prstenec": pairs("druh prvek vnejsi vnitrni delka pohyb nosic cislice pocet opakovani cislovani deleni "
-                      "stupnice_zapadu nahore smer texty znacky znak hmatniky pozn",
+                      "stupnice_zapadu nahore smer texty hranice vystrednost vystrednost_uhel apsidy "
+                      "znacky znak hmatniky pozn",
                       "kind element outer inner length motion carrier numerals count repeats numbering division "
-                      "sunset_scale top direction texts marks symbol touch_pins note"),
+                      "sunset_scale top direction texts boundaries eccentricity eccentricity_angle apsides "
+                      "marks symbol touch_pins note"),
     "hridel": pairs("id nese osa perioda unasec pohyb smysl jistota doklad poloha smer azimut vyska pozn",
                     "id carries axis period carrier motion sense certainty evidence position direction azimuth height note"),
     "vazba": pairs("typ z do druh uhel pres jistota doklad pozn", "type from to kind angle via certainty evidence note"),

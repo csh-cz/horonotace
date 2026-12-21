@@ -705,6 +705,23 @@
             "type": "string"
           }
         },
+        "boundaries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          }
+        },
+        "eccentricity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "eccentricity_angle": {
+          "type": "number"
+        },
+        "apsides": {
+          "type": "boolean"
+        },
         "marks": {
           "type": "array",
           "items": {
@@ -755,12 +772,14 @@
       "propertyNames": {
         "not": {
           "enum": [
+            "apsidy",
             "cislice",
             "cislovani",
             "deleni",
             "delka",
             "druh",
             "hmatniky",
+            "hranice",
             "nahore",
             "nosic",
             "opakovani",
@@ -773,6 +792,8 @@
             "texty",
             "vnejsi",
             "vnitrni",
+            "vystrednost",
+            "vystrednost_uhel",
             "znacky",
             "znak"
           ]

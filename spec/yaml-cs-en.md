@@ -94,6 +94,10 @@ The keys select the document language. Identifiers, references and free text are
 | `prstenec` | `ring` | `nahore` | `top` |
 | `prstenec` | `ring` | `smer` | `direction` |
 | `prstenec` | `ring` | `texty` | `texts` |
+| `prstenec` | `ring` | `hranice` | `boundaries` |
+| `prstenec` | `ring` | `vystrednost` | `eccentricity` |
+| `prstenec` | `ring` | `vystrednost_uhel` | `eccentricity_angle` |
+| `prstenec` | `ring` | `apsidy` | `apsides` |
 | `prstenec` | `ring` | `znacky` | `marks` |
 | `prstenec` | `ring` | `znak` | `symbol` |
 | `prstenec` | `ring` | `hmatniky` | `touch_pins` |

@@ -49,10 +49,26 @@
 #     pořadí měsíců na kotouči.
 #   - Průměr číselníku: 3,5 m (en.wikipedia), „asi 3 m" (FAI).
 #
-# Kruhy na otočném kotouči nejsou soustředné. Podle proměření kresby (D. Knespl 2018)
-# leží střed kalendářního prstence asi o 4 % poloměru mimo osu otáčení a prstenec
-# hodin tmy je posunut opačným směrem. Pole měsíců i hodin tmy jsou různě široká.
-# Zápis prstenců je soustředný a pole kreslí stejně široká.
+# Výstřednost kotouče (proměření kresby v GeoGebře, D. Knespl 2018; délky počítané
+# od 0° Berana po směru hodinových ruček, poměry převedené na poloměr kotouče 1 m):
+#   - Střed kalendářního prstence leží mimo osu o 38 mm směrem k 65,5°, tedy k 5½°
+#     Blíženců, kam Ptolemaiova teorie klade apogeum Slunce. Knespl posun čte jako
+#     ptolemaiovskou výstřednost 1/24.
+#   - Prstenec hodin tmy má střed posunutý o 27 mm k zimnímu slunovratu (270°).
+#     Hranice jeho čtrnácti polí jsou odečtené v téže konstrukci. Přibližně odpovídají
+#     dnům, kdy je noc v Clusone dlouhá N ± ½ hodiny.
+#   - Kruh mezi měsíci a znameními konstrukce neobsahuje. Jeho posun a dělicí čáry měsíců
+#     jsou odečtené z téže kresby při tomto zápisu.
+# Nezávislé proložení kružnic stejnou kresbou vrátilo totéž (39 mm k 64° a 25 mm k 278°).
+#
+# Rozpor, zatím nevyřešený: fotografie číselníku ze 14. 8. 2018, narovnaná podle hodinových
+# bodů pevného prstence, dává jiný výsledek. Kalendářní prstenec je na ní téměř soustředný
+# (3 mm) a hodiny tmy jsou posunuté o 39 mm k 279°. Na kresbě je stejným směrem jako
+# kalendář posunutý i kotouč lunace, který má být soustředný; to ukazuje na zbytek
+# perspektivy v předloze. Po jejím odečtení vychází z kresby kalendář 14 mm a hodiny tmy
+# 41 mm k 265°. Zápis drží hodnoty konstrukce z GeoGebry.
+# Ani šířky měsíčních polí směru 65,5° neodpovídají: nejužší jsou v červnu a červenci
+# a nejlépe je vystihuje apogeum kolem 118° (±4°).
 # yaml-language-server: $schema=../schema/horonotace.schema.json
 
 horonotace: "0.3"
@@ -123,7 +139,7 @@ stroj:
       typ: cifernik
       ustroji: slunce
       sablona: prstence
-      pozn: "Průměr 3,5 m je z en.wikipedia (FAI: asi 3 m), šířka hodinového prstence 71,5 cm z italia.it; poměr prstence a kotouče na fotografii z roku 2018 tomu odpovídá. Průměr otočného kotouče (2 m) je odhad z téže fotografie. Průměry pásů na kotouči jsou odměřené z kresby kotouče (±5 %). Skutečné kruhy na kotouči nejsou soustředné, viz úvod."
+      pozn: "Průměr 3,5 m je z en.wikipedia (FAI: asi 3 m), šířka hodinového prstence 71,5 cm z italia.it; poměr prstence a kotouče na fotografii z roku 2018 tomu odpovídá. Průměr otočného kotouče (2 m) je odhad z téže fotografie. Průměry pásů na kotouči jsou odměřené z kresby kotouče (±5 %). Kruhy na kotouči nejsou soustředné, viz úvod."
       prstence:                       # od okraje ke středu
         - { druh: hodiny, vnejsi: 3500, vnitrni: 2070, pohyb: pevny, cislice: rimske, pocet: 12, opakovani: 2, nahore: "12", smer: proti-smeru, pozn: "bílý pevný prstenec: I–XII dvakrát, proti směru hodinových ruček, XII nahoře i dole (fotografie 2018). Na vnitřním okraji černé body u hodin, delší šipky u půlhodin a kratší u čtvrtí." }
         - druh: napis
@@ -132,17 +148,24 @@ stroj:
           pohyb: hnany
           vnejsi: 2000
           vnitrni: 1670
+          vystrednost: 38
+          vystrednost_uhel: 65.5
+          apsidy: true
           smer: po-smeru
           texty: { gennajo: GENNAJO, febbrajo: FEBBRAJO, marzo: MARZO, aprile: APRILE, maggio: MAGGIO, giugno: GIVGNO, luglio: LVGLIO, agosto: AGOSTO, settembre: SETTEMBRE, ottobre: OTTOBRE, novembre: NOVEMBRE, dicembre: DICEMBRE }
+          hranice: [278.6, 309.8, 339.4, 10.0, 39.5, 70.0, 98.1, 127.9, 157.9, 186.6, 217.2, 246.9]
           pozn: "pás A: italské názvy měsíců s dílky dnů, po směru hodinových ruček"
-        - { druh: zverokruh, prvek: kotouc-zverokruhu, nosic: kotouc-zverokruhu, pohyb: hnany, vnejsi: 1670, vnitrni: 1120, nahore: beran, smer: po-smeru, pozn: "pás B: zlaté obrazy znamení se značkami na modrozeleném poli. Hranice znamení leží kolem 21. dne měsíce. Kotouč se otáčí; poloha s Beranem nahoře je jen ukázková." }
+        - { druh: zverokruh, prvek: kotouc-zverokruhu, nosic: kotouc-zverokruhu, pohyb: hnany, vnejsi: 1670, vnitrni: 1120, vystrednost: 17, vystrednost_uhel: 305, nahore: beran, smer: po-smeru, pozn: "pás B: zlaté obrazy znamení se značkami na modrozeleném poli. Hranice znamení leží kolem 21. dne měsíce. Kotouč se otáčí; poloha s Beranem nahoře je jen ukázková." }
         - druh: napis
           prvek: delka-noci
           nosic: kotouc-zverokruhu
           pohyb: hnany
           vnejsi: 1120
           vnitrni: 780
-          texty: { h08: VIII, h09: VIIII, h10: X, h11: XI, h12: XII, h13: XIII, h14: XIIII, h15: XV }
+          vystrednost: 27
+          vystrednost_uhel: 270
+          texty: { h08: VIII, h09: VIIII, h10: X, h11: XI, h12: XII, h13: XIII, h14: XIIII, h15: XV, h14b: XIIII, h13b: XIII, h12b: XII, h11b: XI, h10b: X, h09b: VIIII }
+          hranice: [73.2, 108.8, 134.1, 152.3, 169.5, 189.0, 210.4, 234.1, 305.4, 327.7, 353.0, 10.4, 26.7, 50.5]
           pozn: "pás C: hodiny tmy, čtrnáct polí od VIII přes XV zpět k VIIII"
         - { druh: lunace, prvek: stari-mesice, nosic: rucka-slunce, pohyb: hnany, vnejsi: 780, vnitrni: 580, smer: po-smeru, pozn: "druhý otočný kotouč (rukopis: D): bílý pás s 29½ dílku, čísla rostou po směru hodinových ruček" }
         - { druh: ukazatel, prvek: rucka-slunce, nosic: rucka-slunce, pohyb: hnany, znak: slunce, delka: 1100, pozn: "velký ukazatel sahá přes kotouč zvěrokruhu ke značkám na pevném prstenci" }

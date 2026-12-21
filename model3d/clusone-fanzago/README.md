@@ -15,6 +15,7 @@ ze snímků, ne doložený převod.
 |---|---|---|
 | [clusone-fanzago.glb](clusone-fanzago.glb) | model ve formátu glTF (metry) s animací | |
 | [nahledy/celni-pohled.jpg](nahledy/celni-pohled.jpg) | číselník zpředu | snímek číselníku na věži |
+| [nahledy/vystrednost.jpg](nahledy/vystrednost.jpg) | kotouč zvěrokruhu bez kotoučů Slunce a Měsíce s vyznačenou výstředností | konstrukce v GeoGebře |
 | [nahledy/cifernik-stred.jpg](nahledy/cifernik-stred.jpg) | střed číselníku: stupnice stáří Měsíce, obrazec aspektů, okno Měsíce | výřez téhož snímku |
 | [nahledy/stroj-zboku.jpg](nahledy/stroj-zboku.jpg) | klec z boku, bubny, natahovací kolo | celkový snímek stroje z boku |
 | [nahledy/soukoli-u-zdi.jpg](nahledy/soukoli-u-zdi.jpg) | astronomické soukolí mezi zdí a klecí | tři detailní snímky soukolí |
@@ -55,7 +56,7 @@ animace ve vyvezeném GLB, včetně toho, která hřídel je unášena kterou.
 [Prohlížeč](viewer.html) používá rychlosti z GLB a počítá polohy průběžně i za koncem klipu.
 Potřebuje HTTP server a načítá Three.js 0.180.0 z jsDelivr. Pro místní spuštění zadejte ve
 složce modelu `python3 -m http.server 8000 --bind 127.0.0.1` a otevřete
-[prohlížeč modelu](http://127.0.0.1:8000/viewer.html). Nabízí sedm pohledů a čtyři délky
+[prohlížeč modelu](http://127.0.0.1:8000/viewer.html). Nabízí osm pohledů a čtyři délky
 simulace: 2 hodiny, den, 29,5 dne a rok.
 
 V [galerii](../../gallery.html?example=clusone-fanzago&layer=3D) vyberte **Planetové soukolí**
@@ -116,8 +117,8 @@ v rukopisu a výukového panelu, které visí u stroje. Model z nich přebírá 
 - nejvíc vpředu je modrý středový kotouč se zlatým obrazcem aspektů, jehož společným vrcholem
   je kulaté okno Měsíce; u okna je šipka, která čte stáří Měsíce na stupnici.
 
-Pole hodin tmy jsou spočítaná ze zeměpisné šířky Clusone (45,9°) a sklonu ekliptiky, bez lomu
-světla: pole N patří nocím dlouhým N ± ½ hodiny. Znamení zvěrokruhu jsou značky z písma, ne
+Pole měsíců i hodin tmy mají hranice ze zápisu a dělicí čáry míří k ose otáčení.
+Znamení zvěrokruhu jsou značky z písma, ne
 obrazy z číselníku.
 
 **Soukolí u zdi** (tři detailní snímky z místnosti):
@@ -148,6 +149,39 @@ obrazy z číselníku.
   stojí asi 0,6 m za klecí na dlouhé hřídeli, která končí v dřevěném sloupku;
 - tenká tyč kyvadla visí mezi zdí a soukolím.
 
+## Výstřednost kotouče
+
+Kruhy na kotouči zvěrokruhu nemají společný střed. Model ji přebírá ze zápisu, kde ji nesou
+pole `vystrednost` a `vystrednost_uhel`. Úhly se počítají od 0° Berana po směru hodinových
+ruček, odpovídají tedy ekliptikální délce. Kotouč sedí na hřídeli mimo svůj střed, takže se
+mezera mezi ním a hodinovým prstencem během otáčky přelévá.
+
+V prohlížeči ji zapíná tlačítko „Vyznačit výstřednost“ a samostatný pohled „Výstřednost
+kotouče“, který skryje kotouče Slunce a Měsíce. Vyznačení je v měřítku a není součástí stroje;
+v GLB ho tvoří objekty `vyklad-*`:
+
+- červeně kalendářní prstenec, jeho střed a přímka apsid (A apogeum, P perigeum);
+- červeně čárkovaně tentýž kruh kolem osy otáčení, mezera mezi oběma ukazuje posun;
+- modře prstenec hodin tmy a jeho střed;
+- bíle osa otáčení.
+
+Proč by měl být kalendář výstředný, vysvětluje schéma ve
+[2D pohledu na číselník](../../render/clusone-fanzago-cifernik.svg): podle Ptolemaia obíhá
+Slunce rovnoměrně po kruhu, jehož střed leží mimo Zemi, a u apogea se proto zdá pomalejší.
+
+**Nevyřešený rozpor.** Snímek číselníku ze 14. 8. 2018, narovnaný podle hodinových bodů pevného
+prstence, výstřednost kalendáře nepotvrzuje:
+
+| | kalendář | hodiny tmy |
+|---|---|---|
+| konstrukce v GeoGebře (použito v modelu) | 38 mm k 65,5° | 27 mm k 270° |
+| fotografie 2018 | 3 mm | 39 mm k 279° |
+| kresba po odečtení zbytku perspektivy | 14 mm | 41 mm k 265° |
+
+Na kresbě je stejným směrem jako kalendář posunutý i kotouč lunace, který má být soustředný.
+Posun kalendáře tedy může být zčásti nebo celý zbytkem perspektivy v předloze. Hodnoty lze
+změnit v zápisu, model i 2D pohled se z něj sestaví znovu.
+
 ## Co je doloženo a co ne
 
 | Údaj | Původ |
@@ -156,6 +190,8 @@ obrazy z číselníku.
 | pastorek 8 na hřídeli kola času, pod ním kolo 32 s kuželovým pastorkem | doloženo: rukopis |
 | průměr číselníku 3,5 m, šířka hodinového prstence 71,5 cm | doloženo: en.wikipedia, italia.it (FAI uvádí „asi 3 m“) |
 | průměr otočného kotouče 2 m a průměry jeho pásů | zápis: odhad z fotografie a odměření z kresby kotouče, ±5 % |
+| výstřednost kalendářního prstence (38 mm k 65,5°) a hodin tmy (27 mm k 270°), hranice polí hodin tmy | konstrukce v GeoGebře (D. Knespl 2018); fotografie z roku 2018 jí u kalendáře neodpovídá, viz níže |
+| posun kruhu mezi měsíci a znameními (17 mm k 305°), hranice měsíců | odečteno z téže kresby |
 | stupňovité vystupování kotoučů, okno Měsíce na 0,74 poloměru středového kotouče | fotografie; hloubky stupňů jsou odhad |
 | stavba soukolí u zdi, klece, obou strojů a natahovacího kola; poměry jejich částí | fotografie stroje |
 | délka klece 1,45 m, šířka 1,05 m, výška 1,2 m | odhad z fotografií, ±20 %; žádný pramen rozměr neuvádí |
@@ -180,7 +216,7 @@ jsou jeho potomky. Vlastní vlastnost `turns_per_day` nese rychlost, `zuby` a `o
 zubů a značku kola.
 
 Kolekce: `cifernik`, `kotouce-a-ukazatele`, `soukoli`, `soukoli-konstrukce`, `stroj`,
-`stroj-klec`, `natah-a-kyvadlo`, `lana-a-zavazi`, `zed-a-podlaha`.
+`stroj-klec`, `natah-a-kyvadlo`, `lana-a-zavazi`, `zed-a-podlaha`, `vyklad` (vyznačení výstřednosti).
 
 ## Prameny
 

@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BUILD = os.path.join(HERE, "build")
 sys.path.insert(0, os.path.dirname(HERE))
 from parts import (AXIS_Y, BUILDERS, S, SMOOTH, TAU, Geo, camera, collection, empty, holed_disc,  # noqa: E402
-                   material, obj, planar_uv, plate_hole, reset, shift, spike, toothed_rim)
+                   material, obj, planar_uv, plate_hole, reset, shift, spike, text_into, toothed_rim)
 
 P = json.load(open(os.path.join(BUILD, "params.json"), encoding="utf-8"))
 NAME = "clusone-fanzago"
@@ -54,10 +54,63 @@ def star(g, r0, r1, n, z0, z1, at=(0.0, 0.0), turn=0.0):
     return g.add(v, f)
 
 
+def centre(shift):
+    """Centre of an eccentric circle in the dial frame (0° Aries at the top, clockwise)."""
+    e, a = shift[0], math.radians(shift[1])
+    return e * math.sin(a), e * math.cos(a)
+
+
+def explain_eccentricity(coll, disc, dial):
+    """Teaching overlay on the zodiac disc, to scale; not a part of the clock.
+
+    Red: calendar ring with its centre and the line of apsides (A apogee, P perigee), dashed the
+    same circle drawn about the axis. Blue: ring of the hours of darkness with its centre.
+    White cross: axis of rotation. The centres are visible when the Sun and Moon discs are hidden.
+    """
+    R, E = dial["r"], dial["eccentric"]
+    red = material("vyklad-cervena", (0.78, 0.05, 0.03), 0.0, 0.9)
+    blue = material("vyklad-modra", (0.10, 0.42, 0.95), 0.0, 0.9)
+    white = material("vyklad-bila", (0.95, 0.95, 0.92), 0.0, 0.9)
+    z0 = -dial["y"]["disc"] + 0.5
+    z1 = z0 + 2.5
+    r_cal, r_night = R["months"][0], R["night"][0]
+    c_cal, c_night = centre(E["months"]), centre(E["night"])
+
+    dashed = Geo()
+    n = 60
+    for k in range(n):                                    # dashes: r_cal about the axis
+        a0, a1 = TAU * k / n, TAU * (k + 0.55) / n
+        dashed.box((r_cal * math.sin(a0), r_cal * math.cos(a0)), (r_cal * math.sin(a1), r_cal * math.cos(a1)), 7, z0, z1)
+    obj("vyklad-kruh-soustredny", dashed, red, coll, disc, smooth=False)
+
+    cal = Geo().cyl(r_cal, z0, z1, 180, bore=r_cal - 9, at=c_cal)
+    cal.cyl(17, z0, z1 + 1, 24, at=c_cal)
+    a = math.radians(E["months"][1])
+    ux, uz = math.sin(a), math.cos(a)
+    apogee, perigee = r_cal + E["months"][0] - 10, -(r_cal - E["months"][0] - 10)
+    cal.box((perigee * ux, perigee * uz), (apogee * ux, apogee * uz), 5, z0, z1 - 1)
+    obj("vyklad-kalendar", cal, red, coll, disc, smooth=False)
+    for letter, at in (("A", 700.0), ("P", -700.0)):
+        tag = Geo().cyl(44, z0, z1, 40, at=(at * ux, at * uz))
+        obj("vyklad-stitek-" + letter, tag, white, coll, disc, smooth=False)
+        text = Geo()
+        turn = 0.0 if at > 0 else math.pi                 # tops of the letters outwards
+        text_into(text, letter, 62, Matrix.Translation((at * ux, at * uz, z1 + 0.5)) @ Matrix.Rotation(-a + turn, 4, "Z"))
+        obj("vyklad-pismeno-" + letter, text, red, coll, disc, smooth=False)
+
+    night = Geo().cyl(r_night, z0, z1 + 0.5, 180, bore=r_night - 8, at=c_night)
+    night.cyl(17, z0, z1 + 1, 24, at=c_night)
+    obj("vyklad-hodiny-tmy", night, blue, coll, disc, smooth=False)
+    axis = Geo()
+    axis.box((-34, 0), (34, 0), 6, z1, z1 + 2)
+    axis.box((0, -34), (0, 34), 6, z1, z1 + 2)
+    obj("vyklad-osa", axis, white, coll, disc, smooth=False)
+
+
 def build():
     scene = reset()
     C = {n: collection(n) for n in ("cifernik", "kotouce-a-ukazatele", "soukoli", "soukoli-konstrukce", "stroj",
-                                    "stroj-klec", "natah-a-kyvadlo", "lana-a-zavazi", "zed-a-podlaha")}
+                                    "stroj-klec", "natah-a-kyvadlo", "lana-a-zavazi", "zed-a-podlaha", "vyklad")}
 
     m_cage = material("zelezo-kovane", (0.115, 0.10, 0.09), 0.7, 0.55)
     m_iron = material("zelezo", (0.25, 0.235, 0.215), 0.8, 0.5)
@@ -138,9 +191,13 @@ def build():
                C["cifernik"], local=facing(0))
     planar_uv(ring, R["hours"][0])
 
-    zod = obj("kotouc-zverokruhu", Geo().cyl(R["months"][0], -Y["disc"] - 30, -Y["disc"], 180, bore=30.0), m_zodiac,
-              C["kotouce-a-ukazatele"], arb["h-zverokruh"])
-    planar_uv(zod, R["months"][0])
+    # The disc is mounted off its centre: its edge, the calendar ring, is eccentric to the axis.
+    ex, ez = centre(dial["eccentric"]["months"])
+    disc_geo = holed_disc(Geo(), R["months"][0], (-ex, -ez), 30.0, -Y["disc"] - 30, -Y["disc"], 180)
+    disc_geo.v = [(x + ex, z + ez, d) for x, z, d in disc_geo.v]
+    zod = obj("kotouc-zverokruhu", disc_geo, m_zodiac, C["kotouce-a-ukazatele"], arb["h-zverokruh"])
+    planar_uv(zod, dial["r_texture"])
+    explain_eccentricity(C["vyklad"], arb["h-zverokruh"], dial)
 
     r_l0, r_l1 = R["lunation"]
     drum = Geo()
@@ -376,8 +433,11 @@ def render(scene, only=None):
     mid = (y0 + y1) / 2
     front = ("zed", "hodinovy-prstenec", "kotouc-zverokruhu", "kotouc-slunce", "rucka-slunce",
              "kotouc-mesice", "rucka-mesic", "faze-svetla", "faze-tmava", "kolo-f", "kolo-g", "h-faze-hridel")
+    above = ("kotouc-slunce", "rucka-slunce", "kotouc-mesice", "rucka-mesic", "faze-svetla", "faze-tmava", "kolo-f",
+             "kolo-g", "h-faze-hridel", "h-slunce-hridel", "h-mesic-hridel", "h-zverokruh-hridel")
     views = [
         ("celni-pohled", camera("kamera-celni", (0, -40, 0), (0, 0, 0), ortho=3.9), (1800, 1800), ()),
+        ("vystrednost", camera("kamera-vystrednost", (0, -40, 0), (0, 0, 0), ortho=2.25), (1800, 1800), above),
         ("cifernik-stred", camera("kamera-stred", (-0.55, -1.9, 0.5), (0, 0, 0.02), lens=50), (1800, 1800), ()),
         ("stroj-zboku", camera("kamera-zboku", (3.3, mid - 0.25, 0.75), (0, mid - 0.1, 0.2), lens=30), (2400, 1700), ()),
         ("celek", camera("kamera-celek", (3.2, y1 + 2.6, 1.9), (0, mid - 0.2, 0.15), lens=30), (2400, 1600), ()),
@@ -406,6 +466,8 @@ def render(scene, only=None):
         for o in bpy.data.objects:
             if o.name in optional:
                 o.hide_render = o.name in hidden
+            elif o.name.startswith("vyklad-"):
+                o.hide_render = name != "vystrednost"
         if side:
             wall.hide_render, cut.hide_render = True, False
         scene.camera = cam

@@ -31,6 +31,8 @@ extension Workspace {
             "nosic": ("Nosič", "Carrier"), "cislice": ("Číslice", "Numerals"), "opakovani": ("Opakování", "Repetition"),
             "cislovani": ("Číslování", "Numbering"), "deleni": ("Dělení", "Division"), "nahore": ("Nahoře", "Top"),
             "stupnice_zapadu": ("Stupnice západů", "Sunset scale"),
+            "hranice": ("Hranice polí", "Field boundaries"), "vystrednost": ("Výstřednost", "Eccentricity"),
+            "vystrednost_uhel": ("Směr výstřednosti", "Eccentricity direction"), "apsidy": ("Přímka apsid", "Line of apsides"),
             "texty": ("Texty", "Labels"), "znak": ("Znak", "Symbol"), "hmatniky": ("Hmatníky", "Tactile marks"),
             "u": ("U čísla", "At number"), "cte/stupnice": ("Čte · stupnice", "Reading · scale"),
             "cte/ukazatel": ("Čte · ukazatel", "Reading · hand"), "odkud/soubor": ("Vstup · soubor", "Input · file"),

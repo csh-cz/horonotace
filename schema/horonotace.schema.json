@@ -215,7 +215,7 @@
       "type": "object",
       "required": ["druh"],
       "additionalProperties": true,
-      "propertyNames": { "not": { "enum": ["carrier", "count", "direction", "division", "element", "inner", "kind", "length", "marks", "motion", "note", "numbering", "numerals", "outer", "repeats", "sunset_scale", "symbol", "texts", "top", "touch_pins"] } },
+      "propertyNames": { "not": { "enum": ["apsides", "boundaries", "carrier", "count", "direction", "division", "eccentricity", "eccentricity_angle", "element", "inner", "kind", "length", "marks", "motion", "note", "numbering", "numerals", "outer", "repeats", "sunset_scale", "symbol", "texts", "top", "touch_pins"] } },
       "description": "[0.2 návrh] Jeden prstenec, kotouč nebo ukazatel ciferníku. — [0.2 draft] One ring, disc or pointer of the dial.",
       "properties": {
         "druh": {
@@ -242,6 +242,10 @@
         "nahore": { "type": "string", "examples": ["beran", "byk", "blizenci", "rak", "lev", "panna", "vahy", "stir", "strelec", "kozoroh", "vodnar", "ryby"], "description": "Co leží nahoře (na 12 hodinách): číslo řady (\"12\") nebo u zvěrokruhu znamení, které tam ZAČÍNÁ ve směru `smer` (např. \"rak\" = nahoře je hranice Blíženci/Rak). — What lies at the top (12 o'clock): a number of the series (\"12\") or, for the zodiac, the sign that BEGINS there in the direction `smer` (e.g. \"rak\" = the Gemini/Cancer boundary is at the top)." },
         "smer": { "type": "string", "enum": ["po-smeru", "proti-smeru"], "description": "Směr, kterým řada roste při pohledu na ciferník (default po-smeru hodinových ruček). — Direction in which the series increases seen from the dial (default po-smeru = clockwise)." },
         "texty": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Nápisy: klíč = znamení (slug) nebo volný klíč, hodnota = text. — Inscriptions: key = sign (slug) or a free key, value = text." },
+        "hranice": { "type": "array", "minItems": 1, "items": { "type": "number" }, "description": "[0.3 návrh] U `druh: napis`: kde začínají pole nápisů v pořadí `texty`, ve stupních od počátku stupnice (na kotouči zvěrokruhu od 0° Berana). Pole sahá k začátku dalšího. — [0.3 draft] For `druh: napis`: where the fields of the inscriptions begin, in the order of `texty`, in degrees from the origin of the scale (0° Aries on the zodiac disc). A field reaches to the beginning of the next one." },
+        "vystrednost": { "type": "number", "exclusiveMinimum": 0, "description": "[0.3 návrh] O kolik mm leží střed vnějšího obvodu prstence mimo osu otáčení. Vnitřní obvod sdílí s dalším prstencem, který na něj navazuje. — [0.3 draft] Distance in mm between the centre of the outer circle of the ring and the axis of rotation. The inner circle is shared with the next ring that adjoins it." },
+        "vystrednost_uhel": { "type": "number", "description": "[0.3 návrh] Směr od osy ke středu prstence ve stupních od počátku stupnice (na kotouči zvěrokruhu od 0° Berana, tedy ekliptikální délka). — [0.3 draft] Direction from the axis to the centre of the ring in degrees from the origin of the scale (on the zodiac disc from 0° Aries, i.e. ecliptic longitude)." },
+        "apsidy": { "type": "boolean", "description": "[0.3 návrh] Směr `vystrednost_uhel` je apogeum Slunce; ciferník pak vyznačí přímku apsid. — [0.3 draft] The direction `vystrednost_uhel` is the apogee of the Sun; the dial view then marks the line of apsides." },
         "znacky": {
           "type": "array",
           "items": {
