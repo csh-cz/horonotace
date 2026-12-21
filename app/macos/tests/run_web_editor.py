@@ -513,7 +513,7 @@ def check_gallery(page, base):
         for option in page.locator("#ex option").all():
             page.locator("#ex").select_option(option.get_attribute("value"))
             name = parse_qs(urlsplit(page.url).query)["example"][0]
-            has_model = name in ("cremona-torrazzo", "clusone-fanzago")
+            has_model = name in ("cremona-torrazzo", "clusone-fanzago", "orloj-astrolab")
             # Switching directly between two 3D examples retains the selected view.
             if parse_qs(urlsplit(page.url).query)["layer"] == ["3D"]:
                 assert has_model
@@ -549,7 +549,8 @@ def check_gallery(page, base):
                                 "src", f"model3d/{name}/viewer.html?lang={lang}")
                             expect(page.locator("#glb")).to_have_attribute(
                                 "href", f"model3d/{name}/{name}.glb")
-                            expect(page.locator("#nEd")).to_have_attribute("href", re.compile("layer=C"))
+                            target = "E" if name == "orloj-astrolab" else "C"
+                            expect(page.locator("#nEd")).to_have_attribute("href", re.compile(f"layer={target}"))
                             expect(page).to_have_url(re.compile("layer=3D"))
                             continue
                     src = view.get_attribute("src")
@@ -600,8 +601,10 @@ def check_astrolabe_pairs(page, base):
             expect(page.locator("#player iframe")).to_have_attribute(
                 "src", f"model3d/clusone-fanzago/viewer.html?lang={lang}")
             select_example("orloj-astrolab")
-            expect(page.locator("#player iframe")).to_have_count(0)
+            expect(page.locator("#player iframe")).to_have_attribute(
+                "src", f"model3d/orloj-astrolab/viewer.html?lang={lang}")
             page.locator("#tabs button").filter(has_text=re.compile("^E")).click()
+            expect(page.locator("#player iframe")).to_have_count(0)
             expect(picker.locator('[data-pair=""]')).to_have_attribute("aria-pressed", "true")
             picker.locator('[data-pair="zodiac"]').click()
             page.locator("#nEd").click()

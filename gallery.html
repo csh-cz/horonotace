@@ -163,7 +163,9 @@ function draw({keepAnchor = false} = {}){
   // Keep the requested alternative in history even when the displayed sample is web.
   // An explicit drawing selection should open at the drawing, not the index.
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
-  const pair = meshes.show(lang, e.id === "orloj-astrolab" && layer === "E");
+  const astro3D = e.id === "orloj-astrolab" && layer === "3D";
+  const pair = meshes.show(lang, astro3D || (e.id === "orloj-astrolab" && layer === "E"));
+  if(astro3D) $("#meshes").hidden=true; // The viewer owns its own controls.
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
   const shownStyle=e.st ? styl : "web";
@@ -177,7 +179,7 @@ function draw({keepAnchor = false} = {}){
   if(model){
     const frame=document.createElement("iframe");
     frame.title=e[lang]+" — "+T[lang].L[layer];
-    frame.src=`model3d/${e.id}/viewer.html?lang=${lang}`;
+    frame.src=`model3d/${e.id}/viewer.html?lang=${lang}` + (pair ? "&pair="+pair : "");
     $("#openModel").href=frame.src;
     $("#glb").href=`model3d/${e.id}/${e.id}.glb`;
     $("#player").append(frame);
@@ -190,7 +192,7 @@ function draw({keepAnchor = false} = {}){
   editor.searchParams.set("styl", shownStyle);
   if(e.id !== "__sym"){
     editor.searchParams.set("example", e.id);
-    editor.searchParams.set("layer", e.overview ? "overview" : model ? "C" : layer);
+    editor.searchParams.set("layer", e.overview ? "overview" : astro3D ? "E" : model ? "C" : layer);
   }
   if (pair) editor.searchParams.set("pair", pair);
   $("#nEd").href=editor.href;
@@ -199,6 +201,8 @@ function draw({keepAnchor = false} = {}){
   $("#yaml").hidden=e.id==="__sym";
   $("#yaml").href=modelPath(e.id,lang);
   const notes = {
+    "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Detail záběru automaticky zpomalí pohyb na pět minut za 48 sekund. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
+                      "Select a pair with a button or by tapping a wheel. Mesh detail automatically slows the simulation to five minutes in 48 seconds. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
     "clusone-fanzago":["V pohledu Planetové soukolí sledujte dvě hřídele, které nese kolo Slunce. V pohledu Střed číselníku zvolte 29,5 dne a posuvníkem projděte jednu lunaci.",
                        "In Planetary train, follow the two arbors carried by the Sun wheel. Switch to Centre of the dial, select 29.5 days and use the slider to follow one lunation."],
     "cremona-torrazzo":["Zvolte pohled Astrárium a sledujte, jak se pohyb přenáší na čtyři soustředné hřídele. Převody jicího a bicího stroje v kleci nejsou doložené, proto jsou tyto části v klidu.",
@@ -246,6 +250,23 @@ function draw({keepAnchor = false} = {}){
   }
 }
 const meshes = meshPicker($("#meshes"), () => draw());
+// Keep the clock running when a selection changes inside the embedded viewer.
+window.addEventListener("message", event => {
+  const frame = $("#player iframe");
+  if(!frame || event.origin !== location.origin || event.source !== frame.contentWindow ||
+     EXAMPLES[exi].id !== "orloj-astrolab" || event.data?.type !== "astrolabe-pair") return;
+  const pair = event.data.pair;
+  if(!["","sun","zodiac","moon"].includes(pair)) return;
+  meshes.value = pair;
+  rememberView({pair});
+  viewSearch = location.search;
+  for(const a of [$("#openModel"), $("#nEd")]){
+    const url = new URL(a.href);
+    if(pair) url.searchParams.set("pair",pair);
+    else url.searchParams.delete("pair");
+    a.href=url;
+  }
+});
 const sel = $("#ex");
 EXAMPLES.forEach((e,i) => sel.add(new Option(e.cs, i)));
 for (const example of EXAMPLES) {
