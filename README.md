@@ -36,6 +36,15 @@ a pokračujte přes **28 → 169** až k měsíčnímu pastorku. Výběr se zach
 mezi 3D modelem a čelním pohledem i při otevření editoru. Na číselníku si
 můžete během 48 sekund prohlédnout měsíc nebo rok chodu.
 
+V [Cremoně](gallery.html?lang=cs&example=cremona-torrazzo&layer=3D&pair=r16-17)
+si prohlédněte devět záběrů včetně šneku, který pohání Draka.
+V [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=3D&pair=c3-5)
+je sedm záběrů. Zkuste přepnout mezi Sluncem a Měsícem. Obě kola pohání
+tentýž pastorek s 19 zuby. Tlačítkem **Vybrat záběr** nebo klepnutím na kolo
+v soukolí oddělíte zlatou hnací a tyrkysovou hnanou část. Přepínejte mezi
+**Celou dvojicí** a **Detailem zubů**. Posuvníkem můžete procházet pohyb
+v obou směrech. Odkaz na zvolený záběr funguje i po přepnutí jazyka.
+
 V [čelním pohledu zjednodušeného astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=E)
 zvolte **Slunce**, **Zvěrokruh** nebo **Měsíc**. Zvýrazní se obě kola v záběru
 a místo dotyku. Popisek ukáže počty zubů, identifikátory z YAML a polohu

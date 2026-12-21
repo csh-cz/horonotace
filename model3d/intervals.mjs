@@ -18,6 +18,8 @@ const TURN = 2 * Math.PI;
 export function intervals(T, model, axes, coaxial, list) {
   const arbor = new Map(axes.map(o => [o.name, o]));
   const rate = name => arbor.get(name).userData.turns_per_day;
+  const pairRate = (name, reference) => rate(name) -
+    (reference && coaxial.includes(name) ? rate(reference) : 0);
   const meshes = [];
   model.traverse(o => { if (o.isMesh) meshes.push(o); });
   const carrier = o => {
@@ -84,7 +86,20 @@ export function intervals(T, model, axes, coaxial, list) {
     get current() { return now; },
     get long() { return long(); },
     /** Starts again from zero. */
-    reset() { start = 0; },
+    reset(days = 0) { start = days; },
+    pairPeriod(gear, reference) {
+      return 1 / Math.abs(pairRate(carrier(gear).name, reference));
+    },
+    // Keep both members of the selected mesh moving, even over long intervals.
+    // Carried arbors already store their rates relative to their own carrier.
+    updatePair(days, reference) {
+      marks.visible = false;
+      const y = new T.Vector3(0, 1, 0);
+      for (const o of axes) {
+        const velocity = pairRate(o.name, reference);
+        o.quaternion.setFromAxisAngle(y, TURN * ((velocity * days) % 1));
+      }
+    },
     /** Chooses an interval at the given time; returns the time to go on from. */
     choose(index, days, onDial) {
       // The daily rotation was taken away, so go on at the same hour of the day.

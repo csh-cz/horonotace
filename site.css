@@ -77,7 +77,7 @@ select { border:1px solid var(--line); background:#fffaf0; max-width:100%; }
 #galerie [hidden] { display:none; }
 #player iframe { display:block; width:100%; height:clamp(490px,74dvh,840px); border:0; }
 @media (max-width:860px) {
-  #player iframe[src^="model3d/praga-orloj/"] { min-height:600px; }
+  #player iframe:not([src^="model3d/orloj-astrolab/"]) { min-height:600px; }
 }
 #model .grp { gap:.25rem 1.5rem; margin-top:.75rem; }
 .cap { color:var(--mut); font-size:.94rem; margin:10px 0 0; }

@@ -37,6 +37,15 @@ then select **28 → 169** and finally **Moon**. The selection carries over
 between the 3D model and the front view and into the editor.
 On the dial, watch a month or a year in 48 seconds.
 
+Explore nine meshes in [Cremona](gallery.html?lang=en&example=cremona-torrazzo&layer=3D&pair=r16-17),
+including the worm that drives the Dragon, and seven in
+[Clusone](gallery.html?lang=en&example=clusone-fanzago&layer=3D&pair=c3-5).
+Try switching between the Sun and Moon wheels in Clusone. The same 19-tooth
+pinion drives both. Choose **Select a mesh** or tap a gear in the train
+to isolate the gold driver and the teal driven gear. Switch between
+**Whole pair** and **Tooth detail** and drag the slider in either direction.
+The gallery link keeps your selection when you switch languages.
+
 In the [front view of the simplified astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=E),
 choose **Sun**, **Zodiac** or **Moon** to highlight the driving pinion,
 the driven wheel and their point of mesh. The label shows both tooth counts,
