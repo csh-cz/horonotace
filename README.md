@@ -15,7 +15,8 @@ a přesune vás na jeho začátek. Klávesou Tab přejdete na první kapitolu.
 Při procházení obsahu klávesnicí zůstane po otočení telefonu stejný odkaz
 viditelný a vybraný. Dalším stiskem Tab přejdete na následující položku.
 Když obsah zavřete klepnutím na záhlaví nebo klávesou Escape, zůstane
-při otočení telefonu zavřený a čtená kapitola bude dál vidět.
+při otočení telefonu zavřený i po přesunu do textu nebo na jiný odkaz.
+Znovu ho otevřete klepnutím na záhlaví nebo odkazem v patičce.
 
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
@@ -182,7 +183,8 @@ Odkaz „Zpět na obsah“ vyzkouší dotykem, myší i klávesnicí. Ověří t
 opakovaný návrat, výběr první kapitoly a pohyb historií přes Zpět a Vpřed.
 Při otáčení telefonu s otevřeným obsahem kontroluje viditelnost a fokus
 odkazů na oddíly 0, 8.6 a 14 i pořadí při pohybu klávesami Tab a Shift+Tab.
-U kapitoly 10 ověřuje také zavření obsahu dotykem i klávesou Escape.
+U kapitoly 10 ověřuje také zavření obsahu dotykem i klávesou Escape,
+přesun fokusu do textu nebo na jiný odkaz a opětovné otevření obsahu.
 Po otočení tam a zpět musí zůstat obsah zavřený, nadpis viditelný
 a přepínač jazyka musí stále odkazovat na kapitolu 10.
 Návrat k jazyku úvodu vyzkouší přes server i v místním HTML. Kontroluje také

@@ -112,12 +112,14 @@ def build(lang, source, target):
   }}
   let previous, position;
   let narrow = compact.matches;
+  let dismissed = false;
   contents.open = !narrow;
   // A sticky target is already on screen at the footer. Reset both scroll
   // positions and put the first chapter one Tab away from the summary.
   function showContents() {{
     // A resize can precede the scroll event that clears the old chapter.
     position = null;
+    dismissed = false;
     contents.open = true;
     contents.scrollTop = 0;
     window.scrollTo(0, 0);
@@ -134,11 +136,17 @@ def build(lang, source, target):
     event.preventDefault();
     showContents();
   }});
+  // A summary click (including keyboard activation) precedes the native
+  // toggle. Automatic layout changes and chapter selection are not dismissals.
+  contents.querySelector("summary").addEventListener("click", () => {{
+    dismissed = contents.open;
+  }});
   contents.addEventListener("click", event => {{
     if (compact.matches && event.target.closest("a")) contents.open = false;
   }});
   document.addEventListener("keydown", event => {{
     if (event.key === "Escape" && compact.matches && contents.open) {{
+      dismissed = true;
       contents.open = false;
       contents.querySelector("summary").focus();
     }}
@@ -161,9 +169,9 @@ def build(lang, source, target):
   function keepChapter(event) {{
     if (narrow !== compact.matches) {{
       narrow = compact.matches;
-      // A focused chapter needs the list open, but closing it leaves focus
-      // on the summary. Preserve either state while focus stays inside.
-      if (!contents.matches(":focus-within")) contents.open = !narrow;
+      // A dismissal survives focus moving back to the article. Keep any
+      // focused chapter link accessible when the sidebar becomes a menu.
+      if (!contents.matches(":focus-within")) contents.open = !narrow && !dismissed;
     }}
     if (event?.type === "resize" && contents.open) {{
       const focused = contents.querySelector(":focus");

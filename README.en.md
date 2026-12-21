@@ -15,7 +15,8 @@ opens the contents at the top of the list. Press Tab to reach the first chapter.
 If you rotate the phone while navigating the contents with the keyboard,
 the focused link stays visible. Press Tab again to move to the next item.
 If you close the contents by tapping the heading or pressing Escape, they
-stay closed when you rotate the phone and the chapter remains visible.
+stay closed when you rotate the phone, even after you move focus to the
+text or another link. Reopen them with the heading or the footer link.
 
 When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
@@ -189,7 +190,8 @@ a second return, selection of the first chapter and Back and Forward navigation.
 With the contents open, it checks that links to sections 0, 8.6 and 14 stay
 visible and focused across rotations and that Tab and Shift+Tab follow the list
 in both directions. At chapter 10, the test closes the contents by touch
-and with Escape. After rotating the phone and turning it back, the contents
+and with Escape. It also moves focus outside the contents by touch and
+keyboard and checks both ways to reopen them. After a round trip, the contents
 must stay closed, the heading must remain visible and the language link
 must still point to chapter 10.
 It tests restoring the home page language over HTTP and from a local HTML file.

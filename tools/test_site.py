@@ -273,7 +273,7 @@ def check_reading_position(page, marker, section):
     check_width(page)
 
 
-def check_closed_contents_rotation(page, base, lang, method):
+def check_closed_contents_rotation(page, base, lang, method, move_focus=None):
     source = base + "spec/" + ("en.html" if lang == "en" else "index.html")
     page.goto(source + "#sec-10")
     contents = page.locator("#contents")
@@ -293,18 +293,43 @@ def check_closed_contents_rotation(page, base, lang, method):
     expect(contents).to_have_js_property("open", False)
     expect(summary).to_be_focused()
 
-    # A closed summary still has focus. Crossing the sidebar breakpoint twice
-    # must not turn it into an open menu covering the chapter.
+    # Move focus outside the disclosure without changing the chapter.
+    heading = page.locator("#sec-10")
+    if move_focus == "article":
+        heading.tap()
+    elif move_focus == "keyboard":
+        page.keyboard.press("Shift+Tab")
+    if move_focus:
+        expect(page.locator("#contents:focus-within")).to_have_count(0)
+
     for _ in range(2):
         turn_phone(page)
         expect(contents).to_have_js_property("open", False)
-        expect(summary).to_be_focused()
-        check_reading_position(page, page.locator("#sec-10"), "#sec-10")
+        if move_focus:
+            expect(page.locator("#contents:focus-within")).to_have_count(0)
+        else:
+            expect(summary).to_be_focused()
+        check_reading_position(page, heading, "#sec-10")
 
-    summary.press("Enter")
+    if move_focus == "keyboard":
+        page.locator('footer a[href="#contents"]').tap()
+        expect(summary).to_be_focused()
+    else:
+        summary.press("Enter")
     expect(contents).to_have_js_property("open", True)
     page.keyboard.press("Tab")
     expect(contents.locator("a").first).to_be_focused()
+
+    # Reopening clears the dismissal. Choosing a chapter should restore the
+    # automatic sidebar on wide screens without covering narrow ones.
+    if move_focus:
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(source + "#sec-0")
+        expect(page.locator("#switch")).to_have_js_property("hash", "#sec-0")
+        for _ in range(2):
+            turn_phone(page)
+            expect(contents).to_have_js_property("open", page.viewport_size["width"] > 780)
+            check_reading_position(page, page.locator("#sec-0"), "#sec-0")
 
 
 def check_rotation(page, base, lang):
@@ -364,6 +389,10 @@ def main():
                         for method in (("tap", "Escape") if width <= 780 else ("tap",)):
                             check_closed_contents_rotation(tab, base, lang, method)
                             print(f"PASS: contents closed by {method} ({lang}, starting at {width}x{height})")
+                            if width in (390, 430, 844):
+                                for destination in ("article", "keyboard"):
+                                    check_closed_contents_rotation(tab, base, lang, method, destination)
+                                    print(f"PASS: {method}, focus to {destination} ({lang}, {width}x{height})")
                     if width in (390, 568, 667, 844):
                         check_contents_rotation(tab, base, lang)
                         print(f"PASS: contents focus on rotation ({lang}, starting at {width}x{height})")

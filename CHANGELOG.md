@@ -199,7 +199,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   rozbalí obsah a vrátí čtenáře na jeho začátek i při opakovaném použití
   na telefonu. Klávesou Tab lze přejít na první kapitolu.
 - Po zavření obsahu specifikace klepnutím na záhlaví nebo klávesou Escape
-  už otočení telefonu obsah znovu neotevře. Při rozbalení obsahu zůstane
+  už otočení telefonu obsah znovu neotevře ani po přesunu fokusu do textu
+  nebo na jiný odkaz. Při rozbalení obsahu zůstane
   zvýrazněná správná kapitola i na displeji o šířce 430 px.
 - Při procházení obsahu specifikace klávesnicí už otočení telefonu nezavře
   obsah. Vybraný odkaz zůstane viditelný a zachová si fokus.
