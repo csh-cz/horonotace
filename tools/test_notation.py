@@ -231,6 +231,23 @@ movement:
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             api.validate_text("movement: {elements: [{id: a, type: wheel, teeth: 3, teeth: 8}]}")
 
+    def test_closed_vocabulary_is_checked_without_jsonschema(self):
+        for prefix, field, invalid, valid in (
+                ("stroj: {prvky: [{id: a, typ: kolo, ", "ulozeni", "loose", "volne"),
+                ("movement: {elements: [{id: a, type: wheel, ", "mounting", "volne", "loose")):
+            for value in (invalid, "loosee", "false", "null", "[loose]", "{}"):
+                src = 'horonotace: "0.3"\n' + prefix + field + ": " + value + "}]}"
+                with self.subTest(field=field, value=value):
+                    for op in (api.to_linear, api.calculation_text, lambda s: api.render(s, "C")):
+                        with self.assertRaisesRegex(ValueError, field + ".*" + valid):
+                            op(src)
+        for obj, record in (("ustroji", {"type": "going-train", "drive": "own"}),
+                            ("hridel", {"motion": "pevny"}),
+                            ("prstenec", {"numerals": "arabicx"}),
+                            ("vazba", {"certainty": "unknown"})):
+            with self.assertRaises(ValueError):
+                notation._translate(record, obj, source_en=True)
+
     def test_zero_counts_are_not_missing_counts(self):
         for lang, train, worm, wheel in (("cs", "J", "Sk", "K"), ("en", "G", "Wo", "W")):
             for token in (worm + "0", wheel + "00", "0", "P0"):

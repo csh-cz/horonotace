@@ -19,10 +19,11 @@ extension Workspace {
                         Text(cs ? "Přidá nové prvky, ústrojí, hřídele a vazby. Stávající záznamy zůstanou zachované." :
                                 "Add new elements, assemblies, arbors and connections. Existing records stay intact.")
                             .foregroundStyle(.secondary)
-                        TextField("96/12-96/12-90/12-Kk30-Ko", text: binding.change.line, axis: .vertical)
+                        let example = form?.english == true ? "96/12-96/12-90/12-Ew30-An" : "96/12-96/12-90/12-Kk30-Ko"
+                        TextField(example, text: binding.change.line, axis: .vertical)
                             .font(.body.monospaced()).lineLimit(3...10)
                         Button(cs ? "Vložit ukázku" : "Use example") {
-                            binding.wrappedValue.change.line = "96/12-96/12-90/12-Kk30-Ko"
+                            binding.wrappedValue.change.line = example
                         }
                     } else if action != "save" {
                         Text(session.original["nazev"] ?? session.original["id"] ??
@@ -46,7 +47,7 @@ extension Workspace {
                         }
                     }
                     ForEach(problems.filter { issue in
-                        !specs.contains { issue.path == $0.key || issue.path.hasPrefix($0.key + "/") }
+                        !specs.contains { issue.path == $0.sourceKey || issue.path.hasPrefix($0.sourceKey + "/") }
                     }, id: \.self) { issue in
                         Text("\(issue.path) · \(issue.message)").foregroundStyle(.red)
                     }
@@ -102,7 +103,7 @@ extension Workspace {
                     Image(systemName: "info.circle").foregroundStyle(.secondary).help(field.help)
                 }
                 Spacer()
-                Text(key).font(.caption.monospaced()).foregroundStyle(.tertiary)
+                Text(field.sourceKey).font(.caption.monospaced()).foregroundStyle(.tertiary)
             }
             HStack {
                 TextField(hint, text: value, axis: .vertical)
@@ -129,7 +130,7 @@ extension Workspace {
                         "One label per line. Double quotes preserve spaces and equals signs in keys. Use \\n inside quotes for a line break.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            if let error = errors.first(where: { $0.path == key || $0.path.hasPrefix(key + "/") }) {
+            if let error = errors.first(where: { $0.path == field.sourceKey || $0.path.hasPrefix(field.sourceKey + "/") }) {
                 Text(error.message).font(.caption).foregroundStyle(.red)
             }
         }

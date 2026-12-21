@@ -37,6 +37,11 @@ Předpona chrání význam názvu při převodu. Počet zubů a chodů musí bý
 kladný. Neznámý počet v YAML i lineárním zápisu vynechte. Při nulovém
 počtu editor zastaví náhled a stažení až do opravy.
 
+Hodnoty z pevného seznamu pište v jazyce souboru. Například volné uložení
+je česky `ulozeni: volne` a anglicky `mounting: loose`. Při překlepu nebo
+záměně jazyků webový editor skryje výpočty a náhled a zakáže stažení
+do opravy. Vlastní typy prvků zůstávají povolené.
+
 V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
@@ -102,6 +107,10 @@ oponentní specifikace k připomínkám viz [spec/specifikace.md](spec/specifika
 upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte příkazem
 **Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
 s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
+
+Formulář zachová jazyk otevřeného YAML, jeho komentáře i formátování
+mimo upravovaná pole. Názvy klíčů, nabízené hodnoty, cesty k chybám a
+lineární zápis odpovídají souboru i po přepnutí jazyka aplikace.
 
 Ve [fázi 2](docs/macos-faze-2.md) můžete vybrat kolo přímo v elevaci nebo čelním
 pohledu. V záložce **Výpočty** pod náhledem uvidíte převody, doby otáček, počet

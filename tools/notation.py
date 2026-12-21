@@ -223,20 +223,25 @@ def _open_word(value, words, reverse):
     return value
 
 
-def _translate(data, obj, *, source_en=False, target_en=False):
+# Ring tops can be numeric labels as well as zodiac signs. All other
+# non-extensible slots correspond to enum constraints in both schemas.
+CLOSED_SLOTS = VALUES.keys() - OPEN_SLOTS - {("prstenec", "nahore")}
+
+
+def _translate(data, obj, *, source_en=False, target_en=False, keys_only=False):
     """Check structural keys even when reading Czech without translating it."""
     convert = source_en != target_en
     if isinstance(data, list):
         if not convert:
             for item in data:
-                _translate(item, obj, source_en=source_en, target_en=target_en)
+                _translate(item, obj, source_en=source_en, target_en=target_en, keys_only=keys_only)
             return data
-        return [_translate(item, obj, source_en=source_en, target_en=target_en) for item in data]
+        return [_translate(item, obj, source_en=source_en, target_en=target_en, keys_only=keys_only) for item in data]
     if not isinstance(data, dict):
         return data
     names, reverse = (CS_FIELDS[obj], FIELDS[obj]) if source_en else (FIELDS[obj], CS_FIELDS[obj])
     if obj == "texty":
-        if not convert:
+        if keys_only or not convert:
             return data
         return {_open_word(key, names, reverse): text for key, text in data.items()}
 
@@ -252,10 +257,20 @@ def _translate(data, obj, *, source_en=False, target_en=False):
                 raise ValueError(f"Use {expected!r} instead of {key!r} in English YAML")
             raise ValueError(f"V českém YAML použijte {expected!r} místo {key!r}")
         field = names.get(key, key) if source_en else key
+        # Check before translation: a Czech enum in English YAML may
+        # otherwise turn into a valid internal value. Form drafts keep
+        # the original spelling so invalid values can still be repaired.
+        slot = obj, field
+        if not keys_only and slot in CLOSED_SLOTS:
+            allowed = (CS_VALUES if source_en else VALUES)[slot]
+            if not isinstance(value, str) or value not in allowed:
+                choices = ", ".join(allowed)
+                raise ValueError(f"{key}: expected one of {choices}" if source_en
+                                 else f"{key}: vyberte jednu z možností {choices}")
         child = CHILDREN.get(obj, {}).get(field)
         if child:
-            value = _translate(value, child, source_en=source_en, target_en=target_en)
-        elif convert and (obj, field) in VALUES:
+            value = _translate(value, child, source_en=source_en, target_en=target_en, keys_only=keys_only)
+        elif convert and not keys_only and slot in VALUES:
             if isinstance(value, list):
                 value = [vocabulary_word(obj, field, v, english=target_en) for v in value]
             else:
@@ -276,3 +291,25 @@ def normalize(doc):
 
 def english_model(doc):
     return _translate(doc, "root", target_en=True)
+
+
+def form_model(document):
+    """Keep source values and inscription keys under the form's stable field IDs."""
+    return _translate(document, "root", source_en=is_english(document), keys_only=True)
+
+
+def form_document(model, english):
+    """Restore source keys without interpreting editable field values."""
+    return _translate(model, "root", target_en=english, keys_only=True)
+
+
+def english_path(path, obj="root"):
+    """Translate a structural form path, preserving indices and extension keys."""
+    result = []
+    for key in path.split("/"):
+        if key.isdecimal():
+            result.append(key)
+            continue
+        result.append(FIELDS.get(obj, {}).get(key, key))
+        obj = CHILDREN.get(obj, {}).get(key)
+    return "/".join(result)

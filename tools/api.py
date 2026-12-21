@@ -56,7 +56,10 @@ def render(text, layer, lang="cs", styl="web", *, regions=None):
 
 
 def to_linear(text, lang="cs"):
-    return terse.to_terse(load_model(text), lines=True, lang=lang)
+    document = load_document(text)
+    if lang is None:
+        lang = "en" if is_english(document) else "cs"
+    return terse.to_terse(document, lines=True, lang=lang)
 
 
 def calculations(model, lang="cs"):

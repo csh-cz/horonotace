@@ -254,6 +254,38 @@ def check_models(page, base):
     print("PASS: Czech and English linear input, calculation, syntax error and YAML recovery")
 
 
+def check_mounting(page, lang):
+    model, download = page.locator("#ed"), page.locator("#download")
+    results = page.locator("#results")
+    page.locator("#calcLabel").click()
+    for folder, count, field, fixed, loose in (
+            ("en", "teeth: 96", "mounting", "fixed", "loose"),
+            ("", "zuby: 96", "ulozeni", "pevne", "volne")):
+        source = (ROOT / "examples" / folder / "vezni-jici-bici.yaml").read_text(encoding="utf-8")
+
+        def fill(value):
+            model.fill(source.replace(count, f"{count}, {field}: {value}", 1))
+
+        fill(fixed)
+        expect(results).to_contain_text("h-barrel-j → h-krokove    480")
+        for bad in ("loosee", "volne" if folder else "loose"):
+            fill(bad)
+            expect(page.locator("#chip.err")).to_be_visible()
+            expect(page.locator("#stage .err")).to_contain_text(field)
+            expect(page.locator("#stage .err")).to_contain_text(loose)
+            expect(page.locator("#stage svg")).to_have_count(0)
+            expect(page.locator("#bstr")).to_have_text("—")
+            expect(results).to_be_empty()
+            expect(download).to_be_disabled()
+            fill(loose)
+            expect(page.locator("#chip.ok")).to_be_visible()
+            expect(results).to_contain_text("h-barrel-b → h-vetrnik")
+            expect(results).not_to_contain_text("h-barrel-j → h-krokove")
+            expect(download).to_be_enabled()
+    page.locator("#calcLabel").click()
+    print(f"PASS: mobile {lang} rejects foreign and misspelled mounting values before export and calculation")
+
+
 def check_yaml_inputs(page, lang):
     model = page.locator("#ed")
     line = page.locator("#bstr")
@@ -296,6 +328,7 @@ def check_notation_inputs(page, base):
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(base + "editor.html?lang=" + lang)
             expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            check_mounting(page, lang)
             check_yaml_inputs(page, lang)
             model.fill('horonotace: "0.1"\nmovement: {elements: [{id: a, typ: kolo}]}')
             expect(page.locator("#chip.err")).to_be_visible()

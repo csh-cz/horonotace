@@ -17,6 +17,7 @@ struct Change: Equatable, Encodable {
 
 struct Record: Decodable, Identifiable {
     let path: String
+    let sourcePath: String
     let kind: String
     let values: [String: String]
     var id: String { path }
@@ -30,7 +31,7 @@ struct Record: Decodable, Identifiable {
         // A malformed ID from an opened file must not become a menu choice.
         let invalid = Set(issues.map(\.path))
         var seen = Set<String>()
-        return records.filter { kinds.contains($0.kind) && !invalid.contains($0.path + "/id") }
+        return records.filter { kinds.contains($0.kind) && !invalid.contains($0.sourcePath + "/id") }
             .compactMap { $0.values["id"] }
             .filter { seen.insert($0).inserted }
     }
@@ -62,6 +63,7 @@ struct Record: Decodable, Identifiable {
 
 struct Field: Decodable, Identifiable {
     let key: String
+    let sourceKey: String
     let type: String
     let help: String
     let options: [String]
@@ -121,6 +123,7 @@ struct Response: Decodable {
     let path: String?
     let records: [Record]?
     let fields: [String: [Field]]?
+    let english: Bool?
     let issues: [Issue]?
     let regions: [DiagramRegion]?
     let calculations: Calculations?

@@ -198,6 +198,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- Formulář macOS upravuje anglické příklady v původním jazyce, zachovává
+  komentáře a ověřuje výsledek proti zdrojovému zápisu. Volby, cesty
+  k chybám a lineární zápis se řídí jazykem souboru.
+- Webový editor před výpočtem a vykreslením ověřuje hodnoty s pevným
+  výčtem. Například `mounting: loosee` ani `mounting: volne` už v anglickém
+  souboru nepovolí export. Po opravě na `mounting: loose` se náhled obnoví.
 - Převod nápisů na číselníku odlišuje volné klíče od názvů znamení.
   Anglické `aries` a `beran` mohou stát vedle sebe bez ztráty nápisu.
 - Obě schémata, nástroje i webový editor odmítnou klíč z druhého jazyka

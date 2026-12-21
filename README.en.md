@@ -39,6 +39,12 @@ collision. Tooth counts and worm starts must be positive. Omit unknown counts
 in YAML and linear notation. A zero count blocks the preview and download
 until you correct it.
 
+Use the document language for fields with a fixed set of choices. For
+example, a loose wheel uses `mounting: loose` in English and `ulozeni: volne`
+in Czech. A typo or a value from the other language clears the calculations
+and preview and disables downloads until corrected. Custom element types
+are still allowed.
+
 Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
@@ -107,6 +113,10 @@ The [local Mac build](docs/macos-faze-1.md) lets you edit a movement in a form o
 in YAML, with an offline preview alongside. Try **From Template → ukazka-jednoduchy**.
 The app builds from source on Apple silicon. Public distribution still requires
 Developer ID signing and notarization.
+
+Form edits preserve the YAML language, comments and formatting outside
+the edited fields. The keys, available values, diagnostic paths and linear
+notation follow the document language even if you switch the interface language.
 
 In [phase 2](docs/macos-faze-2.md), select a wheel in either the elevation or the
 front view to find its form row. Open **Calculations** below the preview for gear
