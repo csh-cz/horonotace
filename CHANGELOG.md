@@ -6,6 +6,15 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Fanzagův orloj v Clusone (1583)](examples/clusone-fanzago.yaml) česky
+  i [anglicky](examples/en/clusone-fanzago.yaml), s elevací, čelním pohledem a číselníkem
+  v galerii. Astronomické ústrojí podle rukopisného listu z konce 18. století a výukového
+  panelu z roku 2013: náhon 8/32, kola Slunce (57) a Měsíce (59) na společném kuželovém
+  pastorku s 19 zuby a zvěrokruh odvozený z Měsíce převody 20/40, 15/36 a 26/67 na kole
+  Slunce. Kola fází Měsíce (40/40) a jicí i bicí stroj jsou zapsány s nižší jistotou.
+  Nový druh indikace `delka-noci` ve [slovníku typů](spec/slovnik-typu.md).
+- Číselník (vrstva D): prstenec hodin respektuje pole `smer`, takže číslice mohou růst
+  proti směru hodinových ruček.
 - [Orloj na Torrazzu v Cremoně (1583)](examples/cremona-torrazzo.yaml) česky
   i [anglicky](examples/en/cremona-torrazzo.yaml), s elevací, čelním pohledem a číselníkem
   v galerii. Soukolí podle studie M. Margottiho (2013) a schématu V. Ferraroniho: hodiny,

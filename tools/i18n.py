@@ -142,6 +142,11 @@ TR = {
     "datum (měsíc a den)": "date (month and day)", "drakonický měsíc": "draconic month",
     "drakonický rok": "draconic year", "zatmění Slunce a Měsíce": "eclipses of the Sun and Moon",
     "27,2875 d": "27.2875 d",
+    # --- Fanzagův orloj v Clusone (1583): názvy z modelu ---
+    "Fanzagův orloj v Clusone (1583)": "The Fanzago astronomical clock, Clusone (1583)",
+    "Náhon sféry": "Drive of the sphere", "Slunce (ukazatel hodin)": "Sun (hour pointer)",
+    "Zvěrokruh a kalendář": "Zodiac and calendar", "hodiny (2 × 12 h)": "hours (2 × 12 h)",
+    "Kotvový krok": "Anchor escapement", "délka noci": "length of the night",
     # --- vrstva D bez šablony číselníku ---
     "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
         "Dial view (layer D) — schematic. Indicator positions are illustrative.",

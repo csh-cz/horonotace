@@ -251,6 +251,13 @@ en *draconic month*, it. *mese draconitico* u Margottiho 2013). Poprvé je použ
 | `drakonicky-rok` | drakonický rok | draconic year | návrat Slunce k výstupnému uzlu; čte se polohou ukazatele Slunce vůči hlavě Draka (`cte`) |
 | `zatmeni` | zatmění Slunce a Měsíce | eclipses | ukazatele Slunce a Měsíce stojí oba u uzlů; pole `cte` pojme jen dva prvky, proto se podmínka popisuje v `pozn` |
 
+Délka noci na otočném kotouči zvěrokruhu. Poprvé ji používá
+[Fanzagův orloj v Clusone](../examples/clusone-fanzago.yaml):
+
+| `druh` | cs | en | poznámka |
+|---|---|---|---|
+| `delka-noci` | délka noci (hodiny tmy) | length of the night (hours of darkness) | it. *ore di buio*; pás s počtem hodin tmy na kotouči s kalendářem, čte ho ukazatel Slunce (`cte`) |
+
 **Pole indikace [0.2]:**
 
 | pole | význam |
@@ -265,7 +272,7 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 
 | `druh` | cs | hlavní pole |
 |---|---|---|
-| `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `znacky`, `hmatniky` |
+| `hodiny` | prstenec hodinových číslic | `cislice` (rimske/arabske), `pocet`, `opakovani`, `nahore`, `smer` (kterým směrem čísla rostou), `znacky`, `hmatniky` |
 | `minuty` **[0.3]** | minutové dělení | `pocet` (výchozí 60), `cislovani` (číslo po kolika dílcích, výchozí 5; 0 = bez čísel) |
 | `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních), `stupnice_zapadu` (stupnice pro nastavení italských hodin) |
 | `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |

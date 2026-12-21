@@ -1,0 +1,197 @@
+# Fanzagův orloj v Clusone (Orologio planetario Fanzago) — astronomické ústrojí a číselník.
+# Pietro Fanzago, 1583; věž radnice na Piazza dell'Orologio.
+#
+# Zdroje:
+#   - Výukový panel „Esploso del meccanismo astronomico dell'Orologio planetario Fanzago
+#     di Clusone" (Progetto BergamoScienza 2013), vystavený v Clusone. Počty zubů kol
+#     Slunce (2), Měsíce (3) a převodu zvěrokruhu (4–9), pastorek s 19 zuby a uložení
+#     kol 5–8 na obvodu kola Slunce. Níže „panel 2013".
+#   - Rukopisný list s řezem strojem, vystavený v Clusone. Číslovaný seznam kol 1–11
+#     s počty zubů a otáčkami, legenda A–G ke kotoučům číselníku a tabulka epakt pro
+#     léta 1786–1804, podle které list vznikl na konci 18. století. Níže „rukopis".
+#   - Muzejní tabule „L'orologio planetario Fanzago indica" a listy s rozkresem
+#     tří otočných částí číselníku, vystavené v Clusone. Níže „tabule".
+#   - S. Casu, L'Orologio Fanzago, list ze souboru „Clusone tra Arte e Tempo"
+#     (ISIS A. Fantoni, CAI Bergamo 2023). Popis číselníku. Níže „Casu 2023".
+#   - Fotografie D. Knespla ze 14. 8. 2018: číselník na věži, stroj ve věži, panel,
+#     rukopis a tabule. Z nich jsou přečtené počty zubů a odměřené poměry číselníku.
+#   - Kresba otočného kotouče s měsíci, znameními a hodinami tmy a její proměření
+#     v GeoGebře (D. Knespl, 2018).
+#   - Hesla „Fanzago's astronomical clock" (en.wikipedia) a „Orologio planetario
+#     Fanzago" (it.wikipedia), stránky italia.it a FAI: průměr číselníku, šířka
+#     hodinového prstence, opravy a denní natahování.
+#
+# Co je doloženo: počty zubů všech jedenácti kol astronomického ústrojí. Rukopis a
+# panel 2013 se v nich shodují; čísla kol v poznámkách jsou rukopisná (R1–R11), za
+# lomítkem čísla panelu. Náhon od jicího stroje (R1, R2) uvádí jen rukopis.
+#
+# Jicí a bicí stroj prameny nepopisují. Rukopis kreslí klec se třemi hřídelemi jicího
+# stroje, kotvu nad krokovým kolem a kyvadlo na konzole vně klece. Fotografie z roku
+# 2018 ukazují kovanou klec na dřevěných trámech, dva dřevěné bubny s lanem, kolo
+# s kolíky na boku věnce a ruční natahovací kolo na dlouhé hřídeli. Počty zubů těchto
+# strojů nejsou známy, proto zůstávají bloky bez ozubených kol.
+#
+# Planetové soukolí: hřídele kol 40+15 a 36+26 jsou uloženy na obvodu kola Slunce,
+# které je tak zároveň ramenem (`unasec: h-slunce`). Jejich `perioda` platí vůči kolu
+# Slunce. Kotouč zvěrokruhu se vůči ukazateli Slunce otočí jednou za 364,89 dne
+# a vůči věži jednou za 23 h 56 min 4 s, tedy za hvězdný den.
+#
+# Směry: ukazatel Slunce obíhá proti směru hodinových ruček, protože číselník hledí
+# k jihu a Slunce jde zleva doprava jen pro toho, kdo stojí k číselníku zády. Měsíce,
+# znamení i dny lunace jsou na kotoučích psány po směru hodinových ruček.
+#
+# Rozpory pramenů:
+#   - Hodinový prstenec: panel 2013 a Casu 2023 mluví o 24 hodinách. Na fotografii
+#     z roku 2018 má prstenec dvakrát I–XII, XII nahoře i dole.
+#   - Zvěrokruh: podle rukopisu kotouč vůči Slunci za rok o jednu otáčku „ustoupí".
+#     Z počtů zubů a uložení kol na kole Slunce vychází opačný smysl (366 otáček
+#     kotouče na 365 otáček Slunce); tak to uvádí i panel 2013 a odpovídá tomu
+#     pořadí měsíců na kotouči.
+#   - Průměr číselníku: 3,5 m (en.wikipedia), „asi 3 m" (FAI).
+#
+# Kruhy na otočném kotouči nejsou soustředné. Podle proměření kresby (D. Knespl 2018)
+# leží střed kalendářního prstence asi o 4 % poloměru mimo osu otáčení a prstenec
+# hodin tmy je posunut opačným směrem. Pole měsíců i hodin tmy jsou různě široká.
+# Zápis prstenců je soustředný a pole kreslí stejně široká.
+# yaml-language-server: $schema=../schema/horonotace.schema.json
+
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Fanzagův orloj v Clusone (1583)"
+  autor: "Pietro Fanzago"
+  misto: "Clusone, věž radnice (Piazza dell'Orologio)"
+  datace: "1583"
+  typ: orloj
+  funkce: [astronomicke, kalendarni]
+  pozn: "Orologio planetario Fanzago. Tři soustředné hřídele nesou ukazatel Slunce s kotoučem dnů lunace, středový kotouč Měsíce a kotouč zvěrokruhu s měsíci a hodinami tmy. Jediný ukazatel ukazuje hodinu, datum, znamení a délku noci; stáří a fázi Měsíce a aspekty ukazuje středový kotouč. Ukazatel obíhá proti směru hodinových ruček. Stroj se natahuje ručně každý den. Opravy jsou doloženy k letům 1873, 1928 a 2006 (en.wikipedia). Pod číselníkem je nápis: SYDERA VIX ALIJ OBSCVRA RATIONE MOVERI FANZAGVS MANIBVS LVMINIBVSQVE PROBAT 1583."
+
+stroj:
+  konstrukce: { typ: klecovy-ram, material: "kované železo", pozn: "Kovaná klec stojí na dřevěných trámech v místnosti za číselníkem (fotografie 2018). Zdí k číselníku prochází svazek tří soustředných hřídelí; kola astronomického ústrojí sedí na jeho konci u klece. Rozměry prameny neuvádějí." }
+
+  ustroji:
+    - { id: pohon, typ: pohon, nazev: "Pohon", jistota: odvozeno, doklad: "Rukopis: na hřídeli kola času je buben s lanem a závažím. Fotografie 2018: dva dřevěné bubny s lanem v kleci, ruční natahovací kolo s kolíky na dlouhé hřídeli vně klece. it.wikipedia, FAI, Casu 2023: stroj se natahuje ručně každý den." }
+    - { id: stroj, typ: soukoli-jdouci, nazev: "Jicí stroj", popis: "1 ot./2 h", jistota: chybi, doklad: "Rukopis, č. 1: hřídel kola času (Asse della Ruota del Tempo) se otočí dvanáctkrát za 24 hodin. Kresba v rukopisu má tři hřídele: hřídel s bubnem a velkým kolem, mezihřídel a hřídel krokového kola. Počty zubů žádný pramen neuvádí." }
+    - { id: krok,      typ: krok,      nazev: "Kotvový krok" }
+    - { id: oscilator, typ: oscilator, nazev: "Kyvadlo" }
+    - { id: bici, typ: soukoli-bici, nazev: "Bicí stroj", jistota: odvozeno, doklad: "Fotografie 2018: druhý dřevěný buben s lanem a velké kolo s kolíky na boku věnce. Prameny bicí stroj nepopisují; počty zubů ani způsob bití nejsou známy." }
+    - { id: nahon,     typ: komplikace, pohon: odvozeny, nazev: "Náhon sféry", popis: "3 ot./d" }
+    - { id: slunce,    typ: ukazovaci,  pohon: odvozeny, nazev: "Slunce (ukazatel hodin)", popis: "1 ot./d" }
+    - { id: mesic,     typ: komplikace, pohon: odvozeny, nazev: "Měsíc", popis: "29,5 d" }
+    - { id: zverokruh, typ: komplikace, pohon: odvozeny, nazev: "Zvěrokruh a kalendář", popis: "364,89 d" }
+
+  prvky:
+    # --- pohon, krok a kyvadlo jicího stroje ---
+    - { id: zavazi, typ: zavazi, ustroji: pohon, jistota: odvozeno, doklad: "kresba v rukopisu: závaží na laně z bubnu", pozn: "hmotnost prameny neuvádějí" }
+    - { id: buben, typ: buben, ustroji: pohon, lano: "lano", jistota: odvozeno, doklad: "kresba v rukopisu: buben na hřídeli kola času; fotografie 2018: dřevěný buben s lanem", pozn: "průměr ani počet návinů prameny neuvádějí" }
+    - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, jistota: odvozeno, doklad: "kresba v rukopisu: kolo s ostrými zuby na horní hřídeli klece; fotografie 2018: malé mosazné kolo nahoře v kleci", pozn: "počet zubů prameny neuvádějí" }
+    - { id: kotva, typ: kotva, ustroji: krok, jistota: odvozeno, doklad: "kresba v rukopisu: kotva nad krokovým kolem" }
+    - { id: krok-typ, typ: krok, druh: kotvovy, ustroji: krok, jistota: odvozeno, doklad: "zařazení plyne z kresby v rukopisu z konce 18. století; krok z roku 1583 prameny nepopisují" }
+    - { id: kyvadlo, typ: kyvadlo, ustroji: oscilator, jistota: odvozeno, doklad: "kresba v rukopisu: kyvadlo na konzole vně klece, na straně k číselníku", pozn: "délku ani dobu kyvu prameny neuvádějí" }
+
+    # --- náhon sféry: 8/32, na hřídeli kola 32 dlouhý kuželový pastorek 19 ---
+    - { id: p-cas,   typ: pastorek, ustroji: nahon, zuby: 8, doklad: "rukopis, č. 1", pozn: "R1: na hřídeli kola času, pohání celé ústrojí sféry; 12 otáček za 24 h" }
+    - { id: kolo-32, typ: kolo, ustroji: nahon, zuby: 32, doklad: "rukopis, č. 2", pozn: "R2: 3 otáčky za 24 h" }
+    - { id: p-19,    typ: pastorek, ustroji: nahon, zuby: 19, doklad: "rukopis, č. 3; panel 2013", pozn: "R3: dlouhý kuželový pastorek (Carello conico lungo) na hřídeli kola R2, jedna otáčka za 8 h. Zabírá zároveň s kolem Slunce i s kolem Měsíce; kuželem vyrovnává jejich různý průměr při stejné osové vzdálenosti." }
+
+    # --- Slunce: 19/57, jedna otáčka za 24 h ---
+    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: slunce, zuby: 57, doklad: "rukopis, č. 5; panel 2013, kolo 2", pozn: "R5 / 2: na první (vnitřní) trubce. Na jeho obvodu jsou uloženy hřídele kol R7+R8 a R9+R10, kolo je tedy ramenem planetového soukolí." }
+    - { id: rucka-slunce, typ: rucka, ustroji: slunce, ukazuje: "hodiny (2 × 12 h)", pozn: "velký ukazatel (indice maestro) s pozlacenou tváří Slunce v polovině délky a hvězdou na hrotu; proti směru hodinových ruček. Hrotem ukazuje na pevném prstenci hodinu, půlhodinu a čtvrt; na kotouči zvěrokruhu měsíc a den, znamení a délku noci. Nese ho druhý otočný kotouč se stupnicí dnů lunace." }
+
+    # --- Měsíc: 19/59, za den se opozdí o dva zuby ---
+    - { id: kolo-mesic, typ: kolo, role: mesic, ustroji: mesic, zuby: 59, doklad: "rukopis, č. 4; panel 2013, kolo 3", pozn: "R4 / 3: na vnitřní hřídeli sféry. Za rok 352½ otáčky, o 12½ méně než kolo Slunce (rukopis)." }
+    - { id: rucka-mesic, typ: rucka, ustroji: mesic, ukazuje: "stáří Měsíce", pozn: "delší šipka na středovém kotouči, vychází od okénka Měsíce. Kratší šipka naproti ní ukazuje dny po úplňku (tabule)." }
+    - { id: stari-mesice, typ: indikace, druh: lunace, ustroji: mesic, ukazuje: "stáří Měsíce", cte: { stupnice: rucka-slunce, ukazatel: rucka-mesic }, cil: "29,53059 d (synodický měsíc)", pozn: "stupnice 29½ dílku na druhém otočném kotouči, čte ji šipka středového kotouče. Ze soukolí 29,5 d: za 33 lunací se opozdí o den." }
+    - { id: aspekty, typ: indikace, druh: aspekty, ustroji: mesic, ukazuje: "aspekty", cte: { stupnice: rucka-mesic, ukazatel: rucka-slunce }, pozn: "zlaté čáry na modrém středovém kotouči: trigon, kvadratura, sextil a opozice (tabule). Uprostřed osmicípá hvězda, Země." }
+    # fáze Měsíce: 40/40 mezi trubkou Slunce a kotoučem Měsíce
+    - { id: kolo-f, typ: kolo, ustroji: mesic, zuby: 40, doklad: "rukopis, legenda F", pozn: "F: železné kolo na vnitřní trubce, otáčí se s ní (se Sluncem)" }
+    - { id: kolo-g, typ: kolo, ustroji: mesic, zuby: 40, doklad: "rukopis, legenda G: železné kolo spojené s měděným kotoučem E, dává fáze Měsíce", pozn: "G: na středovém kotouči Měsíce" }
+    - { id: faze-mesice, typ: indikace, druh: faze-mesice, ustroji: mesic, ukazuje: "fáze Měsíce", jistota: odvozeno, doklad: "tabule: fáze v kruhovém okénku, které vyplňuje pozlacený kotouč. Rukopis: kola F a G po 40 zubech. Uložení kola G mimo střed kotouče a záběr s kolem F plynou z kresby v rukopisu; prameny je výslovně nepopisují.", pozn: "kruhové okénko na okraji středového kotouče; kotouč v něm se vůči okénku otočí jednou za lunaci" }
+
+    # --- zvěrokruh: 20/40 · 15/36 · 26/67 na kole Slunce ---
+    - { id: p-20,    typ: pastorek, ustroji: zverokruh, zuby: 20, doklad: "rukopis, č. 6; panel 2013, kolo 4", pozn: "R6 / 4: na vnitřní hřídeli sféry, otáčí se s kolem Měsíce" }
+    - { id: kolo-40, typ: kolo, ustroji: zverokruh, zuby: 40, doklad: "rukopis, č. 7; panel 2013, kolo 5", pozn: "R7 / 5: vůči kolu Slunce jedna otáčka za 59 d" }
+    - { id: p-15,    typ: pastorek, ustroji: zverokruh, zuby: 15, doklad: "rukopis, č. 8; panel 2013, kolo 6", pozn: "R8 / 6: na hřídeli kola R7" }
+    - { id: kolo-36, typ: kolo, ustroji: zverokruh, zuby: 36, doklad: "rukopis, č. 9; panel 2013, kolo 7", pozn: "R9 / 7: vůči kolu Slunce jedna otáčka za 141,6 d" }
+    - { id: p-26,    typ: pastorek, ustroji: zverokruh, zuby: 26, doklad: "rukopis, č. 10; panel 2013, kolo 8", pozn: "R10 / 8: na hřídeli kola R9" }
+    - { id: kolo-67, typ: kolo, ustroji: zverokruh, zuby: 67, doklad: "rukopis, č. 11; panel 2013, kolo 9", pozn: "R11 / 9: na vnější trubce sféry, nese kotouč zvěrokruhu" }
+    - { id: kotouc-zverokruhu, typ: indikace, druh: zverokruh, ustroji: zverokruh, ukazuje: "Slunce ve zvěrokruhu", pozn: "první otočný kotouč (rukopis: velký měděný kotouč C) se třemi pásy: měsíce, znamení a hodiny tmy. Čte ho ukazatel Slunce. Slunovraty leží na hranicích Blíženci/Rak a Střelec/Kozoroh (Casu 2023)." }
+    - { id: kalendar, typ: indikace, druh: kalendar, ustroji: zverokruh, ukazuje: "datum (měsíc a den)", cte: { stupnice: kotouc-zverokruhu, ukazatel: rucka-slunce }, cil: "365,2422 d (tropický rok)", pozn: "vnější pás kotouče s názvy měsíců a dílky dnů. Ze soukolí 364,89 d: kotouč je třeba zhruba jednou za tři roky posunout o den." }
+    - { id: delka-noci, typ: indikace, druh: delka-noci, ustroji: zverokruh, ukazuje: "délka noci", cte: { stupnice: kotouc-zverokruhu, ukazatel: rucka-slunce }, pozn: "vnitřní pás kotouče: zlaté římské číslice VIII až XV na černém poli, v červnu 8 a v prosinci 15 hodin tmy. Šířka polí odpovídá době, po kterou noc danou délku má." }
+
+    - id: cifernik
+      typ: cifernik
+      ustroji: slunce
+      sablona: prstence
+      pozn: "Průměr 3,5 m je z en.wikipedia (FAI: asi 3 m), šířka hodinového prstence 71,5 cm z italia.it; poměr prstence a kotouče na fotografii z roku 2018 tomu odpovídá. Průměr otočného kotouče (2 m) je odhad z téže fotografie. Průměry pásů na kotouči jsou odměřené z kresby kotouče (±5 %). Skutečné kruhy na kotouči nejsou soustředné, viz úvod."
+      prstence:                       # od okraje ke středu
+        - { druh: hodiny, vnejsi: 3500, vnitrni: 2070, pohyb: pevny, cislice: rimske, pocet: 12, opakovani: 2, nahore: "12", smer: proti-smeru, pozn: "bílý pevný prstenec: I–XII dvakrát, proti směru hodinových ruček, XII nahoře i dole (fotografie 2018). Na vnitřním okraji černé body u hodin, delší šipky u půlhodin a kratší u čtvrtí." }
+        - druh: napis
+          prvek: kalendar
+          nosic: kotouc-zverokruhu
+          pohyb: hnany
+          vnejsi: 2000
+          vnitrni: 1670
+          smer: po-smeru
+          texty: { gennajo: GENNAJO, febbrajo: FEBBRAJO, marzo: MARZO, aprile: APRILE, maggio: MAGGIO, giugno: GIVGNO, luglio: LVGLIO, agosto: AGOSTO, settembre: SETTEMBRE, ottobre: OTTOBRE, novembre: NOVEMBRE, dicembre: DICEMBRE }
+          pozn: "pás A: italské názvy měsíců s dílky dnů, po směru hodinových ruček"
+        - { druh: zverokruh, prvek: kotouc-zverokruhu, nosic: kotouc-zverokruhu, pohyb: hnany, vnejsi: 1670, vnitrni: 1120, nahore: beran, smer: po-smeru, pozn: "pás B: zlaté obrazy znamení se značkami na modrozeleném poli. Hranice znamení leží kolem 21. dne měsíce. Kotouč se otáčí; poloha s Beranem nahoře je jen ukázková." }
+        - druh: napis
+          prvek: delka-noci
+          nosic: kotouc-zverokruhu
+          pohyb: hnany
+          vnejsi: 1120
+          vnitrni: 780
+          texty: { h08: VIII, h09: VIIII, h10: X, h11: XI, h12: XII, h13: XIII, h14: XIIII, h15: XV }
+          pozn: "pás C: hodiny tmy, čtrnáct polí od VIII přes XV zpět k VIIII"
+        - { druh: lunace, prvek: stari-mesice, nosic: rucka-slunce, pohyb: hnany, vnejsi: 780, vnitrni: 580, smer: po-smeru, pozn: "druhý otočný kotouč (rukopis: D): bílý pás s 29½ dílku, čísla rostou po směru hodinových ruček" }
+        - { druh: ukazatel, prvek: rucka-slunce, nosic: rucka-slunce, pohyb: hnany, znak: slunce, delka: 1100, pozn: "velký ukazatel sahá přes kotouč zvěrokruhu ke značkám na pevném prstenci" }
+        - { druh: kotouc, prvek: faze-mesice, nosic: rucka-mesic, pohyb: hnany, vnejsi: 580, pozn: "středový kotouč (rukopis: E): modrá nebeská klenba s okénkem Měsíce" }
+        - { druh: aspekty, prvek: aspekty, nosic: rucka-mesic, pohyb: hnany, vnejsi: 540 }
+        - { druh: ukazatel, prvek: rucka-mesic, nosic: rucka-mesic, pohyb: hnany, delka: 380 }
+
+  hridele:
+    - { id: h-cas, nese: [buben, p-cas], perioda: "2 h", smysl: proti-smeru, pozn: "hřídel kola času (Asse della Ruota del Tempo); pastorek R1 sedí na jejím konci vně klece" }
+    - { id: h-32,  nese: [kolo-32, p-19], perioda: "8 h", smysl: po-smeru }
+    # Střed: vnitřní hřídel a na ní dvě trubky. Od středu ven: Měsíc · Slunce · zvěrokruh.
+    - { id: h-mesic,     osa: stred, nese: [kolo-mesic, p-20, rucka-mesic], perioda: "59/57 d", smysl: proti-smeru, pozn: "A: vnitřní hřídel sféry; 24 h 50 min 32 s" }
+    - { id: h-slunce,    osa: stred, nese: [kolo-slunce, kolo-f, rucka-slunce], perioda: "1 d", smysl: proti-smeru, pozn: "první (vnitřní) trubka" }
+    - { id: h-zverokruh, osa: stred, nese: [kolo-67, kotouc-zverokruhu], perioda: "23718/23783 d", smysl: proti-smeru, pozn: "vnější trubka; 23 h 56 min 4 s" }
+    # Hřídele na obvodu kola Slunce; perioda a smysl platí vůči kolu Slunce.
+    - { id: h-a, unasec: h-slunce, nese: [kolo-40, p-15], perioda: "59 d", smysl: proti-smeru }
+    - { id: h-b, unasec: h-slunce, nese: [kolo-36, p-26], perioda: "141,6 d", smysl: po-smeru }
+    # Kolo fází na kotouči Měsíce; perioda a smysl platí vůči kotouči Měsíce.
+    - { id: h-faze, unasec: h-mesic, nese: [kolo-g], perioda: "29,5 d", smysl: po-smeru, jistota: odvozeno, doklad: "kresba v rukopisu: kolo G pod středem kotouče E" }
+
+  vazby:
+    - { typ: tok, z: pohon,  do: stroj }
+    - { typ: tok, z: stroj,  do: krok }
+    - { typ: tok, z: krok,   do: oscilator }
+    - { typ: tok, z: pohon,  do: bici }
+    - { typ: tok, z: stroj,  do: nahon }
+    - { typ: tok, z: nahon,  do: slunce }
+    - { typ: tok, z: nahon,  do: mesic }
+    - { typ: tok, z: mesic,  do: zverokruh }
+    # náhon sféry
+    - { typ: zaber, z: p-cas, do: kolo-32 }                        # 8 : 32 → 8 h
+    # Slunce a Měsíc na společném pastorku
+    - { typ: zaber, z: p-19, do: kolo-slunce }                     # 19 : 57 → 24 h
+    - { typ: zaber, z: p-19, do: kolo-mesic }                      # 19 : 59 → 59/57 d
+    - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
+    - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
+    # fáze Měsíce
+    - { typ: zaber, z: kolo-f, do: kolo-g, jistota: odvozeno, doklad: "kresba v rukopisu" }   # 40 : 40 → 29,5 d vůči kotouči
+    # zvěrokruh
+    - { typ: zaber, z: p-20, do: kolo-40 }                         # 20 : 40 → 59 d vůči Slunci
+    - { typ: zaber, z: p-15, do: kolo-36 }                         # 15 : 36 → 141,6 d
+    - { typ: zaber, z: p-26, do: kolo-67 }                         # 26 : 67 → 364,89 d
+    - { typ: pohani, z: kolo-67, do: kotouc-zverokruhu }
+
+reference:
+  - "Esploso del meccanismo astronomico dell'Orologio planetario Fanzago di Clusone, výukový panel, Progetto BergamoScienza 2013 (vystaveno v Clusone)."
+  - "Rukopisný list s řezem strojem, seznamem kol 1–11, legendou A–G a tabulkou epakt 1786–1804, konec 18. století (vystaveno v Clusone)."
+  - "L'orologio planetario Fanzago indica, muzejní tabule a listy s rozkresem otočných částí číselníku (vystaveno v Clusone)."
+  - "S. Casu, L'Orologio Fanzago, in: Clusone tra Arte e Tempo, listy ISIS A. Fantoni, CAI Bergamo 2023 (caibergamo.it)."
+  - "Fanzago's astronomical clock, en.wikipedia.org; Orologio planetario Fanzago, it.wikipedia.org (CC BY-SA 4.0)."
+  - "Orologio planetario Fanzago, italia.it; Municipio di Clusone e Orologio astronomico Fanzago, fondoambiente.it."
+  - "D. Knespl, fotografie z Clusone ze 14. 8. 2018 a proměření kresby číselníku v GeoGebře (2018), nepublikováno."

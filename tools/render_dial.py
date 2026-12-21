@@ -490,8 +490,9 @@ def rings(doc, cif, cx, cy, R, lx):
             setting = sunset and it.get("pohyb") == "otocny" and n == 24 and marks.get(18) == "ukazatel"
             if setting:
                 turn = centre - (18 - top) * step
+            hdir = -1 if it.get("smer") == "proti-smeru" else 1    # kterým směrem čísla rostou
             for j in range(tot):
-                a = turn + j * step
+                a = turn + hdir * j * step
                 num = (top - 1 + j) % n + 1
                 tick(a + step / 2, ri, ro, 0.5)
                 txt = roman(num) if it.get("cislice") == "rimske" else str(num)
@@ -517,6 +518,7 @@ def rings(doc, cif, cx, cy, R, lx):
             main = T("číslice ", "numerals ") + rng
             if rep_ == 2: main += T(" (dvakrát)", " (twice)")
             elif rep_ > 2: main += f" ({rep_}×)"
+            if hdir < 0: main += T(", proti směru hodinových ruček", ", anticlockwise")
             if it.get("prvek"): main += " — " + name(it["prvek"])
         elif d == "minuty":
             n, every = int(it.get("pocet", 60)), int(it.get("cislovani", 5))
