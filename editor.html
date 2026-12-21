@@ -142,7 +142,6 @@
   <button type="button" class="tab" data-t="D" id="tD">D · číselník</button>
   <button type="button" class="tab" data-t="E" id="tE">E · čelní</button>
   <button type="button" class="tab" data-t="overview" id="tOverview">Přehled ústrojí</button>
-  <a id="meshModel" target="_blank" rel="noopener" hidden></a>
   <span class="seg" id="lang"><span data-l="cs" class="on">CS</span><span data-l="en">EN</span></span>
   <label class="lbl" for="styl" id="lstyl">Styl:</label>
   <select id="styl" autocomplete="off"><option value="web">web</option><option value="tisk">tisk</option><option value="tisk-barva">tisk-barva</option><option value="prezentace">prezentace</option></select>
@@ -211,6 +210,10 @@
       </div>
     </div>
     <div class="mesh-picker" id="meshes" role="group" hidden></div>
+    <div class="mesh-action">
+      <span id="meshHint" hidden></span>
+      <a id="meshModel" target="_blank" rel="noopener" hidden></a>
+    </div>
     <div id="exportError" role="alert"></div>
     <div class="stage" id="stage"></div>
   </div>
@@ -219,6 +222,7 @@
 
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-picking.js"></script>
 <script src="diagram-export.js"></script>
 <script src="editor-documents.js"></script>
 <script src="editor-yaml.js"></script>
@@ -409,6 +413,7 @@ async function loadExample(i){
 }
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), showMesh);
+const picking = meshPicking($(".stage"), $("#meshes"));
 let overlays = [];
 function showMesh(){
   const svg = $("#stage svg");
@@ -520,6 +525,7 @@ function update(){
         $("#stage .mesh-switch")?.remove();
         for(const g of overlays) g.removeAttribute("display");
       }
+      picking.preview($("#stage svg"), overlays);
       showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
@@ -554,7 +560,10 @@ function chip(cls,txt){
   }
   conversionButton(null);
   $("#convertError").textContent="";
-  if(cls!=="ok") $("#meshes").hidden=$("#meshModel").hidden=true;
+  if(cls!=="ok"){
+    picking.clear();
+    $("#meshes").hidden=$("#meshModel").hidden=true;
+  }
   $("#results").textContent="";
   const c=$("#chip");
   c.className="chip "+cls;

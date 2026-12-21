@@ -28,6 +28,13 @@ to use **+**, **−** and the arrow keys. Select **Fit** or press **0** to
 see the whole drawing again. Press Esc to leave **Full screen**.
 Exports always include the entire drawing.
 
+In the **E** front view of the gallery or editor, tap a wheel, pinion or worm.
+Where gears overlap, tap the same spot again to cycle through the meshes
+there and return to the complete train. Try the 19-tooth pinion in Clusone.
+It drives both the Sun and Moon wheels. Zoom in to distinguish nearby rims.
+In the gallery, tap the background or focus the drawing and press Enter to
+open the original SVG.
+
 In the gallery, select a mesh and choose **Show in 3D**. Pick another pair
 in the model and **Show in front view** highlights that pair in the drawing.
 For the astrolabe, Prague, Cremona and Clusone, the selection also survives

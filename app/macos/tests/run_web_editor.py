@@ -569,6 +569,71 @@ def check_gallery(page, base):
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
 
+def check_gear_picks(page, example, lang, *, editor=False):
+    """Pick each end of every mesh using published coordinates, including shared arbors."""
+    path = ROOT / "render" / (example + ("-front-en.svg" if lang == "en" else "-front.svg"))
+    svg = ET.parse(path).getroot()
+    _, _, width, height = map(float, svg.get("viewBox").split())
+    groups = svg.findall(".//{*}g[@class='astro-mesh']")
+    stage = page.locator(".stage.pickable")
+    expect(stage).to_be_visible()
+    drawing = page.locator("#stage svg" if editor else "#view")
+    selected = page.locator("#meshes [aria-pressed=true]")
+    assert len(groups) == page.locator("#meshes button:visible").count() - 1
+    stage.evaluate("s => s.scrollIntoView({block:'center'})")
+
+    def click_at(x, y):
+        if not editor:
+            drawing.evaluate("img => img.decode()")
+        box = drawing.bounding_box()
+        scale = min(box["width"] / width, box["height"] / height)
+        page.mouse.click(box["x"] + box["width"]/2 + (x-width/2)*scale,
+                         box["y"] + box["height"]/2 + (y-height/2)*scale)
+
+    for group in groups:
+        key = group.get("id").removeprefix("mesh-")
+        parts = group.findall("./*[@data-part]")
+        assert len(parts) == 2, key
+        for part in parts:
+            page.locator('#meshes [data-pair=""]').evaluate("b => b.click()")
+            if part.get("r"):
+                x, y = float(part.get("cx")), float(part.get("cy"))
+            else:  # The worm is drawn from the side.
+                x = float(part.get("x")) + float(part.get("width"))/2
+                y = float(part.get("y")) + float(part.get("height"))/2
+            for _ in groups:
+                click_at(x, y)
+                if selected.get_attribute("data-pair") == key:
+                    break
+            else:
+                raise AssertionError((example, lang, key, part.get("data-part")))
+            if editor:
+                expect(drawing.locator(".astro-mesh")).to_have_id("mesh-" + key)
+                expect(page.locator("#meshModel")).to_have_attribute("href", re.compile("pair=" + key + "$"))
+            else:
+                expect(drawing).to_have_attribute("src", re.compile("#mesh-" + key + "$"))
+                expect(page.locator("#switchMesh")).to_have_attribute("href", re.compile("pair=" + key + "$"))
+    page.locator('#meshes [data-pair=""]').evaluate("b => b.click()")
+    if example == "praga-orloj":
+        # Capture retargets a zoomed click to the stage. A drag over the same
+        # part must pan without selecting anything or opening the full SVG.
+        page.locator('[data-action="in"]').click()
+        stage.evaluate("s => s.scrollIntoView({block:'center'})")
+        box = stage.bounding_box()
+        x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 30, y, steps=4)
+        page.mouse.up()
+        expect(selected).to_have_attribute("data-pair", "")
+        wheel = svg.find(".//{*}g[@id='mesh-correction-1']/{*}circle[@data-part]")
+        click_at(float(wheel.get("cx")), float(wheel.get("cy")))
+        expect(selected).to_have_attribute("data-pair", "correction-1")
+        expect(page.locator(".diagram-tools output")).to_have_text("150%")
+        page.locator('[data-action="fit"]').click()
+    print(f"PASS: both parts of every {example} mesh ({lang}, {'editor' if editor else 'gallery'})")
+
+
 def check_mesh_model_link(page, example, lang, pair):
     model = page.locator("#meshModel")
     expect(model).to_be_visible()
@@ -590,6 +655,7 @@ def check_astrolabe_pairs(page, base):
             page.goto(base + f"gallery.html?example=orloj-astrolab&layer=E&lang={lang}&styl=web")
             expect(picker).to_be_visible()
             expect(picker).to_contain_text("Zvěrokruh" if lang == "cs" else "Zodiac")
+            check_gear_picks(page, "orloj-astrolab", lang)
             images = set()
             for pair in ("", "sun", "moon", "zodiac"):
                 button = picker.locator(f'[data-pair="{pair}"]')
@@ -627,6 +693,7 @@ def check_astrolabe_pairs(page, base):
             selected = page.locator("#stage .astro-mesh")
             expect(selected).to_have_id("mesh-zodiac")
             source = page.locator("#ed").input_value()
+            check_gear_picks(page, "orloj-astrolab", lang, editor=True)
             for pair, name, count in (("sun", "slunce", 366), ("zodiac", "hvezd", 365), ("moon", "mesic", 379)):
                 picker.locator(f'[data-pair="{pair}"]').click()
                 expect(selected).to_have_count(1)
@@ -689,6 +756,7 @@ def check_prague_pairs(page, base):
             expect(picker).to_contain_text("Jicí soukolí" if lang == "cs" else "Going train")
             expect(picker.locator("button:visible")).to_have_count(9)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            check_gear_picks(page, "praga-orloj", lang)
             drawings = set()
             view = page.locator("#view")
             for key in ["", *pairs]:
@@ -711,6 +779,7 @@ def check_prague_pairs(page, base):
             expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
             expect(selected).to_have_id("mesh-correction-2")
             source = page.locator("#ed").input_value()
+            check_gear_picks(page, "praga-orloj", lang, editor=True)
             for key, counts in pairs.items():
                 button(key).click()
                 expect(selected).to_have_count(1)
@@ -775,6 +844,7 @@ def check_italian_pairs(page, base):
                 expect(picker.locator("button:visible")).to_have_count(len(pairs) + 1)
                 assert "pair=" not in page.url
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                check_gear_picks(page, city, lang)
                 drawings = set()
                 view = page.locator("#view")
                 for key in ["", *pairs]:
@@ -799,6 +869,7 @@ def check_italian_pairs(page, base):
                 expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
                 expect(selected).to_have_id("mesh-" + last)
                 source = page.locator("#ed").input_value()
+                check_gear_picks(page, city, lang, editor=True)
                 for key, counts in pairs.items():
                     button(key).click()
                     expect(selected).to_have_count(1)

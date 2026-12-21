@@ -112,6 +112,21 @@ def check_mesh_switch(page, base, lang):
     expect(switch).to_be_hidden()
     expect(page.locator('#meshes [data-pair=""]')).to_have_attribute("aria-pressed", "true")
 
+    # All three astronomical wheels share the same centre. The fourth tap
+    # restores the full train. No tap should follow the original SVG link.
+    expect(page.locator(".stage.pickable")).to_be_visible()
+    image = page.locator("#view")
+    image.evaluate("img => img.decode()")
+    image.evaluate("img => img.scrollIntoView({block:'center'})")
+    box = image.bounding_box()
+    press = page.touchscreen.tap if page.viewport_size["width"] == 320 else page.mouse.click
+    picked = []
+    for _ in range(4):
+        press(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        picked.append(page.locator("#meshes [aria-pressed=true]").get_attribute("data-pair"))
+    assert set(picked[:3]) == {"sun", "moon", "zodiac"} and picked[-1] == "", picked
+    expect(switch).to_be_hidden()
+
 
 def check_history(page, base, lang):
     # A fragment creates a second history entry within the same document.
