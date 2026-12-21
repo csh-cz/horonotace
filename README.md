@@ -103,6 +103,19 @@ Začněte psát klíč nebo stiskněte **Ctrl+mezerník** či tlačítko **Dopln
 zavřete klávesou Esc. Zkratka CS nebo EN na tlačítku označuje jazyk YAML.
 Dokud ho nelze určit, editor nabízí klíče z obou schémat.
 
+V režimu **A · YAML** klikněte na součást ve výkresu. Editor vybere její
+definici a nad výkresem ukáže identifikátor a číslo řádku. Při překrytí
+několika součástí je postupně vyberete opakovaným kliknutím na stejné místo.
+Na celé obrazovce se po výběru vrátíte do editoru.
+
+Opačným směrem stačí umístit kurzor do definice součásti nebo na její ID
+v odkazu, třeba v seznamu `nese` nebo ve vazbě `zaber`. Výkres zvýrazní
+součást a její popisek, pokud mají v pohledu vlastní značku. Kliknutím na
+identifikátor nad výkresem přejdete z odkazu přímo na definici. Pokud se
+součást v pohledu nezobrazuje, zkuste jinou vrstvu. Například u věžního
+stroje vyberte `hlavni-kolo-j` a přepněte z elevace na čelní pohled.
+Zvýraznění se neukládá do YAML ani do exportovaného výkresu.
+
 Pod vstupem **A · YAML** otevřete **Diagnostiku**. Kliknutím na hlášení
 nebo klávesou Enter vyberete příslušný řádek. Jazyk dokumentu určuje schéma,
 jazyk rozhraní určuje jazyk hlášení. Editor kontroluje syntaxi, typy hodnot,

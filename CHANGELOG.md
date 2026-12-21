@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Živý editor propojuje český i anglický YAML s výkresem. Kliknutí na
+  součást vybere její definici. Kurzor v definici nebo na odkazu zvýrazní
+  součást v elevaci, čelním pohledu, na číselníku nebo v přehledu ústrojí.
 - V čelních pohledech [Cremony](gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
   a [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
   lze zvýraznit všech 16 záběrů. Výběr se zachová při přechodu mezi galerií,

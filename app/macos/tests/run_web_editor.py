@@ -1095,6 +1095,83 @@ def check_site(page, base):
     print("PASS: guide, gallery, language, editor and return to gallery")
 
 
+def check_part_links(page, base):
+    model = page.locator("#ed")
+    info = page.locator("#partInfo")
+    selection = "e => e.value.slice(e.selectionStart,e.selectionEnd)"
+    active = page.locator("#partLayer .selected:not(.rim)").first
+
+    def choose(text):
+        model.evaluate("""(e,text) => {
+            const pos = e.value.indexOf(text);
+            if (pos < 0) throw Error(text);
+            e.focus();
+            e.setSelectionRange(pos+1,pos+1);
+        }""", text)
+        model.press("ArrowRight")
+
+    for ui, folder, count, label in (("en", "", "zuby", "Line"), ("cs", "en", "teeth", "Řádek")):
+        page.goto(base + "editor.html?lang=" + ui + "&example=vezni-jici-bici&layer=C&styl=web")
+        expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+        original = (ROOT / "examples" / folder / "vezni-jici-bici.yaml").read_text()
+        source = "# 🕰 id: hlavni-kolo-j\n" + original
+        model.fill(source)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        before = download(page, "vezni-jici-bici-C-" + ui + "-web", "svg")
+        wheel = page.locator('#partLayer [data-part="hlavni-kolo-j"]').first
+        wheel.click()
+        expect(info).to_contain_text("hlavni-kolo-j · " + label)
+        assert count + ": 96" in model.evaluate(selection)
+        assert model.input_value() == source
+        assert download(page, "vezni-jici-bici-C-" + ui + "-web", "svg") == before
+        choose("hlavni-kolo-j, ctyrhran-j")
+        expect(active).to_have_attribute("data-part", "hlavni-kolo-j")
+        info.locator("button").click()
+        assert count + ": 96" in model.evaluate(selection)
+        choose("p-stredni")
+        expect(active).to_have_attribute("data-part", "p-stredni")
+        page.locator("#tE").click()
+        expect(page.locator("#chip.ok")).to_be_visible()
+        expect(active).to_have_attribute("data-part", "p-stredni")
+        choose("stredni-kolo")
+        expect(active).to_have_attribute("data-part", "stredni-kolo")
+        page.locator("#tOverview").click()
+        expect(page.locator("#chip.ok")).to_be_visible()
+        page.locator('#partLayer [data-part="jdouci"]').click()
+        assert "id: jdouci" in model.evaluate(selection)
+        page.locator("#syntax").select_option(ui)
+        expect(info).to_be_hidden()
+        page.locator("#syntax").select_option("yaml")
+        expect(page.locator("#chip.ok")).to_be_visible()
+        model.fill("bad: [")
+        expect(page.locator("#partLayer [data-part]")).to_have_count(0)
+        expect(page.locator("#chip.err")).to_be_visible()
+        model.fill(original)
+        expect(page.locator("#chip.ok")).to_be_visible()
+    page.goto(base + "editor.html?lang=cs&example=cremona-torrazzo&layer=D")
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    choose("rucka-slunce")
+    expect(active).to_have_attribute("data-part", "rucka-slunce")
+    page.locator('#partLayer [data-part="rucka-mesic"]').last.click()
+    assert "id: rucka-mesic" in model.evaluate(selection)
+    choose("id: cifernik")
+    expect(active).to_have_attribute("data-part", "cifernik")
+    info.locator("button").click()
+    assert "prstence:" in model.evaluate(selection)
+    assert "hridele:" not in model.evaluate(selection)
+    page.locator("#tE").click()
+    expect(page.locator("#chip.ok")).to_be_visible()
+    page.locator('#meshes [data-pair="r1-2"]').click()
+    inset = page.locator('#partLayer circle.inset[data-part="p-stroj"]')
+    inset.click()
+    assert "id: p-stroj" in model.evaluate(selection)
+    page.locator('#meshes [data-pair="r16-17"]').click()
+    expect(inset).to_have_count(0)
+    page.locator('#partLayer rect.inset[data-part="sroub-drak"]').first.click()
+    assert "id: sroub-drak" in model.evaluate(selection)
+    print("PASS: bidirectional YAML links in both languages and all four diagram views")
+
+
 def check_diagram_view(page, base):
     bar = page.locator(".diagram-tools")
     stage = page.locator(".stage")
@@ -1106,7 +1183,7 @@ def check_diagram_view(page, base):
             expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         else:
             page.locator("#view").evaluate("img => img.decode()")
-        drawing = stage.locator(":scope > svg, :scope > img")
+        drawing = stage.locator("#stage > svg, :scope > img")
         if kind == "editor":
             original = download(page, "cremona-torrazzo-E-en-web", "svg")
         transform = "e => getComputedStyle(e).transform"
@@ -1386,6 +1463,7 @@ def main():
             check_history(page, base)
             check_sunset_edits(page, base)
             check_front_export(page, base)
+            check_part_links(page, base)
             check_diagram_view(page, base)
             check_yaml_editing(page, base)
             check_diagnostics(page, base)

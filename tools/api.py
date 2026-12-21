@@ -34,24 +34,25 @@ def validator(english=False):
     return _validators[english]
 
 
-def render(text, layer, lang="cs", styl="web", *, regions=None):
+def render(text, layer, lang="cs", styl="web", *, regions=None, editor=False):
     """Optionally collect hit regions in viewBox units, separate from the printable SVG."""
     render_svg.LANG = render_front.LANG = render_dial.LANG = symboly.LANG = lang
     styly.use(styl, "C" if layer == "overview" else layer)
     if layer == "S":
         return styly.finish(symboly.sheet())
+    editor_regions = regions if editor else None
     doc = load_model(text)
     check_counts(doc, lang)
     if layer == "overview":
         import render_prehled
         render_prehled.LANG = lang
-        return styly.finish(render_prehled.render(doc))
+        return styly.finish(render_prehled.render(doc, editor_regions))
     if layer == "C":
-        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc), regions), lang))
+        return styly.finish(i18n.localize(render_svg.render(render_svg.build(doc), regions, editor_regions), lang))
     if layer == "E":
-        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc), regions), lang))
+        return styly.finish(i18n.localize(render_front.front(render_svg.build(doc), regions, editor_regions), lang))
     if layer == "D":
-        return styly.finish(i18n.localize(render_dial.render(doc), lang))
+        return styly.finish(i18n.localize(render_dial.render(doc, editor_regions), lang))
     raise ValueError(f"unknown layer {layer!r}")
 
 

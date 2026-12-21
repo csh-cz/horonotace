@@ -473,7 +473,16 @@ def astrolabe_overlay(pair, title, color, pinion, wheel, a, b, rp, rw, contact, 
     ]
 
 
-def plan(B, regions=None):
+def label_region(links, sheet, *ids):
+    """Reuse the final collision-adjusted label bounds, including shared labels."""
+    if links is not None:
+        x0, y0, x1, y1 = sheet.boxes[-1]
+        for ident in ids:
+            links.append(dict(id=ident, x=(x0+x1)/2, y=(y0+y1)/2,
+                              rx=(x1-x0)/2, ry=(y1-y0)/2, label=True))
+
+
+def plan(B, regions=None, links=None):
     """Věrný čelní pohled: skutečné polohy hřídelí a průměry kol (mm), patra v samostatných panelech."""
     doc, P, vazby = B["doc"], B["P"], B["vazby"]
     st = doc["stroj"]
@@ -634,6 +643,7 @@ def plan(B, regions=None):
         sh.put(cands, txt, size, fill, style, owner=own, leads=leads)
 
     labels = []                                  # popisky až po kresbě (kvůli pořadí a kolizím)
+    label_ids = defaultdict(list)
     drawn_r = defaultdict(list)                  # souosé kružnice téhož poloměru → jeden společný popisek
     outlines = {}                                # shared hit geometry for merged gears
     # spouštění (kolík → kladivo → zvon): kladivo se natočí patkou ke kolíku a hlavou ke zvonu,
@@ -697,6 +707,7 @@ def plan(B, regions=None):
             if regions is not None:
                 circle = outlines.setdefault(key, dict(x=cxs, y=cys, rx=round(rr, 1)))
                 regions.append(dict(id=e, **circle))
+            label_ids[key].append(e)
             if key in drawn_r:                   # druhé kolo téhož průměru na téže ose: popisek se spojí
                 drawn_r[key].append((z, clr))
                 continue
@@ -918,11 +929,15 @@ def plan(B, regions=None):
     edge = {id(t) for t in labels if t[1] in side.values() or any(t[1] == pos(e) for e in items
                                                                   if par(h_of.get(e, {})))}
     for lv, xy, rpx, txt, clr, size in sorted(labels, key=lambda t: (id(t) not in edge, t[2])):
+        owners = label_ids.get(txt, ())
         if isinstance(txt, tuple):               # kolo: počet zubů (souosá kola téhož průměru společně)
             zz = [str(z) for z, _ in drawn_r[txt] if z is not None]
             if not zz: continue
             txt = " + ".join(zz)
         lab_around(P2(lv, xy), rpx, txt, size, clr, 'font-style="italic"' if size == 11 else "", xy)
+
+        if owners:
+            label_region(links, sh, *owners)
 
     # --- měřítko ---
     bar = 20 if ext > 45 else 5
@@ -1014,7 +1029,7 @@ def plan(B, regions=None):
     return sh.svg(W, H, name)
 
 
-def train_panels(B, regions):
+def train_panels(B, regions, links=None):
     """Show the positioned frame by assembly when the dial has no coordinates.
 
     Coincident astronomical wheels share one outline. Split a return train
@@ -1126,6 +1141,7 @@ def train_panels(B, regions):
                         sh.text(X-R-8, Y+5, label, 14, color, "end")
                     else:
                         sh.text(X+11, Y+5, label, 14, color)
+                    label_region(links, sh, *(g for pair in stage for g in pair if circles[g] == circles[e]))
                 pair = f'{parts[a]["zuby"]} → {parts[b]["zuby"]}'
                 role = roles.get(parts[b].get("role"))
                 sh.text(cx, 416+j*22, f"{role[1]}   {pair}" if role else pair, 15, INK, "middle")
@@ -1281,13 +1297,13 @@ def schematic_overlay(key, title, a, b, n, m, worm, projected, width, mid, cross
     return group
 
 
-def front(B, regions=None):
+def front(B, regions=None, links=None):
     if B.get("stacked"):
-        panels = train_panels(B, regions)
+        panels = train_panels(B, regions, links)
         if panels:
             return panels
     if is_faithful(B):
-        return plan(B, regions)
+        return plan(B, regions, links)
     doc = B["doc"]
     P, meshes, col_of = B["P"], B["meshes"], B["col_of"]
     corder, col_gears = B.get("corder0", B["corder"]), B["col_gears"]
@@ -1494,10 +1510,12 @@ def front(B, regions=None):
                 n_ = f'{P[big]["zuby"]}' + (f' ({P[big]["zuby_segmentu"]})' if P[big].get("zuby_segmentu") else "")
                 sh.put([(cx + (mx - cx) / q * rb * k, cy + (my - cy) / q * rb * k + 4, "middle") for k in (0.55, 0.4, 0.7)],
                        n_, 11, color(big))
+                label_region(links, sh, big)
                 A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
                 continue
             sh.put([(cx, cy - rb - 4, "middle"), (cx, cy + rb + 12, "middle"), (cx + rb + 4, cy + 4, "start"),
                     (cx - rb - 4, cy + 4, "end")], P[big]["zuby"], 11, color(big))
+            label_region(links, sh, big)
         # menší soustředná kola: čísla u středu (stohovaná, ať se nepřekrývají)
         i = 0
         rp = max([rad(e) for e in col_gears[c] if e is not big and P[e].get("typ") == "pastorek"] + [0.0])
@@ -1505,6 +1523,7 @@ def front(B, regions=None):
             if e is big or not P[e].get("zuby"):
                 continue                         # vně vyplněného pastorku, ať do něj podklad nevyřízne pruh
             sh.text(cx + max(6, rp + 4), cy + 3 + i * dF(11, 9), P[e]["zuby"], 9, color(e))
+            label_region(links, sh, e)
             i += 1
         A(f'<circle cx="{cx}" cy="{cy}" r="2.2" fill="{INK}"/>')
 

@@ -11,6 +11,7 @@ from unittest.mock import patch
 import yaml
 
 import api
+import diagnostics
 import periody
 import render_dial
 import render_front
@@ -1355,6 +1356,48 @@ class DiagramTests(unittest.TestCase):
                     if name == "cech-1525" and layer == "E":
                         crown = next(r for r in regions if r["id"] == "korunove-kolo")
                         self.assertGreater(crown["ry"], crown["rx"])
+
+    def test_editor_links_match_original_sources_and_leave_svg_unchanged(self):
+        for path in sorted(EXAMPLES.rglob("*.yaml")):
+            lang = "en" if path.parent.name == "en" else "cs"
+            text = "# 🕰 id: misleading\n" + path.read_text()
+            ranges = {}
+            issues = diagnostics.diagnose(text, lang, ranges=ranges)
+            self.assertFalse([i for i in issues if i["level"] == "error"], path)
+            definitions = {ident: text[a:b] for ident, a, b in ranges["definitions"]}
+            for ident, record in definitions.items():
+                self.assertIn(ident, record)
+            for ident, a, b in ranges["references"]:
+                self.assertEqual(yaml.safe_load(text[a:b]), ident)
+            for layer in ("C", "E", "D", "overview"):
+                with self.subTest(path=path, layer=layer):
+                    regions = []
+                    svg = api.render(text, layer, lang, regions=regions, editor=True)
+                    self.assertEqual(svg, api.render(text, layer, lang))
+                    for region in regions:
+                        self.assertIn(region["id"], definitions)
+                        self.assertGreater(region["rx"], 0)
+                    if layer == "overview":
+                        self.assertTrue(regions)
+
+    def test_source_links_skip_comments_and_distinguish_inline_records(self):
+        text = """# 🕰
+movement:
+  elements:
+    - id: wheel
+      type: wheel
+      note: |
+        id: pinion
+    # id: other
+    - {id: pinion, type: pinion}
+  arbors: [{id: first, carries: [wheel]}, {id: second, carries: [pinion]}]
+"""
+        spans = diagnostics.source_ranges(yaml.compose(text), True)
+        defs = {ident: text[a:b] for ident, a, b in spans["definitions"]}
+        self.assertEqual(defs["wheel"], "id: wheel\n      type: wheel\n      note: |\n        id: pinion\n")
+        self.assertEqual(defs["pinion"], "{id: pinion, type: pinion}")
+        self.assertEqual(defs["second"], "{id: second, carries: [pinion]}")
+        self.assertEqual([text[a:b] for _, a, b in spans["references"]], ["wheel", "pinion"])
 
     def test_label_work_is_local(self):
         sheet = render_front.Sheet()

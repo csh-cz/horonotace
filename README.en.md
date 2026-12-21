@@ -108,6 +108,18 @@ Use the arrow keys to select a suggestion, Enter or Tab to accept it and Esc to
 dismiss the list. CS or EN on the button indicates the YAML language. Until
 the editor can identify it, suggestions come from both schemas.
 
+In **A · YAML**, click a part in the drawing to select its definition.
+The editor shows its ID and line number above the drawing. Click the same
+spot repeatedly to cycle through overlapping parts. Selecting a part in full
+screen returns you to the editor.
+
+Place the caret in a definition or on a reference such as an ID in `carries`
+or a mesh link. The drawing highlights the part and its label where they
+have a selectable shape. Click the ID above the drawing to jump from a
+reference to its definition. If the part is absent, try another view.
+For example, select `hlavni-kolo-j` in the tower clock and switch from
+elevation to front view. Highlights stay out of YAML and exported drawings.
+
 Open **Diagnostics** below **A · YAML**. Click a message or press Enter to
 select the corresponding source line. The document determines the schema and
 the interface determines the message language. The editor checks syntax, value

@@ -56,7 +56,59 @@ def syntax_issue(error, text, cs):
     return issue
 
 
-def diagnose(text, lang="cs"):
+def source_ranges(root, english):
+    """Map original YAML nodes to IDs without reserializing or matching prose."""
+    def fields(node):
+        return {k.value: v for k, v in node.value} if isinstance(node, yaml.MappingNode) else {}
+
+    def span(node):
+        # A block ends at the next sibling's indentation, often after comments.
+        if isinstance(node, yaml.MappingNode) and not node.flow_style:
+            end = max((span(v)[1] for _, v in node.value), default=node.end_mark.index)
+        elif isinstance(node, yaml.SequenceNode) and not node.flow_style:
+            end = max((span(v)[1] for v in node.value), default=node.end_mark.index)
+        else:
+            end = node.end_mark.index
+        return node.start_mark.index, end
+
+    definitions, references = [], []
+    def reference(node):
+        if isinstance(node, yaml.ScalarNode):
+            references.append((node.value, *span(node)))
+
+    machine = fields(fields(root).get("movement" if english else "stroj"))
+    for group in ("prvky", "hridele", "ustroji", "vazby"):
+        records = machine.get(notation.FIELDS["stroj"][group] if english else group)
+        if not isinstance(records, yaml.SequenceNode):
+            continue
+        for record in records.value:
+            data = fields(record)
+            ident = data.get("id")
+            if group != "vazby" and isinstance(ident, yaml.ScalarNode):
+                definitions.append((ident.value, *span(record)))
+            if group == "vazby":
+                for key in ("from", "to", "via") if english else ("z", "do", "pres"):
+                    reference(data.get(key))
+            elif group == "hridele":
+                carried = data.get("carries" if english else "nese")
+                if isinstance(carried, yaml.SequenceNode):
+                    for element in carried.value:
+                        reference(element)
+                reference(data.get("carrier" if english else "unasec"))
+            elif group == "prvky":
+                reference(data.get("assembly" if english else "ustroji"))
+                reads = fields(data.get("reads" if english else "cte"))
+                for key in ("scale", "pointer") if english else ("stupnice", "ukazatel"):
+                    reference(reads.get(key))
+                rings = data.get("rings" if english else "prstence")
+                if isinstance(rings, yaml.SequenceNode):
+                    for ring in rings.value:
+                        for key in ("element", "carrier") if english else ("prvek", "nosic"):
+                            reference(fields(ring).get(key))
+    return dict(definitions=definitions, references=references)
+
+
+def diagnose(text, lang="cs", *, ranges=None):
     cs = lang == "cs"
     loader = None
     try:
@@ -215,7 +267,15 @@ def diagnose(text, lang="cs"):
                     key = "zuby_nejistota" if item.get("zuby_nejistota") else "jistota"
                     at(item, key, "Odhad. Výpočty používají jmenovité hodnoty." if cs else
                        "Estimate. Calculations use nominal values.", "info")
+    if ranges is not None and not any(i["level"] == "error" for i in issues):
+        ranges.update(source_ranges(root, english))
     return issues
+
+
+def editor_diagnostics_json(text, lang):
+    ranges = {}
+    issues = diagnose(text, lang, ranges=ranges)
+    return json.dumps(dict(issues=issues, **ranges), ensure_ascii=False)
 
 
 def diagnostics_json(text, lang):
