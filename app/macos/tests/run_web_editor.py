@@ -569,6 +569,17 @@ def check_gallery(page, base):
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
 
+def check_mesh_model_link(page, example, lang, pair):
+    model = page.locator("#meshModel")
+    expect(model).to_be_visible()
+    expect(model).to_contain_text("Původní záběr" if lang == "cs" else "Original mesh")
+    url = urlsplit(model.get_attribute("href"))
+    assert url.path.endswith("gallery.html")
+    assert parse_qs(url.query) == {
+        "layer": ["3D"], "lang": [lang], "example": [example], "pair": [pair], "styl": ["web"]
+    }
+
+
 def check_astrolabe_pairs(page, base):
     initial = page.viewport_size
     picker = page.locator("#meshes")
@@ -622,6 +633,7 @@ def check_astrolabe_pairs(page, base):
                 expect(selected).to_be_visible()
                 expect(selected).to_contain_text(f"24 → {count}")
                 expect(selected).to_contain_text(f"p-{name} → kolo-{name}")
+                check_mesh_model_link(page, "orloj-astrolab", lang, pair)
                 expect(page.locator("#ed")).to_have_value(source)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             stem = f"orloj-astrolab-E-{lang}-web-moon"
@@ -633,12 +645,22 @@ def check_astrolabe_pairs(page, base):
             field = "teeth" if lang == "en" else "zuby"
             page.locator("#ed").fill(source.replace(f"{field}: 379", f"{field}: 380"))
             expect(selected).to_contain_text("24 → 380")
+            check_mesh_model_link(page, "orloj-astrolab", lang, "moon")
             picker.locator('[data-pair=""]').click()
+            expect(page.locator("#meshModel")).to_be_hidden()
             expect(selected).to_have_count(0)
             assert "pair=" not in page.url
             page.locator("#tC").click()
             expect(picker).to_be_hidden()
             expect(page.locator("#chip.ok")).to_be_visible()
+            page.locator("#tE").click()
+            picker.locator('[data-pair="moon"]').click()
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.locator("#ex").select_option(label="Pražský orloj" if lang == "cs" else "Prague Orloj")
+            expect(page.locator("#chip.ok")).to_be_visible()
+            expect(picker.locator('[data-pair=""]')).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("#meshModel")).to_be_hidden()
+            assert "pair=" not in page.url
             print(f"PASS: astrolabe mesh selection, export, live edits and reset ({lang})")
     finally:
         page.set_viewport_size(initial)
@@ -696,6 +718,7 @@ def check_prague_pairs(page, base):
                 expect(selected).to_be_visible()
                 expect(selected).to_contain_text(counts)
                 expect(page.locator("#nGal")).to_have_attribute("href", re.compile("pair=" + key))
+                check_mesh_model_link(page, "praga-orloj", lang, key)
             expect(page.locator("#ed")).to_have_value(source)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             stem = f"praga-orloj-E-{lang}-web-correction-2"
@@ -783,6 +806,7 @@ def check_italian_pairs(page, base):
                     expect(selected).to_be_visible()
                     expect(selected).to_contain_text(counts)
                     expect(page.locator("#nGal")).to_have_attribute("href", re.compile("pair=" + key))
+                    check_mesh_model_link(page, city, lang, key)
                 expect(page.locator("#ed")).to_have_value(source)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.set_viewport_size({"width": 667, "height": 375})

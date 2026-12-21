@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- U všech čtyř orlojů lze přejít ze zvýrazněného záběru přímo do 3D
+  a zpět do čelního pohledu. Galerie si výběr pamatuje i při odbočce
+  na číselník nebo elevaci. Samostatný model odkazuje na odpovídající
+  výkres a editor na zvolený záběr v původním 3D modelu.
 - V čelních pohledech [Cremony](gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
   a [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
   lze zvýraznit všech 16 záběrů. Výběr se zachová při přechodu mezi galerií,

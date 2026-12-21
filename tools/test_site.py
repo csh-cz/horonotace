@@ -91,6 +91,28 @@ def check_gallery(page, base, lang):
     check_width(page)
 
 
+def check_mesh_switch(page, base, lang):
+    # Check navigation separately from the WebGL rendering in model3d/check_mesh_links.py.
+    page.goto(base + "gallery.html?example=praga-orloj&layer=E&pair=moon&lang=" + lang)
+    switch = page.locator("#switchMesh")
+    expect(switch).to_contain_text("Měsíc" if lang == "cs" else "Moon")
+    switch.click()
+    expect(page.locator("#player iframe")).to_have_attribute(
+        "src", f"model3d/praga-orloj/viewer.html?lang={lang}&pair=moon")
+    expect(switch).to_contain_text("čelním pohledu" if lang == "cs" else "front view")
+    assert parse_qs(urlsplit(page.locator("#today").get_attribute("href")).query)["pair"] == ["moon"]
+    page.locator("#tabs button").first.click()
+    expect(switch).to_be_hidden()
+    assert "pair=" not in page.url
+    page.locator('#tabs button', has_text="E ·").click()
+    expect(page.locator(".stage")).to_have_js_property("hash", "#mesh-moon")
+    # These two clocks share the same IDs, but the next clock starts with all gears.
+    label = page.locator('#sheets a[href*="example=orloj-astrolab&"] span').text_content()
+    page.locator("#ex").select_option(label=label)
+    expect(switch).to_be_hidden()
+    expect(page.locator('#meshes [data-pair=""]')).to_have_attribute("aria-pressed", "true")
+
+
 def check_history(page, base, lang):
     # A fragment creates a second history entry within the same document.
     page.goto(base + "gallery.html?lang=" + lang)
@@ -385,6 +407,8 @@ def main():
                     if width == 1280:
                         check_guide_history(tab, ROOT.as_uri() + "/", lang)
                     check_gallery(tab, base, lang)
+                    if width in (320, 1280):
+                        check_mesh_switch(tab, base, lang)
                     check_history(tab, base, lang)
                     check_count_wheel(tab, base, lang)
                     check_reference(tab, base, lang)

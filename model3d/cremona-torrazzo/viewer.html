@@ -97,7 +97,7 @@ async function start(){
   ]);
   let days=0,base=0,last=performance.now(),playing;
   const meshes=pairViewer(T,{
-    pairs:cremona, en, objects, camera, orbit, canvas, scene, lights:[key,fill,sky],
+    example:'cremona-torrazzo', pairs:cremona, en, objects, camera, orbit, canvas, scene, lights:[key,fill,sky],
     view, speed, note, pairPeriod:motion.pairPeriod, overviewIndex:1,
     onChange(){
       base=days;

@@ -1,3 +1,5 @@
+import {meshLink} from './mesh-link.mjs';
+
 // Wheel IDs from the two YAML examples, default span in days and close-up width in metres.
 // Read the tooth counts (starts for the worm) from the exported gear meshes.
 export const cremona = [
@@ -89,7 +91,7 @@ canvas:active{cursor:grabbing}
 
 // Both viewers use the same controls. The normal views retain their own framing,
 // materials, long-interval conventions and speed settings.
-export function pairViewer(T, {pairs, en, objects, camera, orbit, canvas, scene, lights,
+export function pairViewer(T, {example, pairs, en, objects, camera, orbit, canvas, scene, lights,
                                view, speed, note, pairPeriod, onChange, overviewIndex}) {
   const text = (cs,english) => en ? english : cs;
   const $ = selector => document.querySelector(selector);
@@ -134,17 +136,7 @@ export function pairViewer(T, {pairs, en, objects, camera, orbit, canvas, scene,
     button.onclick=()=>select(pair);
   }
 
-  function share(pair){
-    if(location.protocol==='file:') return;
-    const url=new URL(location.href);
-    if(pair) url.searchParams.set('pair',pair);
-    else url.searchParams.delete('pair');
-    if(url.href!==location.href){
-      try { history.replaceState(null,'',url); }
-      catch(error){ if(error.name!=='SecurityError') throw error; }
-    }
-    if(parent!==window) parent.postMessage({type:'gear-pair',pair},location.origin);
-  }
+  const share = meshLink(example, 'gear-pair', en);
 
   function frame(){
     const {a,b,n,m,contact,cone,eye,whole,width}=current;
@@ -253,7 +245,7 @@ export function pairViewer(T, {pairs, en, objects, camera, orbit, canvas, scene,
     init(){
       const id=new URL(location.href).searchParams.get('pair');
       if(byId.has(id)) select(byId.get(id));
-      else if(id!==null) share('');
+      else share('');
     }
   };
 }
