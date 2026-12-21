@@ -163,11 +163,11 @@ function draw({keepAnchor = false} = {}){
   // Keep the requested alternative in history even when the displayed sample is web.
   // An explicit drawing selection should open at the drawing, not the index.
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
-  const astro3D = e.id === "orloj-astrolab" && layer === "3D";
+  const pair3D = ["orloj-astrolab","praga-orloj"].includes(e.id) && layer === "3D";
   const pragueFront = e.id === "praga-orloj" && layer === "E";
-  const pair = meshes.show(lang, astro3D || pragueFront || (e.id === "orloj-astrolab" && layer === "E"),
-                           pragueFront ? {...astroMeshes, ...pragueMeshes} : astroMeshes);
-  if(astro3D) $("#meshes").hidden=true; // The viewer owns its own controls.
+  const pair = meshes.show(lang, pair3D || pragueFront || (e.id === "orloj-astrolab" && layer === "E"),
+                           e.id === "praga-orloj" ? {...astroMeshes, ...pragueMeshes} : astroMeshes);
+  if(pair3D) $("#meshes").hidden=true; // The viewer owns its own controls.
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
   const shownStyle=e.st ? styl : "web";
@@ -194,7 +194,7 @@ function draw({keepAnchor = false} = {}){
   editor.searchParams.set("styl", shownStyle);
   if(e.id !== "__sym"){
     editor.searchParams.set("example", e.id);
-    editor.searchParams.set("layer", e.overview ? "overview" : astro3D ? "E" : model ? "C" : layer);
+    editor.searchParams.set("layer", e.overview ? "overview" : pair3D ? "E" : model ? "C" : layer);
   }
   if (pair) editor.searchParams.set("pair", pair);
   $("#nEd").href=editor.href;
@@ -203,8 +203,8 @@ function draw({keepAnchor = false} = {}){
   $("#yaml").hidden=e.id==="__sym";
   $("#yaml").href=modelPath(e.id,lang);
   const notes = {
-    "praga-orloj":["V pohledu Oprava Měsíce sledujte dvě kola na společné ose. Kolo se 157 zuby pohání přes dvojici pastorků kolo se 169 zuby na volné trubce. Na číselníku přepněte na 30 dní a sledujte fáze Měsíce.",
-                   "In Lunar correction, follow the two coaxial wheels. The 157-tooth wheel drives the 169-tooth wheel on a free sleeve through a pair of pinions. Switch to the dial and select 30 days to watch the lunar phases."],
+    "praga-orloj":["Zvolte Vybrat z 8 záběrů nebo klepněte na ozubené kolo. Přepínejte mezi celou dvojicí a detailem zubů. Posuvníkem můžete pomalu projít oba stupně opravy Měsíce z roku 1866.",
+                   "Choose Explore 8 meshes or tap a gear. Switch between the whole pair and a close-up of the teeth. Use the slider to follow both stages of the 1866 lunar correction."],
     "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Detail záběru automaticky zpomalí pohyb na pět minut za 48 sekund. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
                       "Select a pair with a button or by tapping a wheel. Mesh detail automatically slows the simulation to five minutes in 48 seconds. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
     "clusone-fanzago":["V pohledu Planetové soukolí sledujte dvě hřídele, které nese kolo Slunce. V pohledu Střed číselníku zvolte 29,5 dne a posuvníkem projděte jednu lunaci.",
@@ -259,10 +259,13 @@ const meshes = meshPicker($("#meshes"), () => draw());
 // Keep the clock running when a selection changes inside the embedded viewer.
 window.addEventListener("message", event => {
   const frame = $("#player iframe");
-  if(!frame || event.origin !== location.origin || event.source !== frame.contentWindow ||
-     EXAMPLES[exi].id !== "orloj-astrolab" || event.data?.type !== "astrolabe-pair") return;
+  if(!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
+  const id = EXAMPLES[exi].id;
+  const type = id === "praga-orloj" ? "prague-pair" : id === "orloj-astrolab" ? "astrolabe-pair" : null;
+  if(!type || event.data?.type !== type) return;
   const pair = event.data.pair;
-  if(!["","sun","zodiac","moon"].includes(pair)) return;
+  if(typeof pair !== "string" || (pair && !Object.hasOwn(astroMeshes,pair) &&
+     !(id === "praga-orloj" && Object.hasOwn(pragueMeshes,pair)))) return;
   meshes.value = pair;
   rememberView({pair});
   viewSearch = location.search;

@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [3D model Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=3D&pair=correction-1)
+  umožňuje sledovat všech osm záběrů v detailu i jako celou dvojici. Výběr
+  se přenáší mezi čelním pohledem a modelem, do editoru i do odkazu
+  v české a anglické galerii.
 - Živý editor ověřuje český i anglický YAML podle schématu a kontroluje odkazy
   v dokumentu, periody a směry otáčení. Hlášení v panelu Diagnostika vedou
   přímo na příslušné řádky zápisu.

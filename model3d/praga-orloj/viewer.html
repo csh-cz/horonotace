@@ -20,6 +20,23 @@ aside{padding-left:clamp(12px,2.4vw,36px);width:clamp(216px,25%,310px)}
 #choices button{display:flex;align-items:center;justify-content:space-between;gap:2px;color:var(--tone);background:#101d2799;border-color:#485b658c}
 #choices button[aria-pressed=true],#choices button:hover{border-color:var(--tone);background:#243844}
 #choices small{font-variant-numeric:tabular-nums}
+#openMeshes{width:100%;margin-top:8px;color:var(--gold);border-color:#ad8950}
+#choices.pairs{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#choices.pairs button{grid-column:span 2;flex-direction:column;justify-content:center;padding:6px 1px;font-size:13px;background:#101d2799}
+#choices.pairs button[aria-pressed=true]{background:var(--tone);color:#101b24;font-weight:600}
+#choices.pairs button[data-branch^="correction"],#choices.pairs #overview,#choices.pairs #zoom{grid-column:span 3}
+#choices.pairs #overview,#choices.pairs #zoom{background:#243844;color:var(--gold)}
+#choices.pairs small{font-size:12px}
+#choices.pairs button[data-branch^="going"]{font-size:12px}
+@media(max-width:310px){#choices.pairs button[data-branch^="going"]{font-size:11px}}
+#choices.pairs+#openMeshes{display:none}
+#choices.pairs~#detail{min-height:0}
+@media(min-width:751px) and (min-height:511px){aside:has(#choices.pairs){width:clamp(298px,28%,360px)}}
+@media(max-width:750px),(max-height:510px){
+ #choices.pairs{gap:3px}
+ #choices.pairs button{padding:2px 0;gap:0;font-size:12px}
+ #openMeshes{margin-top:4px}
+}
 #detail,#note{color:var(--pale);line-height:1.45;font-size:14px}
 #detail{min-height:90px;margin:12px 0 0}
 #scene{flex:1;position:relative;min-width:0;height:100%}
@@ -52,6 +69,7 @@ output{font-variant-numeric:tabular-nums;color:var(--gold);text-align:right}
 <main>
 <aside>
 <div id="choices" role="group" aria-label="Větev pohonu"></div>
+<button id="openMeshes">8 záběrů</button>
 <p id="detail" aria-live="polite"></p>
 </aside>
 <div id="scene"><canvas></canvas><div id="status" role="status">Načítám model…</div></div>
@@ -90,27 +108,38 @@ const views = {
   train:[lang('Tři souosá kola','Coaxial wheels'),[.73,-1,-.24],[0,-1.11,.16],1.81,360],
   shafts:[lang('Hřídele a ručky','Arbors and hands'),[1,.26,-.1],[0,-.54,0],2.65,360],
   correction:[lang('Oprava Měsíce','Lunar correction'),[.97,-.7,.32],[0,-1.11,.67],.78,5],
-  mesh:[lang('Záběr pastorku','Pinion mesh'),[0,-1,.01],[0,-1.12,.586],.182,5],
+  mesh:[lang('8 záběrů','8 meshes'),[.2,-1,0],[0,0,0],.15,5],
   release:[lang('Jicí soukolí','Going train'),[.87,-1,-.22],[0,-1.7,.15],1.92,1]
 };
 for(const [id,[title]] of Object.entries(views)) view.add(new Option(title,id));
 const intervals=[[1,'1 min'],[5,'5 min'],[60,'1 h'],[360,'6 h'],[1440,lang('1 den','1 day')],
   [43200,lang('30 dní','30 days')],[525600,lang('365 dní','365 days')]];
-const labels={
-  all:[lang('Vše','All'),'1866','#ffe1a6'],
-  sun:[lang('Slunce','Sun'),'24 → 366','#ffca6c'],
-  zodiac:[lang('Zvěrokruh','Zodiac'),'24 → 365','#adcbff'],
-  moon:[lang('Měsíc','Moon'),'24 → 379','#82e2d4']
+// The three 24-tooth pinions are distinct. Identify the two GLB objects, not just the counts.
+const pairs={
+  sun:[lang('Slunce','Sun'),'drive24Sun','sun366','#ffca6c'],
+  zodiac:[lang('Zvěrokruh','Zodiac'),'drive24Zodiac','zodiac365','#adcbff'],
+  moon:[lang('Měsíc','Moon'),'sleeve24Moon','moon379','#82e2d4'],
+  'correction-1':[lang('Oprava Měsíce 1','Lunar correction 1'),'drive157','idler26','#ffae80'],
+  'correction-2':[lang('Oprava Měsíce 2','Lunar correction 2'),'idler28','sleeve169','#82e2d4'],
+  'going-1':[lang('Jicí soukolí 1','Going train 1'),'drive112','crown7','#d1dce4'],
+  'going-2':[lang('Jicí soukolí 2','Going train 2'),'crown72','intermediate12','#d1dce4'],
+  'going-3':[lang('Jicí soukolí 3','Going train 3'),'intermediate60','fly61','#d1dce4']
 };
+const choices=$('#choices'), openMeshes=$('#openMeshes');
+openMeshes.textContent=lang('Vybrat z 8 záběrů','Explore 8 meshes');
 const buttons={};
-for(const [id,[name,ratio,tone]] of Object.entries(labels)){
+function addChoice(id,name,ratio,tone){
   const b=buttons[id]=document.createElement('button');
   b.dataset.branch=id;
   b.style.setProperty('--tone',tone);
   b.textContent=name;
   b.appendChild(document.createElement('small')).textContent=ratio;
-  $('#choices').append(b);
+  choices.append(b);
 }
+const overview=document.createElement('button'), zoom=document.createElement('button');
+overview.id='overview';
+overview.textContent=lang('Všechny','All meshes');
+zoom.id='zoom';
 async function start(){
   const [T,{GLTFLoader},{OrbitControls},{RoomEnvironment}] = await Promise.all([
     import('three'), import('three/addons/loaders/GLTFLoader.js'),
@@ -146,21 +175,38 @@ async function start(){
     if(o.userData.turns_per_day!==undefined) axes.push(o);
     if(o.isMesh) parts.push(o);
   });
+  addChoice('all',lang('Vše','All'),'1866','#ffe1a6');
+  const gearPair=new Map();
+  for(const [id,[name,driver,follower,tone]] of Object.entries(pairs)){
+    const a=nodes[driver], b=nodes[follower];
+    gearPair.set(a,id);
+    gearPair.set(b,id);
+    addChoice(id,name,a.userData.teeth+' → '+b.userData.teeth,tone);
+    buttons[id].dataset.pair=id;
+  }
+  choices.append(overview,zoom);
   const dial=nodes.sunset.userData;
   const copper=nodes.drive157.material.clone();
   copper.color.setRGB(.93,.38,.12);
-  const original=nodes.drive157.material;
+  const originals=new Map([...gearPair.keys()].map(o=>[o,o.material]));
+  const driving=nodes.sun366.material.clone(), driven=nodes.moon379.material.clone();
+  driving.color.setRGB(1,.54,.12);
+  driven.color.setRGB(.10,.74,.72);
   const tau=Math.PI*2;
   let branch='all', dirty=true, playing=false, last=0, minutes=0, base=0;
   const relative=()=>Number(speed.value)>1440;
-  const stepping=()=>view.value==='release'&&speed.value==='5';
+  let closeUp=true, stepping=false, meshExtent=.15, currentView='dial';
+  const going=()=>currentView==='release'||branch.startsWith('going-');
+  function motionTime(){
+    if(!stepping) return minutes;
+    const delta=minutes-base;
+    const advance=Math.max(0, (delta%1-.70)/.30);
+    return base+Math.floor(delta)+advance*advance*(3-2*advance);
+  }
   function update(){
     // For a month or year show the sky at a fixed solar hour.
     // In the five-minute fly view, stretch each release for visibility.
-    const delta=minutes-base;
-    const advance=Math.max(0, (delta%1-.70)/.30);
-    const simulated=stepping()?base+Math.floor(delta)+advance*advance*(3-2*advance):minutes;
-    const days=simulated/1440;
+    const days=motionTime()/1440;
     const held=relative()?(minutes-base)/1440:0;
     for(const o of axes){
       const offset=['sun','moon','zodiac'].includes(o.name)?held:0;
@@ -185,7 +231,7 @@ async function start(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h) return;
     renderer.setSize(w,h,false);
-    const half=views[view.value][3]/2;
+    const half=(view.value==='mesh'?meshExtent:views[view.value][3])/2;
     camera.top=half*Math.max(1,h/w);
     camera.right=half*Math.max(1,w/h);
     camera.bottom=-camera.top;
@@ -196,11 +242,26 @@ async function start(){
   new ResizeObserver(resize).observe(canvas);
   orbit.addEventListener('change',()=>dirty=true);
   function frame(){
-    const [,eye,center]=views[view.value];
+    let [,eye,center]=views[view.value];
     orbit.target.set(...center);
     if(view.value==='mesh'){
-      const pinion=parts.find(o=>o.userData.teeth===24&&o.userData.branch===branch);
-      orbit.target.y=pinion.position.y;
+      const [,driver,follower]=pairs[branch];
+      const a=nodes[driver], b=nodes[follower];
+      const z=a.parent.position.z, gap=b.parent.position.z-z;
+      const n=a.userData.teeth, m=b.userData.teeth;
+      // Match the fixed pinion radius and the remaining pitch radii in build_blender.py.
+      const offset=n===24?Math.sign(gap)*.0375:gap*n/(n+m);
+      const lantern=m===7||m===12;
+      if(closeUp){
+        // Look between the lantern plates to see the trundles engage.
+        eye=lantern?[1,-.38,0]:[.22,-1,0];
+        orbit.target.set(0,a.position.y,z+offset);
+        meshExtent=lantern ? .155 : n===24 ? .146 : .108;
+      }else{
+        orbit.target.set(0,a.position.y,z+gap-offset);
+        meshExtent=Math.abs(gap)*2.12+.03;
+      }
+      zoom.textContent=closeUp?lang('Celá dvojice','Whole pair'):lang('Detail zubů','Tooth detail');
     }
     camera.position.set(...eye).normalize().multiplyScalar(7).add(orbit.target);
     camera.zoom=1;
@@ -208,12 +269,27 @@ async function start(){
     resize();
   }
   function choose(id){
-    const mode=view.value;
+    const mode=currentView;
     branch=id;
-    for(const [key,b] of Object.entries(buttons)) b.setAttribute('aria-pressed',key===id);
+    const isolated=mode==='mesh';
+    choices.classList.toggle('pairs',isolated);
+    choices.setAttribute('aria-label',isolated?lang('Vybrat záběr','Select a mesh'):lang('Větev pohonu','Drive branch'));
+    overview.hidden=zoom.hidden=!isolated;
+    for(const [key,b] of Object.entries(buttons)){
+      b.hidden=isolated?key==='all':!['all','sun','zodiac','moon'].includes(key);
+      b.setAttribute('aria-pressed',key===id);
+    }
     for(const o of parts){
       const {section,branch:role}=o.userData;
-      if(o.userData.stage===1) o.material=mode==='correction'?copper:original;
+      if(gearPair.has(o)){
+        o.material=mode==='correction'&&o.userData.stage===1?copper:originals.get(o);
+      }
+      if(isolated){
+        // Spokes, hubs and counterweights are children of their gear.
+        if(gearPair.get(o)===id) o.material=o.name===pairs[id][1]?driving:driven;
+        o.visible=gearPair.get(o)===id||gearPair.get(o.parent)===id;
+        continue;
+      }
       const common=!role||role==='drive';
       const visible=id==='all'||role===id||common;
       o.visible={
@@ -222,73 +298,123 @@ async function start(){
         shafts:['train','dial'].includes(section)&&!!role&&visible,
         assembly:visible&&(id==='all'||section!=='frame'&&section!=='release'),
         correction:section==='train'&&visible&&!['moon379','moonShaft'].includes(o.name),
-        mesh:section==='train'&&role===id&&(!o.userData.teeth||o.userData.teeth===24||o.userData.teeth>=365),
         release:section==='release'||o.name==='driveShaft'
       }[mode];
       if(mode==='assembly'&&id!=='all'&&['sky','skyEdge','hours','hoursEdge','backplate'].includes(o.name)) o.visible=false;
     }
-    const period=86400/Math.abs(nodes[id]?.userData.turns_per_day||1);
-    const hms=[period/3600,period/60,Math.round(period)].map((v,i)=>String(Math.floor(v)%(i?60:100)).padStart(2,'0')).join('∶');
+    const follower=isolated?nodes[pairs[id][2]].parent:nodes[id];
+    const period=Math.round(86400/Math.abs(follower?.userData.turns_per_day||1));
+    const hms=[period/3600,period/60,period].map((v,i)=>String(Math.floor(v)%(i?60:100)).padStart(2,'0')).join('∶');
     const info={
       all:lang('Tři kola o průměru 116 cm. Vyberte větev a sledujte její pohyb.','Three wheels, each 116 cm across. Select a branch to follow its motion.'),
       sun:lang('Slunce · prostřední trubka. Zlatá ruka ukazuje hodiny.','Sun · middle tube. The golden hand indicates the hour.'),
       zodiac:lang('Zvěrokruh · vnitřní plná hřídel. Denně předběhne Slunce téměř o čtyři minuty.','Zodiac · solid inner arbor. Gains almost four minutes a day on the Sun.'),
       moon:lang('Měsíc · vnější trubka. Měsíční koule se při každém oběhu otočí o 2/57 otáčky.','Moon · outer tube. The globe turns by 2/57 of a turn per circuit.')
     };
-    $('#detail').textContent=mode==='correction'?
+    $('#detail').textContent=isolated?
+      lang('Otáčka hnaného kola za ','Driven wheel · one turn in ')+hms:
+      mode==='correction'?
         lang('Měděně 157 → 26, tyrkysově 28 → 169. Spodní pastorky jsou spojené. Horní kolo se 169 zuby nese na volné trubce pastorek Měsíce.',
              'Copper 157 → 26, teal 28 → 169. The lower pinions turn together. The 169-tooth wheel shares a free sleeve with the Moon pinion.'):
       mode==='release'?lang('112 → 7 · 72 → 12 · 60 → 61. Božkův chronometr uvolní větrník jednou za minutu.',
                             '112 → 7 · 72 → 12 · 60 → 61. Božek’s chronometer releases the fly once a minute.'):
       info[id]+(id==='all'?'':' '+lang('Otáčka za ','One turn in ')+hms+'.');
+    if(isolated){
+      const legend=document.createElement('div');
+      for(const [text,gear,color] of [[lang('Hnací','Driver'),pairs[id][1],'#ffca6c'],
+                                      [lang('Hnané','Driven'),pairs[id][2],'#82e2d4']]){
+        const label=document.createElement('strong');
+        label.style.color=color;
+        label.textContent=text+' '+nodes[gear].userData.teeth;
+        if(legend.childNodes.length) legend.append(' → ');
+        legend.append(label);
+      }
+      $('#detail').prepend(legend);
+    }
     dirty=true;
   }
   function instructions(){
-    $('#note').textContent=stepping()?
+    stepping=going()&&speed.value==='5';
+    $('#note').textContent=stepping?
       lang('Pět minutových kroků za 48 s. Délka každého rozběhu je ilustrativní.','Five one-minute steps in 48 s. Release duration is illustrative.'):
-      view.value==='release'?lang('Jedna otáčka větrníku zpomalená na 48 s. Pro minutové kroky zvolte 5 min.','One turn of the fly in 48 s. Select 5 min for minute steps.'):
+      going()?lang('Minuta chodu za 48 s. Pro minutové kroky zvolte 5 min.','One minute in 48 s. Select 5 min for minute steps.'):
       relative()?
       lang('Stálá sluneční hodina. Denní otáčení je odečteno.','Fixed solar hour. Daily rotation is subtracted.'):
       lang('Plynulá ukázka · 48 s na interval. Tažením otáčíte, kolečkem přibližujete.','Continuous motion · 48 s per interval. Drag to rotate, scroll to zoom.');
   }
   function restartInterval(){
     // Return to the same solar hour when leaving a relative interval.
+    minutes=motionTime();
     if(wasRelative) minutes=base+Math.round((minutes-base)/1440)*1440;
     base=minutes;
     slider.value=0;
     last=performance.now();
   }
-  function switchView(id){
-    restartInterval();
-    wasRelative=false;
-    view.value=id;
-    const detail=['correction','mesh','release'].includes(id);
-    const limit=id==='dial'?525600:id==='release'?5:detail?60:1440;
-    speed.replaceChildren();
-    for(const [span,label] of intervals) if(span<=limit) speed.add(new Option(label,span));
-    speed.value=views[id][4];
-    $('#choices').hidden=['correction','release'].includes(id);
-    choose(id==='correction'?'moon':id==='mesh'?(branch==='all'?'sun':branch):'all');
+  function sharePair(pair){
+    if(location.protocol==='file:') return;
+    const url=new URL(location.href);
+    if(pair) url.searchParams.set('pair',pair);
+    else url.searchParams.delete('pair');
+    if(location.href!==url.href){
+      try { history.replaceState(null,'',url); }
+      catch(error){ if(error.name!=='SecurityError') throw error; }
+    }
+    if(parent!==window) parent.postMessage({type:'prague-pair',pair},location.origin);
+  }
+  function switchView(id, selected){
+    const isolated=id==='mesh';
+    const defaultPair=currentView==='release'?'going-1':currentView==='correction'?'correction-1':
+      branch==='all'?'sun':branch;
+    const pair=isolated?(selected || defaultPair):'';
+    if(!isolated) closeUp=true;
+    const nextGoing=pair.startsWith('going-');
+    if(!isolated || currentView!=='mesh' || going()!==nextGoing){
+      restartInterval();
+      wasRelative=false;
+      const limit=id==='dial'?525600:id==='release'||nextGoing?5:
+        id==='correction'||isolated?60:1440;
+      speed.replaceChildren();
+      for(const [span,label] of intervals) if(span<=limit) speed.add(new Option(label,span));
+      speed.value=nextGoing?1:views[id][4];
+    }
+    currentView=view.value=id;
+    choices.hidden=['correction','release'].includes(id);
+    choose(pair || (id==='correction'?'moon':'all'));
     frame();
     instructions();
+    sharePair(pair);
   }
   for(const [id,b] of Object.entries(buttons)) b.onclick=()=>{
-    if(id==='all'&&view.value==='mesh') switchView('train');
-    choose(id);
-    if(view.value==='mesh') frame();
+    if(view.value==='mesh') switchView('mesh',id);
+    else choose(id);
+  };
+  zoom.onclick=()=>{closeUp=!closeUp;frame()};
+  overview.onclick=()=>{
+    switchView('assembly');
+    openMeshes.focus({preventScroll:true});
+  };
+  openMeshes.onclick=()=>{
+    switchView('mesh');
+    buttons[branch].focus({preventScroll:true});
   };
   const ray=new T.Raycaster();
   let down;
   canvas.addEventListener('pointerdown',e=>down=e.isPrimary?[e.clientX,e.clientY]:null);
   canvas.addEventListener('pointerup',e=>{
-    if(!down||!e.isPrimary||e.button!==0||$('#choices').hidden||view.value==='mesh'||
+    if(!down||!e.isPrimary||e.button!==0||view.value==='mesh'||
        Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
     const visible=o=>!o||(o.visible&&visible(o.parent));
     const hit=ray.intersectObjects(parts.filter(visible),false)[0];
-    const role=hit?.object.userData.branch;
-    if(role&&buttons[role]) choose(role===branch?'all':role);
+    const part=hit?.object;
+    if(!part) return;
+    const pair=gearPair.get(part)||gearPair.get(part.parent);
+    if(pair) switchView('mesh',pair);
+    else if(!choices.hidden){
+      const role=part.userData.branch;
+      if(role&&buttons[role]) choose(role===branch?'all':role);
+    }
   });
   view.onchange=()=>switchView(view.value);
   let wasRelative=false;
@@ -319,7 +445,9 @@ async function start(){
     }
     requestAnimationFrame(draw);
   }
-  switchView('dial');
+  const initial=new URL(location.href).searchParams.get('pair');
+  if(Object.hasOwn(pairs,initial)) switchView('mesh',initial);
+  else switchView('dial');
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   draw(performance.now());
   status.hidden=true;
