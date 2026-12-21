@@ -24,7 +24,7 @@
 #
 # Documented: tooth counts, which wheel sits on which arbor, the order of the concentric
 # arbors and the directions of the hands. Where a datum is not documented, the item
-# carries `jistota` and `doklad`.
+# carries `certainty` and `evidence`.
 # The sources describe the going and striking trains in words and photographs (Museo
 # Verticale, A.R.A.S.S. 2019 and 2022): both stand in a wrought-iron cage in the middle of
 # the room and are wound by hand every day. The going train has a pin wheel with an anchor
@@ -54,7 +54,7 @@ header:
   author: "Giovanni Battista and Francesco Divizioli"
   place: "Cremona, Torrazzo (west front)"
   date: "1582–1583"
-  type: orloj
+  type: astronomical-clock
   functions: [astronomical, calendar, striking]
   note: "Astronomical train (astrario): four concentric arbors carry the hour hand (Earth), the disc and hand of the Moon, the disc and hand of the Sun and the double hand of the Dragon (lunar nodes). The painted dial is about 8.2 m in diameter, over 8.4 m with its copper frame. New Moon, full Moon, the draconic month, the draconic year and eclipses are read from the mutual position of the hands. The clock consists of three machines with their own weights: going, striking and astronomical, the last only released by the going train. They are wound by hand every day. The top rail of the cage is engraved: IO. BAPTISTA DIVITIOLVS CREM. ET IO. FRANCISCVS F. FACIEBANT. M.D.LXXXIII. V. CAL. AVG. (28 July 1583)."
 
@@ -115,9 +115,9 @@ movement:
     - { id: sroub-drak,   type: worm, starts: 1, assembly: drak, note: "worm 16" }
     - { id: kolo-drak,    type: wheel, toothing: worm, assembly: drak, teeth: 180, note: "R17: on the hollow arbor of the Dragon. One tooth = 40 d. Margotti: move the wheel forward by one tooth about every 669 d." }
     - { id: rucka-drak, type: hand, assembly: drak, shows: "lunar nodes", target: "6798 d (revolution of the lunar nodes)", note: "hand of the Dragon: a single hand symmetrical about the centre. Head = ascending node, tail = descending node; clockwise. The train gives 7200 d, that is 402 d longer. The sources give the revolution differently: 18 years and 265 d (text of 2010), 18 years and 214 d (Museo Verticale), 18 years and 11 d (cathedral website, that is the saros)." }
-    - { id: drakonicky-mesic, type: indication, kind: drakonicky-mesic, assembly: drak, shows: "draconic month", reads: { scale: rucka-drak, pointer: rucka-mesic }, target: "27.21222 d (draconic month)", note: "the hand of the Moon coincides with the head of the Dragon; the train gives 27.1845 d" }
-    - { id: drakonicky-rok, type: indication, kind: drakonicky-rok, assembly: drak, shows: "draconic year", reads: { scale: rucka-drak, pointer: rucka-slunce }, target: "346.62 d (draconic year)", note: "the hand of the Sun coincides with the head of the Dragon; the train gives 347.3893 d" }
-    - { id: zatmeni, type: indication, kind: zatmeni, assembly: drak, shows: "eclipses of the Sun and Moon", note: "Margotti: a solar eclipse when the hands of the Sun and Moon both stand at the head or both at the tail of the Dragon; a lunar eclipse when one stands at the head and the other at the tail. The text of 2010 links the head with solar and the tail with lunar eclipses." }
+    - { id: drakonicky-mesic, type: indication, kind: draconic-month, assembly: drak, shows: "draconic month", reads: { scale: rucka-drak, pointer: rucka-mesic }, target: "27.21222 d (draconic month)", note: "the hand of the Moon coincides with the head of the Dragon; the train gives 27.1845 d" }
+    - { id: drakonicky-rok, type: indication, kind: draconic-year, assembly: drak, shows: "draconic year", reads: { scale: rucka-drak, pointer: rucka-slunce }, target: "346.62 d (draconic year)", note: "the hand of the Sun coincides with the head of the Dragon; the train gives 347.3893 d" }
+    - { id: zatmeni, type: indication, kind: eclipses, assembly: drak, shows: "eclipses of the Sun and Moon", note: "Margotti: a solar eclipse when the hands of the Sun and Moon both stand at the head or both at the tail of the Dragon; a lunar eclipse when one stands at the head and the other at the tail. The text of 2010 links the head with solar and the tail with lunar eclipses." }
 
     - id: cifernik
       type: dial

@@ -1,12 +1,13 @@
 # A movement spanning several files, showing only assemblies and flows between them (level 1).
 # `file` links to the detailed model. Link field `certainty` records the evidence (draft 0.3).
 # Imaginary clock combining the example movements.
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 horonotace: "0.3"
 
 header:
   name: "Astronomical clock made of the example movements (invented overview)"
   date: "illustrative"
-  type: orloj
+  type: astronomical-clock
   functions: [hours, striking, astronomical, automata]
 
 movement:

@@ -28,9 +28,9 @@ def resolve(field):
 def dictionary(lang):
     root = Path(ROOT)
     path = (root / "spec" if (root / "spec").is_dir() else root) / "slovnik-typu.md"
-    choices = {"typ": ["kolo", "krok", "krokove-kolo", "kotva", "indikace", "cifernik", "vstup", "vystup"],
-               "role": [], "druh": []}
-    labels = {key: {} for key in choices}
+    # Tables provide display labels. Only the field-specific vocabulary
+    # determines which values are suggested (e.g. coupling vs element kinds).
+    labels = {key: {} for key in ("typ", "role", "druh")}
     column = None
     label_column = None
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -45,19 +45,18 @@ def dictionary(lang):
         if len(cells) >= 2 and cells[1].startswith("cs"):
             label_column = 1 if lang == "cs" else (2 if "en" in cells[2:3] else None)
         for token in re.findall(r"\x60([^\x60]+)\x60", key):
-            if token in choices:
+            if token in labels:
                 column = token
                 continue
             field, sep, word = token.partition(": ")
             if not sep:
                 field, word = column, token
-            if field in choices and re.fullmatch("[a-z][a-z0-9-]*", word):
-                choices[field].append(word)
+            if field in labels and word in notation.VALUES["prvek", field]:
                 if label_column and label_column < len(cells):
                     label = cells[label_column].strip("* ")
                     if label and label not in ("—", word):
                         labels[field][word] = label
-    return choices, labels
+    return labels
 
 
 def schema_fields(definition, prefix=""):
@@ -74,11 +73,6 @@ def schema_fields(definition, prefix=""):
 @lru_cache(maxsize=1)
 def field_specs():
     definitions = {name: DEFS[name] for name in (*GROUPS.values(), *SINGLES.values(), "prstenec")}
-    # These open schema extensions are already used by the bundled examples.
-    for name, key in (("prvek", "perioda"), ("konstrukce", "prumer")):
-        fields = definitions[name]["properties"].copy()
-        fields.setdefault(key, {"type": "string"})
-        definitions[name] = {**definitions[name], "properties": fields}
     definitions["znacka"] = DEFS["prstenec"]["properties"]["znacky"]["items"]
     definitions["reference"] = {"properties": {"reference": {"type": "string"}}, "required": ["reference"]}
     definitions["hlavicka"] = {**definitions["hlavicka"], "properties": {
@@ -89,16 +83,17 @@ def field_specs():
 
 @lru_cache(maxsize=4)
 def fields(lang, english=False):
-    vocab, labels = dictionary(lang)
+    labels = dictionary(lang)
     result = {}
     for kind, specs in field_specs().items():
         result[kind] = []
         for key, (spec, required) in specs.items():
             description = spec.get("description", "").rsplit(" — ", 1)
             options = list(spec.get("enum", []))
-            if kind == "prvek":
-                options += vocab.get(key, [])
-            if english and key == "doklad":
+            words = notation.VALUES.get((kind, key))
+            if words:
+                options = list(words.values() if english else words)
+            elif english and key == "doklad":
                 # Evidence is free text. Localize suggestions only, never the saved value.
                 options.extend(["drawing", "description", "object", "photograph", "drawing, sheet 3"])
             else:
@@ -106,11 +101,10 @@ def fields(lang, english=False):
             if spec["type"] == "boolean":
                 options = ["true", "false"]
             choices = labels.get(key, {}) if kind == "prvek" else {}
-            if english and (kind, key) in notation.VALUES:
-                words = notation.VALUES[kind, key]
-                options = [words[x] for x in options if x in words]
+            if english and words:
                 choices = {words[x]: label for x, label in choices.items() if x in words}
-            source_key = notation.english_path(key, kind) if english else key
+            context = "root" if kind == "reference" else kind
+            source_key = notation.english_path(key, context) if english else key
             result[kind].append(dict(key=key, sourceKey=source_key, required=required or key == "horonotace",
                                      type=spec["type"], options=list(dict.fromkeys(options)),
                                      labels=choices, help=description[-1 if lang == "en" else 0]))

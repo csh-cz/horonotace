@@ -6,6 +6,10 @@ Kontrolovaný slovník hodnot `prvek.typ`, `prvek.role` a dalších enumerací n
 na zavedenou českou terminologii (Špatný 1882, Sušický 1900, Sladkovský 1947,
 Dietzschold 1905), aby se notace nemusela přepisovat při růstu.
 
+[České a anglické klíče a hodnoty YAML](yaml-cs-en.md) uvádějí přesný zápis podle pole.
+Sloupec *en* v tabulkách níže obsahuje odborné názvy. Například „draconic month“
+se v YAML píše `kind: draconic-month`.
+
 Slug = ASCII kebab-case (bez diakritiky). Český termín = preferovaný tvar z glosáře.
 
 Položky označené **[0.2]** patří k přírůstkům „0.2 (návrh)" — jsou jen přidávací,
@@ -282,6 +286,10 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 | `kotouc` | hladký kotouč | `nosic` |
 | `ukazatel` | ukazatel nesený kotoučem | `prvek`, `delka`, `znak` (`slunce` · `mesic`) |
 | `rucka` | ručka | `prvek`, `delka` |
+
+Značky v `znacky` mají polohu `u` a druh `druh`. Hodnotám `ukazatel`, `knoflik`,
+`dvojity-knoflik` a `bod` odpovídají v anglickém `marks[].kind` hodnoty
+`pointer`, `knob`, `double-knob` a `dot`.
 
 Společná pole: `vnejsi`, `vnitrni` (průměry v mm), `pohyb` (`pevny` · `otocny` = stavěný
 rukou · `hnany` = poháněný strojem), `nosic` (id ručky/ukazatele, se kterým se prstenec

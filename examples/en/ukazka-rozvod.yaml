@@ -1,5 +1,6 @@
 # Transmission from the tower clock via bevel gears, worm and worm wheel,
 # and internally toothed ring (draft 0.3). Imaginary movement and tooth counts.
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 horonotace: "0.3"
 
 header:

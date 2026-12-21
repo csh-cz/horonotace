@@ -25,6 +25,9 @@ languages together.
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) use [English YAML](schema/horonotace.en.schema.json)
 including keys and controlled vocabulary. Both spellings share identifiers and links.
+The [CS → EN keyword reference](spec/yaml-cs-en.md) lists keys and values by context.
+For an astronomical display use `header.type: astronomical-clock` (formerly `orloj`).
+The separate `astronomical` type remains available for precision clocks.
 The editor shows English linear notation for English and Czech notation for Czech.
 Use `python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml` to print it or
 `python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"` to generate YAML.

@@ -52,6 +52,134 @@ class NotationTests(unittest.TestCase):
                     if lang == "en":
                         validator.validate(yaml.safe_load(regenerated))
 
+    def test_complete_keyword_inventory(self):
+        # Walk the schema, including the inline reads and dial mark objects.
+        source = api.validator().schema
+        visited, slots = set(), set()
+
+        def resolve(node):
+            if "$ref" in node:
+                return source["$defs"][node["$ref"].split("/")[-1]]
+            return node
+
+        def check(node, obj):
+            visited.add(obj)
+            fields = notation.FIELDS[obj]
+            self.assertEqual(set(node["properties"]), set(fields), obj)
+            for key, raw in node["properties"].items():
+                spec = resolve(raw)
+                child = notation.CHILDREN.get(obj, {}).get(key)
+                nested = resolve(spec.get("items", spec))
+                if nested.get("type") == "object":
+                    self.assertIsNotNone(child, (obj, key))
+                    if child != "texty":  # arbitrary labels keyed by sign or custom name
+                        check(nested, child)
+                else:
+                    self.assertIsNone(child, (obj, key))
+                slot = obj, key
+                if "enum" in spec and obj != "root":
+                    values = spec["enum"]
+                elif slot in notation.OPEN_SLOTS or slot == ("prstenec", "nahore"):
+                    values = spec["examples"]
+                    if spec["type"] == "array":
+                        values = [word for group in values for word in group]
+                else:
+                    continue
+                slots.add(slot)
+                self.assertEqual(set(values), set(notation.VALUES[slot]), slot)
+
+        check(source, "root")
+        self.assertEqual(visited | {"texty"}, set(notation.FIELDS))
+        self.assertEqual(slots, set(notation.VALUES))
+        self.assertEqual(schema_en.REFERENCE.read_text(encoding="utf-8"), schema_en.keyword_reference())
+
+        shared_keys = {"horonotace", "id", "wikidata", "role", "material"}
+        shared_values = {"foliot", "detent", "remontoir", "tellurium", "planetarium", "equation"}
+        for obj, fields in notation.FIELDS.items():
+            for cs, en in fields.items():
+                with self.subTest(obj=obj, key=cs):
+                    self.assertTrue(cs != en or cs in shared_keys)
+                    self.assertEqual(notation.CS_FIELDS[obj][en], cs)
+        for (obj, key), words in notation.VALUES.items():
+            for cs, en in words.items():
+                with self.subTest(obj=obj, key=key, word=cs):
+                    self.assertTrue(cs != en or cs in shared_values)
+                    array = (obj, key) == ("hlavicka", "funkce")
+                    src = {key: [cs] if array else cs}
+                    dst = {notation.FIELDS[obj][key]: [en] if array else en}
+                    self.assertEqual(notation._translate(src, obj, target_en=True), dst)
+                    self.assertEqual(notation._translate(dst, obj, source_en=True), src)
+
+    def test_published_glossary_has_translations(self):
+        # The glossary can gain entries before any example exercises them.
+        glossary = (ROOT / "spec/slovnik-typu.md").read_text(encoding="utf-8")
+        fields = set().union(*notation.FIELDS.values())
+        symbols = set().union(*notation.VALUES.values())
+        for line in glossary.splitlines():
+            if not line.startswith("|"):
+                continue
+            for key in re.findall(r"`([a-z][a-z0-9_.-]*(?:: [a-z-]+)?)`", line.split("|")[1]):
+                with self.subTest(key=key):
+                    if ": " in key:
+                        field, word = key.split(": ")
+                        self.assertIn(word, notation.VALUES["prvek", field])
+                    elif "." in key:
+                        obj, field = key.split(".")
+                        self.assertIn(field, notation.FIELDS[obj])
+                    else:
+                        self.assertIn(key, fields | symbols)
+
+    def test_published_examples_use_registered_keywords(self):
+        # A round trip alone cannot find missing translations in open vocabularies:
+        # unknown names intentionally survive conversion unchanged.
+        def audit(record, obj, english):
+            if isinstance(record, list):
+                for item in record:
+                    audit(item, obj, english)
+                return
+            fields = notation.CS_FIELDS[obj] if english else notation.FIELDS[obj]
+            vocab = notation.CS_VALUES if english else notation.VALUES
+            for key, value in record.items():
+                if obj == "texty":
+                    # Month labels may be custom, but signs must use the source language.
+                    self.assertNotIn(key, (notation.FIELDS if english else notation.CS_FIELDS)[obj])
+                    continue
+                self.assertIn(key, fields, obj)
+                field = fields[key] if english else key
+                slot = obj, field
+                if slot in vocab:
+                    for word in value if isinstance(value, list) else [value]:
+                        if slot == ("prstenec", "nahore") and str(word).isdecimal():
+                            continue
+                        self.assertIn(word, vocab[slot], slot)
+                child = notation.CHILDREN.get(obj, {}).get(field)
+                if child:
+                    audit(value, child, english)
+
+        names = {path.name for path in EXAMPLES.glob("*.yaml")}
+        self.assertEqual(names, {path.name for path in (EXAMPLES / "en").glob("*.yaml")})
+        for name in sorted(names):
+            for english in (False, True):
+                path = (EXAMPLES / "en" if english else EXAMPLES) / name
+                with self.subTest(path=path):
+                    text = path.read_text(encoding="utf-8")
+                    if english:
+                        self.assertIn("$schema=../../schema/horonotace.en.schema.json", text)
+                    audit(yaml.safe_load(text), "root", english)
+
+    def test_astronomical_keywords(self):
+        cs = {"horonotace": "0.3", "hlavicka": {"typ": "orloj"}, "stroj": {"prvky": [
+            {"id": slug, "typ": "indikace", "druh": slug}
+            for slug in ("drakonicky-mesic", "drakonicky-rok", "zatmeni", "delka-noci")
+        ]}}
+        en = notation.english_model(cs)
+        self.assertEqual(en["header"]["type"], "astronomical-clock")
+        self.assertEqual([row["kind"] for row in en["movement"]["elements"]],
+                         ["draconic-month", "draconic-year", "eclipses", "night-length"])
+        self.assertEqual(notation.normalize(en), cs)
+        self.assertEqual(notation.english_model({"hlavicka": {"typ": "astronomicke"}}),
+                         {"header": {"type": "astronomical"}})
+
     def test_context_and_user_data(self):
         text = """
 horonotace: "0.3"

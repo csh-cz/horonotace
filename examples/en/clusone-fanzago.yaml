@@ -36,7 +36,7 @@
 # not known, so they remain blocks without gear wheels.
 #
 # Planetary train: the arbors of wheels 40+15 and 36+26 are pivoted on the rim of the
-# Sun wheel, which is therefore also the arm (`unasec: h-slunce`). Their `perioda` is
+# Sun wheel, which is therefore also the arm (`carrier: h-slunce`). Their `period` is
 # relative to the Sun wheel. The zodiac disc turns once in 364.89 days relative to the
 # Sun pointer and once in 23 h 56 min 4 s relative to the tower, a sidereal day.
 #
@@ -67,7 +67,7 @@ header:
   author: "Pietro Fanzago"
   place: "Clusone, town-hall tower (Piazza dell'Orologio)"
   date: "1583"
-  type: orloj
+  type: astronomical-clock
   functions: [astronomical, calendar]
   note: "Orologio planetario Fanzago. Three concentric arbors carry the Sun pointer with the disc of the days of the lunation, the central Moon disc and the zodiac disc with the months and the hours of darkness. A single pointer shows the hour, the date, the sign and the length of the night; the age and phase of the Moon and the aspects are shown by the central disc. The pointer runs anticlockwise. The movement is wound by hand every day. Repairs are recorded for 1873, 1928 and 2006 (en.wikipedia). Below the dial is the inscription: SYDERA VIX ALIJ OBSCVRA RATIONE MOVERI FANZAGVS MANIBVS LVMINIBVSQVE PROBAT 1583."
 
@@ -122,7 +122,7 @@ movement:
     - { id: kolo-67, type: wheel, assembly: zverokruh, teeth: 67, evidence: "manuscript, no. 11; panel 2013, wheel 9", note: "R11 / 9: on the outer tube of the sphere, carries the zodiac disc" }
     - { id: kotouc-zverokruhu, type: indication, kind: zodiac, assembly: zverokruh, shows: "Sun in the zodiac", note: "the first moving disc (manuscript: the large copper disc C) with three bands: months, signs and hours of darkness. It is read by the Sun pointer. The solstices lie on the boundaries Gemini/Cancer and Sagittarius/Capricorn (Casu 2023)." }
     - { id: kalendar, type: indication, kind: calendar, assembly: zverokruh, shows: "date (month and day)", reads: { scale: kotouc-zverokruhu, pointer: rucka-slunce }, target: "365.2422 d (tropical year)", note: "outer band of the disc with the names of the months and day divisions. From the train 364.89 d: the disc has to be moved on by a day about once in three years." }
-    - { id: delka-noci, type: indication, kind: delka-noci, assembly: zverokruh, shows: "length of the night", reads: { scale: kotouc-zverokruhu, pointer: rucka-slunce }, note: "inner band of the disc: gold Roman numerals VIII to XV on a black ground, 8 hours of darkness in June and 15 in December. The width of a field matches the time for which the night has that length." }
+    - { id: delka-noci, type: indication, kind: night-length, assembly: zverokruh, shows: "length of the night", reads: { scale: kotouc-zverokruhu, pointer: rucka-slunce }, note: "inner band of the disc: gold Roman numerals VIII to XV on a black ground, 8 hours of darkness in June and 15 in December. The width of a field matches the time for which the night has that length." }
 
     - id: cifernik
       type: dial

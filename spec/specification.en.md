@@ -322,7 +322,7 @@ header:
   author: "Jan Prokeš ze Sobotky"   # maker / firm
   place: "Sobotka"
   date: "1868"                    # year or range “1860–1870”
-  type: tower                        # tower|table|wall|longcase|astronomical|orloj|other
+  type: tower                        # tower|table|wall|longcase|astronomical|astronomical-clock|other
   inventory: "H-1234"                     # inventory number
   collection: "Hodinárium ČSH"
   wikidata: Q729370                 # optional (CIDOC CRM also planned)
@@ -570,6 +570,11 @@ rack-and-snail. Documentation [docs/bici-regulace.md](../docs/bici-regulace.md).
 | `hand` | ručka (`shows`: `hours`/`minutes`/`seconds`/`date`/`moon`/…) | hand | Zeiger |
 | `motion-work` | kvadratura (převod ručiček) | motion work | Wechselgetriebe |
 | `indication` | indikace (`kind`: `calendar`/`lunation`/`moon-phase`/`equation`/`astrolabe`/`tellurium`/`planetarium`) | indication | Anzeige |
+
+An astronomical display uses `header.type: astronomical-clock` (Czech `orloj`).
+For the lunar nodes and eclipses in Cremona use `kind: draconic-month`,
+`kind: draconic-year` and `kind: eclipses`. The duration of darkness on the Clusone
+dial uses `kind: night-length`. Keep the same IDs in both language versions.
 
 **Construction** (`movement.construction.type`)
 
