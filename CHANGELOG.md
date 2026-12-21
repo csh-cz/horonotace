@@ -240,6 +240,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- 3D model Clusone: číslice na hodinovém prstenci i u hodin tmy mají jednotnou tloušťku tahů
+  a ozdoby, lem a černá mezera kolem kotouče odpovídají fotografiím.
 - Formulář macOS upravuje anglické příklady v původním jazyce, zachovává
   komentáře a ověřuje výsledek proti zdrojovému zápisu. Volby, cesty
   k chybám a lineární zápis se řídí jazykem souboru.

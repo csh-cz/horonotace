@@ -172,6 +172,11 @@ def build():
     plate_hole(wall, half, r_rec, 0.0, W["vybrani"])
     plate_hole(wall, half, W["otvor"], W["vybrani"], g)
     obj("zed", wall, m_wall, C["zed-a-podlaha"], smooth=False)
+    # The gap round the turning disc is black in the photographs.
+    lining = Geo().cyl(r_rec - 0.5, 0.5 - W["vybrani"], -0.5, 180, bore=r_rec - 4)
+    lining.cyl(r_rec - 4, 0.5 - W["vybrani"], 4 - W["vybrani"], 180, bore=W["otvor"])
+    obj("vybrani", lining, material("cerna-vybrani", (0.012, 0.012, 0.013), 0.0, 0.95),
+        C["zed-a-podlaha"], local=facing(0), smooth=False)
 
     y0, y1, ym = M["y0"], M["y1"], M["ym"]
     hw = M["sirka"] / 2
@@ -431,7 +436,7 @@ def render(scene, only=None):
     y0, y1 = M["y0"] * S, M["y1"] * S
     zb = M["osa_bubnu"] * S
     mid = (y0 + y1) / 2
-    front = ("zed", "hodinovy-prstenec", "kotouc-zverokruhu", "kotouc-slunce", "rucka-slunce",
+    front = ("zed", "vybrani", "hodinovy-prstenec", "kotouc-zverokruhu", "kotouc-slunce", "rucka-slunce",
              "kotouc-mesice", "rucka-mesic", "faze-svetla", "faze-tmava", "kolo-f", "kolo-g", "h-faze-hridel")
     above = ("kotouc-slunce", "rucka-slunce", "kotouc-mesice", "rucka-mesic", "faze-svetla", "faze-tmava", "kolo-f",
              "kolo-g", "h-faze-hridel", "h-slunce-hridel", "h-mesic-hridel", "h-zverokruh-hridel")
@@ -447,7 +452,7 @@ def render(scene, only=None):
          (2000, 1700), front + ("pas-s-luzkem",)),
         ("krok", camera("kamera-krok", (0.75, y0 - 0.35, zb + 0.75), (0.0, y0 + 0.25, zb + 0.42), lens=30),
          (1700, 1900), ()),
-        ("bocni-rez", camera("kamera-rez", (40, mid - 0.45, 0.25), (0, mid - 0.45, 0.25), ortho=4.6), (2600, 1600), ()),
+        ("bocni-rez", camera("kamera-rez", (40, mid - 0.45, 0.25), (0, mid - 0.45, 0.25), ortho=4.6), (2600, 1600), ("vybrani",)),
     ]
     scene.render.image_settings.file_format = "JPEG"
     scene.render.image_settings.quality = 90
