@@ -1052,6 +1052,49 @@ class DiagramTests(unittest.TestCase):
                 self.assertAlmostEqual(1 / (solver.absolute("h-zverokruh")[0] - moon), 27.321685, places=6)
                 self.assertEqual(moon - solver.absolute("h-koule")[0], moon * Fraction(2, 57))
 
+    def test_prague_selectable_meshes_follow_pitch_circles(self):
+        pairs = {
+            "going-1": ("going", "p-koruna"),
+            "going-2": ("kolo-koruna", "p-mezi"),
+            "going-3": ("kolo-mezi", "kolo-vetrnik"),
+            "sun": ("p-slunce", "kolo-slunce"),
+            "zodiac": ("p-zverokruh", "kolo-zverokruh"),
+            "moon": ("p-mesic", "kolo-mesic"),
+            "correction-1": ("kolo-w", "p-y"),
+            "correction-2": ("p-x", "kolo-v"),
+        }
+        for lang in ("cs", "en"):
+            model = example(("en/" if lang == "en" else "") + "praga-orloj")
+            parts = {p["id"]: p for p in model["stroj"]["prvky"]}
+            # Reordering links must not swap the two stages or the three going meshes.
+            model["stroj"]["vazby"].reverse()
+            parts["kolo-w"]["zuby"] = 158
+            for style in ("web", "tisk", "tisk-barva", "prezentace", "clanek"):
+                with self.subTest(lang=lang, style=style):
+                    regions = []
+                    svg = ET.fromstring(api.render(yaml.safe_dump(model), "E", lang, style, regions=regions))
+                    discs = {r["id"]: (r["x"], r["y"], r["rx"]) for r in regions}
+                    groups = svg.findall(".//{*}g[@class='astro-mesh']")
+                    self.assertCountEqual([g.get("id") for g in groups], ["mesh-" + key for key in pairs])
+                    for g in groups:
+                        self.assertEqual(g.get("display"), "none")
+                        key = g.get("id").removeprefix("mesh-")
+                        a, b = pairs[key]
+                        counts = f'{parts[a]["zuby"]} → {parts[b]["zuby"]}'
+                        self.assertEqual(g.get("data-teeth"), counts)
+                        self.assertIn(counts, list(g.itertext()))
+                        self.assertIn(f"{a} → {b}", list(g.itertext()))
+                        if key.startswith("correction"):
+                            self.assertIn("Oprava Měsíce" if lang == "cs" else "Lunar correction", "".join(g.itertext()))
+                        wheels = g.findall("{*}circle[@fill-opacity]")
+                        self.assertEqual([tuple(float(c.get(k)) for k in ("cx", "cy", "r")) for c in wheels],
+                                         [discs[a], discs[b]])
+                        point = g.findall("{*}circle")[-1]
+                        for part in (a, b):
+                            x, y, radius = discs[part]
+                            distance = ((float(point.get("cx"))-x)**2 + (float(point.get("cy"))-y)**2)**0.5
+                            self.assertAlmostEqual(distance, radius, delta=0.02)
+
     def test_prague_diagrams_match_live_editor(self):
         for lang in ("cs", "en"):
             path = EXAMPLES / ("en" if lang == "en" else "") / "praga-orloj.yaml"
