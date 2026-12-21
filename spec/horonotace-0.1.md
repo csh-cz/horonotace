@@ -246,7 +246,7 @@ Příklady s vymyšlenými počty zubů:
 - **Počet kmitů za hodinu** oscilátoru z převodu mezi minutovým a krokovým kolem a
   počtu zubů krokového kola (BHI/Britten vzorec).
 - **Indikační poměry** (astronomické): poměr period souosých kol — např. orloj
-  365 / 366 / 379 na společném pastorku. Po vzoru **Oechslina/Roegela** (viz
+  365 / 366 / 379 se třemi pastorky a opravou Měsíce. Po vzoru **Oechslina/Roegela** (viz
   [docs/oechslin-roegel.md](../docs/oechslin-roegel.md)) ukládat poměry i periody
   jako **exaktní zlomky** (ne desetinná čísla), se znaménkem = smyslem otáčení;
   u indikace volitelně **cílová astronomická perioda** a dopočtená **chyba/drift**.
@@ -270,9 +270,9 @@ Příklady s vymyšlenými počty zubů:
 - [examples/orloj-astrolab.yaml](../examples/orloj-astrolab.yaml) — zjednodušená
   astronomická indikace s převody 365/366/379 a fází Měsíce.
 - [examples/praga-orloj.yaml](../examples/praga-orloj.yaml) — **Staroměstský orloj**:
-  věrný zápis astrolábu (společný pastorek 24 z → kola 365/366/379), fáze Měsíce
-  (57z věnec + dvouchodý šnek), kalendárium a staročeský čas; kovaný klecový rám.
-  Doložené počty zubů (Horský & Procházka 1964, orloj.eu).
+  zápis ve verzi 0.3 zachycuje tři souosá kola 365/366/379, tři pastorky
+  po 24 zubech a opravný převod Měsíce 157 → 26, 28 → 169 z roku 1866.
+  Zahrnuje také jicí soukolí, fáze Měsíce, kalendárium a staročeský čas.
 - [examples/cremona-torrazzo.yaml](../examples/cremona-torrazzo.yaml) — **orloj na
   Torrazzu v Cremoně** (1583): čtyři soustředné hřídele pro hodiny, Měsíc, Slunce a uzly
   měsíční dráhy, převod ke šroubu bez konce přes zkřížené pastorky, indikace čtené ze

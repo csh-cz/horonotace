@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Staroměstský orloj](examples/praga-orloj.yaml) a jeho [anglický zápis](examples/en/praga-orloj.yaml)
+  obsahují tři samostatné pastorky, opravný převod Měsíce z roku 1866, jicí
+  soukolí k větrníku a gravitační strojek v kouli. Ze stejného zápisu vycházejí
+  diagramy i 3D model. Čelní pohled ukazuje oba stupně opravy vedle sebe.
 - [Staroměstský orloj ve 3D](model3d/praga-orloj/README.md) v české i anglické
   galerii. Sedm pohledů ukazuje jicí soukolí, tři souosá kola, opravu pohonu
   Měsíce z roku 1866 a pohyb ukazatelů na astronomickém číselníku.

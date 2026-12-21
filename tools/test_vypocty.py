@@ -1011,6 +1011,76 @@ class SiteTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_prague_1866_train(self):
+        for lang in ("cs", "en"):
+            with self.subTest(lang=lang):
+                path = EXAMPLES / ("en" if lang == "en" else "") / "praga-orloj.yaml"
+                model = load_model_file(path)
+                movement = model["stroj"]
+                arbors = {a["id"]: a for a in movement["hridele"]}
+                parts = {p["id"]: p for p in movement["prvky"]}
+                mount = {e: a for a, h in arbors.items() for e in h["nese"]}
+                meshes = [(v["z"], v["do"]) for v in movement["vazby"] if v["typ"] == "zaber"]
+                self.assertCountEqual([(parts[a].get("zuby", parts[a].get("chody")), parts[b]["zuby"])
+                                       for a, b in meshes],
+                                      [(112, 7), (72, 12), (60, 61), (24, 365), (24, 366), (24, 379),
+                                       (157, 26), (28, 169), (2, 57)])
+                for a, b in meshes:
+                    if a == "sroub-koule":
+                        continue
+                    distance = abs(arbors[mount[a]]["poloha"][1] - arbors[mount[b]]["poloha"][1])
+                    self.assertAlmostEqual(parts[a]["roztecny_prumer"] + parts[b]["roztecny_prumer"],
+                                           2 * distance)
+                self.assertEqual(mount["p-y"], mount["p-x"])
+                self.assertEqual(mount["kolo-w"], mount["p-slunce"])
+                self.assertEqual(mount["p-zverokruh"], mount["p-slunce"])
+                self.assertEqual(mount["kolo-v"], mount["p-mesic"])
+                self.assertNotEqual(mount["kolo-v"], mount["kolo-w"])
+                self.assertEqual(arbors[mount["kolo-v"]]["osa"], arbors[mount["kolo-w"]]["osa"])
+                wheels = ["kolo-zverokruh", "kolo-slunce", "kolo-mesic"]
+                self.assertEqual(len({arbors[mount[e]]["osa"] for e in wheels}), 1)
+                self.assertEqual(len({mount[e] for e in wheels}), 3)
+                self.assertEqual({parts[e]["vnejsi_prumer"] for e in wheels}, {1160})
+                solver = periody.Solver(model)
+                self.assertEqual(solver.problems, [])
+                self.assertEqual(solver.absolute("h-slunce"), [1])
+                self.assertEqual(solver.absolute("h-vetrnik"), [1440])
+                speed = solver.absolute("h-trubka")[0] / solver.absolute("h-pastorek")[0]
+                self.assertEqual(speed, Fraction(4396, 4394))
+                moon = solver.absolute("h-mesic")[0]
+                self.assertEqual(moon, Fraction(804468, 832663))
+                self.assertAlmostEqual(1 / (solver.absolute("h-zverokruh")[0] - moon), 27.321685, places=6)
+                self.assertEqual(moon - solver.absolute("h-koule")[0], moon * Fraction(2, 57))
+
+    def test_prague_diagrams_match_live_editor(self):
+        for lang in ("cs", "en"):
+            path = EXAMPLES / ("en" if lang == "en" else "") / "praga-orloj.yaml"
+            source = path.read_text()
+            for layer, view in (("C", ""), ("E", "-front"), ("D", "-cifernik")):
+                with self.subTest(lang=lang, layer=layer):
+                    regions = []
+                    svg = api.render(source, layer, lang, regions=regions)
+                    suffix = "-en" if lang == "en" else ""
+                    published = EXAMPLES.parent / "render" / f"praga-orloj{view}{suffix}.svg"
+                    self.assertEqual(svg.strip(), published.read_text().strip())
+                    # The first region is the wheel. Later ones include its tooth-count label.
+                    centers = {}
+                    for r in regions:
+                        centers.setdefault(r["id"], (r["x"], r["y"]))
+                    if layer == "C":
+                        for v in load_model_file(path)["stroj"]["vazby"]:
+                            if v["typ"] == "zaber":
+                                self.assertEqual(centers[v["z"]][1], centers[v["do"]][1])
+                    if layer == "E":
+                        for pair in ("157 → 26", "28 → 169", "24 → 379", "2 → 57"):
+                            self.assertIn(pair, svg)
+                        self.assertIn("Lunar correction" if lang == "en" else "Oprava Měsíce", svg)
+                        self.assertEqual(centers["kolo-mesic"], centers["kolo-slunce"])
+                        self.assertNotEqual(centers["kolo-w"], centers["kolo-v"])
+                    if layer == "D":
+                        self.assertEqual(svg.count(">XII</text>"), 2)
+                        self.assertLess(svg.index('id="earth"'), svg.index(">Moon<" if lang == "en" else ">Měsíc<"))
+
     def test_astrolabe_wheels_turn_independently_on_one_axis(self):
         for lang in ("cs", "en"):
             path = EXAMPLES / ("en" if lang == "en" else "") / "orloj-astrolab.yaml"

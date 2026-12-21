@@ -30,9 +30,10 @@ Při nastaveném omezení pohybu se přehrávání spouští ručně.
 
 ## Podklady a výpočet
 
-[Zápis YAML](../../examples/praga-orloj.yaml) zachycuje zjednodušený přímý
-pohon všech tří kol. Dodává počty zubů hlavních kol, pastorků a věnce v kouli.
-Pro 3D používáme zapojení po opravě z let 1864–1866 podle
+Příprava 3D modelu čte z [českého zápisu YAML](../../examples/praga-orloj.yaml)
+počty zubů, záběry, uložení kol na hřídelích a počet chodů šroubu v kouli.
+[Anglická verze](../../examples/en/praga-orloj.yaml) popisuje stejný stroj.
+Zapojení po opravě z let 1864–1866 vychází ze zprávy
 [K. J. Erbena, Zpráva o starobylém orloji na radnici Starého města Pražského,
 rukopis 3412 z roku 1867, část III](https://orloj.eu/download/rkp.3412_Erben.pdf#page=29).
 Čísla ve sloupci převodu jsou počty zubů nebo cev. Směry platí při pohledu z náměstí.
