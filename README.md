@@ -86,6 +86,7 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570, hodiny Jakuba Čecha 1525, orloj na Torrazzu v Cremoně 1583, vymyšlené ukázky planetového soukolí a rozvodu) |
 | [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (přehled ústrojí), `symboly.py` (list symbolů); `periody.py` (periody hřídelí v přesných zlomcích a kontrola odkazů mezi soubory); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace a článku pandocem) |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů; [render/styly/](render/styly/) ukázky stylů tisk, tisk-barva a prezentace |
+| [model3d/](model3d/cremona-torrazzo/README.md) | 3D model orloje na Torrazzu v Cremoně, sestavený v Blenderu ze zápisu: GLB, náhledy a skripty |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 
 ## Styly vykreslení

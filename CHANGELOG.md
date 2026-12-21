@@ -9,8 +9,16 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - [Orloj na Torrazzu v Cremoně (1583)](examples/cremona-torrazzo.yaml) česky
   i [anglicky](examples/en/cremona-torrazzo.yaml), s elevací, čelním pohledem a číselníkem
   v galerii. Soukolí podle studie M. Margottiho (2013) a schématu V. Ferraroniho: hodiny,
-  Měsíc, Slunce a uzly měsíční dráhy na čtyřech soustředných hřídelích. Nové druhy indikace
+  Měsíc, Slunce a uzly měsíční dráhy na čtyřech soustředných hřídelích. Rozměry číselníku
+  jsou ověřené na fotografii, dějiny a tři stroje podle Museo Verticale. Kolíčkový krok
+  s kyvadlem a závěrkové kolo pro dvojí bití (francouzské a italské hodiny, 1786) podle
+  studií A.R.A.S.S. z let 2019 a 2022. Nové druhy indikace
   `drakonicky-mesic`, `drakonicky-rok` a `zatmeni` ve [slovníku typů](spec/slovnik-typu.md).
+- [3D model orloje na Torrazzu](model3d/cremona-torrazzo/README.md), sestavený v Blenderu
+  ze zápisu: číselník s ručkami, astronomické ústrojí ve výklenku, šikmá hřídel od jicího
+  stroje a kovaná klec s jicím a bicím strojem. Stavba stroje odpovídá fotografiím.
+  U každého rozměru je uvedeno, zda je doložený, odměřený nebo odhadnutý z fotografie,
+  nebo předpokládaný.
 - Číselník (vrstva D): stupnice lunace respektuje pole `smer`, takže čísla mohou růst
   proti směru hodinových ruček. Dlouhý výčet nápisů se v legendě zkrátí.
 - [Česká](spec/index.html) a [anglická](spec/en.html) specifikace přímo na webu

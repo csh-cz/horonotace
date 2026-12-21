@@ -89,6 +89,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570, the Jakub Čech clock of 1525, the Torrazzo clock in Cremona of 1583, invented examples of a planetary train and a take-off) |
 | [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (overview of assemblies), `symboly.py` (symbol sheet); `periody.py` (arbor periods as exact fractions and a check of links between files); `terse.py` — layer B canonicaliser and parser; `styly.py` (render styles web / print / colour print / slides); `check.py` (example validation and render regression against `render/` and the style samples), `overlaps.py` (overlapping labels in SVG), `spec_docx.py` (Word copies of the specification via pandoc) |
 | [render/](render/) | Generated SVG schematics and the symbol sheet; [render/styly/](render/styly/) samples of the print, colour print and slides styles |
+| [model3d/](model3d/cremona-torrazzo/README.md) | 3D model of the Torrazzo clock in Cremona, built in Blender from the description: GLB, previews and scripts (notes in Czech) |
 | [docs/](docs/) | Symbols, escapements, striking regulation, Oechslin/Roegel, prior-art survey |
 
 ## Render styles
