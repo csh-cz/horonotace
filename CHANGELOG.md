@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Interaktivní 3D model astrolábu](model3d/orloj-astrolab/README.md) v galerii.
+  Lze vybrat dvojici kol a pastorků, přiblížit záběr zubů, zpomalit čas
+  a sledovat rozdílné otáčení tří souosých kol. Výběr se zachová při přechodu
+  mezi 3D modelem a čelním pohledem.
 - Živý editor převádí rozepsaný YAML mezi češtinou a angličtinou nezávisle
   na jazyku rozhraní. Zachovává komentáře, identifikátory a formátování.
 - V čelním pohledu zjednodušeného astrolábu lze zvýraznit záběr pro Slunce,

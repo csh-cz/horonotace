@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astroláb · Horonotace</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--line:#364749;--muted:#b9c9c7;--gold:#ffda93}
+body{margin:0;height:100dvh;min-height:410px;display:flex;flex-direction:column;background:#101b20;color:#fff4dc;font:15px system-ui,sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:12px}
+header,footer{padding:12px clamp(12px,2.4vw,32px);background:#121f24}
+header{border-bottom:1px solid var(--line);justify-content:space-between}
+h1{font:normal clamp(22px,3vw,30px) Georgia,serif;letter-spacing:-.02em;margin:0}
+button,select{cursor:pointer;background:#203036;color:inherit;border:1px solid #485c60;border-radius:6px;padding:8px 11px;font:inherit;min-height:38px}
+button:hover,select:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{flex:1;min-height:0;display:flex;align-items:center;background:radial-gradient(ellipse at 60% 48%,#2b4248,#142329 63%,#101b20)}
+#scene{flex:1;position:relative;min-width:0;height:100%}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1rem;background:#132329eb}
+[hidden]{display:none!important}
+aside{padding-left:clamp(12px,2.4vw,32px);width:clamp(212px,25%,304px)}
+#choices{display:grid;gap:8px}
+#choices button{--tone:var(--gold);color:var(--tone);border:1px solid #49606788;display:grid;grid-template-columns:30px 1fr;gap:3px 10px;text-align:left;background:#101d21a6;align-items:center;padding:10px 12px}
+#choices button:hover,#choices [aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,#112126)}
+#choices [data-pair=sun]{--tone:#ffd080}
+#choices [data-pair=zodiac]{--tone:#c6b4ff}
+#choices [data-pair=moon]{--tone:#72e3d3}
+#choices svg{width:28px;height:28px;grid-row:1/3;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#choices span{font-size:16px;font-weight:550}
+#choices small{color:#e5e9e6;font-variant-numeric:tabular-nums;font-size:13px}
+#choices [data-pair=""] svg{grid-row:1}
+#detail{margin:12px 0 0;min-height:3em;font-size:13px;line-height:1.5;color:var(--muted)}
+footer{border-top:1px solid var(--line);flex-wrap:wrap;gap:10px}
+#play{background:var(--gold);color:#142329;min-width:92px;border-color:transparent;font-weight:600}
+#reset{font-size:22px;padding:2px 10px}
+input{flex:1;min-width:80px;accent-color:var(--gold);cursor:pointer;height:24px;margin:0}
+output{color:var(--gold);font:15px ui-monospace,monospace;white-space:nowrap}
+#note{margin:0;color:var(--muted);font-size:13px;line-height:1.4;width:100%}
+@media(max-width:700px),(max-height:490px){
+ body{font-size:13px}header,footer{padding:8px 10px;gap:6px}button,select{padding:6px}
+ main{flex-direction:column}aside{width:100%;padding:8px 8px 0}
+ #choices{grid-template-columns:repeat(4,1fr);gap:4px}
+ #choices button{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:1px;padding:6px 0;min-width:0}
+ #choices span,#choices small{font-size:clamp(11px,3.55vw,14px)}
+ #choices svg{display:none}#detail{font-size:12px;min-height:0;text-align:center;margin:5px 0 0}
+ #scene{width:100%;height:auto;min-height:0}
+ #play{min-width:66px}output{font-size:13px;margin-left:auto}
+ #note{font-size:12px}#reset{padding:1px 7px}
+}
+@media(max-width:550px){
+ footer{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px;padding-inline:6px}
+ input,#note{grid-column:1/-1;width:100%;order:1}
+ #speed{max-width:26vw;padding-inline:3px}output{font-size:12px}#play{min-width:60px}
+}
+</style>
+<header><h1>Astroláb</h1>
+<select id="view" aria-label="Pohled"><option value="assembly">Celé soukolí</option><option value="front">Čelní pohled</option><option value="side">Pohled z boku</option><option value="drive">Tři pastorky</option><option value="mesh">Detail záběru</option></select>
+</header>
+<main>
+<aside>
+<div id="choices" role="group" aria-label="Zvýraznit záběr">
+<button data-pair=""><svg viewBox="0 0 32 32"><ellipse cx="16" cy="10" rx="13" ry="6"/><path d="M3 10v6a13 6 0 0 0 26 0v-6M3 16v6a13 6 0 0 0 26 0v-6"/></svg><span>Všechny</span></button>
+<button data-pair="sun"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="7"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3"/></svg><span>Slunce</span><small></small></button>
+<button data-pair="zodiac"><svg viewBox="0 0 32 32"><path d="M16 1l2.7 10 8-6-5.7 8.3 10 2.7-10 2.7 5.7 8.3-8-6L16 31l-2.7-10-8 6 5.7-8.3L1 16l10-2.7L5.3 5l8 6Z"/></svg><span>Zvěrokruh</span><small></small></button>
+<button data-pair="moon"><svg viewBox="0 0 32 32"><path d="M20 3a13.5 13.5 0 1 0 8.5 19A12 12 0 0 1 20 3Z"/></svg><span>Měsíc</span><small></small></button>
+</div>
+<p id="detail" aria-live="polite"></p>
+</aside>
+<div id="scene"><canvas></canvas><div id="status" role="status">Načítám model…</div></div>
+</main>
+<footer>
+<button id="play">Pauza</button><button id="reset" title="Na začátek" aria-label="Na začátek">↺</button>
+<input type="range" min="0" max="1" value="0" step="any" aria-label="Poloha v intervalu">
+<output id="time" aria-live="off"></output>
+<select id="speed" aria-label="Čas za 48 sekund">
+<option value="0.003472222222222222">5 min</option><option value="0.041666666666666664">1 h</option><option value="0.25" selected>6 h</option><option value="1">1 den</option><option value="30">30 dní</option><option value="365">365 dní</option>
+</select>
+<p id="note"></p>
+</footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+<script type="module">
+const $ = s => document.querySelector(s);
+const url = new URL(location.href);
+const en = url.searchParams.get('lang') === 'en';
+const view = $('#view'), speed = $('#speed'), slider = $('input'), status = $('#status');
+const buttons = [...document.querySelectorAll('[data-pair]')];
+const roles = buttons.map(b => b.dataset.pair);
+const initial = url.searchParams.get('pair');
+let selected = roles.includes(initial) ? initial : '';
+if(en){
+  document.documentElement.lang = 'en';
+  document.title = 'Astrolabe · Horonotace';
+  $('h1').textContent = 'Astrolabe';
+  status.textContent = 'Loading model…';
+  view.setAttribute('aria-label','View');
+  speed.setAttribute('aria-label','Time simulated in 48 seconds');
+  slider.setAttribute('aria-label','Position in the interval');
+  $('#reset').setAttribute('aria-label', $('#reset').title = 'Reset');
+  $('#choices').setAttribute('aria-label','Highlight a mesh');
+  ['Assembly','Front view','Side view','Three pinions','Mesh detail'].forEach((v,i)=>view.options[i].textContent=v);
+  ['5 min','1 h','6 h','1 day','30 days','365 days'].forEach((v,i)=>speed.options[i].textContent=v);
+  ['All','Sun','Zodiac','Moon'].forEach((v,i)=>buttons[i].querySelector('span').textContent=v);
+  $('#play').textContent = 'Pause';
+}
+async function start(){
+  const [T,{GLTFLoader},{OrbitControls},{RoomEnvironment}] = await Promise.all([
+    import('three'), import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/controls/OrbitControls.js'), import('three/addons/environments/RoomEnvironment.js')
+  ]);
+  const glb = window.embedded ? Uint8Array.from(atob(window.embedded), c=>c.charCodeAt(0)).buffer :
+    await (await fetch('orloj-astrolab.glb')).arrayBuffer();
+  const {scene:model} = await new GLTFLoader().parseAsync(glb,'');
+  const canvas = $('canvas');
+  const renderer = new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = .91;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  const scene = new T.Scene();
+  const room = new RoomEnvironment(), pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(room, .04).texture;
+  scene.environmentIntensity = .32;
+  scene.environmentRotation.y = .8;
+  room.dispose();
+  pmrem.dispose();
+  const key = new T.DirectionalLight(0xfff0db, 2.7), back = new T.DirectionalLight(0xd2ecff, 2.6);
+  key.position.set(-2,3,-4);
+  back.position.set(1,-2,2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1536,1536);
+  Object.assign(key.shadow.camera,{left:-.28,right:.28,top:.28,bottom:-.28,near:4,far:7});
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.normalBias = .0005;
+  key.shadow.bias = -.00012;
+  model.traverse(o=>{ if(o.isMesh) o.castShadow = o.receiveShadow = true; });
+  scene.add(model,key,back);
+  const camera = new T.OrthographicCamera(-1,1,1,-1,.001,4);
+  camera.up.set(0,0,-1);
+  const orbit = new OrbitControls(camera,canvas);
+  orbit.minZoom = .5;
+  orbit.maxZoom = 24;
+  const axes = [], gears = [], pairs = {};
+  model.traverse(o=>{
+    if(o.userData.turns_per_day !== undefined) axes.push(o);
+    if(!o.userData.pair) return;
+    gears.push(o);
+    const role = o.userData.pair;
+    if(roles.includes(role)){
+      pairs[role] ??= {};
+      pairs[role][o.userData.pinion ? 'pinion' : 'wheel'] = o;
+    }
+  });
+  for(const [role,{pinion,wheel}] of Object.entries(pairs)){
+    const label = pinion.userData.teeth+' → '+wheel.userData.teeth;
+    $('[data-pair='+role+'] small').textContent = label;
+  }
+  let dirty = true;
+  orbit.addEventListener('change',()=>dirty=true);
+  function resize(){
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if(!w || !h) return;
+    renderer.setSize(w,h,false);
+    const size = {assembly:.412,front:Math.max(.407,.475*h/w),side:.416,drive:.16,mesh:Math.max(.038,.054*h/w)}[view.value];
+    const half = size/2;
+    camera.right = half*Math.max(1,w/h);
+    camera.left = -camera.right;
+    camera.top = half*Math.max(1,h/w);
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  new ResizeObserver(resize).observe(canvas);
+  function frame(){
+    const mode = view.value;
+    const eye = {assembly:[-.87,.87,.39],front:[0,1,0],side:[-1,.17,.22],drive:[-1,.24,.52],mesh:[0,1,.04]}[mode];
+    const center = orbit.target;
+    center.set(mode==='front' ? .017 : 0,0,0);
+    if(mode === 'drive') center.x = pairs.sun.pinion.parent.position.x;
+    if(mode === 'mesh'){
+      const pinion = pairs[selected].pinion;
+      center.set(pinion.parent.position.x + pinion.userData.pitch_mm/2000, pinion.position.y, 0);
+    }
+    camera.position.set(...eye).add(center);
+    camera.zoom = 1;
+    orbit.update();
+    resize();
+  }
+  function select(role,resetView=false){
+    selected = role;
+    if(!role && view.value==='mesh'){
+      view.value='assembly';
+      resetView=true;
+    }
+    for(const b of buttons) b.setAttribute('aria-pressed', b.dataset.pair===role);
+    // Keep both members in their actual planes. Hidden trains keep turning too.
+    for(const gear of gears) gear.visible = !role || gear.userData.pair===role;
+    if(role){
+      const {pinion,wheel} = pairs[role];
+      const index = roles.indexOf(role)-1;
+      const position = (en ? ['Top pinion','Middle pinion','Bottom pinion'] :
+        ['Horní pastorek','Prostřední pastorek','Dolní pastorek'])[index];
+      const seconds = Math.round(86400/Math.abs(wheel.parent.userData.turns_per_day));
+      const period = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
+        .map(n=>String(n).padStart(2,'0')).join('∶');
+      const module = (pinion.userData.pitch_mm/pinion.userData.teeth).toFixed(4);
+      $('#detail').textContent = position+' · m = '+(en?module:module.replace('.',','))+
+        ' mm · '+(en?'Wheel period ':'Perioda kola ')+period;
+    }else{
+      $('#detail').textContent = en ? 'Three pinions on one drive arbor. Each drives its own wheel.' :
+        'Tři pastorky na jedné hřídeli. Každý pohání své kolo.';
+    }
+    if(view.value==='mesh' && oldSpeed===null){
+      oldSpeed = speed.value;
+      speed.selectedIndex=0;
+      changeSpeed();
+    }else if(view.value!=='mesh' && oldSpeed!==null){
+      speed.value=oldSpeed;
+      oldSpeed=null;
+      changeSpeed();
+    }
+    if(resetView || view.value==='mesh') frame();
+    if(role) url.searchParams.set('pair',role);
+    else url.searchParams.delete('pair');
+    if(location.protocol!=='file:') history.replaceState(null,'',url);
+    if(parent!==window && location.protocol!=='file:'){
+      parent.postMessage({type:'astrolabe-pair',pair:role},location.origin);
+    }
+    dirty = true;
+  }
+  for(const button of buttons) button.onclick=()=>select(button.dataset.pair);
+  view.onchange=()=>select(view.value==='mesh' ? selected || 'sun' : selected,true);
+  // Treat a short tap as a selection, never an orbit drag.
+  const ray = new T.Raycaster();
+  let down;
+  canvas.addEventListener('pointerdown',e=>down=e.isPrimary?[e.clientX,e.clientY]:null);
+  canvas.addEventListener('pointerup',e=>{
+    if(!e.isPrimary || e.button!==0 || !down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+    const r=canvas.getBoundingClientRect();
+    ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera);
+    const hit=ray.intersectObjects(gears.filter(g=>g.visible),true)[0];
+    if(!hit) return;
+    let o=hit.object;
+    while(o && !o.userData.pair) o=o.parent;
+    if(o && roles.includes(o.userData.pair)) select(o.userData.pair===selected?'':o.userData.pair);
+  });
+  let days=0,base=0,last=0,playing,oldSpeed=null;
+  function play(run){
+    playing=run;
+    last=performance.now();
+    $('#play').textContent = run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
+  }
+  $('#play').onclick=()=>play(!playing);
+  $('#reset').onclick=()=>{days=base=0;play(playing);dirty=true};
+  slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value);dirty=true};
+  function instructions(){
+    $('#note').textContent=(en?'48 s per interval. Drag to rotate, scroll to zoom.':'Interval trvá 48 s. Tažením otáčíte, kolečkem přibližujete.')+
+      (Number(speed.value)>1 ? (en?' Fast wheels may appear to turn backwards.':' Rychlá kola se mohou zdánlivě otáčet pozpátku.') :
+        (en?' Tap a wheel to isolate a pair.':' Klepnutím na kolo vyberete dvojici.'));
+  }
+  function changeSpeed(){
+    base=days;
+    play(playing);
+    instructions();
+    dirty=true;
+  }
+  speed.onchange=changeSpeed;
+  function draw(now){
+    if(playing || dirty){
+      const span=Number(speed.value);
+      if(playing) days+=Math.max(0,now-last)*span/48000;
+      last=now;
+      if(playing && days-base>=span) base+=Math.floor((days-base)/span)*span;
+      slider.value=(days-base)/span;
+      for(const o of axes) o.rotation.y = TAU*((days*o.userData.turns_per_day)%1);
+      const s=Math.floor(days*86400);
+      $('#time').textContent='+'+Math.floor(s/86400)+' d '+[s/3600,s/60,s]
+        .map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
+      renderer.render(scene,camera);
+      dirty=false;
+    }
+    requestAnimationFrame(draw);
+  }
+  const TAU = 2*Math.PI;
+  instructions();
+  select(selected,true);
+  play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  draw(performance.now());
+  status.hidden=true;
+}
+start().catch(error=>{
+  status.textContent=en?'Unable to load the model. Check the connection and WebGL support.':
+    'Model se nepodařilo zobrazit. Zkontrolujte připojení a podporu WebGL.';
+  document.querySelectorAll('button,select,input').forEach(el=>el.disabled=true);
+  console.error(error);
+});
+</script>
+</html>

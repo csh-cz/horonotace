@@ -111,7 +111,7 @@ const clockExamples = [
   {id:"cremona-torrazzo",     cs:"Orloj na Torrazzu v Cremoně (1583)", en:"Torrazzo clock, Cremona (1583)", L:["C","E","D"], model3d:true},
   {id:"clusone-fanzago",      cs:"Fanzagův orloj v Clusone (1583)",  en:"Fanzago's clock, Clusone (1583)", L:["C","E","D"], model3d:true},
   {id:"cech-1525",            cs:"Stolní hodiny Jakuba Čecha (1525)", en:"Table clock by Jakub Čech (1525)", L:["C","E","D"], st:true},
-  {id:"orloj-astrolab",       cs:"Astroláb (zjednodušený)",          en:"Astrolabe (simplified)",         L:["C","E","D"]},
+  {id:"orloj-astrolab",       cs:"Astroláb (zjednodušený)",          en:"Astrolabe (simplified)",         L:["C","E","D"], model3d:true},
   {id:"ukazka-jednoduchy",    cs:"Jednoduchý závažový stroj",        en:"Simple weight-driven movement",  L:["C","E"], st:true},
   {id:"vezni-pocitadlo",      cs:"Věžní stroj — počitadlo",          en:"Tower clock — count wheel",      L:["C","E"]},
   {id:"ukazka-rozvod", cs:"Rozvod pohybu", en:"Motion transmission", L:["C","E","D"]},
