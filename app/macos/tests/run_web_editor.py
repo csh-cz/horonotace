@@ -152,6 +152,7 @@ def check_dial_availability(page):
     model.fill(tower)
     expect(page.locator("#chip.unavailable")).to_be_visible()
     expect(button).to_be_disabled()
+    page.once("dialog", lambda dialog: dialog.accept())
     page.locator("#ex").select_option(label="Table clock by Jakub Čech (1525)")
     expect(page.locator("#tD")).to_have_class(re.compile(r"\bon\b"))
     expect(button).to_be_enabled()
@@ -490,6 +491,7 @@ def check_overview_edit(page, base):
         views[layer] = ET.fromstring(svg).get("viewBox")
     if len(set(views.values())) != 4:
         raise RuntimeError(f"Expected four distinct Čech drawings: {views}")
+    page.once("dialog", lambda dialog: dialog.accept())
     page.locator("#ex").select_option("0")
     expect(page.locator("#tC.on")).to_be_visible()
     page.locator("#tOverview").click()
@@ -913,6 +915,100 @@ def check_site(page, base):
     print("PASS: guide, gallery, language, editor and return to gallery")
 
 
+def check_documents(page, base):
+    source = (ROOT / "examples/vezni-jici-bici.yaml").read_text()
+    model = page.locator("#ed")
+    for lang, other, label in (("cs", "en", "Uložit YAML"), ("en", "cs", "Save YAML")):
+        page.goto(base + "editor.html?lang=" + lang)
+        expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+        expect(page.locator("#saveYaml")).to_have_text(label)
+        name = f"hodiny-{lang}.yml"
+        data = source.replace("\n", "\r\n").encode("utf-8-sig")
+        picker = page.locator("#yamlFile")
+        picker.set_input_files(dict(name=name, mimeType="application/yaml", buffer=data))
+        expect(model).to_have_value(source)
+        expect(page.locator("#ex")).to_have_value("file")
+        assert name not in page.url
+        page.once("dialog", lambda dialog: dialog.accept())
+        picker.set_input_files(dict(name="bad.yaml", mimeType="application/yaml", buffer=b"\xff"))
+        expect(model).to_have_value(source)
+        expect(page.locator("#ex option:checked")).to_have_text(name)
+        with page.expect_download() as download_info:
+            page.locator("#saveYaml").click()
+        file = download_info.value
+        assert file.suggested_filename == name and file.path().read_bytes() == data
+
+        edited = source + "\n# vlastní komentář\n"
+        model.fill(edited)
+        expect(page.locator("#convertYaml")).to_be_enabled()
+        page.locator("#convertYaml").click()
+        expect(model).to_have_value(re.compile("teeth: 96"))
+        converted = model.input_value()
+        assert "# vlastní komentář" in converted
+        page.locator(f'#lang [data-l="{other}"]').click()
+        expect(page.locator("html")).to_have_attribute("lang", other)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        if lang == "en":
+            page.evaluate("history.replaceState(null, '', location.href)")
+        page.reload()
+        expect(model).to_have_value(converted, timeout=90_000)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        picker.set_input_files(dict(name="other.yaml", mimeType="application/yaml", buffer=data))
+        expect(model).to_have_value(converted)
+        page.once("dialog", lambda dialog: dialog.dismiss())
+        page.locator("#ex").select_option("1")
+        expect(page.locator("#ex")).to_have_value("file")
+        expect(model).to_have_value(converted)
+
+        broken = converted + "broken: ["
+        model.fill(broken)
+        expect(page.locator("#chip.err")).to_be_visible()
+        with page.expect_download() as download_info:
+            page.keyboard.press("Control+s")
+        assert download_info.value.path().read_bytes().decode("utf-8-sig").replace("\r\n", "\n") == broken
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#ex").select_option("1")
+        expect(page.locator("#chip.ok")).to_be_visible()
+        page.locator("#showDrafts").click()
+        row = page.locator("#draftList > div").filter(has_text=name)
+        row.locator("button").first.click()
+        expect(model).to_have_value(broken)
+        model.fill(edited)
+        expect(page.locator("#chip.ok")).to_be_visible()
+        page.locator("#syntax").select_option("cs")
+        model.fill("draft B")
+        page.reload()
+        expect(model).to_have_value("draft B", timeout=90_000)
+        page.locator("#syntax").select_option("yaml")
+        expect(model).to_have_value(edited)
+        page.locator("#showDrafts").click()
+        page.once("dialog", lambda dialog: dialog.accept())
+        row.locator("button").last.click()
+        expect(row).to_have_count(0)
+        page.locator("#closeDrafts").click()
+        expect(model).to_have_value(edited)
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#ex").select_option("0")
+        expect(page.locator("#chip.ok")).to_be_visible()
+
+    page.evaluate("""() => {
+        const write = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(key, value) {
+            if (key.startsWith('horonotace:editor:')) throw new DOMException('Full', 'QuotaExceededError');
+            return write.call(this, key, value);
+        };
+    }""")
+    model.fill("unsaved")
+    expect(page.locator("#draftStatus.warning")).to_be_visible()
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.locator("#ex").select_option("1")
+    expect(model).to_have_value("unsaved")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.locator("#ex").select_option("1")
+    expect(page.locator("#chip.ok")).to_be_visible()
+    print("PASS: file round trips, conversions, recovery, linear drafts, replacement and quota errors")
+
+
 def check_editor(page, base):
     page.goto(base + "app/macos/tests/web_editor.html", wait_until="domcontentloaded")
     result = page.locator("#result")
@@ -946,6 +1042,7 @@ def main():
             check_history(page, base)
             check_sunset_edits(page, base)
             check_front_export(page, base)
+            check_documents(page, base)
             check_editor(page, base)
             if errors:
                 raise RuntimeError("\n".join(errors))

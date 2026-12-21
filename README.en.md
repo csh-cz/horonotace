@@ -67,6 +67,17 @@ Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
 
+Use **Open YAML** to read a UTF-8 `.yaml` or `.yml` file. **Save YAML**
+(Ctrl+S or ⌘S) downloads a copy even if the source contains errors. The
+original file on disk stays intact. In layer B the shortcut downloads the
+visible linear notation as a text file.
+
+Opening a file or editing an example starts automatic saving in this browser.
+Reloading the page restores the document. Use **Drafts** to reopen an earlier
+document or delete its local copy. The editor asks before replacing your work.
+Clearing site data removes drafts. On a shared computer, delete the local copy
+when you finish.
+
 In **A · YAML**, choose **YAML to English** or **YAML to Czech**. The current
 document determines the direction. The interface stays in the same language.
 The editor converts keys and vocabulary values and updates the schema filename
@@ -74,8 +85,7 @@ in a `yaml-language-server` directive. Comments, IDs, references and free text
 stay intact. If a shared anchor would change an ID, the editor keeps the original.
 
 Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
-starts from the current YAML. Once edited, it stays a separate draft until you
-load another example or leave the page. Linear edits do not overwrite the YAML
+starts from the current YAML. Each edited form is saved separately. Linear edits do not overwrite the YAML
 because the short form omits details such as notes and dimensions.
 
 Changing language in the editor replaces
@@ -95,7 +105,7 @@ Readers need neither Python nor access to GitHub.
 Choose a format above the preview and select **Download**. Vector **SVG** is up to
 155 mm wide. Insert it as a picture in Word. Word may scale it down to fit a narrower
 column. **PNG** measures 3508 pixels on its longer side.
-**PDF** places the same raster image on one A4 page. YAML edits are not saved.
+**PDF** places the same raster image on one A4 page.
 If a dial (D) has no template, **Download** is disabled. For `sablona: prstence`,
 add at least one ring to the `prstence` list. You can also choose the elevation (C)
 or the front view (E).

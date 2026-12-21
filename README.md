@@ -64,6 +64,17 @@ V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
+Tlačítkem **Otevřít YAML** načtete soubor `.yaml` nebo `.yml` v UTF-8.
+**Uložit YAML** (Ctrl+S nebo ⌘S) stáhne kopii i v případě, že zápis obsahuje
+chybu. Původní soubor na disku se tím nepřepíše. Ve vrstvě B zkratka
+stáhne právě zobrazený lineární zápis jako text.
+
+Po otevření souboru nebo úpravě příkladu se dokument automaticky ukládá
+v tomto prohlížeči. Po obnovení stránky se otevře znovu. V nabídce **Koncepty**
+můžete obnovit i starší dokument nebo smazat jeho místní kopii. Před výměnou
+rozpracovaného dokumentu si editor vyžádá potvrzení. Vymazáním dat webu
+přijdete i o koncepty. Na sdíleném počítači po práci místní kopii smažte.
+
 Ve vstupu **A · YAML** zvolte **YAML do angličtiny** nebo **YAML do češtiny**.
 Směr převodu určuje právě otevřený zápis. Jazyk rozhraní se nezmění.
 Editor přeloží klíče a řízené hodnoty a upraví název souboru schématu v direktivě
@@ -91,7 +102,7 @@ jsou statické a ke čtení nepotřebují Python ani připojení ke GitHubu.
 Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
 má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším sloupci
 ho Word může zmenšit. **PNG** má delší stranu 3508 pixelů.
-**PDF** obsahuje stejný rastrový obraz na jedné stránce A4. Změny v YAML se neukládají.
+**PDF** obsahuje stejný rastrový obraz na jedné stránce A4.
 Pokud pro číselník (D) chybí šablona, tlačítko **Stáhnout** je neaktivní.
 U šablony `sablona: prstence` doplňte do seznamu `prstence` alespoň jeden
 prstenec. Můžete také zvolit elevaci (C) nebo čelní pohled (E).
