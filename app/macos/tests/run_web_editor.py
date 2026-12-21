@@ -296,6 +296,8 @@ def check_yaml_inputs(page, lang):
                  "stroj: {prvky: [{id: a, typ: sroub-bez-konce, chody: 0}]}",
                  "movement: {elements: [{id: a, type: worm, starts: 0}]}",
                  "stroj: {prvky: [{id: a, typ: kolo, zuby: 0}]}",
+                 "stroj: {prvky: [{id: a, typ: segment, zuby: 120, zuby_segmentu: -1}]}",
+                 "movement: {elements: [{id: a, type: sector, teeth: 120, sector_teeth: -1}]}",
                  "movement: {elements: [{id: a, type: wheel, teeth: 0}]}"):
         model.fill('horonotace: "0.3"\n' + body)
         expect(page.locator("#chip.err")).to_be_visible()
@@ -346,6 +348,15 @@ stroj:
             expect(page.locator("#chip.ok")).to_be_visible()
             expect(line).to_have_text(expected)
             syntax.select_option(lang)
+            valid, foreign = ("plates", "desky") if lang == "en" else ("desky", "plates")
+            for name in (foreign, "platse"):
+                model.fill(f"[{name}] {label}: 96/12")
+                expect(page.locator("#chip.err")).to_be_visible()
+                expect(page.locator("#stage .err")).to_contain_text(valid)
+                expect(download_button).to_be_disabled()
+            model.fill(f"[{valid}] {label}: 96/12")
+            expect(line).to_have_text(f"[{valid}] {label}: 96/12")
+            expect(download_button).to_be_enabled()
             for token in (worm + "0", "0"):
                 model.fill(f"{label}: {token}/96")
                 expect(page.locator("#chip.err")).to_be_visible()

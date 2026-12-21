@@ -98,7 +98,11 @@ def fields(lang, english=False):
             options = list(spec.get("enum", []))
             if kind == "prvek":
                 options += vocab.get(key, [])
-            options.extend(x for x in spec.get("examples", []) if isinstance(x, str))
+            if english and key == "doklad":
+                # Evidence is free text. Localize suggestions only, never the saved value.
+                options.extend(["drawing", "description", "object", "photograph", "drawing, sheet 3"])
+            else:
+                options.extend(x for x in spec.get("examples", []) if isinstance(x, str))
             if spec["type"] == "boolean":
                 options = ["true", "false"]
             choices = labels.get(key, {}) if kind == "prvek" else {}

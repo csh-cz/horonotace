@@ -46,6 +46,21 @@ def build_simple():
 
 
 class FormTests(unittest.TestCase):
+    def test_evidence_suggestions_follow_the_document_and_allow_free_text(self):
+        for folder, key, expected in ((EXAMPLES, "doklad", ["výkres", "popis", "předmět", "fotografie", "výkres, list 3"]),
+                                      (EXAMPLES / "en", "evidence", ["drawing", "description", "object", "photograph",
+                                                                     "drawing, sheet 3"])):
+            text = (folder / "ukazka-prehled.yaml").read_text()
+            for ui in ("en", "cs"):
+                result = inspect(text, ui)
+                for kind in ("prvek", "hridel", "ustroji", "vazba"):
+                    field = next(f for f in result["fields"][kind] if f["sourceKey"] == key)
+                    self.assertEqual(field["options"], expected)
+            for value in (expected[-1], "Archiv, fol. 2"):
+                edited = apply(text, "stroj/vazby/0", {"doklad": value})
+                self.assertIn(f'{key}: "{value}"', edited)
+                self.assertFalse(inspect(edited)["issues"])
+
     def test_controlled_choices_match_schema_in_both_languages(self):
         enums = {(kind, key): set(spec["enum"])
                  for kind, group in field_specs().items()

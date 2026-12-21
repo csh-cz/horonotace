@@ -577,9 +577,14 @@ class _Parser:
         self.ws()
         if self.peek() == "[":
             m = self.take(r"\[\s*(" + SLUG + r")\s*\]")
-            if not m:
-                self.err("expected [konstrukce]")
-            self.konstrukce = self.language.word("konstrukce", "typ", m.group(1), read=True)
+            # Reject foreign spellings before mapping to the internal Czech model.
+            vocabulary = notation.CS_VALUES if self.language.en else notation.VALUES
+            choices = vocabulary["konstrukce", "typ"]
+            if not m or m.group(1) not in choices:
+                expected = ", ".join(f"[{name}]" for name in choices)
+                self.err(f"expected construction {expected}" if self.language.en
+                         else f"očekávána konstrukce {expected}")
+            self.konstrukce = choices[m.group(1)] if self.language.en else m.group(1)
         while True:
             self.ws()
             if not self.peek():
@@ -1068,7 +1073,7 @@ def main(argv):
         try:
             doc = parse(text, lang)
         except ParseError as e:
-            print("chyba zápisu: " + str(e), file=sys.stderr)
+            print(("notation error: " if lang == "en" else "chyba zápisu: ") + str(e), file=sys.stderr)
             return 2
         if "--canon" in flags:
             print(to_terse(doc, short, lines, lang))

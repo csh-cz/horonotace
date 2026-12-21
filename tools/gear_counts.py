@@ -13,7 +13,7 @@ def check_counts(model, lang):
     for part in (model.get("stroj") or {}).get("prvky") or []:
         if not isinstance(part, dict):
             continue
-        for key in ("zuby", "chody"):
+        for key in ("zuby", "chody", "zuby_segmentu"):
             if key in part and positive_count(part[key]) is None:
                 message = ("Tooth counts and worm starts must be positive integers" if lang == "en"
                            else "Počet zubů a chodů musí být kladné celé číslo")

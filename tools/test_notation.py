@@ -137,6 +137,8 @@ movement:
     def test_yaml_counts_are_checked_before_drawing_or_printing(self):
         for prefix, field in (("stroj: {prvky: [{id: a, typ: kolo", "zuby"),
                               ("movement: {elements: [{id: a, type: wheel", "teeth"),
+                              ("stroj: {prvky: [{id: a, typ: segment, zuby: 120", "zuby_segmentu"),
+                              ("movement: {elements: [{id: a, type: sector, teeth: 120", "sector_teeth"),
                               ("stroj: {prvky: [{id: a, typ: sroub-bez-konce", "chody"),
                               ("movement: {elements: [{id: a, type: worm", "starts")):
             prefix = 'horonotace: "0.3"\n' + prefix
@@ -152,6 +154,24 @@ movement:
                 for suffix in ("", f", {field}: 1.0"):
                     src = prefix + suffix + "}]}"
                     self.assertEqual(terse.canon(api.to_linear(src, lang), lang=lang), api.to_linear(src, lang))
+
+    def test_linear_construction_uses_input_language(self):
+        for lang, label, valid, foreign in (("en", "G", "plates", "desky"), ("cs", "J", "desky", "plates")):
+            good = f"[{valid}] {label}: 96/12"
+            self.assertEqual(terse.canon(good, lang=lang), good)
+            for name in (foreign, "platse"):
+                line = f"[{name}] {label}: 96/12"
+                with self.assertRaisesRegex(terse.ParseError, valid):
+                    api.linear_yaml(line, lang)
+                for flag in ("--parse", "--canon"):
+                    result = subprocess.run([sys.executable, "-IB", ROOT / "tools/terse.py",
+                                             "--lang=" + lang, flag, line], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn(valid, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    if lang == "en":
+                        self.assertNotIn("chyba zápisu", result.stderr)
 
     def test_cli_reports_bad_counts_and_continues_checking(self):
         with tempfile.TemporaryDirectory() as directory:
