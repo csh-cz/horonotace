@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Živý editor zvýrazňuje syntaxi YAML, čísluje řádky a automaticky odsazuje
+  nové řádky. Klíče a hodnoty našeptává podle českého nebo anglického schématu
+  nezávisle na jazyku rozhraní.
 - Živý editor ověřuje český i anglický YAML podle schématu a kontroluje odkazy
   v dokumentu, periody a směry otáčení. Hlášení v panelu Diagnostika vedou
   přímo na příslušné řádky zápisu.

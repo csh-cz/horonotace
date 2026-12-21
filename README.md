@@ -71,6 +71,13 @@ V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
+V režimu **A · YAML** editor čísluje řádky a barevně rozlišuje klíče, hodnoty
+a komentáře. Enter zachová odsazení a po klíči bez hodnoty přidá dvě mezery.
+Začněte psát klíč nebo stiskněte **Ctrl+mezerník** či tlačítko **Doplnit**.
+Šipkami vyberte návrh, potvrďte ho klávesou Enter nebo Tab, případně nabídku
+zavřete klávesou Esc. Zkratka CS nebo EN na tlačítku označuje jazyk YAML.
+Dokud ho nelze určit, editor nabízí klíče z obou schémat.
+
 Pod vstupem **A · YAML** otevřete **Diagnostiku**. Kliknutím na hlášení
 nebo klávesou Enter vyberete příslušný řádek. Jazyk dokumentu určuje schéma,
 jazyk rozhraní určuje jazyk hlášení. Editor kontroluje syntaxi, typy hodnot,
