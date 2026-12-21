@@ -54,7 +54,6 @@ M_SUN = 3.4                 # wheels of 57 and 59 teeth and the conical pinion  
 M_IN = 4.6                  # pinion of 8 and wheel of 32                              odhad
 M_FINE = 1.5                # train to the zodiac: 20/40, 15/36, 26/67                 odhad
 PLANET_AT = 200.0           # direction of arbor A on the Sun wheel, degrees           predpoklad
-LATITUDE, OBLIQUITY = 45.885, 23.5
 
 # stations along the central axis, mm behind the inner face of the wall
 ST = dict(mustek=190.0, k67=225.0, k36=248.0, k57=278.0, k40=306.0, k59=332.0, p19=307.0, k32=366.0, vnejsi=396.0)
@@ -134,29 +133,15 @@ def state(when):
 
 
 # --------------------------------------------------------------------------- geometry
-def night_cells():
-    """Fields of the band of hours of darkness: (label, start, end) in degrees of longitude.
+def fields(ring):
+    """Fields of an inscription ring: (label, start, width) in degrees of longitude."""
+    edges = ring["hranice"]
+    return [(text, a, (b - a) % 360) for text, a, b in zip(ring["texty"].values(), edges, edges[1:] + edges[:1])]
 
-    The length of the night is computed for the latitude of Clusone without refraction. A field
-    N holds the nights N ± ½ hour long; the dial shows fourteen fields from VIII (June) over XV
-    (December) back to VIIII, wide at the solstices and narrow at the equinoxes.
-    """
-    phi, eps = math.radians(LATITUDE), math.radians(OBLIQUITY)
 
-    def lam(night):                                       # longitude 90..270 with that night
-        h = math.radians((24 - night) * 7.5)
-        dec = math.atan(-math.cos(h) / math.tan(phi))
-        return 180 - math.degrees(math.asin(max(-1.0, min(1.0, math.sin(dec) / math.sin(eps)))))
-
-    edges = [lam(n + 0.5) for n in range(8, 15)]          # between 8/9 ... 14/15
-    names = ["VIII", "VIIII", "X", "XI", "XII", "XIII", "XIIII", "XV"]
-    cells = [(names[0], 180 - edges[0], edges[0])]
-    for i in range(1, 7):
-        cells.append((names[i], edges[i - 1], edges[i]))
-    cells.append((names[7], edges[6], 540 - edges[6]))
-    for i in range(6, 0, -1):
-        cells.append((names[i], 540 - edges[i], 540 - edges[i - 1]))
-    return [(n, round(a % 360, 3), round((b - a) % 360, 3)) for n, a, b in cells]
+def eccentricity(ring):
+    """Shift of the outer circle from the axis (mm) and its direction (degrees of longitude)."""
+    return [ring.get("vystrednost", 0.0), ring.get("vystrednost_uhel", 0.0)]
 
 
 def geometry(model, st):
@@ -347,11 +332,13 @@ def geometry(model, st):
         r=dict(hours=[hours["vnejsi"] / 2, hours["vnitrni"] / 2], months=[months["vnejsi"] / 2, months["vnitrni"] / 2],
                zodiac=[zodiac["vnejsi"] / 2, zodiac["vnitrni"] / 2], night=[night["vnejsi"] / 2, night["vnitrni"] / 2],
                lunation=[lun["vnejsi"] / 2, lun["vnitrni"] / 2], moon=r_moon, aspects=aspects["vnejsi"] / 2),
-        month_names=list(months["texty"].values()), night_cells=night_cells(),
+        months=fields(months), night_cells=fields(night),
+        eccentric=dict(months=eccentricity(months), zodiac=eccentricity(zodiac), night=eccentricity(night)),
         y=dict(ring=-30.0, disc=50.0, sun_front=-110.0, sun_back=44.0, moon_front=-150.0, moon_back=-114.0,
                pointer=-46.0, phase=Y_PHASE),
         sun_tip=sun_hand["delka"], moon_tip=moon_hand["delka"], window=dict(at=round(r_win, 1), r=aperture, phase_radius=offset + aperture + 6),
-        puvod=("zapis: průměry pásů (odhad z fotografie a odměření z kresby kotouče, ±5 %); dolozeno: průměr "
+        puvod=("zapis: výstřednost kruhů a hranice polí podle proměření kresby v GeoGebře (D. Knespl 2018), "
+               "u kruhu mezi měsíci a znameními a u měsíců odečtené z téže kresby; průměry pásů (odhad z fotografie a odměření z kresby kotouče, ±5 %); dolozeno: průměr "
                "3,5 m (en.wikipedia) a šířka hodinového prstence 71,5 cm (italia.it); foto: kotouče "
                "vystupují před zeď stupňovitě, Měsíc je kulaté okno na 0,74 poloměru středového kotouče a je "
                "společným vrcholem obrazce aspektů; hloubky stupňů jsou odhad"),
@@ -375,7 +362,6 @@ def geometry(model, st):
 
 # --------------------------------------------------------------------------- textures
 GLYPHS = "♈♉♊♋♌♍♎♏♐♑♒♓"
-MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 HOURS = ["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
 WHITE, BLACK, EDGE = (240, 238, 230), (24, 24, 28), (52, 50, 54)
 OCHRE, TURQ, NIGHT, GOLD = (190, 160, 92), (62, 128, 136), (20, 21, 24), (216, 180, 96)
@@ -400,43 +386,70 @@ def ring_texture(g, n=4096):
     return p.img
 
 
-def checks(p, r0, r1, count):
+def reach(r, shift):
+    """Distance from the axis to an eccentric circle, as a function of the direction."""
+    e, a0 = shift
+
+    def at(a):
+        t = math.radians(a - a0)
+        return e * math.cos(t) + math.sqrt(r * r - (e * math.sin(t)) ** 2)
+    return at
+
+
+def band(p, f0, f1, a0, a1, fill):
+    steps = max(2, int(abs(a1 - a0) / 0.5))
+    way = [a0 + (a1 - a0) * i / steps for i in range(steps + 1)]
+    p.polygon([(f1(a), a) for a in way] + [(f0(a), a) for a in reversed(way)], fill)
+
+
+def rim(p, f, colour, w):
+    way = [p.xy(f(a / 2), a / 2) for a in range(721)]
+    p.d.line(way, fill=colour, width=w, joint="curve")
+
+
+def checks(p, f0, f1, count):
     for k in range(count):
-        p.sector(r0, r1, 360 * k / count, 360 * (k + 1) / count, TURQ if k % 2 else OCHRE)
-    p.circle(r0, BLACK, 2)
-    p.circle(r1, BLACK, 2)
+        band(p, f0, f1, 360 * k / count, 360 * (k + 1) / count, TURQ if k % 2 else OCHRE)
+    rim(p, f0, BLACK, 2)
+    rim(p, f1, BLACK, 2)
 
 
 def zodiac_texture(g, n=4096):
-    """Turning disc: months, signs and hours of darkness; 0° Aries at the top, clockwise."""
-    R = g["r"]
+    """Turning disc: months, signs and hours of darkness; 0° Aries at the top, clockwise.
+
+    The canvas is centred on the axis of rotation. The circles have centres of their own and
+    the lines between the fields point to the axis, from which the pointer reads them.
+    """
+    R, E = g["r"], g["eccentric"]
     r_out, r_m = R["months"]
     r_z, r_n = R["zodiac"][1], R["night"][1]
-    p = Polar(n, r_out)
-    p.disc(r_out, NIGHT)
-    checks(p, r_out - 22, r_out, 180)
-    p.sector(r_m + 16, r_out - 22, 0, 360, OCHRE)
-    day, year = 0, sum(MDAYS)
-    start = 279.97                                        # mean longitude of the Sun on 1 January
-    for m, nd in enumerate(MDAYS):
-        a0, a1 = start + 360 * day / year, start + 360 * (day + nd) / year
-        p.line(r_m + 16, r_out - 22, a0, BLACK, 5)
-        rm = (r_m + 16 + r_out - 22) / 2
-        name = g["month_names"][m]
-        size = min(92.0, 0.8 * math.radians(a1 - a0) * rm / (0.72 * 1.1 * len(name)))
-        p.text(name, rm, (a0 + a1) / 2, size, BLACK, spacing=1.1)
-        day += nd
-    checks(p, r_m, r_m + 16, 150)
-    p.sector(r_z, r_m, 0, 360, TURQ)
+    p = Polar(n, g["r_texture"])
+    p.disc(g["r_texture"], NIGHT)
+    f_out, f_day = reach(r_out, E["months"]), reach(r_out - 22, E["months"])
+    f_low, f_m = reach(r_m + 16, E["zodiac"]), reach(r_m, E["zodiac"])
+    f_z = reach(r_z, E["night"])
+    mid = lambda lo, hi, a: (lo(a) + hi(a)) / 2
+    checks(p, f_day, f_out, 180)
+    band(p, f_low, f_day, 0, 360, OCHRE)
+    for name, a0, width in g["months"]:
+        p.line(f_low(a0), f_day(a0), a0, BLACK, 5)
+        a = a0 + width / 2
+        rm = mid(f_low, f_day, a)
+        size = min(92.0, 0.8 * math.radians(width) * rm / (0.72 * 1.1 * len(name)))
+        p.text(name, rm, a, size, BLACK, spacing=1.1)
+    checks(p, f_m, f_low, 150)
+    band(p, f_z, f_m, 0, 360, TURQ)
     f = ImageFont.truetype(SYMBOLS, int(230 * p.k))
     for i in range(12):
-        p.line(r_z, r_m, 30 * i, GOLD, 5)
-        p.glyph(GLYPHS[i], (r_z + r_m) / 2, 30 * i + 15, f, GOLD)
-    p.circle(r_z, GOLD, 5)
+        p.line(f_z(30 * i), f_m(30 * i), 30 * i, GOLD, 5)
+        p.glyph(GLYPHS[i], mid(f_z, f_m, 30 * i + 15), 30 * i + 15, f, GOLD)
+    rim(p, f_z, GOLD, 5)
     for name, a0, width in g["night_cells"]:
-        p.line(r_n, r_z, a0, GOLD, 4)
-        arc = math.radians(width) * (r_n + r_z) / 2
-        p.word(name, (r_n + r_z) / 2, a0 + width / 2, min(120, 0.75 * arc), 0.8 * arc, GOLD)
+        p.line(r_n, f_z(a0), a0, GOLD, 4)
+        a = a0 + width / 2
+        rm = (r_n + f_z(a)) / 2
+        arc = math.radians(width) * rm
+        p.word(name, rm, a, min(120, 0.75 * arc), 0.8 * arc, GOLD)
     p.circle(r_n, GOLD, 4)
     return p.img
 
@@ -495,6 +508,7 @@ def main():
     model = yaml.safe_load(open(os.path.join(ROOT, "examples", "clusone-fanzago.yaml"), encoding="utf-8"))
     params = geometry(model, state(when))
     params["turns_per_day"] = turns_per_day(model)
+    params["dial"]["r_texture"] = params["dial"]["r"]["months"][0] + params["dial"]["eccentric"]["months"][0] + 4
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "params.json"), "w", encoding="utf-8") as f:
         json.dump(params, f, ensure_ascii=False, indent=1)

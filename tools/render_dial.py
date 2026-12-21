@@ -268,7 +268,7 @@ def dial_def(doc):
 
 
 def rings(doc, cif, cx, cy, R, lx):
-    """Ciferník ze soustředných prstenců podle pole `prstence` (od okraje ke středu).
+    """Ciferník z prstenců podle pole `prstence` (od okraje ke středu).
 
     Nic se neodhaduje z názvů indikací: každý prstenec nese svůj druh, průměry, pohyb
     a nosič. Polohy poháněných kotoučů a natočení ručně stavěných prstenců jsou ukázkové.
@@ -305,7 +305,34 @@ def rings(doc, cif, cx, cy, R, lx):
     def zang(sign_i, deg=0.0):                       # úhel bodu zvěrokruhu (znamení, stupeň v něm)
         return (((sign_i - ztop) % 12) * 30 + deg) * zdir
 
-    def ring(ro, ri, fill="none", op=1.0):
+    # Eccentric circles: (radius, shift of the centre from the axis, its direction on the dial).
+    def outline(it):
+        e = rpx(2 * it.get("vystrednost", 0))
+        on_zodiac = it is zod or (zod and it.get("nosic") == zod.get("nosic"))
+        deg = float(it.get("vystrednost_uhel", 0))
+        base = zang(0) + deg * zdir if on_zodiac else ang.get(it.get("nosic"), 0.0) + deg
+        return rpx(it["vnejsi"]), e, base
+
+    def inner_outline(i, ri):                        # an adjoining ring shares its outer circle
+        for j in items[i + 1:]:
+            if j.get("vnejsi") and abs(rpx(j["vnejsi"]) - ri) < 0.05:
+                return outline(j)
+        return ri, *(outline(items[i])[1:] if items[i].get("vnejsi") else (0.0, 0.0))
+
+    def reach(circle, a):                            # distance from the axis to the circle in direction a
+        r_, e, a0 = circle
+        if not e:
+            return r_
+        t = math.radians(a - a0)
+        return e * math.cos(t) + math.sqrt(r_ * r_ - (e * math.sin(t)) ** 2)
+
+    def ring(ro, ri, fill="none", op=1.0, circles=()):
+        if any(c[1] for c in circles):
+            for r_, e, a0 in circles:
+                if r_ > 0:
+                    x, y = pol(cx, cy, e, a0)
+                    over.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r_:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
+            return
         if fill != "none":
             s.append(f'<circle cx="{cx}" cy="{cy}" r="{ro:.1f}" fill="{fill}" fill-opacity="{op}"/>')
             if ri > 0:
@@ -480,6 +507,11 @@ def rings(doc, cif, cx, cy, R, lx):
         ri = inner_default(i, ro) if ro else 0.0
         mid = (ro + ri) / 2
         wid = ro - ri
+        out = outline(it) if ro else (0.0, 0.0, 0.0)
+        inn = inner_outline(i, ri) if ro else (0.0, 0.0, 0.0)
+        def across(f, a):                                # fraction f of the band width in direction a
+            r0, r1 = reach(inn, a), reach(out, a)
+            return r0 + (r1 - r0) * f
         turn = (DEMO_TURN if it.get("pohyb") == "otocny" else 0.0) + ang.get(it.get("nosic"), 0.0)
         if d == "hodiny":
             n = int(it.get("pocet", 12)); rep_ = int(it.get("opakovani", 1)); tot = n * rep_
@@ -548,27 +580,41 @@ def rings(doc, cif, cx, cy, R, lx):
                 sunset_scale(ro, ri)
                 main = T(f"dělení po {dd:g}° a stupnice západů", f"{dd:g}° divisions and sunset scale")
         elif d == "zverokruh":
-            ring(ro, ri)
+            ring(ro, ri, circles=(out, inn))
             for si in range(12):
-                tick(zang(si, 0), ri, ro, 0.9)
+                a = zang(si, 0)
+                tick(a, reach(inn, a), reach(out, a), 0.9)
                 a = zang(si, 15)
+                shift = across(0.5, a) - mid             # the band moves with its eccentric circles
                 compact = sunset and it is zod and SIGNS[si] in ("blizenci", "rak")
                 web = styly.is_web()             # větší písmo: značka a jméno od sebe dál, značka menší
                 symbol_r = ri + (wid - inset) * 0.7 if compact else mid + wid * (0.13 if web else 0.2)
                 symbol_size = (wid - inset) * 0.48 if compact else wid * (0.42 if web else 0.3)
-                label(a, symbol_r, ZOD[si] + "\ufe0e", round(min(17.0, symbol_size), 1), GOLD2,
+                label(a, symbol_r + shift, ZOD[si] + "\ufe0e", round(min(17.0, symbol_size), 1), GOLD2,
                       font="'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols2','DejaVu Sans',sans-serif")
                 name_r = ri + (wid - inset) * 0.25 if compact else mid - wid * (0.34 if web else 0.3)
-                label(a, name_r, T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK, along=compact)
+                label(a, name_r + shift, T(SIGN_CS[si], SIGN_EN[si]), round(min(8.0, wid * 0.2), 1), INK, along=compact)
             main = T("zvěrokruh — 12 znamení", "zodiac — 12 signs")
         elif d == "napis":
-            ring(ro, ri)
+            ring(ro, ri, circles=(out, inn))
             tx = it.get("texty", {})
             seen = []
+            edges = it.get("hranice", [])
+            for q, (left, text) in enumerate(zip(edges, tx.values())):
+                right = edges[(q + 1) % len(edges)]
+                span = (right - left) % 360 or 360
+                a = zang(0) + left * zdir
+                tick(a, reach(inn, a), reach(out, a), 0.7)
+                a = zang(0) + (left + span / 2) * zdir
+                r_ = across(0.5, a)
+                room = 0.85 * math.radians(span) * r_ / sum(0.36 if ch == "I" else 0.72 for ch in text)
+                label(a, r_, text, round(min(10.0, wid * 0.42, room), 1), INK, along=True)
             for si, sg in enumerate(SIGNS):
-                if sg in tx:
-                    tick(zang(si, 0), ri, ro, 0.6)
-                    label(zang(si, 15), mid, tx[sg], round(min(7.0, wid * 0.5), 1), INK, along=True)
+                if sg in tx and not edges:
+                    a = zang(si, 0)
+                    tick(a, reach(inn, a), reach(out, a), 0.6)
+                    a = zang(si, 15)
+                    label(a, across(0.5, a), tx[sg], round(min(7.0, wid * 0.5), 1), INK, along=True)
                     if tx[sg] not in seen: seen.append(tx[sg])
             for kx, v in tx.items():
                 if kx not in SIGNS and v not in seen: seen.append(v)
@@ -643,10 +689,111 @@ def rings(doc, cif, cx, cy, R, lx):
         s.append(f'<circle cx="{lx + 8}" cy="{y - 4:.1f}" r="8.5" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
         s.append(f'<text x="{lx + 8}" y="{y:.1f}" font-size="10" fill="{GOLD2}" text-anchor="middle">{q + 1}</text>')
         s.append(f'<text x="{lx + 24}" y="{y - 1:.1f}" font-size="11.5" fill="{INK}">{esc(main)}</text>')
-        sub = " · ".join(x for x in (movement(it), dims(it)) if x)
+        off = T(f'střed {fnum(it["vystrednost"])} mm mimo osu', f'centre {fnum(it["vystrednost"])} mm off the axis') \
+            if it.get("vystrednost") else ""
+        sub = " · ".join(x for x in (movement(it), dims(it), off) if x)
         if i == sunset_index and any(arrow <= xii for arrow in upper_arrows for xii in upper_xii):
             sub += T(" · šipka u 18 pod XII při rovnodennosti", " · arrow at 18 under XII at the equinox")
         s.append(f'<text x="{lx + 24}" y="{y + 12:.1f}" font-size="9.5" fill="{THIN}">{esc(sub)}</text>')
+
+    shifted = [(it, outline(it)) for it in items if it.get("vystrednost")]
+    if shifted:
+        s += eccentric_notes(shifted, cx, cy, lx, 128 + len(legend) * rowh, reach, name, fnum)
+    return s
+
+
+ECCENTRIC = ("#a8322a", "#3f7a3c", "#2b6291")            # one colour for each shifted circle
+
+
+def eccentric_notes(shifted, cx, cy, lx, top, reach, name, fnum):
+    """Marks eccentric circles on the dial and explains them in an enlarged diagram.
+
+    On the dial, to scale: a dashed circle about the axis shows where a concentric ring would
+    lie. In the diagram the shifts are enlarged by a stated factor. Circles that would then
+    cross a wider one are left out of it. With a line of apsides two equal arcs of the shifted
+    circle show why the Sun seems slower near the apogee.
+    """
+    s = ['<g data-note="eccentricity">']
+    def line(x1, y1, x2, y2, clr, w=1.0, dash=""):
+        s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{clr}" stroke-width="{w}"'
+                 + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    def circle(x, y, r, clr, w=1.0, dash="", fill="none"):
+        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{fill}" stroke="{clr}" stroke-width="{w}"'
+                 + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    def text(x, y, txt, clr=INK, size=10, anchor="start", extra=""):
+        s.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{clr}" text-anchor="{anchor}"{extra}>{esc(txt)}</text>')
+
+    colours = {id(it): ECCENTRIC[q % len(ECCENTRIC)] for q, (it, _) in enumerate(shifted)}
+    solar = next(((it, c) for it, c in shifted if it.get("apsidy")), None)
+    main, (r, e, a0) = solar or max(shifted, key=lambda x: x[1][0])
+    clr = colours[id(main)]
+    # --- on the dial, to scale ---
+    circle(cx, cy, r, clr, 1.1, "5 3")
+    if solar:
+        for a, word in ((a0, T("apogeum", "apogee")), (a0 + 180, T("perigeum", "perigee"))):
+            edge = reach((r, e, a0), a)
+            line(*pol(cx, cy, edge - 9, a), *pol(cx, cy, edge + 13, a), clr, 1.6)
+            x, y = pol(cx, cy, r + e + 14, a)
+            rot = a % 360
+            if 90 < rot < 270: rot += 180
+            t = (f'<text x="{x:.1f}" y="{y:.1f}" font-size="10" fill="{clr}" text-anchor="middle" font-weight="600" '
+                 f'dominant-baseline="central" transform="rotate({rot:.1f} {x:.1f} {y:.1f})">{word}</text>')
+            s.extend((styly.halo(t, PAPER), t))
+
+    # --- enlarged diagram ---
+    size = 80.0
+    k = size / r
+    factor = next((f for f in (5, 4, 3, 2) if e * f < 0.25 * r), 1)
+    drawn = []
+    for it, (r_, e_, a_) in sorted(shifted, key=lambda x: (x[0] is not main, -x[1][0])):
+        c = (r_ * k, e_ * k * factor, a_)
+        if all(abs(reach(c, a) - reach(d, a)) > 2 for _, d in drawn for a in range(0, 360, 5)):
+            drawn.append((it, c))
+    x0, y0 = lx + 98, top + 116
+    text(lx, top + 6, T(f"Výstřednost kruhů (posun zvětšen {factor}×)", f"Eccentric circles (shift enlarged {factor}×)")
+         if factor > 1 else T("Výstřednost kruhů", "Eccentric circles"), size=12.5, extra=' font-style="italic"')
+    if solar:                                        # equal arcs about the centre of the circle
+        c = pol(x0, y0, drawn[0][1][1], a0)
+        for a in (a0, a0 + 180):
+            (x1, y1), (x2, y2) = pol(*c, size, a - 20), pol(*c, size, a + 20)
+            s.append(f'<path d="M{x0:.1f},{y0:.1f} L{x1:.1f},{y1:.1f} A{size:.1f},{size:.1f} 0 0 1 {x2:.1f},{y2:.1f} z" '
+                     f'fill="{clr}" fill-opacity="0.16" stroke="{clr}" stroke-width="0.7"/>')
+            s.append(f'<path d="M{x1:.1f},{y1:.1f} A{size:.1f},{size:.1f} 0 0 1 {x2:.1f},{y2:.1f}" '
+                     f'fill="none" stroke="{clr}" stroke-width="4"/>')
+    circle(x0, y0, size, clr, 1.0, "4 3")
+    if solar:
+        p, q = pol(x0, y0, size + e * k * factor + 5, a0), pol(x0, y0, size + 5, a0 + 180)
+        line(*p, *q, clr, 0.8, "8 2 1.5 2")
+        for a, d, word in ((a0, size + e * k * factor + 12, "A"), (a0 + 180, size + 12, "P")):
+            x, y = pol(x0, y0, d, a)
+            text(x, y + 3.6, word, clr, 11, "middle", ' font-weight="600"')
+    for it, (r_, e_, a_) in drawn:
+        x, y = pol(x0, y0, e_, a_)
+        circle(x, y, r_, colours[id(it)], 1.6)
+        circle(x, y, 2.4, colours[id(it)], 0.5, fill=colours[id(it)])
+    line(x0 - 6, y0, x0 + 6, y0, INK, 1.4); line(x0, y0 - 6, x0, y0 + 6, INK, 1.4)
+
+    tx, y = lx + 212, top + 42
+    line(tx, y - 3.5, tx + 12, y - 3.5, INK, 1.4); line(tx + 6, y - 9.5, tx + 6, y + 2.5, INK, 1.4)
+    text(tx + 20, y, T("osa otáčení", "axis of rotation"), size=9.5)
+    line(tx, y + 14.5, tx + 13, y + 14.5, clr, 1.2, "4 3")
+    text(tx + 20, y + 18, T("kruh soustředný s osou", "circle about the axis"), size=9.5)
+    for q, (it, _) in enumerate(drawn):
+        y2 = y + 40 + q * 27
+        circle(tx + 6, y2 - 3.5, 3.4, colours[id(it)], 0.5, fill=colours[id(it)])
+        text(tx + 20, y2, name(it.get("prvek")), size=9.5)
+        text(tx + 20, y2 + 11.5, T(f'střed {fnum(it["vystrednost"])} mm k {fnum(it.get("vystrednost_uhel", 0))}°',
+                                 f'centre {fnum(it["vystrednost"])} mm towards {fnum(it.get("vystrednost_uhel", 0))}°'),
+             THIN, 9.5)
+    if solar:
+        for q, row in enumerate(T(("Podle Ptolemaia je Země v ose a Slunce (A apogeum, P perigeum)",
+                                   "obíhá rovnoměrně po posunutém kruhu. Oba silné oblouky urazí za",
+                                   "stejnou dobu, ale z osy je úhel u apogea menší a Slunce pomalejší."),
+                                  ("In Ptolemy's theory the Earth is on the axis and the Sun (A apogee,",
+                                   "P perigee) moves evenly on the shifted circle. Both thick arcs take the",
+                                   "same time, but from the axis the Sun looks slower near the apogee."))):
+            text(lx, top + 226 + q * 13, row, THIN, 9.5)
+    s.append('</g>')
     return s
 
 
@@ -659,7 +806,8 @@ def render(doc):
     sab, cif = dial_def(doc)                  # výslovná volba šablony modelem má přednost před odhadem
     if sab:
         astro, ital, cal = sab == "astrolab", sab == "koncentricky", sab == "kalendar"
-    W, H = 940, 560
+    shifted = sab == "prstence" and any(it.get("vystrednost") for it in cif.get("prstence", []))
+    W, H = 940, 764 if shifted else 560          # room for the diagram of eccentric circles
     styly.canvas(W)                              # nejmenší písmo stylu se odvíjí od šířky plátna
     s = [f'<svg viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" '
          f'font-family="{styly.FONT}" role="img">',
@@ -690,7 +838,7 @@ def render(doc):
     if cal:
         body += calendar(710, 318, 150, names)
     if sab == "prstence" and not missing_rings:
-        body += rings(doc, cif, 292, 316, 226, 572)
+        body += rings(doc, cif, 292, 372, 262, 572) if shifted else rings(doc, cif, 292, 316, 226, 572)
     if not body:
         message = "Pro tento stroj zatím není šablona číselníku."
         if missing_rings:

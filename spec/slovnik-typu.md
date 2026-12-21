@@ -280,12 +280,20 @@ jako soustředné prstence a kotouče **od okraje ke středu**. Hodnoty `prstenc
 | `minuty` **[0.3]** | minutové dělení | `pocet` (výchozí 60), `cislovani` (číslo po kolika dílcích, výchozí 5; 0 = bez čísel) |
 | `stupne` | dělení zvěrokruhu po stupních | `deleni` (krok ve stupních), `stupnice_zapadu` (stupnice pro nastavení italských hodin) |
 | `zverokruh` | pás dvanácti znamení | `nahore` (znamení, které nahoře začíná), `smer` |
-| `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč) |
+| `napis` | nápisy | `texty` (klíč = znamení nebo volný klíč), `hranice` **[0.3]** (kde pole nápisů začínají) |
 | `lunace` | stupnice stáří Měsíce 1–29½ | `nosic`, `smer` (kterým směrem čísla rostou) |
 | `aspekty` | obrazec aspektů | `nosic` |
 | `kotouc` | hladký kotouč | `nosic` |
 | `ukazatel` | ukazatel nesený kotoučem | `prvek`, `delka`, `znak` (`slunce` · `mesic`) |
 | `rucka` | ručka | `prvek`, `delka` |
+
+**Výstředné prstence [0.3]:** `vystrednost` je vzdálenost středu vnějšího obvodu prstence od
+osy otáčení v mm, `vystrednost_uhel` její směr. Vnitřní obvod prstenec sdílí s dalším
+prstencem, který na něj navazuje stejným průměrem. Úhly i `hranice` se počítají ve stupních od
+počátku stupnice, na kotouči zvěrokruhu od 0° Berana. S `apsidy: true` je směr výstřednosti
+apogeum Slunce. Vrstva D prstenec nakreslí v měřítku, vyznačí proti němu kruh soustředný s osou
+a přidá vysvětlující schéma se zvětšeným posunem. Příklad:
+[Fanzagův orloj v Clusone](../examples/clusone-fanzago.yaml).
 
 Značky v `znacky` mají polohu `u` a druh `druh`. Hodnotám `ukazatel`, `knoflik`,
 `dvojity-knoflik` a `bod` odpovídají v anglickém `marks[].kind` hodnoty

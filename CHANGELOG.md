@@ -33,6 +33,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   stroje a kovaná klec s jicím a bicím strojem. Stavba stroje odpovídá fotografiím.
   U každého rozměru je uvedeno, zda je doložený, odměřený nebo odhadnutý z fotografie,
   nebo předpokládaný.
+- Výstředné prstence číselníku: pole `vystrednost`, `vystrednost_uhel` a `apsidy`
+  (anglicky `eccentricity`, `eccentricity_angle`, `apsides`) a u nápisů `hranice`
+  (`boundaries`) pro nestejně široká pole. Vrstva D je kreslí v měřítku a vysvětluje je
+  schématem. Fanzagův orloj v Clusone je používá podle konstrukce v GeoGebře (D. Knespl 2018);
+  3D model má kotouč usazený mimo osu a v prohlížeči pohled „Výstřednost kotouče“.
 - [3D model Fanzagova orloje v Clusone](model3d/clusone-fanzago/README.md), sestavený
   v Blenderu ze zápisu: číselník se třemi otočnými kotouči, astronomické soukolí mezi zdí
   a klecí s unášenými hřídelemi na kole Slunce, kovaná klec s jicím a bicím strojem, kyvadlo

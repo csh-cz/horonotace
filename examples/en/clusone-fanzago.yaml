@@ -53,11 +53,28 @@
 #     panel 2013 says the same and the order of the months on the disc agrees with it.
 #   - Dial diameter: 3.5 m (en.wikipedia), "about 3 m" (FAI).
 #
-# The circles on the moving disc are not concentric. According to a measurement of the
-# drawing (D. Knespl 2018) the centre of the calendar ring lies about 4 % of the radius
-# off the axis of rotation and the ring of the hours of darkness is shifted the opposite
-# way. The fields of the months and of the hours of darkness differ in width. The rings
-# are recorded here as concentric and the fields are drawn equally wide.
+# Eccentricity of the disc (drawing measured in GeoGebra, D. Knespl 2018; longitudes
+# from 0° Aries clockwise, proportions converted to a disc radius of 1 m):
+#   - The centre of the calendar ring lies 38 mm off the axis towards 65.5°, that is
+#     5½° Gemini, where Ptolemy's theory puts the apogee of the Sun. Knespl reads the
+#     shift as the Ptolemaic eccentricity of 1/24.
+#   - The centre of the ring of the hours of darkness is shifted by 27 mm towards the
+#     winter solstice (270°). The boundaries of its fourteen fields are read in the same
+#     construction. They roughly match the days when the night in Clusone lasts N ± ½ hours.
+#   - The construction does not contain the circle between the months and the signs. Its
+#     shift and the lines dividing the months were read from the same drawing for this record.
+# Circles fitted independently to the same drawing gave the same (39 mm towards 64° and
+# 25 mm towards 278°).
+#
+# An open contradiction: the photograph of the dial of 14 August 2018, rectified on the
+# hour dots of the fixed ring, gives another result. There the calendar ring is nearly
+# concentric (3 mm) and the hours of darkness are shifted by 39 mm towards 279°. In the
+# drawing the lunation disc, which should be concentric, is shifted the same way as the
+# calendar; this points to perspective left in the original picture. With that removed the
+# drawing gives 14 mm for the calendar and 41 mm towards 265° for the hours of darkness.
+# This description keeps the values of the GeoGebra construction.
+# The widths of the months do not agree with 65.5° either: they are narrowest in June and
+# July and an apogee near 118° (±4°) fits them best.
 # yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
 horonotace: "0.3"
@@ -128,7 +145,7 @@ movement:
       type: dial
       assembly: slunce
       template: rings
-      note: "The diameter of 3.5 m is from en.wikipedia (FAI: about 3 m), the width of the hour ring, 71.5 cm, from italia.it; the proportion of the ring to the disc in the photograph of 2018 agrees with it. The diameter of the moving disc (2 m) is an estimate from the same photograph. The diameters of the bands on the disc are measured from the drawing of the disc (±5 %). The real circles on the disc are not concentric, see the introduction."
+      note: "The diameter of 3.5 m is from en.wikipedia (FAI: about 3 m), the width of the hour ring, 71.5 cm, from italia.it; the proportion of the ring to the disc in the photograph of 2018 agrees with it. The diameter of the moving disc (2 m) is an estimate from the same photograph. The diameters of the bands on the disc are measured from the drawing of the disc (±5 %). The circles on the disc are not concentric, see the introduction."
       rings:                       # from the edge to the centre
         - { kind: hours, outer: 3500, inner: 2070, motion: fixed, numerals: roman, count: 12, repeats: 2, top: "12", direction: counterclockwise, note: "white fixed ring: I–XII twice, anticlockwise, XII at the top and at the bottom (photograph of 2018). On the inner edge black dots at the hours, longer arrows at the half-hours and shorter ones at the quarters." }
         - kind: inscription
@@ -137,17 +154,24 @@ movement:
           motion: driven
           outer: 2000
           inner: 1670
+          eccentricity: 38
+          eccentricity_angle: 65.5
+          apsides: true
           direction: clockwise
           texts: { gennajo: GENNAJO, febbrajo: FEBBRAJO, marzo: MARZO, aprile: APRILE, maggio: MAGGIO, giugno: GIVGNO, luglio: LVGLIO, agosto: AGOSTO, settembre: SETTEMBRE, ottobre: OTTOBRE, novembre: NOVEMBRE, dicembre: DICEMBRE }
+          boundaries: [278.6, 309.8, 339.4, 10.0, 39.5, 70.0, 98.1, 127.9, 157.9, 186.6, 217.2, 246.9]
           note: "band A: Italian names of the months with day divisions, clockwise"
-        - { kind: zodiac, element: kotouc-zverokruhu, carrier: kotouc-zverokruhu, motion: driven, outer: 1670, inner: 1120, top: aries, direction: clockwise, note: "band B: gold figures of the signs with their symbols on a blue-green ground. The boundaries of the signs fall around the 21st of the month. The disc turns; the position with Aries at the top is only for illustration." }
+        - { kind: zodiac, element: kotouc-zverokruhu, carrier: kotouc-zverokruhu, motion: driven, outer: 1670, inner: 1120, eccentricity: 17, eccentricity_angle: 305, top: aries, direction: clockwise, note: "band B: gold figures of the signs with their symbols on a blue-green ground. The boundaries of the signs fall around the 21st of the month. The disc turns; the position with Aries at the top is only for illustration." }
         - kind: inscription
           element: delka-noci
           carrier: kotouc-zverokruhu
           motion: driven
           outer: 1120
           inner: 780
-          texts: { h08: VIII, h09: VIIII, h10: X, h11: XI, h12: XII, h13: XIII, h14: XIIII, h15: XV }
+          eccentricity: 27
+          eccentricity_angle: 270
+          texts: { h08: VIII, h09: VIIII, h10: X, h11: XI, h12: XII, h13: XIII, h14: XIIII, h15: XV, h14b: XIIII, h13b: XIII, h12b: XII, h11b: XI, h10b: X, h09b: VIIII }
+          boundaries: [73.2, 108.8, 134.1, 152.3, 169.5, 189.0, 210.4, 234.1, 305.4, 327.7, 353.0, 10.4, 26.7, 50.5]
           note: "band C: hours of darkness, fourteen fields from VIII through XV back to VIIII"
         - { kind: lunation, element: stari-mesice, carrier: rucka-slunce, motion: driven, outer: 780, inner: 580, direction: clockwise, note: "the second moving disc (manuscript: D): white band of 29½ divisions, the numbers increase clockwise" }
         - { kind: pointer, element: rucka-slunce, carrier: rucka-slunce, motion: driven, symbol: sun, length: 1100, note: "the great pointer reaches across the zodiac disc to the marks on the fixed ring" }

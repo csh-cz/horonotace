@@ -16,16 +16,18 @@ footer{border-top:1px solid #4d5d62}
 button,select{background:#20333a;color:#fff6e2;border:1px solid #7b8c91;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
 button:hover,select:hover{border-color:#f0cb8c}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #f0cb8c;outline-offset:2px}
+#mark[aria-pressed=true]{border-color:#f0cb8c;color:#f0cb8c}
 #play{background:#f0cb8c;color:#10191d;min-width:94px}
 input{flex:1;accent-color:#f0cb8c;min-width:120px}
 p{margin:0;color:#d5e0e2;font-size:13px;width:100%}
 @media(max-width:650px){header,footer{gap:7px;padding:9px}strong{font-size:19px}button,select{padding:6px}input{flex-basis:100%}}
 </style>
 <header><strong>Clusone <small> · Fanzagův orloj 1583</small></strong>
-<select id="view" aria-label="Pohled"><option>Číselník</option><option>Střed číselníku</option><option>Soukolí u zdi</option><option>Stroj z boku</option><option>Celý stroj</option><option>Bez zdi</option><option>Planetové soukolí</option></select>
+<select id="view" aria-label="Pohled"><option>Číselník</option><option>Střed číselníku</option><option>Soukolí u zdi</option><option>Stroj z boku</option><option>Celý stroj</option><option>Bez zdi</option><option>Planetové soukolí</option><option>Výstřednost kotouče</option></select>
 <output id="time"></output></header>
 <main><canvas></canvas></main>
 <footer><button id="play">Pauza</button><button id="reset">Začátek</button>
+<button id="mark" aria-pressed="true">Vyznačit výstřednost</button>
 <select id="speed" aria-label="Délka simulace za 48 sekund">
 <option value="0.08333333333333333">2 hodiny</option><option value="1" selected>1 den</option>
 <option value="29.5">29,5 dne</option><option value="365">365 dní</option>
@@ -47,11 +49,12 @@ if(en){
   view.setAttribute('aria-label','View');
   speed.setAttribute('aria-label','Time simulated in 48 seconds');
   slider.setAttribute('aria-label','Position in the interval');
-  ['Dial','Centre of the dial','Train by the wall','Movement from the side','Entire movement','Without the wall','Planetary train']
+  ['Dial','Centre of the dial','Train by the wall','Movement from the side','Entire movement','Without the wall','Planetary train','Eccentric disc']
     .forEach((v,i)=>view.options[i].textContent=v);
   ['2 hours','1 day','29.5 days','365 days'].forEach((v,i)=>speed.options[i].textContent=v);
   $('#play').textContent='Pause';
   $('#reset').textContent='Reset';
+  $('#mark').textContent='Mark eccentricity';
   note.textContent='Loading model…';
 }
 async function start(){
@@ -79,11 +82,15 @@ async function start(){
   const views=[
     [0,0,0, 0,0,5.3],[0,0,0, -.45,.35,1.5],[0,.08,-1.1, .8,.28,.32],
     [0,.25,-2.2, 3.5,.5,.1],[0,.15,-2.1, 3.4,1.9,-3.0],[0,.1,-1.3, 4.6,1.0,2.2],
-    [0,0,-1.065, .14,.09,.26]
+    [0,0,-1.065, .14,.09,.26],[0,0,0, 0,0,3.0]
   ];
   // Isolate both satellites and the central gears they mesh with.
   const planetary = new Set(['p-20','kolo-40','p-15','kolo-36','p-26','kolo-67',
                              'h-a-hridel','h-b-hridel','kolo-slunce']);
+  // Parts in front of the zodiac disc. The view of its eccentricity hides them.
+  const above = new Set(['kotouc-slunce','rucka-slunce','kotouc-mesice','rucka-mesic','faze-svetla','faze-tmava',
+                         'kolo-f','kolo-g','h-faze-hridel','h-slunce-hridel','h-mesic-hridel','h-zverokruh-hridel']);
+  let marked=true;
   // Make both carried arbors legible through the solid Sun wheel in the detail view only.
   const highlights=new Map();
   for(const o of objects){
@@ -100,19 +107,25 @@ async function start(){
   function frame(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
-    const i=view.selectedIndex, inside=i>1;
+    const i=view.selectedIndex, inside=i>1 && i!==7;
     scene.background.setHex(inside ? 0xaab6b9 : 0x171f23);
     key.intensity=inside ? 4 : 2.0;
     fill.intensity=inside ? 4.5 : 1.6;
     sky.intensity=inside ? 3 : 1.5;
-    for(const o of objects) o.visible=i===6 ? planetary.has(o.name) : (i!==5 && i!==2) || o.name!=='zed';   // the wall would hide the train
+    for(const o of objects){
+      if(o.name.startsWith('vyklad-')) o.visible=i===7 || (marked && i<2);
+      else if(i===7) o.visible=!above.has(o.name);
+      else o.visible=i===6 ? planetary.has(o.name) : (i!==5 && i!==2) || o.name!=='zed';   // the wall would hide the train
+    }
+    $('#mark').hidden=i>1;
     for(const [o,materials] of highlights) o.material=materials[i===6 ? 1 : 0];
     const [x,y,z,dx,dy,dz]=views[i];
     orbit.target.set(x,y,z);
     camera.position.set(dx,dy,dz).multiplyScalar(Math.max(1,1/camera.aspect)).add(orbit.target);
     orbit.update();
   }
-  view.onchange=frame;
+  view.onchange=()=>{frame();instructions()};
+  $('#mark').onclick=()=>{marked=!marked;$('#mark').setAttribute('aria-pressed',marked);frame();instructions()};
   new ResizeObserver(frame).observe(canvas);
   frame();
   let days=0,base=0,last=performance.now(),playing;
@@ -123,6 +136,17 @@ async function start(){
   }
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   function instructions(){
+    const i=view.selectedIndex;
+    if(i===7 || (marked && i<2)){
+      note.textContent=en
+        ? 'Red: the calendar ring; its centre is 38 mm off the axis. Dashed: the same circle about the axis. '+
+          'A apogee, P perigee: in Ptolemy’s theory the Sun seems slower near A. Blue: the hours of darkness, shifted 27 mm towards the winter solstice.'+
+          (i===7?' White cross: axis of rotation. The Sun and Moon discs are hidden.':'')
+        : 'Červeně kalendářní prstenec, jeho střed leží 38 mm mimo osu. Čárkovaně tentýž kruh kolem osy. '+
+          'A apogeum, P perigeum: podle Ptolemaia se Slunce u A zdá pomalejší. Modře hodiny tmy, posunuté o 27 mm k zimnímu slunovratu.'+
+          (i===7?' Bílý kříž je osa otáčení. Kotouče Slunce a Měsíce jsou skryté.':'');
+      return;
+    }
     const fast=Number(speed.value)>1;
     note.textContent=en
       ? 'The selected interval takes 48 seconds. Drag to rotate and scroll to zoom. '+

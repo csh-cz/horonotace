@@ -396,6 +396,7 @@ without improvisation. For the vocabulary values see [slovnik-typu.md](slovnik-t
 | indication | `kind: aspects` | aspect figure (trine, square, sextile, opposition) |
 | dial | `template: rings \| astrolabe \| concentric \| calendar` | the model, not a guess from names, chooses the layer-D template |
 | dial | `rings: [{kind, outer, inner, motion, …}]` | rings from the rim to the centre: hours, degrees, zodiac, inscriptions, lunation, aspects, disc, pointer, hand |
+| ring | `eccentricity`, `eccentricity_angle`, `apsides: true`; for `inscription` also `boundaries: [degrees, …]` | **[0.3]** centre of the ring off the axis of rotation (mm and direction), the direction is the apogee of the Sun; boundaries of fields of unequal width |
 | degree ring (`degrees`) | `sunset_scale: true` | on the degree ring touching the outer edge of the zodiac, two rows of Latin sign initials for setting Italian hours replace the divisions over Gemini and Cancer |
 | arbor | `direction: perpendicular \| parallel`, `azimuth`, `height` | an arbor parallel to the plates (e.g. of a crown wheel): direction in degrees from +x, height above the dial-side plate |
 | link | `type: coupling` + `kind: ratchet \| friction \| rigid` | a coupling of two elements without meshing (ratchet and click, friction, fixed) |

@@ -12,6 +12,7 @@ import yaml
 
 import api
 import periody
+import render_dial
 import render_front
 import vypocty
 from yaml_merge import load_model_file
@@ -1193,6 +1194,20 @@ class DiagramTests(unittest.TestCase):
         with patch.object(sheet, "outline_pt", side_effect=AssertionError):
             sheet.put([(125, 100, "start")], "12", 10, "black", owner=owner, leads=[(160, 100, "start")])
         self.assertFalse(sheet.leaders)
+
+    def test_eccentric_dial_rings_are_marked(self):
+        doc = example("clusone-fanzago")
+        rings = next(p for p in doc["stroj"]["prvky"] if p["id"] == "cifernik")["prstence"]
+        eccentric = render_dial.render(doc)
+        ET.fromstring(eccentric)
+        for text in ("apogeum", "perigeum", "střed 38 mm mimo osu", "střed 27 mm k 270°"):
+            self.assertIn(text, eccentric)
+        for ring in rings:
+            for key in ("vystrednost", "vystrednost_uhel", "apsidy"):
+                ring.pop(key, None)
+        concentric = render_dial.render(doc)
+        self.assertNotIn("mimo osu", concentric)
+        self.assertNotIn("apogeum", concentric)
 
 
 if __name__ == "__main__":
