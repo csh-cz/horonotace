@@ -8,6 +8,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ### Přidáno
 - Živý editor převádí rozepsaný YAML mezi češtinou a angličtinou nezávisle
   na jazyku rozhraní. Zachovává komentáře, identifikátory a formátování.
+- V čelním pohledu zjednodušeného astrolábu lze zvýraznit záběr pro Slunce,
+  zvěrokruh nebo Měsíc. Volba v galerii se přenáší do editoru a jeho exportů.
 - [Přehled českých a anglických klíčů YAML](spec/yaml-cs-en.md) a kontroly úplnosti slovníku
   ve schématech, příkladech a formuláři. Anglické příklady používají pro orloj
   `type: astronomical-clock` a anglické názvy indikací v Cremoně a Clusone.

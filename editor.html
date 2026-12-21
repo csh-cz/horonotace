@@ -69,6 +69,7 @@
     .pane.left { height:auto; min-height:52vh; border-right:0; border-bottom:1px solid var(--line); }
   }
 </style>
+<link rel="stylesheet" href="mesh.css">
 </head>
 <body>
 <header>
@@ -124,6 +125,7 @@
         </button>
       </div>
     </div>
+    <div class="mesh-picker" id="meshes" role="group" hidden></div>
     <div id="exportError" role="alert"></div>
     <div class="stage" id="stage"></div>
   </div>
@@ -180,7 +182,7 @@ function updateDownload(){
 
 async function download(){
   const format=$("#format").value;
-  const name=[EX[exi].id, layer, lang, styl].join("-")+"."+format;
+  const name=[EX[exi].id, layer, lang, styl, meshes.value].filter(Boolean).join("-")+"."+format;
   const svg=$("#stage svg");
   if(!svg || $("#download").disabled) return;
   exporting=true;
@@ -307,11 +309,24 @@ async function loadExample(i){
   }
   update();
 }
+const meshes = meshPicker($("#meshes"), showMesh);
+let overlays = [];
+function showMesh(){
+  const svg = $("#stage svg");
+  $("#exportError").textContent="";
+  const pair = meshes.show(lang, overlays.length > 0, overlays.map(g => g.id.slice(5)));
+  // Only the active overlay belongs in the preview and in SVG, PNG and PDF exports.
+  for(const g of overlays) {
+    if(g.id === "mesh-" + pair) svg.append(g);
+    else g.remove();
+  }
+  const view={lang, styl, layer, example:EX[exi].id};
+  rememberView({...view, pair});
+  if(pair) view.pair=pair;
+  $("#nGal").href="gallery.html?"+new URLSearchParams(view);
+}
 function update(){
   if(!ready || loading) return;
-  const view={lang, styl, layer, example:EX[exi].id};
-  rememberView(view);
-  $("#nGal").href="gallery.html?"+new URLSearchParams(view);
   clearTimeout(timer);
   chip("wait", I[lang].waiting);
   const text = $("#ed").value;
@@ -320,10 +335,18 @@ function update(){
       previewText=syntax==="yaml" ? text : linearYaml(text,syntax);
       const svg = doRender(previewText, layer, lang, styl);
       $("#stage").innerHTML = svg;
+      overlays = Array.from(document.querySelectorAll("#stage .astro-mesh"));
+      if(overlays.length){
+        $("#stage .mesh-switch")?.remove();
+        for(const g of overlays) g.removeAttribute("display");
+      }
+      showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
       if(syntax==="yaml") conversionButton(sourceLanguage(text));
     }catch(e){
+      overlays = [];
+      showMesh();
       const m = String(e.message||e);
       const lines = m.split("\n").filter(x=>x.trim());
       const last = lines[lines.length-1] || "";
@@ -346,6 +369,7 @@ $("#calculations").addEventListener("toggle", () => {
 function chip(cls,txt){
   conversionButton(null);
   $("#convertError").textContent="";
+  if(cls!=="ok") $("#meshes").hidden=true;
   $("#results").textContent="";
   const c=$("#chip");
   c.className="chip "+cls;

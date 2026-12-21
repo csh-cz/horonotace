@@ -22,6 +22,12 @@ When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
 languages together.
 
+In the [front view of the simplified astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=E),
+choose **Sun**, **Zodiac** or **Moon** to highlight the driving pinion,
+the driven wheel and their point of mesh. The label shows both tooth counts,
+the YAML identifiers and the pinion’s position in elevation. The selection
+carries over to the editor and its exports. Choose **All** to reset the view.
+
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) use [English YAML](schema/horonotace.en.schema.json)
 including keys and controlled vocabulary. Both spellings share identifiers and links.

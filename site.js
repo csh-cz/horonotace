@@ -1,8 +1,10 @@
 // Keep Back/Forward and shared links in sync without adding a step for every click.
 // Only view settings belong in the URL, never the editable model.
-function rememberView({lang, styl, layer, example, hash = location.hash}) {
+function rememberView({lang, styl, layer, example, pair, hash = location.hash}) {
   const url = new URL(location.href);
   url.hash = hash;
+  if (pair) url.searchParams.set('pair', pair);
+  else if (pair === '') url.searchParams.delete('pair');
   for (const [key, value] of Object.entries({lang, styl, layer, example})) {
     if (value !== undefined) url.searchParams.set(key, value);
   }
@@ -52,6 +54,44 @@ function setupLanguage(english, update) {
   try { lang = lang || localStorage.getItem("horonotace-lang"); } catch (_) {}
   apply(lang === "en" ? "en" : "cs");
   return apply;
+}
+
+// Shared by the static gallery and the live preview. Only known roles enter a URL.
+function meshPicker(box, change) {
+  const labels = {
+    cs: ["Zvýraznit záběr", "Všechny", "Slunce", "Zvěrokruh", "Měsíc"],
+    en: ["Highlight a mesh", "All", "Sun", "Zodiac", "Moon"]
+  };
+  const roles = ["", "sun", "zodiac", "moon"];
+  const prompt = document.createElement("span");
+  box.append(prompt);
+  const buttons = roles.map(role => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.pair = role;
+    button.onclick = () => { picker.value = role; change(); };
+    box.append(button);
+    return button;
+  });
+  const picker = {
+    value: new URLSearchParams(location.search).get("pair") || "",
+    show(lang, enabled, available = roles) {
+      box.hidden = !enabled;
+      if (!enabled || !roles.includes(this.value) || !available.includes(this.value)) this.value = "";
+      if (enabled) {
+        prompt.textContent = labels[lang][0];
+        box.setAttribute("aria-label", prompt.textContent);
+        buttons.forEach((button, i) => {
+          button.textContent = labels[lang][i+1];
+          button.disabled = i !== 0 && !available.includes(roles[i]);
+          button.setAttribute("aria-pressed", roles[i] === this.value);
+        });
+      }
+      return this.value;
+    },
+    label() { return buttons[roles.indexOf(this.value)].textContent; }
+  };
+  return picker;
 }
 
 function specPath(lang) {
