@@ -51,7 +51,7 @@
             "wall",
             "longcase",
             "astronomical",
-            "orloj",
+            "astronomical-clock",
             "other"
           ]
         },
@@ -71,6 +71,11 @@
             ],
             [
               "alarm"
+            ],
+            [
+              "hours",
+              "hour-signal",
+              "automata"
             ]
           ]
         },
@@ -139,6 +144,9 @@
           ]
         },
         "material": {
+          "type": "string"
+        },
+        "diameter": {
           "type": "string"
         },
         "view": {
@@ -260,24 +268,32 @@
         "type": {
           "type": "string",
           "examples": [
+            "wheel",
+            "pinion",
             "weight",
             "drum",
             "mainspring",
             "barrel",
             "fusee",
             "fusee-chain",
-            "fusee-line",
             "ratchet",
             "click",
-            "stopwork",
-            "wheel",
-            "pinion",
+            "crank",
+            "winding-square",
+            "key",
             "lantern-pinion",
-            "pins",
-            "star",
             "escapement",
             "escape-wheel",
+            "crown-wheel",
+            "pin-wheel",
+            "cylinder-wheel",
             "anchor",
+            "deadbeat-anchor",
+            "lever-anchor",
+            "verge",
+            "pin-pallet",
+            "cylinder",
+            "detent",
             "pallet",
             "pendulum",
             "balance-bar",
@@ -291,6 +307,10 @@
             "hoop-wheel",
             "gathering-pallet",
             "let-off-wheel",
+            "lifting-piece",
+            "locking-lever",
+            "rack-hook",
+            "gathering-pin",
             "fly",
             "hammer",
             "chime-bell",
@@ -305,14 +325,45 @@
             "arm",
             "sector",
             "cam",
+            "pins",
+            "star",
+            "fusee-line",
+            "stopwork",
             "lever",
             "pulley",
             "rope",
-            "music-cylinder"
+            "music-cylinder",
+            "worm-thread",
+            "ring-gear",
+            "maintaining-power",
+            "remontoir",
+            "entry-pallet",
+            "exit-pallet"
           ]
         },
         "role": {
-          "type": "string"
+          "type": "string",
+          "examples": [
+            "ecliptic",
+            "great",
+            "hour",
+            "sidereal",
+            "going",
+            "calendar",
+            "pin",
+            "moon",
+            "lunar",
+            "third",
+            "center",
+            "transverse",
+            "sun",
+            "solar",
+            "ring",
+            "idler",
+            "barrel",
+            "fourth",
+            "minute"
+          ]
         },
         "assembly": {
           "$ref": "#/$defs/id"
@@ -396,7 +447,60 @@
           "type": "string"
         },
         "kind": {
+          "type": "string",
+          "examples": [
+            "automaton",
+            "equation-of-time",
+            "moon-phase",
+            "french-hours",
+            "calendar",
+            "recoil-anchor",
+            "count-wheel",
+            "old-bohemian-hours",
+            "verge",
+            "deadbeat",
+            "amant",
+            "robert",
+            "brocot",
+            "cylinder",
+            "detent",
+            "lever",
+            "hipp",
+            "cord",
+            "wire",
+            "chain",
+            "octagonal",
+            "italian-hours",
+            "astrolabe",
+            "draconic-month",
+            "draconic-year",
+            "eclipses",
+            "night-length",
+            "tellurium",
+            "planetarium",
+            "equation",
+            "hours",
+            "minutes",
+            "degrees",
+            "zodiac",
+            "inscription",
+            "lunation",
+            "aspects",
+            "disc",
+            "pointer",
+            "hand"
+          ]
+        },
+        "period": {
           "type": "string"
+        },
+        "compensation": {
+          "type": "string",
+          "examples": [
+            "gridiron",
+            "mercury",
+            "invar"
+          ]
         },
         "shows": {
           "type": "string"
@@ -572,7 +676,21 @@
           "type": "boolean"
         },
         "top": {
-          "type": "string"
+          "type": "string",
+          "examples": [
+            "aries",
+            "taurus",
+            "gemini",
+            "cancer",
+            "leo",
+            "virgo",
+            "libra",
+            "scorpio",
+            "sagittarius",
+            "capricorn",
+            "aquarius",
+            "pisces"
+          ]
         },
         "direction": {
           "type": "string",
@@ -601,7 +719,13 @@
                 "type": "number"
               },
               "kind": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pointer",
+                  "knob",
+                  "double-knob",
+                  "dot"
+                ]
               }
             },
             "propertyNames": {

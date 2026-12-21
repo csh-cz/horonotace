@@ -141,7 +141,7 @@ RINGS = pairs("hodiny minuty stupne zverokruh napis lunace aspekty kotouc ukazat
 CERTAINTY = pairs("dolozeno odvozeno predpoklad chybi", "documented inferred assumed missing")
 VALUES = {
     ("hlavicka", "typ"): pairs("vezni stolni nastenne skrinove astronomicke orloj jine",
-                               "tower table wall longcase astronomical orloj other"),
+                               "tower table wall longcase astronomical astronomical-clock other"),
     ("hlavicka", "funkce"): pairs("astronomicke hodinovy-signal hodiny bici automaty kalendarni budik",
                                   "astronomical hour-signal hours striking automata calendar alarm"),
     ("konstrukce", "typ"): pairs("desky klecovy-ram flatbed-ram jine", "plates birdcage flatbed other"),
@@ -156,10 +156,12 @@ VALUES = {
                              "third center transverse sun solar ring idler barrel fourth minute"),
     ("prvek", "druh"): pairs("automat casova-rovnice faze-mesice francouzske-hodiny kalendar kotvovy "
                              "pocitadlo staroceske-hodiny vretenovy grahamuv amantuv robertuv brocotuv "
-                             "valeckovy chronometrovy volny-kotvovy hippuv snura drat retez osmihran italske-hodiny astrolab",
+                             "valeckovy chronometrovy volny-kotvovy hippuv snura drat retez osmihran italske-hodiny astrolab "
+                             "drakonicky-mesic drakonicky-rok zatmeni delka-noci tellurium planetarium equation",
                              "automaton equation-of-time moon-phase french-hours calendar recoil-anchor "
                              "count-wheel old-bohemian-hours verge deadbeat amant robert brocot "
-                             "cylinder detent lever hipp cord wire chain octagonal italian-hours astrolabe") | RINGS,
+                             "cylinder detent lever hipp cord wire chain octagonal italian-hours astrolabe "
+                             "draconic-month draconic-year eclipses night-length tellurium planetarium equation") | RINGS,
     ("prvek", "ozubeni"): pairs("celni pricne korunove rohatkove koliky hvezdice snekove kuzelove vnitrni",
                                 "spur transverse crown ratchet pins star worm bevel internal"),
     ("prvek", "ulozeni"): pairs("pevne treci volne", "fixed friction loose"),
@@ -172,7 +174,7 @@ VALUES = {
     ("prstenec", "nahore"): FIELDS["texty"],
     ("prstenec", "smer"): SENSE,
     ("prstenec", "znak"): pairs("slunce mesic", "sun moon"),
-    ("znacka", "druh"): pairs("ukazatel dvojity-knoflik", "pointer double-knob"),
+    ("znacka", "druh"): pairs("ukazatel knoflik dvojity-knoflik bod", "pointer knob double-knob dot"),
     ("hridel", "pohyb"): pairs("otacivy pevny kyvavy", "rotating fixed oscillating"),
     ("hridel", "smysl"): SENSE,
     ("hridel", "smer"): pairs("kolma rovnobezna", "perpendicular parallel"),

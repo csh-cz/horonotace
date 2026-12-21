@@ -68,11 +68,14 @@ class FormTests(unittest.TestCase):
         self.assertEqual(enums, {slot: set(notation.VALUES[slot]) for slot in notation.CLOSED_SLOTS})
         for lang in ("cs", "en"):
             for english in (False, True):
-                for kind, group in fields(lang, english).items():
+                groups = fields(lang, english)
+                self.assertEqual(groups["reference"][0]["sourceKey"], "references" if english else "reference")
+                for kind, group in groups.items():
                     for field in group:
                         slot = kind, field["key"]
-                        if slot in enums:
-                            expected = set(notation.VALUES[slot].values()) if english else enums[slot]
+                        if slot in notation.VALUES:
+                            words = notation.VALUES[slot]
+                            expected = set(words.values() if english else words)
                             self.assertEqual(set(field["options"]), expected, (lang, english, slot))
 
     def test_carrier_variants_and_closing_mesh_in_inspection(self):

@@ -38,7 +38,7 @@
           "items": { "$ref": "#/$defs/id" },
           "uniqueItems": true,
           "description": "[0.2 návrh] Funkce stroje nezávisle na provedení (pole `typ` říká, JAK hodiny vypadají: stolní, věžní…; `funkce` říká, CO umějí). Např. [astronomicke, bici]. — [0.2 draft] What the movement does, independent of its form (`typ` says what the clock looks like: table, tower…; `funkce` says what it can do). E.g. [astronomicke, bici].",
-          "examples": [["astronomicke"], ["bici", "kalendarni"], ["budik"]]
+          "examples": [["astronomicke"], ["bici", "kalendarni"], ["budik"], ["hodiny", "hodinovy-signal", "automaty"]]
         },
         "inv": { "type": "string" },
         "sbirka": { "type": "string" },
@@ -69,6 +69,7 @@
           "description": "Nosná konstrukce. desky = plotny/Platine (interiérové/astronomické, Oechslinova elevace); klecovy-ram = birdcage (věžní); flatbed-ram = horizontální litinový rám (věžní). — Supporting construction: desky = plates/Platine (interior/astronomical, Oechslin elevation); klecovy-ram = birdcage (tower); flatbed-ram = horizontal cast-iron frame (tower)."
         },
         "material": { "type": "string" },
+        "prumer": { "type": "string", "description": "Průměr konstrukce včetně jednotky. — Frame diameter with unit." },
         "pohled": {
           "type": "string",
           "enum": ["zepredu", "zezadu"],
@@ -127,16 +128,20 @@
           "type": "string",
           "description": "Typ prvku ze slovníku (rozšiřitelný). Viz spec §2.2. — Element type from the vocabulary (extensible). See spec §2.2.",
           "examples": [
-            "zavazi", "buben", "pero", "perovnik", "snek", "retizek-snekovy", "struna-snekova", "rohatka", "zapadka", "zarazka-natahu",
-            "kolo", "pastorek", "cevkovy-pastorek", "koliky", "hvezdice",
-            "krok", "krokove-kolo", "kotva", "paleta",
-            "kyvadlo", "lihyr", "foliot", "setrvacka", "vlasek",
-            "zaverka", "pocitadlo", "pocetnik", "stupnice", "srdcovka", "posuvka", "vypousteci-kolo", "vetrnik", "kladivko", "cimbal", "zvon",
-            "cifernik", "rucka", "soukoli-rucek", "indikace",
-            "sroub-bez-konce", "vstup", "vystup", "rameno", "segment", "vacka", "paka", "kladka", "lano", "hraci-valec"
+            "kolo", "pastorek", "zavazi", "buben", "pero", "perovnik", "snek",
+            "retizek-snekovy", "rohatka", "zapadka", "klika", "natahovaci-ctyrhran", "klicek", "cevkovy-pastorek",
+            "krok", "krokove-kolo", "korunove-kolo", "kolickove-kolo", "cylindrove-kolo", "kotva", "kotva-grahamova",
+            "kotva-pakova", "vreteno", "paleta-kolikova", "cylindr", "detent", "paleta", "kyvadlo",
+            "lihyr", "foliot", "setrvacka", "vlasek", "zaverka", "pocitadlo", "pocetnik",
+            "stupnice", "srdcovka", "posuvka", "vypousteci-kolo", "vypousteci-paka", "zaverna-paka", "zapadka-pocetniku",
+            "sberaci-palec", "vetrnik", "kladivko", "cimbal", "zvon", "cifernik", "rucka",
+            "soukoli-rucek", "indikace", "sroub-bez-konce", "vstup", "vystup", "rameno", "segment",
+            "vacka", "koliky", "hvezdice", "struna-snekova", "zarazka-natahu", "paka", "kladka",
+            "lano", "hraci-valec", "zavitek", "venec", "udrzbovy-pohon", "remontoir", "paleta-vstupni",
+            "paleta-vystupni"
           ]
         },
-        "role": { "type": "string", "description": "Funkční role, např. hlavni|minutove|kolickove. — Functional role, e.g. hlavni|minutove|kolickove." },
+        "role": { "type": "string", "examples": ["ekliptika", "hlavni", "hodinove", "hvezdny", "jdouci", "kalendar", "kolickove", "mesic", "mesicni", "mezitimni", "minutove", "pricne", "slunce", "slunecni", "venec", "vlozene", "spodni", "sekundove", "stridne"], "description": "Funkční role, např. hlavni|minutove|kolickove. — Functional role, e.g. hlavni|minutove|kolickove." },
         "ustroji": { "$ref": "#/$defs/id", "description": "ID bloku úrovně 1, kam prvek patří. — ID of the level-1 block the element belongs to." },
         "zuby": { "type": "integer", "minimum": 1, "description": "Počet zubů kola / ceví pastorku; obecně počet členů ozubení (zubů rohatky, kolíků, paprsků hvězdice) — o jaké ozubení jde, říká `ozubeni`. — Number of teeth (wheel) / leaves (pinion); in general the number of members of the toothing (ratchet teeth, pins, rays of a star) — `ozubeni` says which kind." },
         "chody": { "type": "integer", "minimum": 1, "description": "[0.3 návrh] U `sroub-bez-konce`: počet chodů; jedna otáčka šroubu posune šnekové kolo o tolik zubů (převod = chody / zuby). — [0.3 draft] For `sroub-bez-konce` (worm): number of starts; one turn of the worm advances the worm wheel by this many teeth (ratio = chody / zuby)." },
@@ -164,7 +169,9 @@
         "prumer": { "type": "string", "description": "Průměr (např. lanového bubnu), např. \"180 mm\". — Diameter (e.g. of a cable drum), e.g. \"180 mm\"." },
         "otacky": { "type": "number", "description": "Počet otáček (např. návinů lana na bubnu) za celý chod. — Number of turns (e.g. rope windings on the drum) over the full run." },
         "lano": { "type": "string", "description": "Druh tažného prvku: lano / řetízek / ocelové lano. — Type of pulling element: rope / chain / steel cable." },
-        "druh": { "type": "string", "description": "Poddruh, např. krok druh=kotvovy. — Subtype, e.g. krok druh=kotvovy (anchor escapement)." },
+        "druh": { "type": "string", "examples": ["automat", "casova-rovnice", "faze-mesice", "francouzske-hodiny", "kalendar", "kotvovy", "pocitadlo", "staroceske-hodiny", "vretenovy", "grahamuv", "amantuv", "robertuv", "brocotuv", "valeckovy", "chronometrovy", "volny-kotvovy", "hippuv", "snura", "drat", "retez", "osmihran", "italske-hodiny", "astrolab", "drakonicky-mesic", "drakonicky-rok", "zatmeni", "delka-noci", "tellurium", "planetarium", "equation", "hodiny", "minuty", "stupne", "zverokruh", "napis", "lunace", "aspekty", "kotouc", "ukazatel", "rucka"], "description": "Poddruh, např. krok druh=kotvovy. — Subtype, e.g. krok druh=kotvovy (anchor escapement)." },
+        "perioda": { "type": "string", "description": "Perioda prvku včetně jednotky. — Element period with unit." },
+        "kompenzace": { "type": "string", "examples": ["rostove", "rtutove", "invarove"], "description": "Teplotní kompenzace kyvadla. — Pendulum temperature compensation." },
         "ukazuje": { "type": "string", "description": "Co ručka/indikace ukazuje. — What the hand/indication shows." },
         "pocet": { "type": "integer", "minimum": 1, "description": "Počet (cimbálů, zvonů…). — Count (bells, gongs…)." },
         "poloha": {
@@ -232,7 +239,7 @@
         "cislovani": { "type": "integer", "minimum": 0, "description": "[0.3 návrh] U `druh: minuty`: po kolika dílcích stojí číslo (default 5; 0 = bez čísel). — [0.3 draft] For `druh: minuty`: a number after how many divisions (default 5; 0 = no numbers)." },
         "deleni": { "type": "number", "exclusiveMinimum": 0, "description": "Krok dělení ve stupních zvěrokruhu (např. 5). — Division step in degrees of the zodiac (e.g. 5)." },
         "stupnice_zapadu": { "type": "boolean", "description": "U prstence stupňů nad zvěrokruhem nahradí dělení u Blíženců a Raka písmeny znamení pro nastavení italských hodin. — On the degree ring above the zodiac, replace the divisions over Gemini and Cancer with sign initials for setting Italian hours." },
-        "nahore": { "type": "string", "description": "Co leží nahoře (na 12 hodinách): číslo řady (\"12\") nebo u zvěrokruhu znamení, které tam ZAČÍNÁ ve směru `smer` (např. \"rak\" = nahoře je hranice Blíženci/Rak). — What lies at the top (12 o'clock): a number of the series (\"12\") or, for the zodiac, the sign that BEGINS there in the direction `smer` (e.g. \"rak\" = the Gemini/Cancer boundary is at the top)." },
+        "nahore": { "type": "string", "examples": ["beran", "byk", "blizenci", "rak", "lev", "panna", "vahy", "stir", "strelec", "kozoroh", "vodnar", "ryby"], "description": "Co leží nahoře (na 12 hodinách): číslo řady (\"12\") nebo u zvěrokruhu znamení, které tam ZAČÍNÁ ve směru `smer` (např. \"rak\" = nahoře je hranice Blíženci/Rak). — What lies at the top (12 o'clock): a number of the series (\"12\") or, for the zodiac, the sign that BEGINS there in the direction `smer` (e.g. \"rak\" = the Gemini/Cancer boundary is at the top)." },
         "smer": { "type": "string", "enum": ["po-smeru", "proti-smeru"], "description": "Směr, kterým řada roste při pohledu na ciferník (default po-smeru hodinových ruček). — Direction in which the series increases seen from the dial (default po-smeru = clockwise)." },
         "texty": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Nápisy: klíč = znamení (slug) nebo volný klíč, hodnota = text. — Inscriptions: key = sign (slug) or a free key, value = text." },
         "znacky": {
@@ -244,7 +251,7 @@
             "propertyNames": { "not": { "enum": ["at", "kind"] } },
             "properties": {
               "u": { "type": "number", "description": "U kterého čísla řady značka je. — At which number of the series the mark sits." },
-              "druh": { "type": "string", "description": "Druh značky, např. ukazatel, knoflik, dvojity-knoflik. — Kind of mark, e.g. ukazatel (pointer), knoflik (knob), dvojity-knoflik (double knob)." }
+              "druh": { "type": "string", "examples": ["ukazatel", "knoflik", "dvojity-knoflik", "bod"], "description": "Druh značky, např. ukazatel, knoflik, dvojity-knoflik. — Kind of mark, e.g. ukazatel (pointer), knoflik (knob), dvojity-knoflik (double knob)." }
             }
           },
           "description": "Zvláštní značky na prstenci. — Special marks on the ring."

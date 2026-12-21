@@ -23,6 +23,8 @@ s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
 používají [anglické klíče a řízený slovník](schema/horonotace.en.schema.json).
+[Přehled klíčů a hodnot CS → EN](spec/yaml-cs-en.md) uvádí překlad pro každé pole zvlášť.
+Například `hlavicka.typ: orloj` odpovídá `header.type: astronomical-clock`.
 Identifikátory a odkazy zůstávají stejné. Editor ukazuje zkratky v jazyce rozhraní.
 Anglický zápis vypíše `python3 tools/terse.py --lang=en examples/en/vezni-jici-bici.yaml`.
 Opačný převod do YAML provede `python3 tools/terse.py --lang=en --parse "G: 96/12-90/12-Ew30"`.

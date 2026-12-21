@@ -16,7 +16,7 @@ header:
   author: "Mikuláš of Kadaň, calculations by Jan Šindel (1410). Chronometer by Romuald Božek (1866)"
   place: "Old Town Hall, Prague"
   date: "1410 (with later reconstructions)"
-  type: orloj
+  type: astronomical-clock
   wikidata: Q729370
   note: "Models the astrolabe, Moon phase, calendar and Old Bohemian time. Documented tooth counts."
 

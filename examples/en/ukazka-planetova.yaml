@@ -1,6 +1,7 @@
 # Planetary train on an arm turning once a day. The 1 : 365 train rolls and carries a
 # cam for the equation of time (draft 0.3 features). Imaginary movement and tooth counts.
 # Arbor periods with `carrier` are relative to the arm. tools/periody.py computes absolute periods.
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 horonotace: "0.3"
 
 header:

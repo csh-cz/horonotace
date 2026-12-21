@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- [Přehled českých a anglických klíčů YAML](spec/yaml-cs-en.md) a kontroly úplnosti slovníku
+  ve schématech, příkladech a formuláři. Anglické příklady používají pro orloj
+  `type: astronomical-clock` a anglické názvy indikací v Cremoně a Clusone.
 - [Fanzagův orloj v Clusone (1583)](examples/clusone-fanzago.yaml) česky
   i [anglicky](examples/en/clusone-fanzago.yaml), s elevací, čelním pohledem a číselníkem
   v galerii. Astronomické ústrojí podle rukopisného listu z konce 18. století a výukového
