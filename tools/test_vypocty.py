@@ -1030,7 +1030,15 @@ class DiagramTests(unittest.TestCase):
             self.assertEqual(len(set(drive["nese"])), 3)
             self.assertEqual({parts[w]["zuby"] for w in wheels}, {365, 366, 379})
             regions = []
-            api.render(source, "E", lang, regions=regions)
+            svg = ET.fromstring(api.render(source, "E", lang, regions=regions))
+            groups = {g.get("id"): g for g in svg.findall(".//{*}g[@class='astro-mesh']")}
+            self.assertEqual(set(groups), {"mesh-sun", "mesh-zodiac", "mesh-moon"})
+            for key, name, z in (("sun", "slunce", 366), ("zodiac", "hvezd", 365), ("moon", "mesic", 379)):
+                group = groups["mesh-" + key]
+                self.assertEqual(group.get("display"), "none")
+                labels = list(group.itertext())
+                self.assertIn(f"24 → {z}", labels)
+                self.assertIn(f"p-{name} → kolo-{name}", labels)
             centers = {r["id"]: (r["x"], r["y"]) for r in regions}
             self.assertEqual(len({centers[w] for w in wheels}), 1)
             self.assertEqual(len({centers[p] for p in drive["nese"]}), 1)

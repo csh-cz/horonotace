@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horonotace — galerie</title>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="mesh.css">
 <meta name="description" content="Prohlédněte si hodinové stroje, jejich soukolí a číselníky. U každého příkladu najdete výkresy a zápis YAML.">
 <link rel="icon" href="clock.svg">
 </head>
@@ -41,6 +42,7 @@
     </div>
   </div>
   <p class="lead" id="about"></p>
+  <div class="mesh-picker" id="meshes" role="group" hidden></div>
   <a class="stage" href="render/vezni-jici-bici.svg">
     <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
   </a>
@@ -123,6 +125,7 @@ const EXAMPLES = clockExamples;
 let lang, exi, layer, styl, viewSearch;
 function readView() {
   const params = new URLSearchParams(location.search);
+  meshes.value = params.get("pair") || "";
   const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
   exi = requested < 0 ? 0 : requested;
   layer = params.get("layer") || "C";
@@ -160,7 +163,8 @@ function draw({keepAnchor = false} = {}){
   // Keep the requested alternative in history even when the displayed sample is web.
   // An explicit drawing selection should open at the drawing, not the index.
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
-  rememberView({lang, styl, layer, example:e.id, hash});
+  const pair = meshes.show(lang, e.id === "orloj-astrolab" && layer === "E");
+  rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
   const shownStyle=e.st ? styl : "web";
   const model=layer==="3D";
@@ -178,7 +182,7 @@ function draw({keepAnchor = false} = {}){
     $("#glb").href=`model3d/${e.id}/${e.id}.glb`;
     $("#player").append(frame);
   }else{
-    img.src=file(shownStyle);
+    img.src=file(shownStyle) + (pair ? "#mesh-" + pair : "");
     $(".stage").href=img.src;
   }
   const editor = new URL("editor.html", location.href);
@@ -188,6 +192,7 @@ function draw({keepAnchor = false} = {}){
     editor.searchParams.set("example", e.id);
     editor.searchParams.set("layer", e.overview ? "overview" : model ? "C" : layer);
   }
+  if (pair) editor.searchParams.set("pair", pair);
   $("#nEd").href=editor.href;
   $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))
     +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
@@ -212,7 +217,7 @@ function draw({keepAnchor = false} = {}){
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
   $("#reading").textContent=notes[model ? e.id : key][lang==="en"?1:0];
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
-  img.alt=$("#cap").firstChild.textContent;
+  img.alt=$("#cap").firstChild.textContent + (pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];
   const chapter = e.id==="ukazka-jednoduchy" ? "8-7" : e.id.startsWith("praga-orloj") ? "10"
     : e.overview ? "8-5b" : {"3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
@@ -240,6 +245,7 @@ function draw({keepAnchor = false} = {}){
     a.href=editor.href; p.appendChild(a); $("#cap").appendChild(p);
   }
 }
+const meshes = meshPicker($("#meshes"), () => draw());
 const sel = $("#ex");
 EXAMPLES.forEach((e,i) => sel.add(new Option(e.cs, i)));
 for (const example of EXAMPLES) {
