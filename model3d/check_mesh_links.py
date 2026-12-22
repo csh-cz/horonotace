@@ -113,6 +113,7 @@ def verify(page, base, example, lang):
     front = page.locator("#meshes")
     expect(switch).to_be_hidden()
     expect(page.locator("#compareFull")).to_be_hidden()
+    expect(page.locator("#divider")).to_be_hidden()
 
     def check_link(target, pair):
         label = ("Zobrazit ve 3D", "Show in 3D") if target == "3D" else (
@@ -184,6 +185,36 @@ def verify(page, base, example, lang):
     print(f"PASS: {example} ({lang}), {len(pairs)} playback round trips, reset and standalone link", flush=True)
 
 
+def drag_divider(page, delta, *, touch=False):
+    """Cross the iframe boundary in a single movement, then check both panes."""
+    divider = page.locator("#divider")
+    stacked = divider.get_attribute("aria-orientation") == "horizontal"
+    dimension = "height" if stacked else "width"
+    panes = [page.locator(s) for s in (".diagram-view", "#player")]
+    before = [pane.bounding_box()[dimension] for pane in panes]
+    divider.evaluate("d => d.scrollIntoView({block:'center'})")
+    box = divider.bounding_box()
+    x, y = box["x"]+box["width"]/2, box["y"]+box["height"]/2
+    end_x, end_y = (x, y+delta) if stacked else (x+delta, y)
+    if touch:
+        session = page.context.new_cdp_session(page)
+        try:
+            for kind, points in [("touchStart", [{"x": x, "y": y}]),
+                                 ("touchMove", [{"x": end_x, "y": end_y}]), ("touchEnd", [])]:
+                session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+        finally:
+            session.detach()
+    else:
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(end_x, end_y)
+        page.mouse.up()
+    expect(divider).not_to_have_class(re.compile("dragging"))
+    after = [pane.bounding_box()[dimension] for pane in panes]
+    assert abs(after[0]-before[0]-delta) < 1 and abs(after[1]-before[1]+delta) < 1, (before, after)
+    return divider.get_attribute("aria-valuenow")
+
+
 def verify_fullscreen(page, example, lang):
     """Expand both panes in place, then exercise the viewport fallback."""
     keys = CLOCKS[example]
@@ -195,9 +226,17 @@ def verify_fullscreen(page, example, lang):
     expect(toggle).to_have_text("Oba pohledy na celou obrazovku" if lang == "cs"
                                 else "Both views in full screen")
     expect(picker).to_be_hidden()
+    divider = page.get_by_role("separator", name="Změnit velikost čelního pohledu" if lang == "cs"
+                               else "Resize front view")
+    narrow = page.viewport_size["width"] < 600
+    expect(divider).to_have_attribute("aria-orientation", "horizontal" if narrow else "vertical")
+    initial = divider.get_attribute("aria-valuenow")
+    chosen = drag_divider(page, 60, touch=narrow)
     toggle.click()
     expect(toggle).to_have_attribute("aria-pressed", "true")
     assert box.evaluate("e => document.fullscreenElement === e")
+    expect(divider).to_have_attribute("aria-valuenow", chosen)
+    chosen = drag_divider(page, 42, touch=narrow)
     expect(toggle).to_have_text("Zavřít" if lang == "cs" else "Exit full screen")
     expect(page.locator('[data-action="fullscreen"]')).to_be_hidden()
     expect(picker).to_have_value(keys[0])
@@ -220,12 +259,18 @@ def verify_fullscreen(page, example, lang):
     else:
         picker.select_option(keys[0])
     expect(picker).to_have_value(keys[0])
+    expect(divider).to_have_attribute("aria-valuenow", chosen)
     bar.locator(".reset").click()
     bar.locator("select").select_option(".5")
     scrub(bar.locator("input"), .375)
     toggle.click()
     expect(toggle).to_have_attribute("aria-pressed", "false")
     expect(toggle).to_be_focused()
+    expect(divider).to_have_attribute("aria-valuenow", chosen)
+    divider.press("ArrowUp" if narrow else "ArrowLeft")
+    expect(divider).to_have_attribute("aria-valuenow", str(int(chosen)-5))
+    divider.dblclick()
+    expect(divider).to_have_attribute("aria-valuenow", initial)
     expect(page.locator(".diagram-tools output")).to_have_text("150%")
     page.locator('[data-action="fit"]').click()
     expect(bar.locator("input")).to_have_value("0.375")
@@ -238,23 +283,29 @@ def verify_fullscreen(page, example, lang):
     expect(picker).to_be_visible()
     assert page.evaluate("!document.fullscreenElement && document.querySelector('header').inert")
     expect(frame.locator("input")).not_to_have_value(frame.locator("input").input_value())
-    if page.viewport_size["width"] < 600:
+    chosen = drag_divider(page, -35)
+    if narrow:
         portrait = page.viewport_size
         page.set_viewport_size({"width": 568, "height": 320})
+        expect(divider).to_have_attribute("aria-orientation", "vertical")
         assert page.locator(".stage").bounding_box()["height"] > 100
         assert frame.locator("canvas").bounding_box()["height"] > 100
         assert frame.locator("body").evaluate("e => e.scrollWidth <= innerWidth && e.scrollHeight <= innerHeight")
         page.set_viewport_size(portrait)
+        expect(divider).to_have_attribute("aria-orientation", "horizontal")
+        expect(divider).to_have_attribute("aria-valuenow", chosen)
         expect(picker).to_have_value(keys[0])
     frame.locator("#play").press("Escape")
     expect(picker).to_be_hidden()
     expect(toggle).to_be_focused()
     assert page.evaluate("!document.querySelector('header').inert")
+    divider.press("Enter")
+    expect(divider).to_have_attribute("aria-valuenow", initial)
     box.evaluate("e => delete e.requestFullscreen")
     expect(bar.locator("input")).not_to_have_value(bar.locator("input").input_value())
     bar.locator(".play").click()
     expect(frame.locator("canvas")).to_have_attribute("data-live", "yes")
-    print(f"PASS: {example} ({lang}), fullscreen, all meshes and fallback", flush=True)
+    print(f"PASS: {example} ({lang}), splitter, fullscreen, all meshes and fallback", flush=True)
 
 
 def verify_combined(page, base, example, lang):
@@ -343,6 +394,27 @@ def verify_combined(page, base, example, lang):
     expect(frame.locator("#play")).to_have_text(play)
     front.locator('[data-pair=""]').click()
     expect(page.locator(".mesh-trace")).to_have_count(0)
+    # The overview includes extra controls and text in the Italian viewers.
+    divider = page.locator("#divider")
+    for key, limit in (("End", "aria-valuemax"), ("Home", "aria-valuemin")):
+        divider.press(key)
+        expect(divider).to_have_attribute("aria-valuenow", divider.get_attribute(limit))
+        assert frame.locator("body").evaluate("e => e.scrollWidth <= innerWidth && e.scrollHeight <= innerHeight")
+        assert frame.locator("canvas").bounding_box()["height"] > 0
+    divider.press("Enter")
+    if page.viewport_size["width"] == 320:
+        portrait = page.viewport_size
+        page.set_viewport_size({"width": 320, "height": 568})
+        toggle = page.locator("#compareFull")
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-pressed", "true")
+        divider.press("End")
+        assert frame.locator("canvas").bounding_box()["height"] >= 70
+        assert frame.locator("body").evaluate("e => e.scrollHeight <= innerHeight")
+        divider.press("Enter")
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-pressed", "false")
+        page.set_viewport_size(portrait)
     assert "pair=" not in page.url
     front.locator(f'[data-pair="{keys[-1]}"]').click()
     expect(frame.locator("canvas")).to_have_attribute("data-live", "yes")

@@ -107,24 +107,64 @@
   .mesh-motion input { order:1; flex-basis:100%; height:23px; }
 }
 
-/* Keep both drawings visible together without shrinking the 3D controls. */
-#views.together {
-  --view-height:clamp(620px,74dvh,840px);
-  display:grid; gap:16px; grid-template-columns:repeat(2,minmax(0,1fr));
+@container (max-width:260px) {
+  .together .diagram-tools { gap:3px; padding-inline:2px; }
+  .together .diagram-tools button { padding-inline:4px; font-size:13px; }
+  .together .mesh-motion:not([hidden]) { gap:3px; padding-inline:2px; font-size:13px; }
+  .together .mesh-motion .reset { min-width:28px; padding-inline:2px; }
+  .together .motion-ratio { gap:0; }
+  .together .motion-ratio span { width:27px; height:27px; }
+  .together .mesh-motion:enabled .motion-ratio span::before {
+    transform:rotate(var(--angle)) translateY(-13px);
+  }
 }
-#views.together #player iframe { height:var(--view-height); }
+
+/* Both panes share the space left after the divider. Keep the model links
+   outside the split so wrapping a link cannot move the divider. */
+#views.together {
+  --initial-share:50;
+  display:flex; height:clamp(620px,74dvh,840px);
+}
+.together .diagram-view:not(.expanded) {
+  display:flex; flex-direction:column; min-height:0;
+  flex:var(--front-share,50) 1 0px;
+}
+.together #model { flex:calc(100 - var(--front-share,50)) 1 0px; min-width:0; min-height:0; }
+#views.together #player, #views.together #player iframe { height:100%; min-height:0; }
+.together .stage { flex:1; min-height:0; padding:0; position:relative; }
+.together .stage img { position:absolute; inset:0; height:100%; max-height:none; }
 @media (min-width:880px) {
   body:has(#views.together) { max-width:1680px; }
-  .together .diagram-view:not(.expanded) {
-    display:flex; flex-direction:column; height:var(--view-height);
-  }
-  .together .stage { display:grid; place-items:center; flex:1; min-height:0; overflow:hidden; }
-  .together .stage img { height:100%; min-height:0; }
+  #views.together + #modelLinks { justify-content:flex-end; }
 }
 @media (max-width:879px) {
-  #views.together { grid-template-columns:minmax(0,1fr); }
-  .together .diagram-view:not(.expanded) img { max-height:44dvh; }
+  #comparison:not(.immersive) #views.together {
+    flex-direction:column; height:clamp(950px,122dvh,1200px); --initial-share:33;
+  }
 }
+
+/* A wide hit area surrounds a fine rule and a tactile grip. */
+#divider {
+  flex:0 0 24px; display:grid; place-items:center; position:relative;
+  cursor:col-resize; touch-action:none; user-select:none; color:var(--mut);
+}
+#divider::before, #divider::after { content:""; position:absolute; border-radius:12px; }
+#divider::before { width:1px; height:100%; background:var(--line); }
+#divider::after {
+  width:14px; height:54px; border:1px solid var(--line);
+  background:radial-gradient(circle,currentColor 1.5px,transparent 1.8px) center / 8px 8px
+             repeat-y var(--panel);
+}
+#divider[aria-orientation=horizontal] { cursor:row-resize; }
+#divider[aria-orientation=horizontal]::before { width:100%; height:1px; }
+#divider[aria-orientation=horizontal]::after { width:54px; height:14px; background-repeat:repeat-x; }
+#divider:focus-visible { outline:none; }
+#divider:focus-visible::after { outline:2px solid var(--accent); outline-offset:2px; }
+#divider:is(:hover,:focus-visible,.dragging)::before { background:var(--accent); }
+#divider:is(:hover,:focus-visible,.dragging)::after {
+  background-color:var(--accent); border-color:var(--accent); color:white;
+}
+#divider.dragging ~ #model { pointer-events:none; }
 
 /* The combined view has its own fullscreen control, independent of SVG zoom. */
 .mesh-action:has(#compareFull:not([hidden])) {
@@ -152,14 +192,8 @@ html:has(#comparison.immersive) { overflow:hidden; }
 }
 .immersive #comparePair { display:block; min-width:0; margin-left:auto; }
 .immersive #compareFull { flex:none; }
-.immersive :is(#compareHint, #model .grp, [data-action=fullscreen]) { display:none; }
-.immersive #views.together {
-  gap:6px; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr);
-}
-.immersive #views .diagram-view { display:flex; flex-direction:column; height:100%; min-height:0; }
-.immersive #views .stage { flex:1; min-height:0; padding:0; position:relative; }
-.immersive #views .stage img { position:absolute; inset:0; height:100%; max-height:none; }
-.immersive #views #player, .immersive #views #player iframe { height:100%; min-height:0; }
+.immersive :is(#compareHint, #modelLinks, [data-action=fullscreen]) { display:none; }
+.immersive #views.together { height:100%; min-height:0; }
 @media (max-width:760px) {
   .immersive #compareTitle { display:none; }
   .immersive #comparePair { margin-left:0; }
@@ -167,6 +201,6 @@ html:has(#comparison.immersive) { overflow:hidden; }
 }
 @media (orientation:portrait), (max-width:539px) {
   .immersive #views.together {
-    grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,43fr) minmax(0,57fr);
+    flex-direction:column; --initial-share:43;
   }
 }

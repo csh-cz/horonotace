@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Poměr velikostí výkresu a 3D modelu v režimu **Vedle sebe** lze měnit
+  tažením dělicí čáry nebo šipkami i na celé obrazovce. Dvojklik nebo
+  klávesa **Enter** obnoví výchozí rozložení.
 - V režimu **Vedle sebe** lze u všech čtyř orlojů zvětšit oba pohledy
   na celou obrazovku a vybírat záběr z horní nabídky. Přepnutí zachová
   natočení 3D modelu i průběh přehrávání. Na výšku se pohledy řadí pod sebe.

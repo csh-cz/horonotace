@@ -1,6 +1,10 @@
+/* The comparison pane can be narrower than a standalone viewer. Let its
+   canvas shrink before pushing playback controls outside the frame. */
+body main { min-height:0; }
+
 /* In short comparison panes the gallery's mesh selector replaces the button grid. */
 @media (max-height:560px) {
-  body, body main { min-height:0; }
+  body { min-height:0; }
   body main { flex-direction:column; }
   body main canvas, #scene { width:100%; height:auto; min-height:0; }
   #scene canvas { height:100%; }
@@ -18,4 +22,12 @@
   #play { min-width:0; }
   input { min-width:0; margin:0; }
   #focus { font-size:12px; padding:3px 5px; }
+}
+@media (max-width:280px) and (max-height:560px) {
+  footer:has(output) { grid-template-columns:max-content max-content 1fr auto; padding-inline:3px; }
+  footer output { white-space:normal; overflow-wrap:anywhere; text-align:right; line-height:1.1; }
+}
+@media (max-height:280px) {
+  /* Leave room for the dial and the controls in a very short pane. */
+  #focus { display:none; }
 }
