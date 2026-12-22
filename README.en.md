@@ -49,9 +49,19 @@ In the gallery, select a mesh and choose **Show in 3D**. Pick another pair
 in the model and **Show in front view** highlights that pair in the drawing.
 For the astrolabe, Prague, Cremona and Clusone, the selection also survives
 a visit to the dial or elevation. Choose **All** or switch examples to clear it.
+
+Switch between **E** and **3D** to see both gears at the same position.
+Once the view loads, playback continues at the same speed or stays paused.
+The sliders cover different spans. The front view normally shows one turn,
+while the 3D model shows the selected time interval. Try **5 min** on the
+Prague going train in 3D. The front view will also show the five one-minute
+steps, including the pause between releases.
+
 In a standalone model, **Front view** returns to the gallery. In the editor,
 **Original mesh in 3D** opens the published example in a new tab.
-Local YAML edits do not change the 3D model.
+The new tab starts with the current playback settings and position.
+You can then control each tab independently. Local YAML edits do not
+change the 3D model.
 
 In the [front view of the Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=E&pair=correction-1),
 highlight any of the eight meshes. Follow the two **Lunar correction** stages

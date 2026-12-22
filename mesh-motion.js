@@ -48,7 +48,7 @@ function meshMotion(stage) {
     ctx.translate(box.left-area.left+box.width/2, box.top-area.top+box.height/2);
     ctx.scale(scale, scale);
     ctx.translate(-bounds.x-bounds.width/2, -bounds.y-bounds.height/2);
-    const turns = rates.map(rate => rate * (base + phase));
+    const turns = rates.map(rate => rate * position());
     for (const mark of marks) {
       ctx.save();
       ctx.transform(...mark.matrix);
@@ -177,12 +177,31 @@ function meshMotion(stage) {
     });
   }
 
+  // A transferred Prague release spans five simulated minutes. Keep the
+  // true position in the interval even during the stationary part of a step.
+  function position() {
+    return base + (active.step ? active.step*meshPlayback.release(phase*5) : phase);
+  }
+  function snapshot() {
+    if (!active) return;
+    return {example:active.example, pair:active.group.id.slice(5), playing,
+            turns:base + phase*active.span, rate:Number(speed.value),
+            step:active.step, origin:active.step ? base : active.origin, end:phase === 1};
+  }
+  function seek(turns, end) {
+    if (Math.abs(turns-Math.round(turns)) < 1e-10) turns = Math.round(turns);
+    base = Math.floor(turns);
+    phase = turns-base;
+    if (end && turns > 0 && phase === 0) { base--; phase = 1; }
+    slider.value = phase;
+  }
+
   function tick(now) {
-    if (last != null) phase += (now-last)*Number(speed.value)/8000;
+    if (last != null) phase += (now-last)*Number(speed.value)/(8000*active.span);
     last = now;
     // Keep accumulated turns when the slider wraps. The slower wheel need
     // not have completed a revolution at the end of the current interval.
-    base += Math.floor(phase);
+    base += Math.floor(phase)*active.span;
     phase %= 1;
     slider.value = phase;
     paint();
@@ -196,7 +215,23 @@ function meshMotion(stage) {
     if (run && !document.hidden) frame = requestAnimationFrame(tick);
   }
   play.onclick = () => { playing = !playing; schedule(); };
-  reset.onclick = () => { base = phase = 0; slider.value = 0; paint(); };
+  reset.onclick = () => {
+    base = phase = 0;
+    active.origin = 0;
+    slider.value = 0;
+    paint();
+  };
+  speed.onchange = () => {
+    if (active.step) {
+      seek(position());
+      speed.querySelector("option[data-transfer]")?.remove();
+      active.step = undefined;
+      active.span = 1;
+      describeSlider();
+    }
+    active.origin = undefined;
+    schedule();
+  };
   slider.oninput = () => {
     playing = false;
     schedule();
@@ -215,7 +250,12 @@ function meshMotion(stage) {
     canvas.remove();
     bar.hidden = true;
   }
-  function show(drawing, bounds, group) {
+  function describeSlider() {
+    slider.title = active?.step ? text("Pět minutových kroků", "Five one-minute steps")
+      : text("Jedna otáčka rychlejší části", "One turn of the faster part");
+    slider.setAttribute("aria-label", slider.title);
+  }
+  function show(drawing, bounds, group, example, state) {
     if (!drawing || !stage.classList.contains("pickable")) return clear();
     if (active && active.group === group && active.language === document.documentElement.lang) return;
     clear();
@@ -228,8 +268,8 @@ function meshMotion(stage) {
     reset.setAttribute("aria-label", reset.title);
     speed.setAttribute("aria-label", text("Rychlost přehrávání", "Playback speed"));
     speed.title = text("Při 1× trvá otáčka rychlejší části 8 sekund.", "At 1× the faster part turns once in 8 seconds.");
-    slider.title = text("Jedna otáčka rychlejší části", "One turn of the faster part");
-    slider.setAttribute("aria-label", slider.title);
+    if (speed.selectedOptions[0]?.hasAttribute("data-transfer")) speed.value = "1";
+    speed.querySelector("option[data-transfer]")?.remove();
     labels.forEach(label => label.textContent = "–");
     ratio.removeAttribute("title");
     base = phase = 0;
@@ -243,7 +283,22 @@ function meshMotion(stage) {
       const [n, m] = teeth, max = Math.max(n, m);
       const marks = geometry(group, teeth);
       const rates = [sign*m/max, (marks.some(mark => mark.lantern) ? sign : -sign)*n/max];
-      active = {drawing, bounds, group, rates, marks, language:document.documentElement.lang};
+      active = {drawing, bounds, group, rates, marks, example, span:1, language:document.documentElement.lang};
+      if (meshPlayback.matches(state, example, key)) {
+        const {turns, origin, step, rate} = state;
+        playing = state.playing;
+        const label = rate.toLocaleString(document.documentElement.lang, {maximumSignificantDigits:4})+"×";
+        meshPlayback.setSpeed(speed, rate, label);
+        if (Number.isFinite(origin) && origin >= 0 && origin <= turns) active.origin = origin;
+        if (key.startsWith("going-") && active.origin != null && Number.isFinite(step) && step > 0 &&
+            Math.abs(5*step - 6*rate) < 1e-10 && turns-active.origin <= 5*step+1e-9) {
+          active.step = step;
+          active.span = 5*step;
+          base = origin;
+          slider.value = phase = Math.min(1, (turns-base)/active.span);
+        } else seek(turns, state.end);
+      }
+      describeSlider();
       bar.disabled = false;
       labels.forEach((label, i) => {
         label.textContent = teeth[i];
@@ -255,5 +310,5 @@ function meshMotion(stage) {
     }
     schedule();
   }
-  return {show, clear};
+  return {show, clear, snapshot};
 }

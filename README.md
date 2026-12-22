@@ -49,8 +49,17 @@ V galerii vyberte záběr a klepněte na **Zobrazit ve 3D**. Když v modelu
 vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
 U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě
 číselníku nebo elevace. Zrušíte ho volbou **Všechny** nebo změnou příkladu.
+
+Při přepnutí mezi **E** a **3D** zůstanou obě kola ve stejné poloze.
+Přehrávání po načtení pokračuje stejnou rychlostí. Pokud jste je pozastavili,
+zůstane stát. Posuvníky přitom ukazují různé úseky pohybu. V čelním pohledu
+jde obvykle o jednu otáčku, ve 3D o zvolený časový interval. U jicího stroje
+Staroměstského orloje zkuste ve 3D zvolit **5 min**. I v čelním pohledu pak
+uvidíte pět minutových kroků včetně prodlev mezi nimi.
+
 V samostatně otevřeném modelu vede odkaz **Čelní pohled** zpět do galerie.
-Z editoru otevřete v nové kartě **Původní záběr ve 3D**. Model vychází
+Z editoru otevřete v nové kartě **Původní záběr ve 3D**. Nová karta převezme
+stav přehrávání při otevření a dál ji ovládáte samostatně. Model vychází
 z publikovaného příkladu, změny YAML se do něj nepromítají.
 
 V [čelním pohledu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)

@@ -1,7 +1,7 @@
 version = 1
 
 [[annotations]]
-path = ["tools/**", "schema/**", "app/macos/**", ".github/workflows/**", "diagram-export.js", "diagram-view.js", "mesh-motion.js", "mesh-picking.js", "editor-documents.js", "editor-yaml.js", "site.js", "model3d/**/*.py", "model3d/**/*.mjs", "model3d/**/viewer.html"]
+path = ["tools/**", "schema/**", "app/macos/**", ".github/workflows/**", "diagram-export.js", "diagram-view.js", "mesh-motion.js", "mesh-playback.js", "mesh-picking.js", "editor-documents.js", "editor-yaml.js", "site.js", "model3d/**/*.py", "model3d/**/*.mjs", "model3d/**/viewer.html"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 David Knespl / Český spolek horologický"
 SPDX-License-Identifier = "EUPL-1.2"

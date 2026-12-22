@@ -161,6 +161,23 @@ def verify_meshes(page, base, lang):
     slider.evaluate("""s=>{s.value=.1;s.dispatchEvent(new Event('input'))}""")
     expect(clock).to_have_text("+0 d 00∶00∶30")
     assert canvas.screenshot() == start
+    # The first half-minute lies inside the dwell, not at half a turn.
+    switch = page.locator("#switchMesh")
+    switch.click()
+    expect(page.locator(".mesh-trace")).to_be_visible()
+    bar = page.locator(".mesh-motion")
+    expect(bar.locator("input")).to_have_value("0.1")
+    angles = bar.locator(".motion-ratio span")
+    read = "labels => labels.map(e => parseFloat(e.style.getPropertyValue('--angle')))"
+    assert angles.evaluate_all(read) == [0, 0]
+    # At .85 minutes the release is halfway through a 60:61 engagement.
+    bar.locator("input").evaluate("s=>{s.value=.17;s.dispatchEvent(new Event('input'))}")
+    a, b = angles.evaluate_all(read)
+    assert abs(a + .5*61/60) < 1e-8 and abs(b - .5) < 1e-8, (a, b)
+    switch.click()
+    expect(clock).to_have_text("+0 d 00∶00∶51", timeout=60000)
+    expect(speed).to_have_value("5")
+    expect(play).to_have_text("Play" if lang == "en" else "Přehrát")
     slider.press("End")
     assert canvas.screenshot() != start
     play.click()
