@@ -58,6 +58,13 @@ nebo se vrátit na začátek. Na úzké obrazovce jsou pohledy pod sebou.
 Z editoru otevřete společný pohled na publikovaný příklad odkazem
 **Oba pohledy vedle sebe**.
 
+Tlačítkem **Oba pohledy na celou obrazovku** zvětšíte výkres i model.
+Záběr můžete změnit v horní nabídce. Výkres přiblížíte tlačítkem **+**,
+model natočíte tažením. Na telefonu na výšku se pohledy řadí pod sebe.
+Tlačítkem **Zavřít** nebo klávesou **Esc** se vrátíte do galerie.
+Poloha kol, rychlost i stav přehrávání se při přepnutí zachovají.
+Pokud prohlížeč celou obrazovku nepovolí, využijí pohledy celé jeho okno.
+
 Při přepnutí mezi **E** a **3D** zůstanou obě kola ve stejné poloze.
 Přehrávání po načtení pokračuje stejnou rychlostí. Pokud jste je pozastavili,
 zůstane stát. Posuvníky přitom ukazují různé úseky pohybu. V čelním pohledu

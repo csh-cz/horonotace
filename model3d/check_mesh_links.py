@@ -112,6 +112,7 @@ def verify(page, base, example, lang):
     frame = page.frame_locator("#player iframe")
     front = page.locator("#meshes")
     expect(switch).to_be_hidden()
+    expect(page.locator("#compareFull")).to_be_hidden()
 
     def check_link(target, pair):
         label = ("Zobrazit ve 3D", "Show in 3D") if target == "3D" else (
@@ -183,6 +184,79 @@ def verify(page, base, example, lang):
     print(f"PASS: {example} ({lang}), {len(pairs)} playback round trips, reset and standalone link", flush=True)
 
 
+def verify_fullscreen(page, example, lang):
+    """Expand both panes in place, then exercise the viewport fallback."""
+    keys = CLOCKS[example]
+    frame = page.frame_locator("#player iframe")
+    bar = page.locator(".mesh-motion")
+    toggle = page.locator("#compareFull")
+    picker = page.locator("#comparePair")
+    box = page.locator("#comparison")
+    expect(toggle).to_have_text("Oba pohledy na celou obrazovku" if lang == "cs"
+                                else "Both views in full screen")
+    expect(picker).to_be_hidden()
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    assert box.evaluate("e => document.fullscreenElement === e")
+    expect(toggle).to_have_text("Zavřít" if lang == "cs" else "Exit full screen")
+    expect(page.locator('[data-action="fullscreen"]')).to_be_hidden()
+    expect(picker).to_have_value(keys[0])
+    expect(picker.locator("option").first).to_have_text("Všechny" if lang == "cs" else "All")
+    assert box.evaluate("""e => e.clientWidth === innerWidth && e.clientHeight === innerHeight &&
+        e.scrollHeight <= innerHeight && e.scrollWidth <= innerWidth""")
+    for pane in (page.locator(".stage"), frame.locator("canvas")):
+        expect(pane).to_be_in_viewport(ratio=.99)
+        assert pane.bounding_box()["height"] > 120
+    expect(bar.locator("input")).to_have_value("0.625")
+    assert float(bar.locator("select").input_value()) == .5
+    page.locator('[data-action="in"]').click()
+    expect(page.locator(".diagram-tools output")).to_have_text("150%")
+    for key in keys:
+        picker.select_option(key)
+        expect(frame.locator(f'[data-pair="{key}"]')).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#view")).to_have_attribute("src", re.compile("#mesh-" + key + "$"))
+    if frame.locator(f'[data-pair="{keys[0]}"]').is_visible():
+        frame.locator(f'[data-pair="{keys[0]}"]').click()
+    else:
+        picker.select_option(keys[0])
+    expect(picker).to_have_value(keys[0])
+    bar.locator(".reset").click()
+    bar.locator("select").select_option(".5")
+    scrub(bar.locator("input"), .375)
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    expect(toggle).to_be_focused()
+    expect(page.locator(".diagram-tools output")).to_have_text("150%")
+    page.locator('[data-action="fit"]').click()
+    expect(bar.locator("input")).to_have_value("0.375")
+    assert abs(float(frame.locator("input").input_value()) - .125) < 1e-8
+
+    # A browser can deny fullscreen even when the API is present.
+    box.evaluate("e => e.requestFullscreen = () => Promise.reject(new TypeError())")
+    bar.locator(".play").click()
+    toggle.click()
+    expect(picker).to_be_visible()
+    assert page.evaluate("!document.fullscreenElement && document.querySelector('header').inert")
+    expect(frame.locator("input")).not_to_have_value(frame.locator("input").input_value())
+    if page.viewport_size["width"] < 600:
+        portrait = page.viewport_size
+        page.set_viewport_size({"width": 568, "height": 320})
+        assert page.locator(".stage").bounding_box()["height"] > 100
+        assert frame.locator("canvas").bounding_box()["height"] > 100
+        assert frame.locator("body").evaluate("e => e.scrollWidth <= innerWidth && e.scrollHeight <= innerHeight")
+        page.set_viewport_size(portrait)
+        expect(picker).to_have_value(keys[0])
+    frame.locator("#play").press("Escape")
+    expect(picker).to_be_hidden()
+    expect(toggle).to_be_focused()
+    assert page.evaluate("!document.querySelector('header').inert")
+    box.evaluate("e => delete e.requestFullscreen")
+    expect(bar.locator("input")).not_to_have_value(bar.locator("input").input_value())
+    bar.locator(".play").click()
+    expect(frame.locator("canvas")).to_have_attribute("data-live", "yes")
+    print(f"PASS: {example} ({lang}), fullscreen, all meshes and fallback", flush=True)
+
+
 def verify_combined(page, base, example, lang):
     """Drive both views from either pane without replacing the live WebGL scene."""
     keys = CLOCKS[example]
@@ -206,6 +280,7 @@ def verify_combined(page, base, example, lang):
         assert left["x"]+left["width"] <= right["x"] and abs(left["y"]-right["y"]) < 1
     else:
         assert left["y"]+left["height"] <= right["y"]
+    verify_fullscreen(page, example, lang)
     for i, key in enumerate(keys):
         front.locator(f'[data-pair="{key}"]').click()
         expect(frame.locator(f'[data-pair="{key}"]')).to_have_attribute("aria-pressed", "true")

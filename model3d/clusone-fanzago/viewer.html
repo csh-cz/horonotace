@@ -169,7 +169,7 @@ async function start(){
     if(!meshes.active){frame();instructions()}
   };
   $('#mark').onclick=()=>{marked=!marked;$('#mark').setAttribute('aria-pressed',marked);frame();instructions()};
-  new ResizeObserver(frame).observe(canvas);
+  new ResizeObserver(() => meshes.resize(renderer)).observe(canvas);
   frame();
 
   function play(run){

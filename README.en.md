@@ -57,6 +57,13 @@ set of controls to play, pause, adjust the speed or reset the gears.
 The views stack on narrow screens. The **Side by side** link in the editor
 opens the published example in a new tab.
 
+Choose **Both views in full screen** to enlarge the drawing and the model.
+Use the menu at the top to switch meshes. Press **+** to zoom in on the
+drawing or drag to rotate the model. The views stack in portrait mode.
+Choose **Exit full screen** or press **Esc** to return to the gallery.
+Gear positions, playback speed and play or pause state carry over in both
+directions. If full screen is unavailable, the views fill the browser window.
+
 Switch between **E** and **3D** to see both gears at the same position.
 Once the view loads, playback continues at the same speed or stays paused.
 The sliders cover different spans. The front view normally shows one turn,

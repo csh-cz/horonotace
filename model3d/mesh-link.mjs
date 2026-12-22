@@ -5,6 +5,12 @@ import '../mesh-playback.js';
 export function meshLink(example, type, en) {
   if (location.protocol === 'file:' || window.embedded) return () => {};
   const frame = window.frameElement;
+  if (frame?.onMesh) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '../compact.css';
+    document.head.append(link);
+  }
   const incoming = !frame && meshPlayback.take(example);
   let link;
   if (parent === window) {

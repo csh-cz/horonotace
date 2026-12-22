@@ -44,20 +44,25 @@
   </div>
   <p class="lead" id="about"></p>
   <div class="mesh-picker" id="meshes" role="group" hidden></div>
-  <div class="mesh-action">
-    <span id="meshHint" hidden></span>
-    <span id="compareHint" data-i18n="compareHint" hidden>Záběr i pohyb můžete ovládat v obou pohledech. Posuvníkem přehrávání pozastavíte.</span>
-    <a id="switchMesh" hidden><span></span> <span></span></a>
-  </div>
-  <div id="views">
-    <a class="stage" href="render/vezni-jici-bici.svg">
-      <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
-    </a>
-    <div id="model" hidden>
-      <div id="player"></div>
-      <div class="grp">
-        <a id="openModel" target="_blank" rel="noopener" data-i18n="openModel">Otevřít model v nové kartě</a>
-        <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
+  <div id="comparison">
+    <div class="mesh-action">
+      <strong id="compareTitle" hidden></strong>
+      <select id="comparePair" hidden></select>
+      <span id="meshHint" hidden></span>
+      <span id="compareHint" data-i18n="compareHint" hidden>Záběr i pohyb můžete ovládat v obou pohledech. Posuvníkem přehrávání pozastavíte.</span>
+      <button id="compareFull" type="button" aria-pressed="false" hidden></button>
+      <a id="switchMesh" hidden><span></span> <span></span></a>
+    </div>
+    <div id="views">
+      <a class="stage" href="render/vezni-jici-bici.svg">
+        <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
+      </a>
+      <div id="model" hidden>
+        <div id="player"></div>
+        <div class="grp">
+          <a id="openModel" target="_blank" rel="noopener" data-i18n="openModel">Otevřít model v nové kartě</a>
+          <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
+        </div>
       </div>
     </div>
   </div>
@@ -195,6 +200,70 @@ function updateMeshLink(pair) {
     lang, example:EXAMPLES[exi].id, styl, layer:front ? "E" : "3D", pair
   });
 }
+// Keep the iframe mounted. Moving it to a dialog would reload the model.
+const comparison = $("#comparison"), compareFull = $("#compareFull"), comparePair = $("#comparePair");
+function comparisonLabel(){
+  const open = comparison.classList.contains("immersive");
+  compareFull.textContent = lang === "en"
+    ? (open ? "Exit full screen" : "Both views in full screen")
+    : (open ? "Zavřít" : "Oba pohledy na celou obrazovku");
+  compareFull.setAttribute("aria-pressed", String(open));
+}
+function comparisonMode(open){
+  for (const element of document.querySelectorAll("body > header, body > footer, #galerie > :not(#comparison)")) {
+    element.inert = open;
+  }
+  comparison.classList.toggle("immersive", open);
+  $("#compareTitle").hidden = comparePair.hidden = !open;
+  comparisonLabel();
+  compareFull.focus({preventScroll:true});
+}
+comparison.addEventListener("fullscreenchange", event => {
+  if (event.target === comparison) comparisonMode(document.fullscreenElement === comparison);
+});
+function closeComparison(){
+  if (document.fullscreenElement === comparison) return document.exitFullscreen();
+  if (!comparison.classList.contains("immersive")) return;
+  comparisonMode(false);
+}
+compareFull.onclick = async () => {
+  if (comparison.classList.contains("immersive")) return closeComparison();
+  if (document.fullscreenEnabled) {
+    try { await comparison.requestFullscreen(); return; }
+    catch { /* Fall back to the browser viewport when permission is denied. */ }
+  }
+  if (layer !== "both") return;
+  comparisonMode(true);
+};
+function comparisonKey(event){
+  if (event.key === "Escape" && !event.defaultPrevented && comparison.classList.contains("immersive")) {
+    event.preventDefault();
+    closeComparison();
+  }
+}
+document.addEventListener("keydown", comparisonKey);
+function comparisonControls(example, pair){
+  compareFull.hidden = layer !== "both";
+  if (compareFull.hidden) {
+    closeComparison();
+    return;
+  }
+  comparisonLabel();
+  $("#compareTitle").textContent = example[lang];
+  // Reuse the translated picker labels and the same selection handler.
+  const key = example.id + lang;
+  if (comparePair.dataset.source !== key) {
+    comparePair.dataset.source = key;
+    comparePair.setAttribute("aria-label", lang === "en" ? "Select a mesh" : "Vybrat záběr");
+    comparePair.replaceChildren();
+    for (const id of ["", ...Object.keys(publishedMeshes[example.id])]) {
+      comparePair.add(new Option(meshes.label(id), id));
+    }
+  }
+  comparePair.value = pair;
+}
+comparePair.onchange = () => meshes.select(comparePair.value);
+
 function draw({keepAnchor = false, viewer} = {}){
   const previous = readPlayback();
   const state = meshPlayback.matches(previous, EXAMPLES[exi].id, meshes.value) ? previous : null;
@@ -222,6 +291,7 @@ function draw({keepAnchor = false, viewer} = {}){
   const svg = file(shownStyle, e, drawingLayer);
   $("#views").classList.toggle("together", both);
   $("#compareHint").hidden = !both;
+  comparisonControls(e, pair);
   $(".stage").hidden=layer==="3D";
   showDiagram(lang, layer==="3D" ? null : e.id+"|"+drawingLayer);
   $(".zoom").hidden=model;
@@ -242,6 +312,7 @@ function draw({keepAnchor = false, viewer} = {}){
       // The drawing can already be in use while the model is loading.
       frame.readPlayback = () => (both && picking.snapshot()) || state;
       if (both) {
+        frame.addEventListener("load", () => frame.contentDocument?.addEventListener("keydown", comparisonKey));
         frame.onMesh = key => {
           if (!frame.isConnected || (key && !Object.hasOwn(available, key))) return;
           meshes.value = key;

@@ -1,0 +1,21 @@
+/* In short comparison panes the gallery's mesh selector replaces the button grid. */
+@media (max-height:560px) {
+  body, body main { min-height:0; }
+  body main { flex-direction:column; }
+  body main canvas, #scene { width:100%; height:auto; min-height:0; }
+  #scene canvas { height:100%; }
+  #choices button[data-pair], #choices button[data-branch], #detail, #note { display:none; }
+  #choices, #choices.pairs, #meshTools { display:flex; justify-content:center; gap:5px; margin:0; }
+  #meshPanel, body aside { width:100%; padding:3px 4px; }
+  #meshPanel button, #choices.pairs button, #openMeshes { padding:2px 6px; min-height:28px; }
+  #openMeshes { margin:0; }
+  header, footer { padding:4px 6px; gap:4px; }
+  header strong small { display:none; }
+  header strong, header h1 { font-size:16px; }
+  button, select, output { font-size:12px; min-height:28px; padding:3px; }
+  output { min-height:0; }
+  #reset { padding-inline:4px; }
+  #play { min-width:0; }
+  input { min-width:0; margin:0; }
+  #focus { font-size:12px; padding:3px 5px; }
+}

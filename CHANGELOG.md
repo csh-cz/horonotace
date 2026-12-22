@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- V režimu **Vedle sebe** lze u všech čtyř orlojů zvětšit oba pohledy
+  na celou obrazovku a vybírat záběr z horní nabídky. Přepnutí zachová
+  natočení 3D modelu i průběh přehrávání. Na výšku se pohledy řadí pod sebe.
 - Záložka **Vedle sebe** v galerii propojuje čelní pohled a 3D model
   astrolábu, Staroměstského orloje, Cremony a Clusone. Výběr záběru
   i ovládání pohybu fungují z obou pohledů. Společný pohled na publikovaný
