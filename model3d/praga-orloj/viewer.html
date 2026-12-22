@@ -421,6 +421,7 @@ async function start(){
   };
   function play(run){
     playing=run;
+    dirty=true;
     last=performance.now();
     $('#play').textContent=run?lang('Pauza','Pause'):lang('Přehrát','Play');
   }
@@ -436,6 +437,7 @@ async function start(){
       slider.value=(minutes-base)/interval;
       update();
       renderer.render(scene,camera);
+      sharePair.present?.();
       dirty=false;
     }
     requestAnimationFrame(draw);
@@ -454,7 +456,7 @@ async function start(){
     base=start;
     instructions();
     play(run);
-  });
+  }, pair => switchView(pair ? 'mesh' : 'assembly', pair));
   draw(performance.now());
   status.hidden=true;
 }

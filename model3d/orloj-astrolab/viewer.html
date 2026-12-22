@@ -252,6 +252,7 @@ async function start(){
   let days=0,base=0,last=0,playing,oldSpeed=null;
   function play(run){
     playing=run;
+    dirty=true;
     last=performance.now();
     $('#play').textContent = run ? (en?'Pause':'Pauza') : (en?'Play':'Přehrát');
   }
@@ -282,6 +283,7 @@ async function start(){
       $('#time').textContent='+'+Math.floor(s/86400)+' d '+[s/3600,s/60,s]
         .map((n,i)=>String(Math.floor(n)%(i?60:24)).padStart(2,'0')).join('∶');
       renderer.render(scene,camera);
+      sharePair.present?.();
       dirty=false;
     }
     requestAnimationFrame(draw);
@@ -300,7 +302,7 @@ async function start(){
     base=start;
     instructions();
     play(run);
-  });
+  }, pair => select(pair, true));
   draw(performance.now());
   status.hidden=true;
 }

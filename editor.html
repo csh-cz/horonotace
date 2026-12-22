@@ -20,7 +20,8 @@
   label.lbl { font-size:12px; color:var(--mut); }
   select { font-family:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; background:#fff; }
   .tab { font-family:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--mut); cursor:pointer; }
-  #meshModel { color:var(--accent); font-size:14px; }
+  .mesh-action { flex-wrap:wrap; gap:0 16px; }
+  #meshModel, #meshCompare { color:var(--accent); font-size:14px; }
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
@@ -213,6 +214,7 @@
     <div class="mesh-action">
       <span id="meshHint" hidden></span>
       <a id="meshModel" target="_blank" rel="noopener" hidden></a>
+      <a id="meshCompare" target="_blank" rel="noopener" hidden></a>
     </div>
     <div id="exportError" role="alert"></div>
     <div class="stage" id="stage"></div>
@@ -418,6 +420,7 @@ const meshes = meshPicker($("#meshes"), showMesh);
 const picking = meshPicking($(".stage"), $("#meshes"));
 let overlays = [], incoming = meshPlayback.take();
 meshPlayback.link($("#meshModel"), picking.snapshot);
+meshPlayback.link($("#meshCompare"), picking.snapshot);
 meshPlayback.link($("#nGal"), picking.snapshot);
 function showMesh(){
   const svg = $("#stage svg");
@@ -435,12 +438,18 @@ function showMesh(){
   if(pair) view.pair=pair;
   $("#nGal").href="gallery.html?"+new URLSearchParams(view);
   // Only the published examples have a matching static GLB. Keep drafts in this tab.
-  const model = $("#meshModel");
-  model.hidden = !pair || !Object.hasOwn(publishedMeshes[view.example] || {}, pair);
-  if (model.hidden) model.removeAttribute("href");
-  else {
-    model.textContent = lang === "en" ? "Original mesh in 3D ↗" : "Původní záběr ve 3D ↗";
-    model.href = "gallery.html?" + new URLSearchParams({...view, layer:"3D"});
+  const published = pair && Object.hasOwn(publishedMeshes[view.example] || {}, pair);
+  for (const [id, target, cs, en] of [
+    ["#meshModel", "3D", "Původní záběr ve 3D", "Original mesh in 3D"],
+    ["#meshCompare", "both", "Oba pohledy vedle sebe", "Side by side"]
+  ]) {
+    const link = $(id);
+    link.hidden = !published;
+    if (!published) link.removeAttribute("href");
+    else {
+      link.textContent = (lang === "en" ? en : cs) + " ↗";
+      link.href = "gallery.html?" + new URLSearchParams({...view, layer:target});
+    }
   }
 }
 const diagnosticLabels = {
@@ -568,7 +577,7 @@ function chip(cls,txt){
   $("#convertError").textContent="";
   if(cls!=="ok"){
     picking.clear();
-    $("#meshes").hidden=$("#meshModel").hidden=true;
+    $("#meshes").hidden=$("#meshModel").hidden=$("#meshCompare").hidden=true;
   }
   $("#results").textContent="";
   const c=$("#chip");

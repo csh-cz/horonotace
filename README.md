@@ -50,6 +50,14 @@ vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
 U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě
 číselníku nebo elevace. Zrušíte ho volbou **Všechny** nebo změnou příkladu.
 
+Na záložce **Vedle sebe** uvidíte čelní pohled i 3D model současně.
+Zkuste [opravu Měsíce v Praze](gallery.html?lang=cs&example=praga-orloj&layer=both&pair=correction-1).
+Vyberte záběr v jednom z pohledů. V druhém se zvýrazní stejná dvojice.
+Oběma sadami ovladačů můžete pohyb spustit, pozastavit, změnit rychlost
+nebo se vrátit na začátek. Na úzké obrazovce jsou pohledy pod sebou.
+Z editoru otevřete společný pohled na publikovaný příklad odkazem
+**Oba pohledy vedle sebe**.
+
 Při přepnutí mezi **E** a **3D** zůstanou obě kola ve stejné poloze.
 Přehrávání po načtení pokračuje stejnou rychlostí. Pokud jste je pozastavili,
 zůstane stát. Posuvníky přitom ukazují různé úseky pohybu. V čelním pohledu

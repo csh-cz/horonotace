@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Záložka **Vedle sebe** v galerii propojuje čelní pohled a 3D model
+  astrolábu, Staroměstského orloje, Cremony a Clusone. Výběr záběru
+  i ovládání pohybu fungují z obou pohledů. Společný pohled na publikovaný
+  příklad lze otevřít také z editoru.
 - Při přepnutí mezi čelním pohledem a 3D modelem se u všech 27 záběrů
   astrolábu, Staroměstského orloje, Cremony a Clusone zachová poloha obou
   kol, rychlost i stav přehrávání. Platí to i pro minutové kroky pražského

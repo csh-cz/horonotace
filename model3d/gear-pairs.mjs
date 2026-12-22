@@ -242,13 +242,17 @@ export function pairViewer(T, {example, pairs, en, objects, camera, orbit, canva
       if(mode.selected) enter(byId.values().next().value);
       else leave();
     },
+    present(){share.present?.()},
     connect(clock, restore){
       share.connect?.(speed, () => {
         if (!current) return;
         const {id, a, b, carrier} = current;
         const fast = 1 / Math.min(pairPeriod(a, carrier), pairPeriod(b, carrier));
         return {...clock(), pair:id, fast};
-      }, restore);
+      }, restore, id => {
+        if (byId.has(id)) select(byId.get(id));
+        else overview.click();
+      });
     },
     init(){
       const id=new URL(location.href).searchParams.get('pair');
