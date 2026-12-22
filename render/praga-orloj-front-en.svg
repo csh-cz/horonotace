@@ -89,7 +89,7 @@
 <text x="1095" y="491" font-size="12" text-anchor="end"  aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round">horonotace · layer E</text>
 <text x="1095" y="491" font-size="12" text-anchor="end"  fill="#8a8170">horonotace · layer E</text>
 <style class="mesh-switch">.astro-mesh:target { display: inline }</style>
-<g id="mesh-going-1" class="astro-mesh" display="none" data-teeth="112 → 7" fill="#1f1c14">
+<g id="mesh-going-1" class="astro-mesh" display="none" data-teeth="112 → 7" data-driver="going" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="20" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -105,7 +105,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">112 → 7</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#9a3b2e">going → p-koruna</text>
 </g>
-<g id="mesh-going-2" class="astro-mesh" display="none" data-teeth="72 → 12" fill="#1f1c14">
+<g id="mesh-going-2" class="astro-mesh" display="none" data-teeth="72 → 12" data-driver="kolo-koruna" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="20" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -121,7 +121,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">72 → 12</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#9a3b2e">kolo-koruna → p-mezi</text>
 </g>
-<g id="mesh-going-3" class="astro-mesh" display="none" data-teeth="60 → 61" fill="#1f1c14">
+<g id="mesh-going-3" class="astro-mesh" display="none" data-teeth="60 → 61" data-driver="kolo-mezi" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="20" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -137,7 +137,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">60 → 61</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#9a3b2e">kolo-mezi → kolo-vetrnik</text>
 </g>
-<g id="mesh-zodiac" class="astro-mesh" display="none" data-teeth="24 → 365" fill="#1f1c14">
+<g id="mesh-zodiac" class="astro-mesh" display="none" data-teeth="24 → 365" data-driver="p-zverokruh" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="290" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -153,7 +153,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">24 → 365</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#5b4b8a">p-zverokruh → kolo-zverokruh</text>
 </g>
-<g id="mesh-sun" class="astro-mesh" display="none" data-teeth="24 → 366" fill="#1f1c14">
+<g id="mesh-sun" class="astro-mesh" display="none" data-teeth="24 → 366" data-driver="p-slunce" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="290" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -169,7 +169,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">24 → 366</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#96530d">p-slunce → kolo-slunce</text>
 </g>
-<g id="mesh-moon" class="astro-mesh" display="none" data-teeth="24 → 379" fill="#1f1c14">
+<g id="mesh-moon" class="astro-mesh" display="none" data-teeth="24 → 379" data-driver="p-mesic" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="290" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -185,7 +185,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">24 → 379</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#166666">p-mesic → kolo-mesic</text>
 </g>
-<g id="mesh-correction-1" class="astro-mesh" display="none" data-teeth="157 → 26" fill="#1f1c14">
+<g id="mesh-correction-1" class="astro-mesh" display="none" data-teeth="157 → 26" data-driver="kolo-w" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="560" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>
@@ -201,7 +201,7 @@
 <text transform="translate(560.0 428)" text-anchor="middle" font-size="23" font-weight="bold">157 → 26</text>
 <text transform="translate(642.0 428)" font-size="17.0" fill="#a34a24">kolo-w → p-y</text>
 </g>
-<g id="mesh-correction-2" class="astro-mesh" display="none" data-teeth="28 → 169" fill="#1f1c14">
+<g id="mesh-correction-2" class="astro-mesh" display="none" data-teeth="28 → 169" data-driver="p-x" fill="#1f1c14">
 <rect y="102" width="1120" height="293" fill="#f4eedd" opacity="0.84"/>
 <rect x="830" y="102" width="270" height="293" fill="#f4eedd"/>
 <rect y="395" width="1120" height="76" fill="#f4eedd"/>

@@ -35,6 +35,16 @@ It drives both the Sun and Moon wheels. Zoom in to distinguish nearby rims.
 In the gallery, tap the background or focus the drawing and press Enter to
 open the original SVG.
 
+Select a mesh to follow the gold mark on the driver and the teal mark on the
+driven part. At **1×** the faster part turns once in eight seconds. Drag the
+slider to pause and trace that turn by hand. Press **↺** to reset both marks.
+If you prefer reduced motion, press **Play** to start.
+
+The speed ratio follows the tooth counts or the number of worm starts.
+In Clusone the planetary gears move relative to the Sun wheel and the
+Moon phase gears relative to the Moon disc. Editing tooth counts updates
+the ratio in the live preview. Exports remain static and omit the moving marks.
+
 In the gallery, select a mesh and choose **Show in 3D**. Pick another pair
 in the model and **Show in front view** highlights that pair in the drawing.
 For the astrolabe, Prague, Cremona and Clusone, the selection also survives

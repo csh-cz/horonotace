@@ -34,6 +34,17 @@ třeba pastorek s 19 zuby v Clusone. Pohání kolo Slunce i kolo Měsíce.
 Na těsně sousedící obvody si výkres přibližte. V galerii otevřete původní
 SVG klepnutím na pozadí nebo klávesou Enter při zaměření výkresu.
 
+Po výběru záběru sledujte zlatou značku na hnací části a tyrkysovou na
+hnané. Při rychlosti **1×** trvá jedna otáčka rychlejší části 8 sekund.
+Posuvníkem přehrávání pozastavíte a projdete tuto otáčku ručně.
+Tlačítko **↺** vrátí obě značky na začátek. Při zapnutém omezení pohybu
+spusťte animaci tlačítkem **Přehrát**.
+
+Pohyb ukazuje převodový poměr podle počtu zubů nebo chodů šneku.
+V Clusone sledujete planetová kola vůči kolu Slunce a fázi Měsíce vůči
+měsíčnímu kotouči. Když v editoru změníte počty zubů, poměr se přepočítá.
+Značky jsou jen v interaktivním náhledu. Exporty zůstávají statické.
+
 V galerii vyberte záběr a klepněte na **Zobrazit ve 3D**. Když v modelu
 vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
 U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě

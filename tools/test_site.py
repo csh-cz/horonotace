@@ -93,10 +93,29 @@ def check_gallery(page, base, lang):
 
 def check_mesh_switch(page, base, lang):
     # Check navigation separately from the WebGL rendering in model3d/check_mesh_links.py.
+    page.emulate_media(reduced_motion="reduce")
     page.goto(base + "gallery.html?example=praga-orloj&layer=E&pair=moon&lang=" + lang)
+    motion = page.locator(".mesh-motion")
+    expect(motion.locator(".play")).to_have_text("Přehrát" if lang == "cs" else "Play")
+    expect(motion.locator("input")).to_have_value("0")
+    expect(page.locator(".mesh-trace")).to_be_visible()
+    # Resume at the end of one pinion turn. The Moon wheel must keep the
+    # 24 teeth it has already advanced as the slider wraps back to zero.
+    motion.locator("input").press("End")
+    motion.locator(".play").click()
+    page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) < 1")
+    motion.locator(".play").click()
+    turns = motion.locator(".motion-ratio span").last.evaluate(
+        "e => parseFloat(e.style.getPropertyValue('--angle'))")
+    assert turns >= 24/379, turns
+    motion.locator(".reset").click()
+    expect(motion.locator("input")).to_have_value("0")
+    check_width(page)
     switch = page.locator("#switchMesh")
     expect(switch).to_contain_text("Měsíc" if lang == "cs" else "Moon")
     switch.click()
+    expect(motion).to_be_hidden()
+    expect(page.locator(".mesh-trace")).to_have_count(0)
     expect(page.locator("#player iframe")).to_have_attribute(
         "src", f"model3d/praga-orloj/viewer.html?lang={lang}&pair=moon")
     expect(switch).to_contain_text("čelním pohledu" if lang == "cs" else "front view")
@@ -126,6 +145,8 @@ def check_mesh_switch(page, base, lang):
         picked.append(page.locator("#meshes [aria-pressed=true]").get_attribute("data-pair"))
     assert set(picked[:3]) == {"sun", "moon", "zodiac"} and picked[-1] == "", picked
     expect(switch).to_be_hidden()
+    expect(page.locator(".mesh-trace")).to_have_count(0)
+    page.emulate_media(reduced_motion="no-preference")
 
 
 def check_history(page, base, lang):

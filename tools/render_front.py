@@ -401,7 +401,8 @@ def panel_overlay(key, title, color, a, b, projected, width, bottom, left, panel
     teeth = f'{a["zuby"]} → {b["zuby"]}'
     ids = f'{a["id"]} → {b["id"]}'
     group = [
-        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{teeth}" fill="{INK}">',
+        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{teeth}" '
+        f'data-driver="{html.escape(a["id"])}" fill="{INK}">',
         f'<rect y="102" width="{width}" height="293" fill="{PAPER}" opacity="0.84"/>',
         # Clear the active panel, including counts for wheels sharing the same axis.
         f'<rect x="{left}" y="102" width="{panel_width}" height="293" fill="{PAPER}"/>',
@@ -453,7 +454,8 @@ def astrolabe_overlay(pair, title, color, pinion, wheel, a, b, rp, rw, contact, 
     size = min(15, 432 / len(ids))
     # Keep the annotations inside the driven wheel even when its dimensions change.
     return [
-        f'<g id="mesh-{pair}" class="astro-mesh" display="none" text-anchor="middle" fill="{INK}">',
+        f'<g id="mesh-{pair}" class="astro-mesh" display="none" text-anchor="middle" '
+        f'data-driver="{html.escape(pinion["id"])}" data-teeth="{pinion["zuby"]} → {wheel["zuby"]}" fill="{INK}">',
         f'<rect y="{top}" width="{width}" height="{height}" fill="{PAPER}" opacity="0.88"/>',
         f'<circle data-part="{html.escape(wheel["id"])}" cx="{x:.2f}" cy="{y:.2f}" r="{rw:.2f}" fill="{color}" fill-opacity="0.05" '
         f'stroke="{color}" stroke-width="3"/>',
@@ -1216,7 +1218,7 @@ def schematic_overlay(key, title, a, b, n, m, worm, projected, width, mid, cross
     u, v, s = projected[b]
     counts = f"{n} → {m}"
     group = [
-        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{counts}" fill="{INK}">',
+        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{counts}" data-driver="{a}" fill="{INK}">',
         f'<rect y="72" width="{width}" height="{2*mid-144:.1f}" fill="{PAPER}" opacity="0.84"/>',
         f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{THIN}" stroke-dasharray="4 3"/>',
     ]
