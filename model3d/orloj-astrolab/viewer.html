@@ -193,6 +193,10 @@ async function start(){
   }
   const sharePair = meshLink('orloj-astrolab', 'astrolabe-pair', en);
   function select(role,resetView=false){
+    if (role !== selected && speed.selectedOptions[0]?.hasAttribute('data-transfer')) {
+      speed.value='0.25';
+      changeSpeed();
+    }
     selected = role;
     if(!role && view.value==='mesh'){
       view.value='assembly';
@@ -286,6 +290,17 @@ async function start(){
   instructions();
   select(selected,true);
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  sharePair.connect?.(speed, () => {
+    if (!selected) return;
+    const {pinion,wheel}=pairs[selected];
+    const fast=Math.max(...[pinion,wheel].map(o=>Math.abs(o.parent.userData.turns_per_day)));
+    return {pair:selected, time:days, base, fast, playing};
+  }, (time,start,run) => {
+    days=time;
+    base=start;
+    instructions();
+    play(run);
+  });
   draw(performance.now());
   status.hidden=true;
 }

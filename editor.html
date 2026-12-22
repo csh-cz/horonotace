@@ -222,6 +222,7 @@
 
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-playback.js"></script>
 <script src="mesh-motion.js"></script>
 <script src="mesh-picking.js"></script>
 <script src="diagram-export.js"></script>
@@ -415,7 +416,9 @@ async function loadExample(i){
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), showMesh);
 const picking = meshPicking($(".stage"), $("#meshes"));
-let overlays = [];
+let overlays = [], incoming = meshPlayback.take();
+meshPlayback.link($("#meshModel"), picking.snapshot);
+meshPlayback.link($("#nGal"), picking.snapshot);
 function showMesh(){
   const svg = $("#stage svg");
   $("#exportError").textContent="";
@@ -527,7 +530,8 @@ function update(){
         $("#stage .mesh-switch")?.remove();
         for(const g of overlays) g.removeAttribute("display");
       }
-      picking.preview($("#stage svg"), overlays);
+      picking.preview($("#stage svg"), overlays, fileName ? "" : EX[exi].id, incoming);
+      incoming = undefined;
       showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);

@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Při přepnutí mezi čelním pohledem a 3D modelem se u všech 27 záběrů
+  astrolábu, Staroměstského orloje, Cremony a Clusone zachová poloha obou
+  kol, rychlost i stav přehrávání. Platí to i pro minutové kroky pražského
+  jicího stroje a pro otevření původního 3D modelu z editoru.
 - Galerie i editor přehrávají v čelním pohledu vybraný záběr astrolábu,
   Staroměstského orloje, Cremony a Clusone. Pohyb lze zastavit, zpomalit
   a procházet posuvníkem. Převod se řídí počty zubů a chodů šneku v zápisu.

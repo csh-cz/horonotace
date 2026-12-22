@@ -10,13 +10,15 @@ function meshPicking(stage, controls) {
   let drawing, bounds, previous, source, contact;
   const motion = meshMotion(stage);
   const pairs = new Map();
-  let selected, parts = [];
+  let selected, example, pendingState, parts = [];
   function select(key) {
     selected = key;
-    motion.show(drawing, bounds, pairs.get(key));
+    motion.show(drawing, bounds, pairs.get(key), example, pendingState);
+    if (drawing) pendingState = undefined;
   }
 
   function clear() {
+    pendingState = undefined;
     pairs.clear();
     motion.clear();
     parts = [];
@@ -51,12 +53,14 @@ function meshPicking(stage, controls) {
       "Klepněte na kolo nebo pastorek. Opakovaným klepnutím přepnete záběr.";
   }
 
-  async function image(img, file, key) {
+  async function image(img, file, key, id, state) {
     // Changing only the SVG fragment must not restart loading or the tap cycle.
     if (file && source === file) return select(key);
     clear();
     if (!file || location.protocol === "file:") return;
     selected = key;
+    example = id;
+    pendingState = state;
     source = file;
     // The part list is replaced on every new drawing, even on a quick A → B → A.
     const pending = parts;
@@ -134,8 +138,11 @@ function meshPicking(stage, controls) {
   });
   return {
     image, clear, select,
-    preview(svg, groups) {
+    snapshot: () => motion.snapshot() || pendingState,
+    preview(svg, groups, id, state) {
       clear();
+      example = id;
+      pendingState = state;
       if (svg && groups.length) bind(svg, svg, groups);
     }
   };

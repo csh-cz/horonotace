@@ -692,6 +692,38 @@ def check_mesh_model_link(page, example, lang, pair):
     }
 
 
+def open_editor_with_motion(page, lang):
+    """Navigation should preserve a paused selection even with autoplay enabled."""
+    bar = page.locator(".mesh-motion")
+    expect(page.locator(".mesh-trace")).to_be_visible()
+    bar.locator("select").select_option(".5")
+    bar.locator("input").evaluate("s => {s.value=.625; s.dispatchEvent(new Event('input'))}")
+    page.locator("#nEd").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+
+    def check_paused(tab):
+        controls = tab.locator(".mesh-motion")
+        expect(tab.locator(".mesh-trace")).to_be_visible()
+        expect(controls.locator(".play")).to_have_text("Přehrát" if lang == "cs" else "Play")
+        expect(controls.locator("input")).to_have_value("0.625")
+        expect(controls.locator("select")).to_have_value(".5")
+        assert not urlsplit(tab.url).fragment
+
+    check_paused(page)
+    # Switching straight back must work even before the GLB has finished loading.
+    with page.expect_popup() as popup:
+        page.locator("#meshModel").click()
+    model = popup.value
+    try:
+        expect(model.locator("#player iframe")).to_have_count(1)
+        model.locator("#switchMesh").click()
+        check_paused(model)
+    finally:
+        model.close()
+    check_paused(page)
+    bar.locator(".play").click()
+
+
 def check_astrolabe_pairs(page, base):
     initial = page.viewport_size
     picker = page.locator("#meshes")
@@ -735,8 +767,7 @@ def check_astrolabe_pairs(page, base):
             expect(page.locator("#player iframe")).to_have_count(0)
             expect(picker.locator('[data-pair=""]')).to_have_attribute("aria-pressed", "true")
             picker.locator('[data-pair="zodiac"]').click()
-            page.locator("#nEd").click()
-            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            open_editor_with_motion(page, lang)
             selected = page.locator("#stage .astro-mesh")
             expect(selected).to_have_id("mesh-zodiac")
             source = page.locator("#ed").input_value()
@@ -823,8 +854,7 @@ def check_prague_pairs(page, base):
                 page.locator(f'#lang [data-l="{language}"]').click()
                 expect(button("correction-2")).to_have_attribute("aria-pressed", "true")
                 expect(view).to_have_attribute("src", re.compile("#mesh-correction-2$"))
-            page.locator("#nEd").click()
-            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            open_editor_with_motion(page, lang)
             expect(selected).to_have_id("mesh-correction-2")
             source = page.locator("#ed").input_value()
             check_gear_picks(page, "praga-orloj", lang, editor=True)
@@ -914,8 +944,7 @@ def check_italian_pairs(page, base):
                     expect(view).to_have_attribute("src", re.compile("#mesh-" + last + "$"))
                     names = ("Šnek", "Worm") if worm else ("Fáze Měsíce", "Moon phase")
                     expect(button(last)).to_contain_text(names[language == "en"])
-                page.locator("#nEd").click()
-                expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+                open_editor_with_motion(page, lang)
                 expect(selected).to_have_id("mesh-" + last)
                 source = page.locator("#ed").input_value()
                 check_gear_picks(page, city, lang, editor=True)

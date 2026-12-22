@@ -82,6 +82,7 @@
 </footer>
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-playback.js"></script>
 <script src="mesh-motion.js"></script>
 <script src="mesh-picking.js"></script>
 <script>
@@ -186,7 +187,11 @@ function updateMeshLink(pair) {
   });
 }
 function draw({keepAnchor = false} = {}){
+  const previous = readPlayback();
+  const state = meshPlayback.matches(previous, EXAMPLES[exi].id, meshes.value) ? previous : null;
   renderTabs();
+  // Elevation and dial keep the selected pair, with the clock suspended.
+  incoming = layer === "E" || layer === "3D" ? undefined : state;
   const img=$("#view"), e=EXAMPLES[exi];
   // Keep the requested alternative in history even when the displayed sample is web.
   // An explicit drawing selection should open at the drawing, not the index.
@@ -209,9 +214,11 @@ function draw({keepAnchor = false} = {}){
   $("#model").hidden=!model;
   // Unmount the viewer on exit so its render loop and WebGL context stop.
   $("#player").replaceChildren();
-  picking.image(img, layer === "E" && available ? file(shownStyle) : null, pair);
+  picking.image(img, layer === "E" && available ? file(shownStyle) : null, pair, e.id, state);
   if(model){
     const frame=document.createElement("iframe");
+    // A second switch during GLB loading must still return the saved pose.
+    frame.readPlayback = () => state;
     frame.title=e[lang]+" — "+T[lang].L[layer];
     frame.src=`model3d/${e.id}/viewer.html?lang=${lang}` + (pair ? "&pair="+pair : "");
     $("#openModel").href=frame.src;
@@ -237,8 +244,8 @@ function draw({keepAnchor = false} = {}){
   const notes = {
     "praga-orloj":["Zvolte Vybrat z 8 záběrů nebo klepněte na ozubené kolo. Přepínejte mezi celou dvojicí a detailem zubů. Posuvníkem můžete pomalu projít oba stupně opravy Měsíce z roku 1866.",
                    "Choose Explore 8 meshes or tap a gear. Switch between the whole pair and a close-up of the teeth. Use the slider to follow both stages of the 1866 lunar correction."],
-    "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Detail záběru automaticky zpomalí pohyb na pět minut za 48 sekund. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
-                      "Select a pair with a button or by tapping a wheel. Mesh detail automatically slows the simulation to five minutes in 48 seconds. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
+    "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Pro pomalý pohyb zvolte interval 5 min. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
+                      "Select a pair with a button or by tapping a wheel. Choose the 5 min interval for slow motion. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
     "clusone-fanzago":["Tlačítkem Vybrat záběr prozkoumejte sedm dvojic. Zkuste oba záběry pastorku s 19 zuby. U planetových kol sledujete pohyb z kola Slunce, u fáze Měsíce z měsíčního kotouče.",
                        "Use Select a mesh to explore seven pairs. Try both wheels driven by the 19-tooth pinion. The planetary gears are viewed from the Sun wheel and the phase gears from the Moon disc."],
     "cremona-torrazzo":["Tlačítkem Vybrat záběr prozkoumejte devět dvojic astrária od vstupního pastorku až po šnek pohánějící Draka. Jicí a bicí soukolí v kleci zůstávají v klidu.",
@@ -266,8 +273,8 @@ function draw({keepAnchor = false} = {}){
       ? ["Pohled z kola Slunce. ", "Viewed from the Sun wheel. "]
       : pair === "c-fg" ? ["Pohled z kotouče Měsíce. ", "Viewed from the Moon disc. "] : ["", ""];
     $("#reading").textContent = reference[lang === "en" ? 1 : 0] + (lang === "en"
-      ? "The gold mark tracks the driver, the teal mark the driven part. Drag the slider to pause and trace one turn of the faster part. "
-      : "Zlatá značka sleduje hnací část, tyrkysová hnanou. Posuvníkem zastavíte pohyb a projdete jednu otáčku rychlejší části. ")
+      ? "The gold mark tracks the driver, the teal mark the driven part. Drag the slider to pause. Switching to 3D keeps the position and speed. "
+      : "Zlatá značka sleduje hnací část, tyrkysová hnanou. Posuvníkem pohyb pozastavíte. Při přepnutí do 3D se poloha i rychlost zachovají. ")
       + $("#reading").textContent;
   }
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
@@ -302,6 +309,11 @@ function draw({keepAnchor = false} = {}){
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), () => draw());
 const picking = meshPicking($(".stage"), $("#meshes"));
+let incoming = meshPlayback.take();
+function readPlayback() {
+  const frame = $("#player iframe");
+  return frame ? frame.readPlayback?.() : picking.snapshot() || incoming;
+}
 $("#switchMesh").onclick = event => {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -310,6 +322,9 @@ $("#switchMesh").onclick = event => {
   $("#switchMesh").focus({preventScroll:true});
   $("#switchMesh").scrollIntoView({block:"start"});
 };
+for (const link of ["#switchMesh", "#nEd", "#openModel", "#today"]) {
+  meshPlayback.link($(link), readPlayback);
+}
 // Keep the clock running when a selection changes inside the embedded viewer.
 window.addEventListener("message", event => {
   const frame = $("#player iframe");

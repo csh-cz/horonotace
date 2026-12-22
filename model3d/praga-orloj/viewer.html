@@ -195,14 +195,13 @@ async function start(){
   driven.color.setRGB(.10,.74,.72);
   const tau=Math.PI*2;
   let branch='all', dirty=true, playing=false, last=0, minutes=0, base=0;
-  const relative=()=>Number(speed.value)>1440;
+  const relative=()=>currentView==='dial' && Number(speed.value)>1440;
   let closeUp=true, stepping=false, meshExtent=.15, currentView='dial';
   const going=()=>currentView==='release'||branch.startsWith('going-');
   function motionTime(){
     if(!stepping) return minutes;
     const delta=minutes-base;
-    const advance=Math.max(0, (delta%1-.70)/.30);
-    return base+Math.floor(delta)+advance*advance*(3-2*advance);
+    return base+meshPlayback.release(delta);
   }
   function update(){
     // For a month or year show the sky at a fixed solar hour.
@@ -338,7 +337,7 @@ async function start(){
     stepping=going()&&speed.value==='5';
     $('#note').textContent=stepping?
       lang('Pět minutových kroků za 48 s. Délka každého rozběhu je ilustrativní.','Five one-minute steps in 48 s. Release duration is illustrative.'):
-      going()?lang('Minuta chodu za 48 s. Pro minutové kroky zvolte 5 min.','One minute in 48 s. Select 5 min for minute steps.'):
+      going() && speed.value==='1'?lang('Minuta chodu za 48 s. Pro minutové kroky zvolte 5 min.','One minute in 48 s. Select 5 min for minute steps.'):
       relative()?
       lang('Stálá sluneční hodina. Denní otáčení je odečteno.','Fixed solar hour. Daily rotation is subtracted.'):
       lang('Plynulá ukázka · 48 s na interval. Tažením otáčíte, kolečkem přibližujete.','Continuous motion · 48 s per interval. Drag to rotate, scroll to zoom.');
@@ -363,7 +362,8 @@ async function start(){
     const pair=isolated?(selected || defaultPair):'';
     if(!isolated) closeUp=true;
     const nextGoing=pair.startsWith('going-');
-    if(!isolated || currentView!=='mesh' || going()!==nextGoing){
+    if(!isolated || currentView!=='mesh' || going()!==nextGoing ||
+       (pair!==branch && speed.selectedOptions[0]?.hasAttribute('data-transfer'))){
       restartInterval();
       wasRelative=false;
       const limit=id==='dial'?525600:id==='release'||nextGoing?5:
@@ -444,6 +444,17 @@ async function start(){
   if(Object.hasOwn(pairs,initial)) switchView('mesh',initial);
   else switchView('dial');
   play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  sharePair.connect?.(speed, () => {
+    if (!Object.hasOwn(pairs,branch)) return;
+    const [,driver,follower]=pairs[branch];
+    const fast=Math.max(...[driver,follower].map(id=>Math.abs(nodes[id].parent.userData.turns_per_day)))/1440;
+    return {pair:branch,time:minutes,base,fast,playing,stepping};
+  }, (time,start,run) => {
+    minutes=time;
+    base=start;
+    instructions();
+    play(run);
+  });
   draw(performance.now());
   status.hidden=true;
 }

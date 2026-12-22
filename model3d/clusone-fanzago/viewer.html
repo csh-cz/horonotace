@@ -212,6 +212,12 @@ async function start(){
     play(playing);
   };
   meshes.init();
+  meshes.connect(() => ({time:days, base, playing}), (time, start, run) => {
+    days=time;
+    base=start;
+    motion.updatePair(days,meshes.active.carrier);
+    play(run);
+  });
   slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
   function draw(now){
     const span=Number(speed.value);
