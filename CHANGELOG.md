@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- V čelních pohledech astrolábu, Staroměstského orloje, Cremony a Clusone
+  lze v galerii i editoru vybrat záběr klepnutím na kolo, pastorek nebo šnek.
+  Opakovaným klepnutím na stejné místo projdete překrývající se záběry.
 - U všech čtyř orlojů lze přejít ze zvýrazněného záběru přímo do 3D
   a zpět do čelního pohledu. Galerie si výběr pamatuje i při odbočce
   na číselník nebo elevaci. Samostatný model odkazuje na odpovídající

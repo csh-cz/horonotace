@@ -415,7 +415,7 @@ def panel_overlay(key, title, color, a, b, projected, width, bottom, left, panel
         # Clear the rim of the larger wheel beside a small lantern pinion.
         label_y = y + 6 + (math.copysign(10, y1-y2 if part is a else y2-y1) if r < 10 else 0)
         group.extend([
-            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" fill-opacity="{tint}" '
+            f'<circle data-part="{html.escape(part["id"])}" cx="{x}" cy="{y}" r="{r}" fill="{color}" fill-opacity="{tint}" '
             f'stroke="{color}" stroke-width="3"/>',
             f'<circle cx="{x}" cy="{y}" r="2"/>',
             f'<text transform="translate({label_x:.2f} {label_y:.2f})" '
@@ -455,9 +455,9 @@ def astrolabe_overlay(pair, title, color, pinion, wheel, a, b, rp, rw, contact, 
     return [
         f'<g id="mesh-{pair}" class="astro-mesh" display="none" text-anchor="middle" fill="{INK}">',
         f'<rect y="{top}" width="{width}" height="{height}" fill="{PAPER}" opacity="0.88"/>',
-        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rw:.2f}" fill="{color}" fill-opacity="0.05" '
+        f'<circle data-part="{html.escape(wheel["id"])}" cx="{x:.2f}" cy="{y:.2f}" r="{rw:.2f}" fill="{color}" fill-opacity="0.05" '
         f'stroke="{color}" stroke-width="3"/>',
-        f'<circle cx="{px:.2f}" cy="{py:.2f}" r="{rp:.2f}" fill="{color}" fill-opacity="0.35" '
+        f'<circle data-part="{html.escape(pinion["id"])}" cx="{px:.2f}" cy="{py:.2f}" r="{rp:.2f}" fill="{color}" fill-opacity="0.35" '
         f'stroke="{color}" stroke-width="3"/>',
         f'<line x1="{px:.2f}" y1="{py:.2f}" x2="{x:.2f}" y2="{y:.2f}" '
         f'stroke="{color}" stroke-width="1.2" stroke-dasharray="4 4"/>',

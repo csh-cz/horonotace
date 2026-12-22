@@ -44,7 +44,10 @@
   </div>
   <p class="lead" id="about"></p>
   <div class="mesh-picker" id="meshes" role="group" hidden></div>
-  <a id="switchMesh" hidden><span></span> <span></span></a>
+  <div class="mesh-action">
+    <span id="meshHint" hidden></span>
+    <a id="switchMesh" hidden><span></span> <span></span></a>
+  </div>
   <a class="stage" href="render/vezni-jici-bici.svg">
     <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
   </a>
@@ -55,7 +58,7 @@
       <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
     </div>
   </div>
-  <p class="zoom" data-i18n="hint">Přiblížený výkres posouvejte tažením. Kliknutím otevřete původní SVG.</p>
+  <p class="zoom" data-i18n="hint">Přiblížený výkres posouvejte tažením. Klepnutím na pozadí otevřete původní SVG.</p>
   <div class="caption"><div class="cap" id="cap" aria-live="polite"></div>
     <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
   </div>
@@ -79,6 +82,7 @@
 </footer>
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-picking.js"></script>
 <script>
 const T = {
   cs:{
@@ -204,6 +208,7 @@ function draw({keepAnchor = false} = {}){
   $("#model").hidden=!model;
   // Unmount the viewer on exit so its render loop and WebGL context stop.
   $("#player").replaceChildren();
+  picking.image(img, layer === "E" && available ? file(shownStyle) : null);
   if(model){
     const frame=document.createElement("iframe");
     frame.title=e[lang]+" — "+T[lang].L[layer];
@@ -286,6 +291,7 @@ function draw({keepAnchor = false} = {}){
 }
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), () => draw());
+const picking = meshPicking($(".stage"), $("#meshes"));
 $("#switchMesh").onclick = event => {
   if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -342,7 +348,7 @@ const applyLanguage = setupLanguage({
   orloj:"The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. Each of the three coaxial wheels has its own 24-tooth pinion. Since 1866 a correction train has driven the Moon pinion on a free sleeve. Follow both meshes (157 → 26 and 28 → 169) in the front view or in 3D. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",
   all:"Browse all drawings", indexTitle:"Choose a drawing", yaml:"Download YAML model",
-  hint:"Drag to pan after zooming in. Click to open the original SVG.", home:"Home", catalogue:"Example gallery"}, language => {
+  hint:"Drag to pan after zooming in. Click the background to open the original SVG.", home:"Home", catalogue:"Example gallery"}, language => {
   lang = language;
   const en=lang==="en";
   $("#prev").setAttribute("aria-label",en?"Previous example":"Předchozí příklad");

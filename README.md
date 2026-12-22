@@ -27,6 +27,13 @@ výkresu klávesou Tab fungují také **+**, **−** a šipky. Tlačítko
 **Přizpůsobit** nebo klávesa **0** vrátí celý výkres do okna. Režim
 **Celá obrazovka** ukončíte klávesou Esc. Export vždy obsahuje celý výkres.
 
+V čelním pohledu **E** v galerii i editoru klepněte na kolo, pastorek nebo
+šnek. Když se kola překrývají, klepejte na stejné místo. Postupně projdete
+všechny záběry v daném místě a pak se znovu zobrazí celé soukolí. Zkuste
+třeba pastorek s 19 zuby v Clusone. Pohání kolo Slunce i kolo Měsíce.
+Na těsně sousedící obvody si výkres přibližte. V galerii otevřete původní
+SVG klepnutím na pozadí nebo klávesou Enter při zaměření výkresu.
+
 V galerii vyberte záběr a klepněte na **Zobrazit ve 3D**. Když v modelu
 vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
 U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě
