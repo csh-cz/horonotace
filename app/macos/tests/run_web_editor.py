@@ -569,6 +569,50 @@ def check_gallery(page, base):
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
 
+def check_mesh_motion(page, key, counts, lang, *, controls=False):
+    """Scrub one quarter turn and compare the two signed displacements."""
+    bar = page.locator(".mesh-motion")
+    expect(bar).to_be_enabled()
+    expect(bar.locator(".motion-ratio")).to_have_text(counts)
+    slider = bar.locator("input")
+    play = bar.locator(".play")
+    if controls:
+        expect(play).to_have_text("Pauza" if lang == "cs" else "Pause")
+        bar.locator("select").select_option("4")
+        page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) > 0")
+        play.click()
+        paused = slider.input_value()
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        expect(slider).to_have_value(paused)
+        bar.locator(".reset").click()
+        expect(slider).to_have_value("0")
+        play.click()
+        page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) > 0")
+        bar.locator("select").select_option("1")
+    angles = bar.evaluate("""bar => {
+        const canvas = document.querySelector('.stage .mesh-trace');
+        const slider = bar.querySelector('input');
+        function scrub(value) {
+            slider.value = value;
+            slider.dispatchEvent(new Event('input'));
+            return canvas.toDataURL();
+        }
+        bar.querySelector('.reset').click();
+        const zero = scrub(0);
+        if (!canvas.width || !canvas.height || zero === scrub(.25)) throw Error('Static mesh');
+        return [...bar.querySelectorAll('.motion-ratio span')].map(e =>
+            parseFloat(e.style.getPropertyValue('--angle')));
+    }""")
+    expect(play).to_have_text("Přehrát" if lang == "cs" else "Play")
+    a, b = map(int, counts.split(" → "))
+    # Input senses in the 3D models, relative to the carrier in Clusone.
+    ccw = {"sun", "moon", "zodiac", "going-1", "going-3", "correction-1",
+           "r1-2", "r4-5", "r8-9", "r16-17", "c1-2", "c8-9", "c-fg"}
+    first = (-.25 if key in ccw else .25) * b / max(a, b)
+    second = first * a / b * (1 if key == "r12-13" else -1)
+    assert abs(angles[0]-first) < 1e-8 and abs(angles[1]-second) < 1e-8, (key, counts, angles)
+
+
 def check_gear_picks(page, example, lang, *, editor=False):
     """Pick each end of every mesh using published coordinates, including shared arbors."""
     path = ROOT / "render" / (example + ("-front-en.svg" if lang == "en" else "-front.svg"))
@@ -613,7 +657,10 @@ def check_gear_picks(page, example, lang, *, editor=False):
             else:
                 expect(drawing).to_have_attribute("src", re.compile("#mesh-" + key + "$"))
                 expect(page.locator("#switchMesh")).to_have_attribute("href", re.compile("pair=" + key + "$"))
+        check_mesh_motion(page, key, group.get("data-teeth"), lang, controls=group is groups[0])
     page.locator('#meshes [data-pair=""]').evaluate("b => b.click()")
+    expect(page.locator(".mesh-trace")).to_have_count(0)
+    expect(page.locator(".mesh-motion .play")).to_be_disabled()
     if example == "praga-orloj":
         # Capture retargets a zoomed click to the stage. A drag over the same
         # part must pan without selecting anything or opening the full SVG.
@@ -631,7 +678,7 @@ def check_gear_picks(page, example, lang, *, editor=False):
         expect(selected).to_have_attribute("data-pair", "correction-1")
         expect(page.locator(".diagram-tools output")).to_have_text("150%")
         page.locator('[data-action="fit"]').click()
-    print(f"PASS: both parts of every {example} mesh ({lang}, {'editor' if editor else 'gallery'})")
+    print(f"PASS: playback and both parts of every {example} mesh ({lang}, {'editor' if editor else 'gallery'})")
 
 
 def check_mesh_model_link(page, example, lang, pair):
@@ -712,6 +759,7 @@ def check_astrolabe_pairs(page, base):
             field = "teeth" if lang == "en" else "zuby"
             page.locator("#ed").fill(source.replace(f"{field}: 379", f"{field}: 380"))
             expect(selected).to_contain_text("24 → 380")
+            check_mesh_motion(page, "moon", "24 → 380", lang)
             check_mesh_model_link(page, "orloj-astrolab", lang, "moon")
             picker.locator('[data-pair=""]').click()
             expect(page.locator("#meshModel")).to_be_hidden()
@@ -800,6 +848,7 @@ def check_prague_pairs(page, base):
             field = "teeth" if lang == "en" else "zuby"
             page.locator("#ed").fill(source.replace(f"{field}: 169", f"{field}: 170"))
             expect(selected).to_contain_text("28 → 170")
+            check_mesh_motion(page, "correction-2", "28 → 170", lang)
             expect(button("correction-2")).to_have_text("28 → 170")
             button("").click()
             expect(selected).to_have_count(0)
@@ -907,6 +956,7 @@ def check_italian_pairs(page, base):
                 page.locator("#ed").fill(edited)
                 expect(selected).to_contain_text(expected)
                 expect(button(key).locator("small")).to_have_text(expected)
+                check_mesh_motion(page, key, expected, lang)
                 button("").click()
                 expect(selected).to_have_count(0)
                 assert "pair=" not in page.url

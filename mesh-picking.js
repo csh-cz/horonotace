@@ -8,8 +8,17 @@ function meshPicking(stage, controls) {
     .map(button => [button.dataset.pair, button]));
   const hint = document.getElementById("meshHint");
   let drawing, bounds, previous, source, contact;
-  let parts = [];
+  const motion = meshMotion(stage);
+  const pairs = new Map();
+  let selected, parts = [];
+  function select(key) {
+    selected = key;
+    motion.show(drawing, bounds, pairs.get(key));
+  }
+
   function clear() {
+    pairs.clear();
+    motion.clear();
     parts = [];
     previous = source = drawing = contact = null;
     hover(null);
@@ -23,6 +32,7 @@ function meshPicking(stage, controls) {
     for (const group of groups) {
       const key = group.id.slice(5);
       if (!buttons.has(key)) continue;
+      pairs.set(key, group);
       for (const node of group.children) {
         if (!node.hasAttribute("data-part")) continue;
         const num = name => Number(node.getAttribute(name));
@@ -41,11 +51,12 @@ function meshPicking(stage, controls) {
       "Klepněte na kolo nebo pastorek. Opakovaným klepnutím přepnete záběr.";
   }
 
-  async function image(img, file) {
+  async function image(img, file, key) {
     // Changing only the SVG fragment must not restart loading or the tap cycle.
-    if (file && source === file) return;
+    if (file && source === file) return select(key);
     clear();
     if (!file || location.protocol === "file:") return;
+    selected = key;
     source = file;
     // The part list is replaced on every new drawing, even on a quick A → B → A.
     const pending = parts;
@@ -55,6 +66,7 @@ function meshPicking(stage, controls) {
       const xml = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
       if (pending !== parts || !xml.documentElement.viewBox) return;
       bind(img, xml.documentElement, xml.querySelectorAll(".astro-mesh"));
+      select(selected);
     } catch {
       // The mesh buttons and the original SVG link also work without this request.
     }
@@ -121,7 +133,7 @@ function meshPicking(stage, controls) {
     buttons.get(picked.key).click();
   });
   return {
-    image, clear,
+    image, clear, select,
     preview(svg, groups) {
       clear();
       if (svg && groups.length) bind(svg, svg, groups);

@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Galerie i editor přehrávají v čelním pohledu vybraný záběr astrolábu,
+  Staroměstského orloje, Cremony a Clusone. Pohyb lze zastavit, zpomalit
+  a procházet posuvníkem. Převod se řídí počty zubů a chodů šneku v zápisu.
 - V čelních pohledech astrolábu, Staroměstského orloje, Cremony a Clusone
   lze v galerii i editoru vybrat záběr klepnutím na kolo, pastorek nebo šnek.
   Opakovaným klepnutím na stejné místo projdete překrývající se záběry.

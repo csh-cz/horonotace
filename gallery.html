@@ -82,6 +82,7 @@
 </footer>
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-motion.js"></script>
 <script src="mesh-picking.js"></script>
 <script>
 const T = {
@@ -208,7 +209,7 @@ function draw({keepAnchor = false} = {}){
   $("#model").hidden=!model;
   // Unmount the viewer on exit so its render loop and WebGL context stop.
   $("#player").replaceChildren();
-  picking.image(img, layer === "E" && available ? file(shownStyle) : null);
+  picking.image(img, layer === "E" && available ? file(shownStyle) : null, pair);
   if(model){
     const frame=document.createElement("iframe");
     frame.title=e[lang]+" — "+T[lang].L[layer];
@@ -246,8 +247,8 @@ function draw({keepAnchor = false} = {}){
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts."],
     D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
        "Follow each hand to the scale it points to. The positions of the hands are illustrative."],
-    italyFront:["Zvolte záběr. Zlatá část pohání tyrkysovou. Vpravo je dvojice v samostatném měřítku. Stejný záběr si můžete přehrát ve 3D.",
-                "Select a mesh. The gold part drives the teal part. The diagram on the right shows the pair at its own scale. Switch to 3D to see the same pair in motion."],
+    italyFront:["Vpravo se vybraná dvojice zobrazí v samostatném měřítku.",
+                "The diagram on the right shows the selected pair at its own scale."],
     pragueFront:["Vyberte záběr. Šipka vede od hnacího kola k hnanému, kroužek označuje místo dotyku. Pohon Měsíce sledujte od 157 → 26 přes 28 → 169 až k měsíčnímu pastorku 24 → 379.",
                  "Select a mesh. The arrow runs from driver to follower and the small ring marks their contact. Follow the Moon drive from 157 → 26 through 28 → 169 to the Moon pinion at 24 → 379."],
     E:["Středy kružnic označují polohy hřídelí. Kola v záběru se dotýkají na roztečných kružnicích. Bez zadaných rozměrů je rozložení schematické.",
@@ -260,6 +261,15 @@ function draw({keepAnchor = false} = {}){
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
   const frontNote = e.id === "praga-orloj" ? "pragueFront" : italianMeshes[e.id] ? "italyFront" : "E";
   $("#reading").textContent=notes[model ? e.id : key === "E" ? frontNote : key][lang==="en"?1:0];
+  if (layer === "E" && pair) {
+    const reference = ["c6-7","c8-9","c10-11"].includes(pair)
+      ? ["Pohled z kola Slunce. ", "Viewed from the Sun wheel. "]
+      : pair === "c-fg" ? ["Pohled z kotouče Měsíce. ", "Viewed from the Moon disc. "] : ["", ""];
+    $("#reading").textContent = reference[lang === "en" ? 1 : 0] + (lang === "en"
+      ? "The gold mark tracks the driver, the teal mark the driven part. Drag the slider to pause and trace one turn of the faster part. "
+      : "Zlatá značka sleduje hnací část, tyrkysová hnanou. Posuvníkem zastavíte pohyb a projdete jednu otáčku rychlejší části. ")
+      + $("#reading").textContent;
+  }
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").firstChild.textContent + (!model && pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];

@@ -222,6 +222,7 @@
 
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-motion.js"></script>
 <script src="mesh-picking.js"></script>
 <script src="diagram-export.js"></script>
 <script src="editor-documents.js"></script>
@@ -425,6 +426,7 @@ function showMesh(){
     if(g.id === "mesh-" + pair) svg.append(g);
     else g.remove();
   }
+  picking.select(pair);
   const view={lang, styl, layer, example:fileName ? "" : EX[exi].id};
   rememberView({...view, pair});
   if(pair) view.pair=pair;

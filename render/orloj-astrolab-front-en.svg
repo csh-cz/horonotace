@@ -49,7 +49,7 @@
 <text x="512" y="655" font-size="10" text-anchor="end" font-style="italic" aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">horonotace · layer E</text>
 <text x="512" y="655" font-size="10" text-anchor="end" font-style="italic" fill="#8a8170">horonotace · layer E</text>
 <style class="mesh-switch">.astro-mesh:target { display: inline }</style>
-<g id="mesh-sun" class="astro-mesh" display="none" text-anchor="middle" fill="#1f1c14">
+<g id="mesh-sun" class="astro-mesh" display="none" text-anchor="middle" data-driver="p-slunce" data-teeth="24 → 366" fill="#1f1c14">
 <rect y="118" width="552" height="472.0" fill="#f4eedd" opacity="0.88"/>
 <circle data-part="kolo-slunce" cx="276.00" cy="354.00" r="177.38" fill="#96530d" fill-opacity="0.05" stroke="#96530d" stroke-width="3"/>
 <circle data-part="p-slunce" cx="86.99" cy="354.00" r="11.63" fill="#96530d" fill-opacity="0.35" stroke="#96530d" stroke-width="3"/>
@@ -63,7 +63,7 @@
 <text y="44" font-size="17">Top pinion in elevation</text>
 <text y="70" font-size="15.0" fill="#96530d">p-slunce → kolo-slunce</text>
 </g></g>
-<g id="mesh-zodiac" class="astro-mesh" display="none" text-anchor="middle" fill="#1f1c14">
+<g id="mesh-zodiac" class="astro-mesh" display="none" text-anchor="middle" data-driver="p-hvezd" data-teeth="24 → 365" fill="#1f1c14">
 <rect y="118" width="552" height="472.0" fill="#f4eedd" opacity="0.88"/>
 <circle data-part="kolo-hvezd" cx="276.00" cy="354.00" r="177.35" fill="#5b4b8a" fill-opacity="0.05" stroke="#5b4b8a" stroke-width="3"/>
 <circle data-part="p-hvezd" cx="86.99" cy="354.00" r="11.66" fill="#5b4b8a" fill-opacity="0.35" stroke="#5b4b8a" stroke-width="3"/>
@@ -77,7 +77,7 @@
 <text y="44" font-size="17">Middle pinion in elevation</text>
 <text y="70" font-size="15.0" fill="#5b4b8a">p-hvezd → kolo-hvezd</text>
 </g></g>
-<g id="mesh-moon" class="astro-mesh" display="none" text-anchor="middle" fill="#1f1c14">
+<g id="mesh-moon" class="astro-mesh" display="none" text-anchor="middle" data-driver="p-mesic" data-teeth="24 → 379" fill="#1f1c14">
 <rect y="118" width="552" height="472.0" fill="#f4eedd" opacity="0.88"/>
 <circle data-part="kolo-mesic" cx="276.00" cy="354.00" r="177.75" fill="#166666" fill-opacity="0.05" stroke="#166666" stroke-width="3"/>
 <circle data-part="p-mesic" cx="86.99" cy="354.00" r="11.26" fill="#166666" fill-opacity="0.35" stroke="#166666" stroke-width="3"/>
