@@ -545,6 +545,14 @@ def check_gallery(page, base):
                 for tab in page.locator("#tabs button").all() or [None]:
                     if tab is not None:
                         tab.click()
+                        if tab.inner_text() in ("Vedle sebe", "Side by side"):
+                            assert has_model
+                            expect(page).to_have_url(re.compile("layer=both"))
+                            expect(page.locator(".stage")).to_be_visible()
+                            expect(page.locator("#player iframe")).to_be_visible()
+                            expect(page.locator("#meshes")).to_be_visible()
+                            page.locator('#meshes [data-pair=""]').click()
+                            continue
                         if tab.inner_text() == "3D model":
                             expect(page.locator(".stage")).to_be_hidden()
                             expect(page.locator("#styl")).to_be_hidden()
@@ -720,6 +728,15 @@ def open_editor_with_motion(page, lang):
         check_paused(model)
     finally:
         model.close()
+    with page.expect_popup() as popup:
+        page.locator("#meshCompare").click()
+    combined = popup.value
+    try:
+        expect(combined).to_have_url(re.compile("layer=both"))
+        expect(combined.locator("#player iframe")).to_be_visible()
+        check_paused(combined)
+    finally:
+        combined.close()
     check_paused(page)
     bar.locator(".play").click()
 

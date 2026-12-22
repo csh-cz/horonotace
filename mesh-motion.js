@@ -196,6 +196,46 @@ function meshMotion(stage) {
     slider.value = phase;
   }
 
+  function restore(state) {
+    const {turns, origin, step, rate} = state;
+    playing = state.playing;
+    if (Math.abs(Number(speed.value)-rate) > 1e-10) {
+      const label = rate.toLocaleString(document.documentElement.lang, {maximumSignificantDigits:4})+"×";
+      meshPlayback.setSpeed(speed, rate, label);
+    }
+    active.origin = Number.isFinite(origin) && origin >= 0 && origin <= turns ? origin : undefined;
+    if (state.pair.startsWith("going-") && active.origin != null && Number.isFinite(step) && step > 0 &&
+        Math.abs(5*step - 6*rate) < 1e-10 && turns-origin <= 5*step+1e-9) {
+      active.step = step;
+      active.span = 5*step;
+      base = origin;
+      slider.value = phase = Math.min(1, (turns-base)/active.span);
+    } else {
+      active.step = undefined;
+      active.span = 1;
+      seek(turns, state.end);
+    }
+  }
+
+  function follow(state, send) {
+    if (!active || !meshPlayback.matches(state, active.example, active.group.id.slice(5))) return;
+    const reschedule = !active.send || playing !== state.playing;
+    const step = active.step;
+    active.send = send;
+    restore(state);
+    if (step !== active.step) describeSlider();
+    if (reschedule) schedule();
+    paint();
+  }
+  function detach() {
+    if (!active?.send) return;
+    active.send = undefined;
+    schedule();
+  }
+  function publish() {
+    active?.send?.(snapshot());
+  }
+
   function tick(now) {
     if (last != null) phase += (now-last)*Number(speed.value)/(8000*active.span);
     last = now;
@@ -212,14 +252,15 @@ function meshMotion(stage) {
     last = null;
     const run = !!active && playing;
     play.textContent = run ? text("Pauza", "Pause") : text("Přehrát", "Play");
-    if (run && !document.hidden) frame = requestAnimationFrame(tick);
+    if (run && !active.send && !document.hidden) frame = requestAnimationFrame(tick);
   }
-  play.onclick = () => { playing = !playing; schedule(); };
+  play.onclick = () => { playing = !playing; schedule(); publish(); };
   reset.onclick = () => {
     base = phase = 0;
     active.origin = 0;
     slider.value = 0;
     paint();
+    publish();
   };
   speed.onchange = () => {
     if (active.step) {
@@ -231,15 +272,17 @@ function meshMotion(stage) {
     }
     active.origin = undefined;
     schedule();
+    publish();
   };
   slider.oninput = () => {
     playing = false;
     schedule();
     phase = Number(slider.value);
     paint();
+    publish();
   };
   document.addEventListener("visibilitychange", schedule);
-  reduced.addEventListener("change", () => { if (reduced.matches) { playing = false; schedule(); } });
+  reduced.addEventListener("change", () => { if (reduced.matches) { playing = false; schedule(); publish(); } });
   new ResizeObserver(paint).observe(stage);
   new MutationObserver(paint).observe(stage, {attributes:true, attributeFilter:["style"]});
   stage.addEventListener("load", paint, true);
@@ -284,20 +327,7 @@ function meshMotion(stage) {
       const marks = geometry(group, teeth);
       const rates = [sign*m/max, (marks.some(mark => mark.lantern) ? sign : -sign)*n/max];
       active = {drawing, bounds, group, rates, marks, example, span:1, language:document.documentElement.lang};
-      if (meshPlayback.matches(state, example, key)) {
-        const {turns, origin, step, rate} = state;
-        playing = state.playing;
-        const label = rate.toLocaleString(document.documentElement.lang, {maximumSignificantDigits:4})+"×";
-        meshPlayback.setSpeed(speed, rate, label);
-        if (Number.isFinite(origin) && origin >= 0 && origin <= turns) active.origin = origin;
-        if (key.startsWith("going-") && active.origin != null && Number.isFinite(step) && step > 0 &&
-            Math.abs(5*step - 6*rate) < 1e-10 && turns-active.origin <= 5*step+1e-9) {
-          active.step = step;
-          active.span = 5*step;
-          base = origin;
-          slider.value = phase = Math.min(1, (turns-base)/active.span);
-        } else seek(turns, state.end);
-      }
+      if (meshPlayback.matches(state, example, key)) restore(state);
       describeSlider();
       bar.disabled = false;
       labels.forEach((label, i) => {
@@ -310,5 +340,5 @@ function meshMotion(stage) {
     }
     schedule();
   }
-  return {show, clear, snapshot};
+  return {show, clear, snapshot, follow, detach};
 }

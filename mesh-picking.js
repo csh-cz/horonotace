@@ -10,15 +10,18 @@ function meshPicking(stage, controls) {
   let drawing, bounds, previous, source, contact;
   const motion = meshMotion(stage);
   const pairs = new Map();
-  let selected, example, pendingState, parts = [];
+  let selected, example, pendingState, pendingSend, parts = [];
   function select(key) {
     selected = key;
     motion.show(drawing, bounds, pairs.get(key), example, pendingState);
-    if (drawing) pendingState = undefined;
+    if (drawing) {
+      if (pendingSend) motion.follow(pendingState, pendingSend);
+      pendingState = pendingSend = undefined;
+    }
   }
 
   function clear() {
-    pendingState = undefined;
+    pendingState = pendingSend = undefined;
     pairs.clear();
     motion.clear();
     parts = [];
@@ -139,6 +142,18 @@ function meshPicking(stage, controls) {
   return {
     image, clear, select,
     snapshot: () => motion.snapshot() || pendingState,
+    follow(state, send) {
+      if (!meshPlayback.matches(state, example, selected)) return;
+      if (drawing) motion.follow(state, send);
+      else {
+        pendingState = state;
+        pendingSend = send;
+      }
+    },
+    detach() {
+      pendingSend = undefined;
+      motion.detach();
+    },
     preview(svg, groups, id, state) {
       clear();
       example = id;

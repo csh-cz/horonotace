@@ -183,6 +183,123 @@ def verify(page, base, example, lang):
     print(f"PASS: {example} ({lang}), {len(pairs)} playback round trips, reset and standalone link", flush=True)
 
 
+def verify_combined(page, base, example, lang):
+    """Drive both views from either pane without replacing the live WebGL scene."""
+    keys = CLOCKS[example]
+    page.goto(f"{base}/gallery.html?example={example}&lang={lang}&layer=E&pair={keys[0]}")
+    bar = page.locator(".mesh-motion")
+    front = page.locator("#meshes")
+    frame = page.frame_locator("#player iframe")
+    play = "Play" if lang == "en" else "Přehrát"
+    pause = "Pause" if lang == "en" else "Pauza"
+    expect(page.locator(".mesh-trace")).to_be_visible()
+    bar.locator("select").select_option(".5")
+    scrub(bar.locator("input"), .625)
+    page.get_by_role("button", name="Vedle sebe" if lang == "cs" else "Side by side").click()
+    expect(frame.locator("#time")).to_contain_text("+", timeout=60000)
+    expect(frame.locator("#play")).to_have_text(play)
+    expect(bar.locator("input")).to_have_value("0.625")
+    expect(page.locator("#switchMesh")).to_be_hidden()
+    frame.locator("canvas").evaluate("c => c.dataset.live='yes'")
+    left, right = (page.locator(selector).bounding_box() for selector in (".diagram-view", "#player"))
+    if page.viewport_size["width"] >= 880:
+        assert left["x"]+left["width"] <= right["x"] and abs(left["y"]-right["y"]) < 1
+    else:
+        assert left["y"]+left["height"] <= right["y"]
+    for i, key in enumerate(keys):
+        front.locator(f'[data-pair="{key}"]').click()
+        expect(frame.locator(f'[data-pair="{key}"]')).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#view")).to_have_attribute("src", re.compile("#mesh-" + key + "$"))
+        expect(bar.locator(".play")).to_have_text(play)
+        fast = FAST[example][key] / (1440 if example == "praga-orloj" else 1)
+        bar.locator(".reset").click()
+        bar.locator("select").select_option(".5")
+        scrub(bar.locator("input"), .375)
+        page.wait_for_function("""() => {
+            const d = document.querySelector('#player iframe').contentDocument;
+            return Math.abs(Number(d.querySelector('input').value)-.125) < 1e-8
+        }""")
+        assert abs(float(frame.locator("#speed").input_value())*fast-3) < 1e-8
+        scrub(frame.locator("input"), .875)
+        expect(bar.locator("input")).to_have_value("0.625")
+        turns = bar.locator(".motion-ratio span").evaluate_all(
+            "labels => labels.map(e => Math.abs(parseFloat(e.style.getPropertyValue('--angle'))))")
+        n, m = map(int, bar.locator(".motion-ratio span").all_text_contents())
+        assert abs(max(turns)-2.625)<1e-8 and abs(turns[0]*n-turns[1]*m)<1e-7, (key, turns)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        other = keys[(i + 1) % len(keys)]
+        frame.locator(f'[data-pair="{other}"]').click()
+        expect(front.locator(f'[data-pair="{other}"]')).to_have_attribute("aria-pressed","true")
+        for selector in ("#nEd", "#openModel"):
+            assert parse_qs(urlsplit(page.locator(selector).get_attribute("href")).query)["pair"] == [other]
+        assert parse_qs(urlsplit(page.url).query)["pair"] == [other]
+
+    # Sample multiple rendered frames while both views are running.
+    angles = bar.locator(".motion-ratio span")
+    frame.locator("#reset").click()
+    expect(bar.locator("input")).to_have_value("0")
+    assert angles.evaluate_all("els=>els.every(e=>parseFloat(e.style.getPropertyValue('--angle'))===0)")
+    bar.locator("select").select_option("1")
+    bar.locator(".play").click()
+    expect(frame.locator("#play")).to_have_text(pause)
+    page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) > .01")
+    samples = page.evaluate("""async () => {
+        const d = document.querySelector('#player iframe').contentDocument;
+        const samples = [];
+        for (let i=0; i<10; i++) {
+            await new Promise(requestAnimationFrame);
+            const angles = [...document.querySelectorAll('.motion-ratio span')].map(e =>
+                Math.abs(parseFloat(e.style.getPropertyValue('--angle'))));
+            samples.push([Math.max(...angles), Number(d.querySelector('input').value)*6]);
+        }
+        return samples;
+    }""")
+    assert samples[-1][0] > samples[0][0] and all(abs(a-b)<1e-7 for a,b in samples), samples
+    frame.locator("#play").click()
+    expect(bar.locator(".play")).to_have_text(play)
+    frame.locator("#speed").select_option(index=0)
+    native = float(frame.locator("#speed").input_value())
+    fast = FAST[example][keys[0]] / (1440 if example == "praga-orloj" else 1)
+    page.wait_for_function("v => Math.abs(Number(document.querySelector('.mesh-motion select').value)-v)<1e-9",
+                           arg=native*fast/6)
+    frame.locator("#play").click()
+    expect(bar.locator(".play")).to_have_text(pause)
+    bar.locator(".play").click()
+    expect(frame.locator("#play")).to_have_text(play)
+    front.locator('[data-pair=""]').click()
+    expect(page.locator(".mesh-trace")).to_have_count(0)
+    assert "pair=" not in page.url
+    front.locator(f'[data-pair="{keys[-1]}"]').click()
+    expect(frame.locator("canvas")).to_have_attribute("data-live", "yes")
+    expect(frame.locator(f'[data-pair="{keys[-1]}"]')).to_have_attribute("aria-pressed", "true")
+    bar.locator(".reset").click()
+    if example == "praga-orloj":
+        frame.locator("#speed").select_option("5")
+        scrub(frame.locator("input"), .1)
+        expect(bar.locator("input")).to_have_value("0.1")
+        assert angles.evaluate_all("els=>els.every(e=>parseFloat(e.style.getPropertyValue('--angle'))===0)")
+        scrub(bar.locator("input"), .17)
+        expect(frame.locator("#time")).to_have_text("+0 d 00∶00∶51")
+        a, b = angles.evaluate_all("els=>els.map(e=>parseFloat(e.style.getPropertyValue('--angle')))")
+        assert abs(a + .5*61/60) < 1e-8 and abs(b - .5) < 1e-8, (a, b)
+    bar.locator("select").select_option("1")
+    scrub(bar.locator("input"), .25)
+    page.locator("#tabs button", has_text=re.compile("^3D")).click()
+    expect(frame.locator("#time")).to_contain_text("+", timeout=60000)
+    expect(frame.locator("#play")).to_have_text(play)
+    assert abs(float(frame.locator("input").input_value()) - .25/6) < 1e-8
+    page.get_by_role("button", name="Vedle sebe" if lang == "cs" else "Side by side").click()
+    expect(frame.locator("#time")).to_contain_text("+", timeout=60000)
+    expect(bar.locator("input")).to_have_value("0.25")
+    expect(bar.locator(".play")).to_have_text(play)
+    page.locator("#tabs button", has_text=re.compile("^E")).click()
+    expect(page.locator("#player iframe")).to_have_count(0)
+    expect(bar.locator("input")).to_have_value("0.25")
+    bar.locator(".play").click()
+    expect(bar.locator("input")).not_to_have_value("0.25")
+    print(f"PASS: {example} ({lang}), {len(keys)} side-by-side meshes and shared playback", flush=True)
+
+
 if __name__ == "__main__":
     with (
         ThreadingHTTPServer(("localhost", 0), partial(SimpleHTTPRequestHandler, directory=ROOT)) as server,
@@ -197,7 +314,9 @@ if __name__ == "__main__":
             for language, width in (("cs", 320), ("en", 1152)):
                 page.set_viewport_size({"width": width, "height": 800})
                 for clock in CLOCKS:
-                    verify(page, f"http://localhost:{server.server_port}", clock, language)
+                    base = f"http://localhost:{server.server_port}"
+                    verify(page, base, clock, language)
+                    verify_combined(page, base, clock, language)
             assert not errors, errors
         finally:
             browser.close()

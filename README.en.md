@@ -50,6 +50,13 @@ in the model and **Show in front view** highlights that pair in the drawing.
 For the astrolabe, Prague, Cremona and Clusone, the selection also survives
 a visit to the dial or elevation. Choose **All** or switch examples to clear it.
 
+Choose **Side by side** to see the front drawing and the 3D model together.
+Try the [Prague lunar correction](gallery.html?lang=en&example=praga-orloj&layer=both&pair=correction-1).
+Select a mesh in either view to highlight the same pair in both. Use either
+set of controls to play, pause, adjust the speed or reset the gears.
+The views stack on narrow screens. The **Side by side** link in the editor
+opens the published example in a new tab.
+
 Switch between **E** and **3D** to see both gears at the same position.
 Once the view loads, playback continues at the same speed or stays paused.
 The sliders cover different spans. The front view normally shows one turn,

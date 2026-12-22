@@ -171,6 +171,7 @@ async function start(){
     base=days;
     play(playing);
   };
+  slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
   meshes.init();
   meshes.connect(() => ({time:days, base, playing}), (time, start, run) => {
     days=time;
@@ -178,7 +179,6 @@ async function start(){
     motion.updatePair(days,meshes.active.carrier);
     play(run);
   });
-  slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
   function draw(now){
     const span=Number(speed.value);
     if(playing) days+=Math.max(0,now-last)*span/48000;
@@ -189,6 +189,7 @@ async function start(){
     else motion.update(days,base,camera);
     $('#time').textContent=elapsed(days,!meshes.active && motion.long);
     renderer.render(scene,camera);
+    if (playing) meshes.present();
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
