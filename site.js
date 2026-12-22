@@ -107,7 +107,7 @@ function meshPicker(box, change) {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.pair = key;
-      button.onclick = () => { picker.value = key; change(); };
+      button.onclick = () => picker.select(key);
       buttons.set(key, button);
       section.append(button);
     }
@@ -143,9 +143,13 @@ function meshPicker(box, change) {
       }
       return this.value;
     },
-    label() {
-      const button = buttons.get(this.value);
-      return !this.value || !Object.hasOwn(pragueMeshes, this.value) ? button.textContent :
+    select(key) {
+      this.value = key;
+      change();
+    },
+    label(key = this.value) {
+      const button = buttons.get(key);
+      return !key || !Object.hasOwn(pragueMeshes, key) ? button.textContent :
         button.parentElement.getAttribute("aria-label") + " · " + button.textContent;
     }
   };

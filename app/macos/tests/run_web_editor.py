@@ -551,6 +551,15 @@ def check_gallery(page, base):
                             expect(page.locator(".stage")).to_be_visible()
                             expect(page.locator("#player iframe")).to_be_visible()
                             expect(page.locator("#meshes")).to_be_visible()
+                            expand = page.locator("#compareFull")
+                            expect(expand).to_have_text("Oba pohledy na celou obrazovku" if lang == "cs"
+                                                        else "Both views in full screen")
+                            expand.click()
+                            expect(page.locator("#comparePair")).to_be_visible()
+                            expect(page.locator(".stage")).to_be_in_viewport()
+                            expect(page.locator("#player iframe")).to_be_in_viewport()
+                            expand.click()
+                            expect(page.locator("#comparePair")).to_be_hidden()
                             page.locator('#meshes [data-pair=""]').click()
                             continue
                         if tab.inner_text() == "3D model":

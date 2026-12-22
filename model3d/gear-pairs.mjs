@@ -237,6 +237,17 @@ export function pairViewer(T, {example, pairs, en, objects, camera, orbit, canva
   });
   return {
     get active(){return current;},
+    // Resize the projection without reselecting a view or resetting the orbit.
+    resize(renderer){
+      const w=canvas.clientWidth, h=canvas.clientHeight;
+      if (!w || !h) return;
+      const ratio=Math.min(1,camera.aspect)/Math.min(1,w/h);
+      renderer.setSize(w,h,false);
+      camera.aspect=w/h;
+      camera.updateProjectionMatrix();
+      camera.position.sub(orbit.target).multiplyScalar(ratio).add(orbit.target);
+      orbit.update();
+    },
     frame,
     changeView(){
       if(mode.selected) enter(byId.values().next().value);

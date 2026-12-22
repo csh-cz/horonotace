@@ -143,7 +143,7 @@ async function start(){
     meshes.changeView();
     if(!meshes.active){frame();instructions()}
   };
-  new ResizeObserver(frame).observe(canvas);
+  new ResizeObserver(() => meshes.resize(renderer)).observe(canvas);
   frame();
 
   function play(run){
