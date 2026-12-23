@@ -181,13 +181,6 @@
 <line x1="592.0" y1="958" x2="606.0" y2="958" stroke="#705f31" stroke-width="0.7"/>
 <line x1="592.0" y1="963" x2="606.0" y2="963" stroke="#705f31" stroke-width="0.7"/>
 <line x1="592.0" y1="968" x2="606.0" y2="968" stroke="#705f31" stroke-width="0.7"/>
-<rect x="608.0" y="205" width="8" height="8" fill="none" stroke="#705f31" stroke-width="1.2" transform="rotate(45 612.0 209)"/>
-<path d="M612.0,209 h26 v-20" fill="none" stroke="#705f31" stroke-width="1.6"/>
-<circle cx="638.0" cy="189" r="2.8" fill="#705f31"/>
-<circle cx="612.0" cy="228" r="6.5" fill="none" stroke="#705f31" stroke-width="1.1"/>
-<path d="M606.0,225 l2,-4 l2,4 l2,-4 l2,4 l2,-4" fill="none" stroke="#705f31" stroke-width="0.9"/>
-<circle cx="624.0" cy="219" r="1.5" fill="#705f31"/>
-<path d="M624.0,219 l-7,7" fill="none" stroke="#705f31" stroke-width="1.2"/>
 <circle cx="1181.0" cy="225" r="1.6" fill="#1f1c14"/>
 <line x1="1181.0" y1="225" x2="1197.0" y2="213" stroke="#1f1c14" stroke-width="1.4"/>
 <rect x="1195.0" y="209" width="7" height="6" fill="#1f1c14"/>
@@ -278,8 +271,6 @@
 <text x="631.0" y="880" font-size="9.5" fill="#705f31">buben</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="599.0" y="989" font-size="10.5" fill="#f4eedd" text-anchor="middle">závaží</text>
 <text x="599.0" y="989" font-size="10.5" fill="#705f31" text-anchor="middle">závaží</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="646.0" y="212" font-size="9" fill="#f4eedd">natahování</text>
-<text x="646.0" y="212" font-size="9" fill="#705f31">natahování</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="1205.0" y="216" font-size="9" text-anchor="start" fill="#f4eedd">kladivo</text>
 <text x="1205.0" y="216" font-size="9" text-anchor="start" fill="#1f1c14">kladivo</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="1205.0" y="256" font-size="9" text-anchor="start" fill="#f4eedd">cimbál</text>

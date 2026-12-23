@@ -55,7 +55,7 @@ TR = {
     "šnek (závitek)": "fusee", "řetízek": "fusee chain", "střívko": "gut line",
     "krok: kotvový": "escapement: recoil anchor",
     "krok: vřetenový (foliotový)": "escapement: verge (foliot)",
-    "krok: vřetenový": "escapement: verge", "lihýř": "foliot", "vřeteno": "verge",
+    "krok: vřetenový": "escapement: verge", "lihýř": "foliot", "vřeteno": "verge", "kotva": "anchor",
     "zarážka nátahu": "fusee stop", "struna": "line", "zvon": "bell",
     "natahování klíčkem, 8 otáček": "winding by key, 8 turns",
     "táž hřídel — prochází deskou k ciferníku": "same arbor — passes through the plate to the dial",

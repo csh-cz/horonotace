@@ -62,7 +62,8 @@ Pole `lano` u bubnu (volný text) zůstává; samostatný prvek `lano` použijte
 něco spojuje (páku s pákou, stroj s figurou).
 
 Natahování: v elevaci se na hnacím (natahovacím) čepu kreslí čtyřhran + klika
-a rohatka se západkou (drží nátah). Pro pružinové stroje `klicek` místo `klika`.
+a rohatka se západkou (drží nátah), jen když natahování uvádí model (`klika`,
+`natahovaci-ctyrhran`, `klicek`). Pro pružinové stroje `klicek` místo `klika`.
 
 ## 2. Soukolí — kola a pastorky (`kolo`, `pastorek`)
 

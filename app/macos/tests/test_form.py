@@ -795,8 +795,8 @@ movement:
 
     def test_shorten_block_lists_created_or_opened_by_the_form(self):
         source = (EXAMPLES / "ukazka-jednoduchy.yaml").read_text()
-        block = source.replace('- { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }',
-                               '- id: h-barrel\n      nese:\n        - buben\n        - hlavni-kolo\n      perioda: "6 h"')
+        block = source.replace('- { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "8 h" }',
+                               '- id: h-barrel\n      nese:\n        - buben\n        - hlavni-kolo\n      perioda: "8 h"')
         self.assertNotEqual(source, block)
         self.assertEqual(load_model(source), load_model(block))
         for nl in ("\n", "\r\n"):

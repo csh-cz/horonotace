@@ -306,6 +306,17 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Příklady `ukazka-jednoduchy` a `vezni-pocitadlo`** — počty zubů odpovídají zapsaným
+  periodám: 96/12 (hřídel hlavního kola 8 h), 90/12 a 80/10 (krokové kolo 1 ot./min
+  s vteřinovým kyvadlem). Jednoduchý stroj proto dostal třetí kolo. Kotva má vlastní hřídel.
+  Opravené jsou i anglické příklady, opisy ve specifikaci a ve [spec/vrstva-b.md](spec/vrstva-b.md).
+- **Natahování v elevaci** — čtyřhran, klika a rohatka se kreslí jen tam, kde natahování
+  uvádí model (`klika`, `natahovaci-ctyrhran`, `klicek`, `natahovani`), ne u každého bubnu.
+  Značka tím zmizela z `ukazka-jednoduchy`, `italske-vezni`, z bicího soukolí
+  `vezni-jici-bici` a z elevace pražského orloje.
+- **Kotva na vlastní hřídeli** — elevace ji staví vedle krokového kola, spojí je tečkovanou
+  čarou a pod kotvu kreslí kyvadlo; samostatné `Ko` v lineárním zápisu se čte jako kotva
+  s vlastní hřídelí.
 - 3D model Clusone: číslice na hodinovém prstenci i u hodin tmy mají jednotnou tloušťku tahů
   a ozdoby, lem a černá mezera kolem kotouče odpovídají fotografiím.
 - Formulář macOS upravuje anglické příklady v původním jazyce, zachovává

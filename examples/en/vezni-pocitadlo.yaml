@@ -33,9 +33,9 @@ movement:
     - { id: hlavni-kolo, type: wheel, role: great, assembly: jdouci, teeth: 96 }
     - { id: p-stredni, type: pinion, assembly: jdouci, teeth: 12 }
     - { id: stredni-kolo, type: wheel, role: center, assembly: jdouci, teeth: 90, note: "carries the minute hand, one turn per hour" }
-    - { id: p-treti, type: pinion, assembly: jdouci, teeth: 10 }
+    - { id: p-treti, type: pinion, assembly: jdouci, teeth: 12 }
     - { id: treti-kolo, type: wheel, role: third, assembly: jdouci, teeth: 80 }
-    - { id: p-krokove, type: pinion, assembly: jdouci, teeth: 8 }
+    - { id: p-krokove, type: pinion, assembly: jdouci, teeth: 10 }
     # escapement
     - { id: krokove-kolo, type: escape-wheel, assembly: krok, teeth: 30 }
     - { id: kotva, type: anchor, assembly: krok }
@@ -56,10 +56,11 @@ movement:
 
   # --- ARBORS: coaxial elements (shared axes) ---
   arbors:
-    - { id: h-hlavni, carries: [zavazi-j, hlavni-kolo], period: "12 h" }
+    - { id: h-hlavni, carries: [zavazi-j, hlavni-kolo], period: "8 h" }
     - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
     - { id: h-treti, carries: [p-treti, treti-kolo] }
-    - { id: h-krokove, carries: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-krokove, carries: [p-krokove, krokove-kolo], period: "1 min" }
+    - { id: h-kotva, carries: [kotva] }
     - { id: h-bici, carries: [zavazi-b, pocitadlo] }
 
   # --- LINKS: graph edges ---
@@ -68,8 +69,8 @@ movement:
     - { type: drive, from: zavazi-j, to: hlavni-kolo }
     # meshes in the going train (level 2)
     - { type: mesh, from: hlavni-kolo, to: p-stredni }   # 96/12 = 8
-    - { type: mesh, from: stredni-kolo, to: p-treti }    # 90/10 = 9
-    - { type: mesh, from: treti-kolo, to: p-krokove }    # 80/8  = 10
+    - { type: mesh, from: stredni-kolo, to: p-treti }    # 90/12 = 7.5
+    - { type: mesh, from: treti-kolo, to: p-krokove }    # 80/10 = 8; 7.5 × 8 = 60 turns/h
     # flow between assemblies (level 1, block diagram)
     - { type: flow, from: pohon-j, to: jdouci }
     - { type: flow, from: jdouci, to: krok }

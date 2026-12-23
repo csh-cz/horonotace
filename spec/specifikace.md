@@ -137,14 +137,16 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 - **rám** je obdélník kolem soukolí; **čárkovaná dělicí čára** odděluje *stranu
   ciferníku* (komplikace mimo rám).
 - **krokové kolo** = úsečka s **pilovými konci** (nebo **tečkami** u kolíčkového
-  kroku), nad ním **kotva**, vpravo štítek *krok: <typ>*.
+  kroku), nad ním **kotva**, vpravo štítek *krok: <typ>*. Kotva zapsaná na vlastní hřídeli
+  stojí vedle něj a spojuje je tečkovaná čára.
 - **regulace bití** (páky) se kreslí **přímo u svého kola** (layout „in-situ");
   **čárkovaná hrana se šipkou** = spouštění (šipka míří k tomu, co se spouští),
   **tečkovaná se značkou zámku** = blokování.
 - **kladivo a zvon** (cimbál): zvon stojí přímo u hlavy kladiva; spouštění vede od kolíku
   k čepu kladiva a od hlavy kladiva ke zvonu.
 - **desky** stroje (bez rámu) jsou dvě vodorovné čáry s popiskem *deska*.
-- **natahování** na natahovacím čepu: **čtyřhran + klika + rohatka se západkou**.
+- **natahování** na natahovacím čepu: **čtyřhran + klika + rohatka se západkou**; kreslí se,
+  jen když natahování uvádí model.
 - dole visí **závaží** na laně z **bubnu**; **kyvadlo** je naznačeno pod krokem.
 
 **Příklad — typický věžní stroj** (jicí + bicí, flatbed rám):
@@ -153,8 +155,8 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 
 Vlevo červené **jicí soukolí** (hnací kolo 96 → minutové 96 → mezilehlé 90 → krokové
 kolo 30, vteřinové kyvadlo, kotvový krok), vpravo zelené **bicí soukolí** (96 → 84 →
-kolíčkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na obou
-hnacích hřídelích natahování klikou. Počty zubů jsou zde **ilustrativní** pro běžný
+kolíčkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na hnací
+hřídeli jicího soukolí natahování klikou (u bicího ho model neuvádí). Počty zubů jsou zde **ilustrativní** pro běžný
 stroj 19. století, ale převod jicího soukolí dává reálné vteřinové kyvadlo.
 
 ## 7. Pohled na ciferník (vrstva D)
@@ -617,7 +619,7 @@ Typ bez zkratky uzavřete do lomených závorek, například `<paka>` nebo `<lev
 
 ### 8.7 Kompletní příklad — jednoduchý závažový stroj s krokem
 
-Minimální, ale úplný zápis: závažový pohon s bubnem a natahováním, jicí soukolí,
+Minimální, ale úplný zápis: závažový pohon s bubnem, jicí soukolí,
 kotvový krok, vteřinové kyvadlo, minutová a hodinová ručka.
 
 ```yaml
@@ -640,7 +642,9 @@ stroj:
     - { id: hlavni-kolo, typ: kolo, role: hlavni,   ustroji: jdouci, zuby: 96 }
     - { id: p-stredni,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
     - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90 }
-    - { id: p-krokove,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
+    - { id: p-treti,     typ: pastorek,             ustroji: jdouci, zuby: 12 }
+    - { id: treti-kolo,  typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 80 }
+    - { id: p-krokove,   typ: pastorek,             ustroji: jdouci, zuby: 10 }
     - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30 }
     - { id: kotva,    typ: kotva,  ustroji: krok }
     - { id: krok-typ, typ: krok,   druh: kotvovy, ustroji: krok }
@@ -649,13 +653,16 @@ stroj:
     - { id: rucka-h,  typ: rucka, ukazuje: hodiny,  ustroji: ukazovaci }
     - { id: kvadratura, typ: soukoli-rucek, ustroji: ukazovaci }
   hridele:
-    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }
+    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "8 h" }
     - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
-    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-treti,   nese: [p-treti, treti-kolo] }
+    - { id: h-krokove, nese: [p-krokove, krokove-kolo], perioda: "1 min" }
+    - { id: h-kotva,   nese: [kotva] }
   vazby:
     - { typ: pohon, z: zavazi, do: buben }
     - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
-    - { typ: zaber, z: stredni-kolo, do: p-krokove }  # 90/12 = 7,5
+    - { typ: zaber, z: stredni-kolo, do: p-treti }    # 90/12 = 7,5
+    - { typ: zaber, z: treti-kolo, do: p-krokove }    # 80/10 = 8; 7,5 × 8 = 60 ot./h
     - { typ: tok,    z: jdouci, do: krok }
     - { typ: tok,    z: krok,   do: oscilator }
     - { typ: pohani, z: stredni-kolo, do: rucka-m }
