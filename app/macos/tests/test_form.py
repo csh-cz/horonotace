@@ -433,7 +433,7 @@ class FormTests(unittest.TestCase):
     def test_edit_all_published_models_in_their_source_language(self):
         for folder, name in ((EXAMPLES, "nazev"), (EXAMPLES / "en", "name")):
             paths = sorted(folder.glob("*.yaml"))
-            self.assertEqual(len(paths), 13)
+            self.assertEqual(len(paths), 14)
             for path in paths:
                 with self.subTest(path=path):
                     source = path.read_text()
