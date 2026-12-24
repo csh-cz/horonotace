@@ -1,0 +1,274 @@
+# Olomoucký orloj — nerealizovaný návrh obnovy z roku 1866.
+# Jeden společný návrh: stroj (normální hodiny, čtvrťové a hodinové bití, uspořádání astrolábu
+# a kalendáře) navrhl mechanik Johann (Jan) Hollub z Karlína, astronomické soukolí k jeho projektu
+# spočítal prof. Gustav Schmidt, skříň nakreslil malíř Friedrich (Bedřich) Wachsmann.
+# Provedení zmařila válka roku 1866.
+#
+# Prameny:
+#   - J. Hollub, „Proposition zur Ausführung der neuen astronomischen Kunstuhr“, příloha dopisu
+#     z 10. 6. 1866: popis Tab. I (normální hodinový stroj, Fig. 1–4) a cena 1 200 zl.
+#     Archiv města Olomouce, registratura, inv. č. 675, sign. U1, snímky 39–40
+#     (SOkA Olomouc, digitalizováno na digi.archives.cz). Tužkové skicy Tab. I a II se nedochovaly:
+#     v roce 1893 je od města převzala firma Ed. Korfhage & Söhne.
+#   - G. Schmidt, „Ueber astronomische Uhren“, Verhandlungen des Vereins zur Beförderung des
+#     Gewerbfleißes in Preußen 1868, s. 192–204: s. 197–198 uspořádání astronomického soukolí
+#     (náčrt, počty zubů, roztečné poloměry), s. 201 fáze Měsíce, s. 202 opravy.
+#   - Sitzungsberichte der Königl. böhm. Gesellschaft der Wissenschaften in Prag 1868, s. 103–104
+#     (zápis Schmidtova vystoupení 15. 3. 1868).
+#
+# Co je doložené: počty zubů astronomického soukolí a fáze Měsíce (Schmidt) a počty zubů
+# jicího a obou bicích soukolí (Hollub). Kdo s kým zabírá v jicím a bicích soukolích, Hollub
+# výslovně neříká (kromě pastorku 12 → kolo 78); pořadí kol je zapsané podle obvyklého
+# uspořádání a má `jistota: predpoklad`.
+#
+# Hlavní (astronomický) stroj je zapsaný bez vlastního kroku: každou minutu ho uvolní normální
+# hodinový stroj z Tab. I, který má kyvadlo, krok a remontoár. Tak to Hollub provedl na pražském
+# orloji v roce 1866 (Schmidt 1868, s. 192); pro Olomouc to prameny výslovně neříkají, jde
+# o předpoklad. Astronomickou část a kalendář popisovala
+# Tab. II, která se nedochovala; Hollubův dopis o ní říká jen „nebst den [Steuerungs-?] Zeigerwerken“
+# (čtení nejisté). Pohon a zarážka hlavního stroje jsou proto zapsané jako předpoklad.
+# yaml-language-server: $schema=../schema/horonotace.schema.json
+
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Olomoucký orloj — návrh obnovy 1866 (Hollub a Schmidt)"
+  autor: "stroj Johann Hollub (Karlín); astronomické soukolí spočítal Gustav Schmidt; skříň Friedrich Wachsmann"
+  misto: "Olomouc, radnice"
+  datace: "1866 (návrh, neproveden)"
+  typ: orloj
+  funkce: [astronomicke, bici, kalendarni]
+  pozn: >
+    Nerealizovaný návrh. Ponechává jen „vědeckou a praktickou“ část starého orloje: astroláb
+    a kalendář podle pražského vzoru, k tomu normální hodiny pro město s průhledným ciferníkem.
+    Astroláb pohání hřídel hodinové ručky (2 ot./24 h) přes čelní kola 43 : 64. Proti pražskému
+    orloji (365/366/379 zubů na společném pastorku 24) má každé ze tří kol vlastní pastorek a měsíční
+    kolo předlohu: oprava slunečního kola po 1 100 letech místo po 4, měsíčního po 18 000 letech místo
+    po 6 týdnech (Schmidt). Hlavní stroj je zapsaný bez kroku, každou minutu ho uvolní normální
+    stroj s kyvadlem; to je předpoklad podle Hollubova pražského řešení. Cena normálního stroje 1 200 zl., celého mechanismu 2 700 zl.
+    (Hollub; zpráva komise 15. 6. 1866).
+
+stroj:
+  konstrukce:
+    typ: desky
+    material: "litina a ocel; hřídele, pastorky a čepy z lité oceli, kalené a leštěné"
+    pozn: "Hlavní rám A A ze dvou desek a1, a2 sešroubovaných silnými sloupky a ze tří kloben b, leží na dvou kamenných nosnících C C zazděných ve zdi. Zadní deska a2 nese i závěs kyvadla B (Hollub, Fig. 4). Astroláb je na samostatné ose 873,1 mm od hřídele W (Schmidt)."
+
+  ustroji:
+    - { id: pohon-j,   typ: pohon,          nazev: "Pohon normálního stroje" }
+    - { id: jdouci,    typ: soukoli-jdouci, nazev: "Normální stroj s remontoárem" }
+    - { id: krok,      typ: krok,           nazev: "Krok normálního stroje (volný gravitační)" }
+    - { id: oscilator, typ: oscilator,      nazev: "Kyvadlo normálního stroje" }
+    - { id: pohon-c,   typ: pohon,          nazev: "Pohon čtvrťového bití" }
+    - { id: ctvrti,    typ: soukoli-bici,   nazev: "Čtvrťové bití" }
+    - { id: pohon-h,   typ: pohon,          nazev: "Pohon hodinového bití" }
+    - { id: hodiny,    typ: soukoli-bici,   nazev: "Hodinové bití" }
+    - { id: pohon-hl,  typ: pohon,          nazev: "Pohon hlavního stroje", jistota: predpoklad, doklad: "Tab. II nedochována" }
+    - { id: hlavni,    typ: soukoli-jdouci, nazev: "Hlavní stroj (astronomický)",
+        jistota: dolozeno, doklad: "Hollub 10. 6. 1866: Tab. II obsahuje astronomickou část velkého ciferníku a kalendář „nebst den [Steuerungs-?] Zeigerwerken“ (čtení nejisté); Schmidt 1868, s. 197: A, hřídel hodinové ručky" }
+    - { id: ukazovaci, typ: ukazovaci,      nazev: "Normální hodiny (průhledný ciferník)" }
+    - { id: astrolab,  typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Astroláb (Schmidt)" }
+    - { id: faze,      typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Fáze Měsíce" }
+    - { id: kalendar,  typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Kalendář (Hollubovo uspořádání)",
+        jistota: chybi, doklad: "Hollub 10. 6. 1866: „neue originelle Anordnung“, popsaná v Tab. II, nedochováno" }
+
+  prvky:
+    # === POHON: tři stejné válce na šňůru se šroubovým chodem, drátěné šňůry z Anglie ===
+    - { id: valec-j, typ: buben, ustroji: pohon-j, lano: "drátěná šňůra z Anglie", jistota: dolozeno, doklad: "Hollub 1866, Tab. I",
+        pozn: "válec na šňůru se šroubovým chodem (Schnurwalze mit Schraubengang); všechny tři válce stejně velké, spočtené podle prostoru pro pád závaží; stejné rohatky, kliková kola a předlohové pastorky k natahování" }
+    - { id: zavazi-j, typ: zavazi, ustroji: pohon-j, material: "litina", pozn: "závaží z litiny na kladkostroji" }
+
+    # === JICÍ SOUKOLÍ (Hollub, Tab. I, Fig. 2: „Gehwerk“) ===
+    - { id: kolo-a-j, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 120, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, a", pozn: "hlavní kolo (Bodenrad) a" }
+    - { id: p-b-j,    typ: pastorek, ustroji: jdouci, zuby: 10, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, b" }
+    - { id: kolo-b-j, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 120, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, b", pozn: "střední kolo (Mittelrad) b" }
+    - { id: p-c-j,    typ: pastorek, ustroji: jdouci, zuby: 10, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, c" }
+    - { id: kolo-c-j, typ: krokove-kolo, ustroji: jdouci, zuby: 20, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, c",
+        pozn: "„Steigrad“ c s 20 zuby; na téže hřídeli větrník. Že jde o soukolí remontoáru, které větrník brzdí při každém natažení, je výklad (předpoklad)" }
+    - { id: vetrnik-j, typ: vetrnik, ustroji: jdouci, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, c" }
+    - { id: zavazi-rem, typ: zavazi, ustroji: jdouci, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, e (linie 4–7)",
+        pozn: "závaží remontoáru (Remontoir-Gewicht) e: krok pohání malé vlastní závaží, jicí soukolí ho jen pravidelně zvedá" }
+    - id: stavaci-kotouc
+      typ: vypousteci-kolo
+      ustroji: jdouci
+      zuby: 120
+      jistota: dolozeno
+      doklad: "Hollub 1866, Fig. 2, f"
+      pozn: "kotouč k nastavování ruček (Zeigerstellscheibe) f se 120 zářezy, dvěma kuželovými koly a 8 vypouštěcími kolíky. Výklad (předpoklad): 1 ot. za 2 h, tedy zářez za minutu a kolík za čtvrthodinu"
+    - { id: koliky-ctvrti, typ: koliky, ustroji: jdouci, zuby: 8, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, f", pozn: "8 vypouštěcích kolíků (Auslösungsstifte)" }
+    - { id: kuzel-1, typ: kolo, ozubeni: kuzelove, ustroji: ukazovaci, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, f", pozn: "dvě kuželová kola u kotouče f; počet zubů neuveden" }
+    - { id: kuzel-2, typ: kolo, ozubeni: kuzelove, ustroji: ukazovaci, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, f" }
+    - { id: cifernik-normal, typ: cifernik, ustroji: ukazovaci, ukazuje: "normální čas", jistota: dolozeno, doklad: "zpráva komise 15. 6. 1866 (inv. č. 675)",
+        pozn: "normální hodiny pro město s průhledným, osvětleným ciferníkem; požadavek J. Engela 19. 1. 1866" }
+
+    # === KROK A KYVADLO CHRONOMETRU (Tab. II, Fig. 4, nedochováno) ===
+    - { id: kotva, typ: kotva, ustroji: krok, jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, d (linie 1–3)", pozn: "kotva d" }
+    - { id: krok-typ, typ: krok, ustroji: krok, jistota: dolozeno, doklad: "Hollub 1866: „neue vom Gefertigten erfundene freie Anker gewicht-Hemmung“, Tab. II, Fig. 4",
+        pozn: "krok normálního stroje: volný gravitační (závažový) kotvový krok Hollubovy konstrukce. Slovník `druh` pro gravitační krok zatím nemá; konstrukce neznámá, výkres se nedochoval" }
+    - { id: kyvadlo, typ: kyvadlo, ustroji: oscilator, jistota: dolozeno, doklad: "Hollub 1866, Fig. 4, B", pozn: "závěs kyvadla B na zadní desce a2; délka a perioda neuvedeny" }
+
+    # === ČTVRŤOVÉ BITÍ (Hollub, Tab. I, Fig. 1: „Viertelschlagwerk“) ===
+    - { id: valec-c, typ: buben, ustroji: pohon-c, lano: "drátěná šňůra z Anglie", jistota: dolozeno, doklad: "Hollub 1866, Tab. I" }
+    - { id: zavazi-c, typ: zavazi, ustroji: pohon-c, material: "litina" }
+    - { id: kolo-a-c, typ: kolo, role: hlavni, ustroji: ctvrti, zuby: 120, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, a", pozn: "hlavní kolo (Bodenrad) a; nese i 20 zdvihacích kolíků kladiv" }
+    - { id: koliky-c, typ: koliky, ustroji: ctvrti, zuby: 20, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, a", pozn: "20 kolíků zvedajících kladiva (Hammerhebstifte)" }
+    - { id: p-b-c, typ: pastorek, ustroji: ctvrti, zuby: 12, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, b" }
+    - { id: kolo-b-c, typ: kolo, ustroji: ctvrti, zuby: 120, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, b", pozn: "běžné kolo (Laufrad) b" }
+    - { id: p-vetrnik-c, typ: pastorek, ustroji: ctvrti, zuby: 10, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, c" }
+    - { id: vetrnik-c, typ: vetrnik, ustroji: ctvrti, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, c" }
+    - { id: zaverka-c, typ: zaverka, ustroji: ctvrti, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, f",
+        pozn: "zapadací kotouč (Einfallscheibe) f s 8 zdvihacími kolíky; jak počítá údery čtvrtí, popis neříká" }
+    - { id: vypousteci-c, typ: vypousteci-paka, ustroji: ctvrti, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, d (linie 1–3)", pozn: "hřídel d nese páku vypouštěcí, zapadací a pojistnou" }
+    - { id: zaverna-c, typ: zaverna-paka, ustroji: ctvrti, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, d, g", pozn: "na hřídeli d; k zajištění slouží pojistný kotouč (Sicherheitsscheibe) g" }
+    - { id: kladivo-c, typ: kladivko, ustroji: ctvrti, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, e (linie 4–7)", pozn: "zdvih kladiv (Hammerhebzug) e" }
+    - { id: zvony-c, typ: cimbal, ustroji: ctvrti, jistota: chybi, doklad: "počet zvonů popis neuvádí" }
+    - { id: vypousteci-h, typ: vypousteci-paka, ustroji: hodiny, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, h (linie 7–9)",
+        pozn: "hřídel h čtvrťového stroje nese vypouštění hodinového bití" }
+
+    # === HODINOVÉ BITÍ (Hollub, Tab. I, Fig. 3: „Stundenschlagwerk“) ===
+    - { id: valec-h, typ: buben, ustroji: pohon-h, lano: "drátěná šňůra z Anglie", jistota: dolozeno, doklad: "Hollub 1866, Tab. I" }
+    - { id: zavazi-h, typ: zavazi, ustroji: pohon-h, material: "litina" }
+    - { id: kolo-a-h, typ: kolo, role: hlavni, ustroji: hodiny, zuby: 120, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, a", pozn: "hlavní kolo (Bodenrad) a; nese i 12 zdvihacích kolíků kladiva" }
+    - { id: koliky-h, typ: koliky, ustroji: hodiny, zuby: 12, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, a" }
+    - { id: p-d-h, typ: pastorek, ustroji: hodiny, zuby: 12, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, d", pozn: "pastorek d, zabírá do kola e" }
+    - { id: p-b-h, typ: pastorek, ustroji: hodiny, zuby: 10, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, b" }
+    - { id: kolo-b-h, typ: kolo, ustroji: hodiny, zuby: 120, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, b", pozn: "běžné kolo (Laufrad) b" }
+    - { id: p-vetrnik-h, typ: pastorek, ustroji: hodiny, zuby: 10, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, c" }
+    - { id: vetrnik-h, typ: vetrnik, ustroji: hodiny, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, c" }
+    - { id: pocitadlo-h, typ: zaverka, druh: pocitadlo, ustroji: hodiny, zuby: 78, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, e",
+        pozn: "zapadací kolo (Einfallrad) e se 78 zuby a 11 zářezy; 78 = 1 + 2 + … + 12 úderů za 12 h" }
+    - { id: zaverna-h, typ: zaverna-paka, ustroji: hodiny, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, f (linie 1–3), h", pozn: "hřídel f nese páku vypouštěcí, zapadací a pojistnou; k zajištění slouží pojistný kotouč (Sicherheitsscheibe) h" }
+    - { id: kladivo-h, typ: kladivko, ustroji: hodiny, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, g (linie 4–7)", pozn: "zdvih kladiva (Hammerhebzug) g" }
+    - { id: zvon-h, typ: cimbal, pocet: 1, ustroji: hodiny, jistota: predpoklad }
+
+    # === HLAVNÍ STROJ: bez kroku, uvolňovaný normálním strojem (předpoklad; Tab. II nedochována) ===
+    - { id: zavazi-hl, typ: zavazi, ustroji: pohon-hl, jistota: predpoklad, doklad: "Tab. II nedochována" }
+    - { id: zarazka-hl, typ: paka, ustroji: hlavni, jistota: predpoklad, doklad: "Hollubův popis zarážku hlavního stroje nezmiňuje; Tab. II nedochována",
+        pozn: "zarážka hlavního stroje: normální stroj ji jednou za minutu uvolní (nejspíš zářezem kotouče f přes svislou převodní tyč), stroj se pootočí o minutu a znovu se zastaví. Konstrukce neznámá" }
+    - { id: rucka-a, typ: rucka, ustroji: hlavni, ukazuje: "hodiny", jistota: dolozeno, doklad: "Schmidt 1868, s. 197: A, Welle des Stundenzeigers" }
+
+    # === ASTROLÁB (Schmidt 1868, s. 197–198; písmena podle Schmidtova náčrtu) ===
+    - { id: kolo-b43, typ: kolo, ustroji: hlavni, zuby: 43, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, B", pozn: "B, čelní kolo na hřídeli hodinové ručky A" }
+    - { id: kolo-c64, typ: kolo, ustroji: astrolab, zuby: 64, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, C", pozn: "C, čelní kolo na hřídeli W" }
+    - { id: p-t, typ: pastorek, ustroji: astrolab, zuby: 247, roztecny_prumer: 746.2, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, T", pozn: "T, pastorek kola zvěrokruhu, pevně na W; poloměr 373,1 mm" }
+    - { id: p-s, typ: pastorek, ustroji: astrolab, zuby: 256, roztecny_prumer: 745, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, S", pozn: "S, pastorek slunečního kola, pevně na W; poloměr 372,5 mm" }
+    - { id: kolo-d17, typ: kolo, ustroji: astrolab, zuby: 17, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, D", pozn: "D, předloha měsíčního kola, pevně na W" }
+    - { id: kolo-e10, typ: pastorek, ustroji: astrolab, zuby: 10, jistota: dolozeno, doklad: "Schmidt 1868, s. 198, E" }
+    - { id: kolo-f16, typ: kolo, ustroji: astrolab, zuby: 16, jistota: dolozeno, doklad: "Schmidt 1868, s. 198, F" }
+    - { id: kolo-g11, typ: pastorek, ustroji: astrolab, zuby: 11, jistota: dolozeno, doklad: "Schmidt 1868, s. 198, G", pozn: "G, na trubce spolu s M, volně na W" }
+    - { id: p-m, typ: pastorek, ustroji: astrolab, zuby: 148, roztecny_prumer: 393.4, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, M", pozn: "M, pastorek měsíčního kola; poloměr 196,7 mm" }
+    - { id: kolo-zverokruh, typ: kolo, role: ekliptika, ustroji: astrolab, zuby: 331, roztecny_prumer: 1000, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, T′", pozn: "T′, kolo zvěrokruhu; poloměr 500 mm" }
+    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: astrolab, zuby: 344, roztecny_prumer: 1001.2, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, S′", pozn: "S′, sluneční kolo; poloměr 500,6 mm" }
+    - { id: kolo-mesic, typ: kolo, role: mesic, ustroji: astrolab, zuby: 509, roztecny_prumer: 1352.8, jistota: dolozeno, doklad: "Schmidt 1868, s. 197, M′", pozn: "M′, měsíční kolo; poloměr 676,4 mm. V Praze má 379 zubů" }
+    - { id: prsten-zverokruh, typ: indikace, druh: zverokruh, ustroji: astrolab, ukazuje: "zvěrokruh", cil: "365,24225 d (tropický rok, Schmidt)" }
+    - { id: rucka-slunce, typ: rucka, ustroji: astrolab, ukazuje: "Slunce" }
+    - { id: rucka-mesic, typ: rucka, ustroji: astrolab, ukazuje: "Měsíc", cil: "27,321582 d (tropický oběh Měsíce, Schmidt)" }
+
+    # === FÁZE MĚSÍCE (Schmidt 1868, s. 201): pražský mechanismus, věnec 57 zubů ===
+    - { id: sroub-koule, typ: sroub-bez-konce, chody: 2, ustroji: faze, jistota: dolozeno, doklad: "Schmidt 1868, s. 201: „Doppel-Spirale“",
+        pozn: "dvouchodý šroub; při každé otáčce měsíční ručky pootočí věnec o 2 zuby" }
+    - { id: venec-koule, typ: kolo, role: venec, ozubeni: snekove, ustroji: faze, zuby: 57, jistota: dolozeno, doklad: "Schmidt 1868, s. 201",
+        pozn: "věnec v měsíční kouli; 57 zubů jako v Praze po opravě 1865–1866" }
+    - { id: koule-mesic, typ: indikace, druh: faze-mesice, ustroji: faze, ukazuje: "fáze Měsíce", cil: "29,5306 d (synodický měsíc)",
+        pozn: "polozlacená, napůl černá koule. Oběh ve stroji 29,4989 d; Měsíc se tedy točí rychleji a v každém přestupném roce se koule pootočí o 3 zuby zpět (Schmidt, s. 201–202)" }
+
+    # === KALENDÁŘ (Tab. II, nedochováno) ===
+    - { id: kolo-kalendar, typ: kolo, role: kalendar, ustroji: kalendar, jistota: chybi, doklad: "popis v Tab. II, nedochováno" }
+    - { id: indikace-kalendar, typ: indikace, druh: kalendar, ustroji: kalendar, ukazuje: "kalendář", jistota: dolozeno,
+        doklad: "Hollub 10. 6. 1866; posudek „Auskünfte“ (inv. č. 675, fol. 15)", pozn: "kalendárium pod astrolábem jako v Praze, podle Hollubova dopisu s „novým původním uspořádáním“, které pražský kalendář „v celku převyšuje“" }
+
+  hridele:
+    # jicí soukolí
+    - { id: h-valec-j, nese: [valec-j, kolo-a-j] }
+    - { id: h-b-j, nese: [p-b-j, kolo-b-j] }
+    - { id: h-c-j, nese: [p-c-j, kolo-c-j, vetrnik-j] }
+    - { id: h-kotva, nese: [kotva], pohyb: kyvavy }
+    - { id: h-stavaci, nese: [stavaci-kotouc, koliky-ctvrti, kuzel-1], perioda: "2 h", jistota: predpoklad, doklad: "120 zářezů po minutě, 8 kolíků po čtvrthodině" }
+    - { id: h-tyc, nese: [kuzel-2], jistota: dolozeno, doklad: "Hollub 1866, Fig. 2, linie 8–10", pozn: "svislá převodní tyč k ručkám (Zeigertransmissionstange) se spojkou" }
+    # čtvrťové bití
+    - { id: h-valec-c, nese: [valec-c, kolo-a-c, koliky-c] }
+    - { id: h-b-c, nese: [p-b-c, kolo-b-c] }
+    - { id: h-vetrnik-c, nese: [p-vetrnik-c, vetrnik-c] }
+    # hodinové bití
+    - { id: h-valec-h, nese: [valec-h, kolo-a-h, koliky-h, p-d-h], jistota: predpoklad, doklad: "pastorek d nejspíš na hřídeli hlavního kola: 12 úderů za otáčku, 12 zubů kola e" }
+    - { id: h-b-h, nese: [p-b-h, kolo-b-h] }
+    - { id: h-vetrnik-h, nese: [p-vetrnik-h, vetrnik-h] }
+    - { id: h-pocitadlo, nese: [pocitadlo-h] }
+    # astroláb (Schmidt)
+    - { id: h-zarazka, nese: [zarazka-hl], pohyb: kyvavy, jistota: predpoklad }
+    - { id: h-a, nese: [kolo-b43, rucka-a], perioda: "12 h", jistota: dolozeno, doklad: "Schmidt 1868, s. 197: A, hřídel hodinové ručky, 2 ot. za 24 h středního času" }
+    - { id: h-w, osa: os-w, nese: [kolo-c64, p-t, p-s, kolo-d17], perioda: "32/43 d", jistota: odvozeno, doklad: "Schmidt 1868, s. 197: W dělá denně 43/32 ot." }
+    - { id: h-ef, nese: [kolo-e10, kolo-f16], pozn: "předloha D E F G" }
+    - { id: h-gm, osa: os-w, nese: [kolo-g11, p-m], pozn: "trubka volně na W" }
+    - { id: h-zverokruh, osa: os-astrolab, nese: [kolo-zverokruh, prsten-zverokruh], perioda: "23 h 56 min 4 s", jistota: odvozeno,
+        doklad: "Schmidt 1868, s. 198: 43/32 · 247/331 ot. za den" }
+    - { id: h-slunce, osa: os-astrolab, nese: [kolo-slunce, rucka-slunce], perioda: "24 h", jistota: dolozeno, doklad: "Schmidt 1868, s. 198" }
+    - { id: h-mesic, osa: os-astrolab, nese: [kolo-mesic, rucka-mesic], perioda: "24 h 50 min 28 s", jistota: odvozeno,
+        doklad: "z počtů zubů; relativní oběh ve zvěrokruhu 27,32157930 d (Schmidt, s. 198)" }
+    # fáze Měsíce: koule je nesena měsíční ručkou, šroub vůči rámu stojí
+    - { id: h-sroub-koule, nese: [sroub-koule], pohyb: pevny, jistota: odvozeno, doklad: "Schmidt, s. 201: o 2 zuby při každé otáčce měsíční ručky" }
+    - { id: h-koule, unasec: h-mesic, nese: [venec-koule, koule-mesic], perioda: "29,4989 d", jistota: odvozeno,
+        doklad: "vůči měsíční ručce: na otáčku ručky 2 zuby z 57, tj. 509/148 · 11/16 · 10/17 · 256/344 · 57/2 = 29,4989 d (Schmidt, s. 201)" }
+    # kalendář
+    - { id: h-kalendar, nese: [kolo-kalendar, indikace-kalendar], perioda: "365 d", jistota: predpoklad }
+
+  vazby:
+    # --- jicí soukolí ---
+    - { typ: pohon, z: zavazi-j, do: valec-j }
+    - { typ: zaber, z: kolo-a-j, do: p-b-j, jistota: predpoklad }       # 120 : 10
+    - { typ: zaber, z: kolo-b-j, do: p-c-j, jistota: predpoklad }       # 120 : 10
+    - { typ: pohon, z: zavazi-rem, do: kotva, jistota: predpoklad, pozn: "remontoár pohání krok" }
+    - { typ: tok, z: jdouci, do: krok }
+    - { typ: tok, z: krok, do: oscilator }
+    - { typ: zaber, z: kuzel-1, do: kuzel-2, uhel: 90 }
+    - { typ: tok, z: jdouci, do: ukazovaci, jistota: chybi, pozn: "jak kotouč f dostává pohyb, popis neříká" }
+    - { typ: pohani, z: kuzel-2, do: cifernik-normal, pozn: "přes převodní tyč a spojku" }
+    # --- čtvrťové bití ---
+    - { typ: pohon, z: zavazi-c, do: valec-c }
+    - { typ: zaber, z: kolo-a-c, do: p-b-c, jistota: predpoklad }       # 120 : 12
+    - { typ: zaber, z: kolo-b-c, do: p-vetrnik-c, jistota: predpoklad } # 120 : 10
+    - { typ: spousteni, z: koliky-ctvrti, do: vypousteci-c, jistota: predpoklad, pozn: "vypouštěcí kolíky kotouče f" }
+    - { typ: spousteni, z: vypousteci-c, do: zaverna-c }
+    - { typ: blokuje, z: zaverka-c, do: zaverna-c }
+    - { typ: blokuje, z: zaverna-c, do: kolo-a-c, jistota: predpoklad }
+    - { typ: spousteni, z: koliky-c, do: kladivo-c }
+    - { typ: spousteni, z: kladivo-c, do: zvony-c }
+    # --- hodinové bití: vypouští ho čtvrťový stroj ---
+    - { typ: spousteni, z: ctvrti, do: hodiny, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, h" }
+    - { typ: spousteni, z: vypousteci-h, do: zaverna-h, jistota: dolozeno, doklad: "Hollub 1866, Fig. 1, h" }
+    - { typ: pohon, z: zavazi-h, do: valec-h }
+    - { typ: zaber, z: kolo-a-h, do: p-b-h, jistota: predpoklad }       # 120 : 10
+    - { typ: zaber, z: kolo-b-h, do: p-vetrnik-h, jistota: predpoklad } # 120 : 10
+    - { typ: zaber, z: p-d-h, do: pocitadlo-h, jistota: dolozeno, doklad: "Hollub 1866, Fig. 3, d → e" }  # 12 : 78
+    - { typ: blokuje, z: pocitadlo-h, do: zaverna-h }
+    - { typ: blokuje, z: zaverna-h, do: kolo-a-h, jistota: predpoklad }
+    - { typ: spousteni, z: koliky-h, do: kladivo-h }
+    - { typ: spousteni, z: kladivo-h, do: zvon-h }
+    # --- astroláb (Schmidt): A → B 43 : C 64 → W; T, S a předloha D E F G na W ---
+    # --- hlavní stroj: normální stroj ho každou minutu uvolní (předpoklad) ---
+    - { typ: spousteni, z: stavaci-kotouc, do: zarazka-hl, jistota: predpoklad, pozn: "á 1 min",
+        doklad: "stejné uspořádání jako Hollubův jicí stroj (chronometr) na pražském orloji 1866 (Schmidt 1868, s. 192); Tab. II nedochována. Že ji uvolňuje právě kotouč f, je předpoklad" }
+    - { typ: blokuje, z: zarazka-hl, do: kolo-b43, jistota: predpoklad }
+    - { typ: tok, z: pohon-hl, do: hlavni, jistota: predpoklad, pozn: "soukolí mezi závažím a hřídelí A neznámé" }
+    - { typ: pohani, z: kolo-b43, do: rucka-a }
+    - { typ: zaber, z: kolo-b43, do: kolo-c64 }       # 43 : 64
+    - { typ: zaber, z: p-t, do: kolo-zverokruh }      # 247 : 331
+    - { typ: zaber, z: p-s, do: kolo-slunce }         # 256 : 344
+    - { typ: zaber, z: kolo-d17, do: kolo-e10 }       # 17 : 10
+    - { typ: zaber, z: kolo-f16, do: kolo-g11 }       # 16 : 11
+    - { typ: zaber, z: p-m, do: kolo-mesic }          # 148 : 509
+    - { typ: pohani, z: kolo-zverokruh, do: prsten-zverokruh }
+    - { typ: pohani, z: kolo-slunce, do: rucka-slunce }
+    - { typ: pohani, z: kolo-mesic, do: rucka-mesic }
+    # --- fáze Měsíce ---
+    - { typ: tok, z: astrolab, do: faze, pozn: "koule na měsíční ručce" }
+    - { typ: zaber, z: sroub-koule, do: venec-koule, uhel: 90 }   # 2 chody : 57
+    - { typ: pohani, z: venec-koule, do: koule-mesic }
+    # --- kalendář ---
+    - { typ: tok, z: astrolab, do: kalendar, jistota: chybi, pozn: "pohon kalendáře neznámý" }
+    - { typ: pohani, z: kolo-kalendar, do: indikace-kalendar }
+
+reference:
+  - "J. Hollub, Proposition zur Ausführung der neuen astronomischen Kunstuhr, příloha dopisu z 10. 6. 1866. Archiv města Olomouce, registratura, inv. č. 675, sign. U1 (SOkA Olomouc)."
+  - "G. Schmidt, Ueber astronomische Uhren. Verhandlungen des Vereins zur Beförderung des Gewerbfleißes in Preußen 1868, s. 192–204."
+  - "Sitzungsberichte der Königl. böhm. Gesellschaft der Wissenschaften in Prag, 1868, s. 103–104 (schůze 15. 3. 1868)."

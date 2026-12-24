@@ -55,7 +55,7 @@ TR = {
     "šnek (závitek)": "fusee", "řetízek": "fusee chain", "střívko": "gut line",
     "krok: kotvový": "escapement: recoil anchor",
     "krok: vřetenový (foliotový)": "escapement: verge (foliot)",
-    "krok: vřetenový": "escapement: verge", "lihýř": "foliot", "vřeteno": "verge",
+    "krok: vřetenový": "escapement: verge", "lihýř": "foliot", "vřeteno": "verge", "kotva": "anchor",
     "zarážka nátahu": "fusee stop", "struna": "line", "zvon": "bell",
     "natahování klíčkem, 8 otáček": "winding by key, 8 turns",
     "táž hřídel — prochází deskou k ciferníku": "same arbor — passes through the plate to the dial",
@@ -154,6 +154,9 @@ TR = {
     "Náhon sféry": "Drive of the sphere", "Slunce (ukazatel hodin)": "Sun (hour pointer)",
     "Zvěrokruh a kalendář": "Zodiac and calendar", "hodiny (2 × 12 h)": "hours (2 × 12 h)",
     "Kotvový krok": "Anchor escapement", "délka noci": "length of the night",
+    # --- Olomoucký orloj, návrh 1866: název z modelu ---
+    "Olomoucký orloj — návrh obnovy 1866 (Hollub a Schmidt)":
+        "Olomouc astronomical clock — restoration design of 1866 (Hollub and Schmidt)",
     # --- vrstva D bez šablony číselníku ---
     "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
         "Dial view (layer D) — schematic. Indicator positions are illustrative.",

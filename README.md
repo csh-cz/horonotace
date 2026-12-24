@@ -58,6 +58,12 @@ nebo se vrátit na začátek. Na úzké obrazovce jsou pohledy pod sebou.
 Z editoru otevřete společný pohled na publikovaný příklad odkazem
 **Oba pohledy vedle sebe**.
 
+Tažením dělicí čáry dáte víc místa výkresu nebo modelu. Jsou-li pohledy
+pod sebou, táhněte nahoru nebo dolů. Dělicí čáru můžete vybrat klávesou
+**Tab** a posouvat šipkami. Dvojklikem nebo klávesou **Enter** obnovíte
+výchozí rozložení. Poměr se zachová při přechodu na celou obrazovku
+i zpět. Na malém displeji se dočasně upraví, aby zůstalo místo na ovladače.
+
 Tlačítkem **Oba pohledy na celou obrazovku** zvětšíte výkres i model.
 Záběr můžete změnit v horní nabídce. Výkres přiblížíte tlačítkem **+**,
 model natočíte tažením. Na telefonu na výšku se pohledy řadí pod sebe.

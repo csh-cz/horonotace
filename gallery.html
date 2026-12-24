@@ -49,7 +49,7 @@
       <strong id="compareTitle" hidden></strong>
       <select id="comparePair" hidden></select>
       <span id="meshHint" hidden></span>
-      <span id="compareHint" data-i18n="compareHint" hidden>Záběr i pohyb můžete ovládat v obou pohledech. Posuvníkem přehrávání pozastavíte.</span>
+      <span id="compareHint" data-i18n="compareHint" hidden>Záběr i pohyb můžete ovládat v obou pohledech. Tažením dělicí čáry změníte jejich velikost.</span>
       <button id="compareFull" type="button" aria-pressed="false" hidden></button>
       <a id="switchMesh" hidden><span></span> <span></span></a>
     </div>
@@ -57,13 +57,14 @@
       <a class="stage" href="render/vezni-jici-bici.svg">
         <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
       </a>
+      <div id="divider" role="separator" aria-controls="view" tabindex="0" hidden></div>
       <div id="model" hidden>
         <div id="player"></div>
-        <div class="grp">
-          <a id="openModel" target="_blank" rel="noopener" data-i18n="openModel">Otevřít model v nové kartě</a>
-          <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
-        </div>
       </div>
+    </div>
+    <div class="grp" id="modelLinks" hidden>
+      <a id="openModel" target="_blank" rel="noopener" data-i18n="openModel">Otevřít model v nové kartě</a>
+      <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
     </div>
   </div>
   <p class="zoom" data-i18n="hint">Přiblížený výkres posouvejte tažením. Klepnutím na pozadí otevřete původní SVG.</p>
@@ -93,6 +94,7 @@
 <script src="mesh-playback.js"></script>
 <script src="mesh-motion.js"></script>
 <script src="mesh-picking.js"></script>
+<script src="mesh-splitter.js"></script>
 <script>
 const T = {
   cs:{
@@ -121,6 +123,8 @@ const descriptions = {
     "Compare three coaxial wheels of equal diameter. In 3D, follow the Moon drive as modified in 1866."],
   "praga-orloj-taborsky": ["Jan Táborský rozdělil pražský orloj na čtyři „strany“. Zkuste podle jeho zprávy z roku 1570 rozlišit úlohu každé z nich.",
     "Jan Táborský described four divisions of the Prague astronomical clock in 1570. Follow the connections to discover what each one does."],
+  "olomouc-orloj-1866": ["Nerealizovaný návrh Johanna Holluba a Gustava Schmidta. Porovnejte astroláb, kde má každé kolo vlastní pastorek, s pražským orlojem. Zápis odlišuje doložené počty zubů od předpokládaného pořadí kol.",
+    "An unexecuted design by Johann Hollub and Gustav Schmidt. Compare its astrolabe, where each wheel has its own pinion, with the Prague clock. The notation separates documented tooth counts from the assumed order of the wheels."],
   "cech-1525": ["Stolní hodiny Jakuba Čecha z roku 1525 pohání pero. Sledujte přenos síly přes šnek a porovnejte soukolí s údaji na číselníku.",
     "A spring powers Jakub Čech’s 1525 table clock. Trace the drive through the fusee and compare the gearing with the indications on the dial."],
   "orloj-astrolab": ["Zjednodušený model odděluje pohon tří souosých kol od mechanismu měsíčních fází. Ten poznáte podle kola s 59 zuby.",
@@ -202,6 +206,7 @@ function updateMeshLink(pair) {
 }
 // Keep the iframe mounted. Moving it to a dialog would reload the model.
 const comparison = $("#comparison"), compareFull = $("#compareFull"), comparePair = $("#comparePair");
+const updateDivider = meshSplitter($("#views"), $("#divider"));
 function comparisonLabel(){
   const open = comparison.classList.contains("immersive");
   compareFull.textContent = lang === "en"
@@ -215,6 +220,7 @@ function comparisonMode(open){
   }
   comparison.classList.toggle("immersive", open);
   $("#compareTitle").hidden = comparePair.hidden = !open;
+  updateDivider(lang, layer === "both");
   comparisonLabel();
   compareFull.focus({preventScroll:true});
 }
@@ -296,7 +302,8 @@ function draw({keepAnchor = false, viewer} = {}){
   showDiagram(lang, layer==="3D" ? null : e.id+"|"+drawingLayer);
   $(".zoom").hidden=model;
   $("#styl").hidden=model;
-  $("#model").hidden=!model;
+  $("#model").hidden=$("#modelLinks").hidden=!model;
+  updateDivider(lang, both);
   // A pair change in the combined view keeps the camera and WebGL scene alive.
   if (!viewer) {
     picking.detach();
@@ -478,7 +485,7 @@ $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
 const applyLanguage = setupLanguage({
-  compareHint:"Choose a mesh and control playback in either view. Drag either slider to pause.",
+  compareHint:"Choose a mesh and control playback in either view. Drag the divider to resize the views.",
   openModel:"Open model in a new tab", glb:"Download animated GLB model",
   evidence:"What do we know about the Orloj?",
   orloj:"The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. Each of the three coaxial wheels has its own 24-tooth pinion. Since 1866 a correction train has driven the Moon pinion on a free sleeve. Follow both meshes (157 → 26 and 28 → 169) in the front view or in 3D. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",

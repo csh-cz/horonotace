@@ -832,11 +832,13 @@ class CalculationTests(unittest.TestCase):
 
     def test_no_assumed_time_base_or_unknown_escapement(self):
         model = example("ukazka-jednoduchy")
+        self.assertEqual(vypocty.calculate(model)["warnings"], [])
+        model["stroj"]["hridele"][0]["perioda"] = "6 h"      # contradicts 96/12 and the 1 h centre arbor
         self.assertIn("45 min", vypocty.calculate(model)["warnings"][0])
         for h in model["stroj"]["hridele"]:
             h.pop("perioda", None)
         report = sections(model)
-        self.assertEqual(report["Train ratio"]["h-barrel → h-krokove"], "60")
+        self.assertEqual(report["Train ratio"]["h-barrel → h-krokove"], "480")
         self.assertIn("missing", report["Escapement"]["krokove-kolo"])
         self.assertIn("missing", report["Running time"]["buben"])
         model["stroj"]["hridele"][0]["perioda"] = "6 h"

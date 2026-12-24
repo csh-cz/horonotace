@@ -1,0 +1,277 @@
+# Olomouc astronomical clock — unexecuted restoration design of 1866.
+# One joint design: the mechanic Johann (Jan) Hollub of Karlín designed the movement (the
+# normal clock, the quarter and hour striking trains, the arrangement of the astrolabe and the
+# calendar), Prof. Gustav Schmidt calculated the astronomical train for his project, and the
+# painter Friedrich (Bedřich) Wachsmann drew the case. The war of 1866 prevented its execution.
+#
+# Sources:
+#   - J. Hollub, “Proposition zur Ausführung der neuen astronomischen Kunstuhr”, enclosure of
+#     a letter of 10 June 1866: description of Tab. I (the normal clock movement, Fig. 1–4) and
+#     the price of 1,200 fl. Olomouc City Archives, registry, inv. no. 675, sign. U1, scans 39–40
+#     (SOkA Olomouc, digitised at digi.archives.cz). The pencil sketches of Tab. I and II are lost:
+#     in 1893 the firm Ed. Korfhage & Söhne took them over from the city.
+#   - G. Schmidt, “Ueber astronomische Uhren”, Verhandlungen des Vereins zur Beförderung des
+#     Gewerbfleißes in Preußen 1868, pp. 192–204: pp. 197–198 the arrangement of the astronomical
+#     train (sketch, tooth counts, pitch radii), p. 201 the Moon phase, p. 202 the corrections.
+#   - Sitzungsberichte der Königl. böhm. Gesellschaft der Wissenschaften in Prag 1868, pp. 103–104
+#     (minutes of Schmidt's talk of 15 March 1868).
+#
+# Documented: the tooth counts of the astronomical train and of the Moon phase (Schmidt) and the
+# tooth counts of the going train and both striking trains (Hollub). Hollub does not say which
+# wheel meshes with which in the going and striking trains (except pinion 12 → wheel 78); the
+# order of the wheels follows the usual arrangement and carries `certainty: assumed`.
+#
+# The main (astronomical) movement is recorded without an escapement of its own: once a minute
+# it is released by the normal clock movement of Tab. I, which has the pendulum, the escapement
+# and the remontoire. Hollub built it this way on the Prague clock in 1866 (Schmidt 1868,
+# p. 192); for Olomouc the sources do not say so, so it is an assumption. The astronomical part
+# and the calendar were described in Tab. II, which is lost; Hollub's letter says of it only
+# “nebst den [Steuerungs-?] Zeigerwerken” (uncertain reading). The drive and the stop of the main
+# movement are therefore recorded as assumed.
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
+
+horonotace: "0.3"
+
+header:
+  name: "Olomouc astronomical clock — restoration design of 1866 (Hollub and Schmidt)"
+  author: "movement Johann Hollub (Karlín); astronomical train calculated by Gustav Schmidt; case Friedrich Wachsmann"
+  place: "Olomouc, Town Hall"
+  date: "1866 (design, not executed)"
+  type: astronomical-clock
+  functions: [astronomical, striking, calendar]
+  note: >
+    Unexecuted design. It keeps only the “scientific and practical” part of the old clock: an
+    astrolabe and a calendar after the Prague model, together with a normal clock for the town
+    with a transparent dial. The astrolabe is driven by the hour-hand arbor (2 turns in 24 h)
+    through spur wheels 43 : 64. Unlike the Prague clock (365/366/379 teeth on a common pinion
+    of 24), each of the three wheels has a pinion of its own and the moon wheel an intermediate
+    train: the sun wheel needs correcting after 1,100 years instead of 4, the moon wheel after
+    18,000 years instead of 6 weeks (Schmidt). The main movement is recorded without an
+    escapement and released every minute by the normal movement with the pendulum; that is an
+    assumption after Hollub's Prague arrangement. Price of the normal movement 1,200 fl., of the
+    whole mechanism 2,700 fl. (Hollub; commission report of 15 June 1866).
+
+movement:
+  construction:
+    type: plates
+    material: "cast iron and steel; arbors, pinions and pivots of cast steel, hardened and polished"
+    note: "Main frame A A of two plates a1, a2 bolted together with strong pillars and of three cocks b, resting on two stone beams C C walled into the masonry. The back plate a2 also carries the pendulum suspension B (Hollub, Fig. 4). The astrolabe stands on a separate axis 873.1 mm from arbor W (Schmidt)."
+
+  assemblies:
+    - { id: pohon-j,   type: drive,          name: "Drive of the normal movement" }
+    - { id: jdouci,    type: going-train,    name: "Normal movement with remontoire" }
+    - { id: krok,      type: escapement,     name: "Escapement of the normal movement (free gravity)" }
+    - { id: oscilator, type: oscillator,     name: "Pendulum of the normal movement" }
+    - { id: pohon-c,   type: drive,          name: "Drive of the quarter striking" }
+    - { id: ctvrti,    type: striking-train, name: "Quarter striking" }
+    - { id: pohon-h,   type: drive,          name: "Drive of the hour striking" }
+    - { id: hodiny,    type: striking-train, name: "Hour striking" }
+    - { id: pohon-hl,  type: drive,          name: "Drive of the main movement", certainty: assumed, evidence: "Tab. II lost" }
+    - { id: hlavni,    type: going-train,    name: "Main movement (astronomical)",
+        certainty: documented, evidence: "Hollub, 10 June 1866: Tab. II holds the astronomical part of the large dial and the calendar “nebst den [Steuerungs-?] Zeigerwerken” (uncertain reading); Schmidt 1868, p. 197: A, arbor of the hour hand" }
+    - { id: ukazovaci, type: indication,     name: "Normal clock (transparent dial)" }
+    - { id: astrolab,  type: complication, drive: derived, location: dial, name: "Astrolabe (Schmidt)" }
+    - { id: faze,      type: complication, drive: derived, location: dial, name: "Moon phase" }
+    - { id: kalendar,  type: complication, drive: derived, location: dial, name: "Calendar (Hollub's arrangement)",
+        certainty: missing, evidence: "Hollub, 10 June 1866: a “neue originelle Anordnung”, described in Tab. II, lost" }
+
+  elements:
+    # === DRIVE: three equal cord barrels with a screw groove, wire cords from England ===
+    - { id: valec-j, type: drum, assembly: pohon-j, rope: "wire cord from England", certainty: documented, evidence: "Hollub 1866, Tab. I",
+        note: "cord barrel with a screw groove (Schnurwalze mit Schraubengang); all three barrels equal, calculated from the fall available to the weights; equal ratchets, crank wheels and winding pinions" }
+    - { id: zavazi-j, type: weight, assembly: pohon-j, material: "cast iron", note: "cast-iron weight on a pulley block" }
+
+    # === GOING TRAIN (Hollub, Tab. I, Fig. 2: “Gehwerk”) ===
+    - { id: kolo-a-j, type: wheel, role: great, assembly: jdouci, teeth: 120, certainty: documented, evidence: "Hollub 1866, Fig. 2, a", note: "great wheel (Bodenrad) a" }
+    - { id: p-b-j,    type: pinion, assembly: jdouci, teeth: 10, certainty: documented, evidence: "Hollub 1866, Fig. 2, b" }
+    - { id: kolo-b-j, type: wheel, role: third, assembly: jdouci, teeth: 120, certainty: documented, evidence: "Hollub 1866, Fig. 2, b", note: "centre wheel (Mittelrad) b" }
+    - { id: p-c-j,    type: pinion, assembly: jdouci, teeth: 10, certainty: documented, evidence: "Hollub 1866, Fig. 2, c" }
+    - { id: kolo-c-j, type: escape-wheel, assembly: jdouci, teeth: 20, certainty: documented, evidence: "Hollub 1866, Fig. 2, c",
+        note: "“Steigrad” c with 20 teeth; a fly on the same arbor. That this is the remontoire train, braked by the fly at each rewinding, is an interpretation (assumed)" }
+    - { id: vetrnik-j, type: fly, assembly: jdouci, certainty: documented, evidence: "Hollub 1866, Fig. 2, c" }
+    - { id: zavazi-rem, type: weight, assembly: jdouci, certainty: documented, evidence: "Hollub 1866, Fig. 2, e (lines 4–7)",
+        note: "remontoire weight (Remontoir-Gewicht) e: a small weight of its own drives the escapement, the going train only raises it at intervals" }
+    - id: stavaci-kotouc
+      type: let-off-wheel
+      assembly: jdouci
+      teeth: 120
+      certainty: documented
+      evidence: "Hollub 1866, Fig. 2, f"
+      note: "hand-setting disc (Zeigerstellscheibe) f with 120 notches, two bevel wheels and 8 release pins. Interpretation (assumed): 1 turn in 2 h, so a notch per minute and a pin per quarter hour"
+    - { id: koliky-ctvrti, type: pins, assembly: jdouci, teeth: 8, certainty: documented, evidence: "Hollub 1866, Fig. 2, f", note: "8 release pins (Auslösungsstifte)" }
+    - { id: kuzel-1, type: wheel, toothing: bevel, assembly: ukazovaci, certainty: documented, evidence: "Hollub 1866, Fig. 2, f", note: "two bevel wheels at disc f; tooth count not given" }
+    - { id: kuzel-2, type: wheel, toothing: bevel, assembly: ukazovaci, certainty: documented, evidence: "Hollub 1866, Fig. 2, f" }
+    - { id: cifernik-normal, type: dial, assembly: ukazovaci, shows: "normal time", certainty: documented, evidence: "commission report of 15 June 1866 (inv. no. 675)",
+        note: "normal clock for the town with a transparent, lit dial; requested by J. Engel on 19 January 1866" }
+
+    # === ESCAPEMENT AND PENDULUM OF THE NORMAL MOVEMENT (Tab. II, Fig. 4, lost) ===
+    - { id: kotva, type: anchor, assembly: krok, certainty: documented, evidence: "Hollub 1866, Fig. 2, d (lines 1–3)", note: "anchor d" }
+    - { id: krok-typ, type: escapement, assembly: krok, certainty: documented, evidence: "Hollub 1866: “neue vom Gefertigten erfundene freie Anker gewicht-Hemmung”, Tab. II, Fig. 4",
+        note: "escapement of the normal movement: a free gravity (weight) anchor escapement of Hollub's own design. The `kind` vocabulary has no gravity escapement yet; construction unknown, the drawing is lost" }
+    - { id: kyvadlo, type: pendulum, assembly: oscilator, certainty: documented, evidence: "Hollub 1866, Fig. 4, B", note: "pendulum suspension B on the back plate a2; length and period not given" }
+
+    # === QUARTER STRIKING (Hollub, Tab. I, Fig. 1: “Viertelschlagwerk”) ===
+    - { id: valec-c, type: drum, assembly: pohon-c, rope: "wire cord from England", certainty: documented, evidence: "Hollub 1866, Tab. I" }
+    - { id: zavazi-c, type: weight, assembly: pohon-c, material: "cast iron" }
+    - { id: kolo-a-c, type: wheel, role: great, assembly: ctvrti, teeth: 120, certainty: documented, evidence: "Hollub 1866, Fig. 1, a", note: "great wheel (Bodenrad) a; also carries the 20 hammer-lifting pins" }
+    - { id: koliky-c, type: pins, assembly: ctvrti, teeth: 20, certainty: documented, evidence: "Hollub 1866, Fig. 1, a", note: "20 pins lifting the hammers (Hammerhebstifte)" }
+    - { id: p-b-c, type: pinion, assembly: ctvrti, teeth: 12, certainty: documented, evidence: "Hollub 1866, Fig. 1, b" }
+    - { id: kolo-b-c, type: wheel, assembly: ctvrti, teeth: 120, certainty: documented, evidence: "Hollub 1866, Fig. 1, b", note: "running wheel (Laufrad) b" }
+    - { id: p-vetrnik-c, type: pinion, assembly: ctvrti, teeth: 10, certainty: documented, evidence: "Hollub 1866, Fig. 1, c" }
+    - { id: vetrnik-c, type: fly, assembly: ctvrti, certainty: documented, evidence: "Hollub 1866, Fig. 1, c" }
+    - { id: zaverka-c, type: locking-plate, assembly: ctvrti, certainty: documented, evidence: "Hollub 1866, Fig. 1, f",
+        note: "locking disc (Einfallscheibe) f with 8 lifting pins; the description does not say how it counts the quarter blows" }
+    - { id: vypousteci-c, type: lifting-piece, assembly: ctvrti, certainty: documented, evidence: "Hollub 1866, Fig. 1, d (lines 1–3)", note: "arbor d carries the release, locking and safety levers" }
+    - { id: zaverna-c, type: locking-lever, assembly: ctvrti, certainty: documented, evidence: "Hollub 1866, Fig. 1, d, g", note: "on arbor d; secured by the safety disc (Sicherheitsscheibe) g" }
+    - { id: kladivo-c, type: hammer, assembly: ctvrti, certainty: documented, evidence: "Hollub 1866, Fig. 1, e (lines 4–7)", note: "hammer lifting work (Hammerhebzug) e" }
+    - { id: zvony-c, type: chime-bell, assembly: ctvrti, certainty: missing, evidence: "the description does not give the number of bells" }
+    - { id: vypousteci-h, type: lifting-piece, assembly: hodiny, certainty: documented, evidence: "Hollub 1866, Fig. 1, h (lines 7–9)",
+        note: "arbor h of the quarter movement carries the release of the hour striking" }
+
+    # === HOUR STRIKING (Hollub, Tab. I, Fig. 3: “Stundenschlagwerk”) ===
+    - { id: valec-h, type: drum, assembly: pohon-h, rope: "wire cord from England", certainty: documented, evidence: "Hollub 1866, Tab. I" }
+    - { id: zavazi-h, type: weight, assembly: pohon-h, material: "cast iron" }
+    - { id: kolo-a-h, type: wheel, role: great, assembly: hodiny, teeth: 120, certainty: documented, evidence: "Hollub 1866, Fig. 3, a", note: "great wheel (Bodenrad) a; also carries the 12 hammer-lifting pins" }
+    - { id: koliky-h, type: pins, assembly: hodiny, teeth: 12, certainty: documented, evidence: "Hollub 1866, Fig. 3, a" }
+    - { id: p-d-h, type: pinion, assembly: hodiny, teeth: 12, certainty: documented, evidence: "Hollub 1866, Fig. 3, d", note: "pinion d, meshing with wheel e" }
+    - { id: p-b-h, type: pinion, assembly: hodiny, teeth: 10, certainty: documented, evidence: "Hollub 1866, Fig. 3, b" }
+    - { id: kolo-b-h, type: wheel, assembly: hodiny, teeth: 120, certainty: documented, evidence: "Hollub 1866, Fig. 3, b", note: "running wheel (Laufrad) b" }
+    - { id: p-vetrnik-h, type: pinion, assembly: hodiny, teeth: 10, certainty: documented, evidence: "Hollub 1866, Fig. 3, c" }
+    - { id: vetrnik-h, type: fly, assembly: hodiny, certainty: documented, evidence: "Hollub 1866, Fig. 3, c" }
+    - { id: pocitadlo-h, type: locking-plate, kind: count-wheel, assembly: hodiny, teeth: 78, certainty: documented, evidence: "Hollub 1866, Fig. 3, e",
+        note: "locking wheel (Einfallrad) e with 78 teeth and 11 notches; 78 = 1 + 2 + … + 12 blows in 12 h" }
+    - { id: zaverna-h, type: locking-lever, assembly: hodiny, certainty: documented, evidence: "Hollub 1866, Fig. 3, f (lines 1–3), h", note: "arbor f carries the release, locking and safety levers; secured by the safety disc (Sicherheitsscheibe) h" }
+    - { id: kladivo-h, type: hammer, assembly: hodiny, certainty: documented, evidence: "Hollub 1866, Fig. 3, g (lines 4–7)", note: "hammer lifting work (Hammerhebzug) g" }
+    - { id: zvon-h, type: chime-bell, count: 1, assembly: hodiny, certainty: assumed }
+
+    # === MAIN MOVEMENT: no escapement, released by the normal movement (assumed; Tab. II lost) ===
+    - { id: zavazi-hl, type: weight, assembly: pohon-hl, certainty: assumed, evidence: "Tab. II lost" }
+    - { id: zarazka-hl, type: lever, assembly: hlavni, certainty: assumed, evidence: "Hollub's description does not mention a stop of the main movement; Tab. II lost",
+        note: "stop of the main movement: the normal movement releases it once a minute (most likely by a notch of disc f through the vertical transmission rod), the movement advances by a minute and stops again. Construction unknown" }
+    - { id: rucka-a, type: hand, assembly: hlavni, shows: "hours", certainty: documented, evidence: "Schmidt 1868, p. 197: A, Welle des Stundenzeigers" }
+
+    # === ASTROLABE (Schmidt 1868, pp. 197–198; letters after Schmidt's sketch) ===
+    - { id: kolo-b43, type: wheel, assembly: hlavni, teeth: 43, certainty: documented, evidence: "Schmidt 1868, p. 197, B", note: "B, spur wheel on the hour-hand arbor A" }
+    - { id: kolo-c64, type: wheel, assembly: astrolab, teeth: 64, certainty: documented, evidence: "Schmidt 1868, p. 197, C", note: "C, spur wheel on arbor W" }
+    - { id: p-t, type: pinion, assembly: astrolab, teeth: 247, pitch_diameter: 746.2, certainty: documented, evidence: "Schmidt 1868, p. 197, T", note: "T, pinion of the zodiac wheel, fixed on W; radius 373.1 mm" }
+    - { id: p-s, type: pinion, assembly: astrolab, teeth: 256, pitch_diameter: 745, certainty: documented, evidence: "Schmidt 1868, p. 197, S", note: "S, pinion of the sun wheel, fixed on W; radius 372.5 mm" }
+    - { id: kolo-d17, type: wheel, assembly: astrolab, teeth: 17, certainty: documented, evidence: "Schmidt 1868, p. 197, D", note: "D, intermediate train of the moon wheel, fixed on W" }
+    - { id: kolo-e10, type: pinion, assembly: astrolab, teeth: 10, certainty: documented, evidence: "Schmidt 1868, p. 198, E" }
+    - { id: kolo-f16, type: wheel, assembly: astrolab, teeth: 16, certainty: documented, evidence: "Schmidt 1868, p. 198, F" }
+    - { id: kolo-g11, type: pinion, assembly: astrolab, teeth: 11, certainty: documented, evidence: "Schmidt 1868, p. 198, G", note: "G, on a pipe together with M, loose on W" }
+    - { id: p-m, type: pinion, assembly: astrolab, teeth: 148, pitch_diameter: 393.4, certainty: documented, evidence: "Schmidt 1868, p. 197, M", note: "M, pinion of the moon wheel; radius 196.7 mm" }
+    - { id: kolo-zverokruh, type: wheel, role: ecliptic, assembly: astrolab, teeth: 331, pitch_diameter: 1000, certainty: documented, evidence: "Schmidt 1868, p. 197, T′", note: "T′, zodiac wheel; radius 500 mm" }
+    - { id: kolo-slunce, type: wheel, role: sun, assembly: astrolab, teeth: 344, pitch_diameter: 1001.2, certainty: documented, evidence: "Schmidt 1868, p. 197, S′", note: "S′, sun wheel; radius 500.6 mm" }
+    - { id: kolo-mesic, type: wheel, role: moon, assembly: astrolab, teeth: 509, pitch_diameter: 1352.8, certainty: documented, evidence: "Schmidt 1868, p. 197, M′", note: "M′, moon wheel; radius 676.4 mm. In Prague it has 379 teeth" }
+    - { id: prsten-zverokruh, type: indication, kind: zodiac, assembly: astrolab, shows: "zodiac", target: "365.24225 d (tropical year, Schmidt)" }
+    - { id: rucka-slunce, type: hand, assembly: astrolab, shows: "Sun" }
+    - { id: rucka-mesic, type: hand, assembly: astrolab, shows: "Moon", target: "27.321582 d (tropical revolution of the Moon, Schmidt)" }
+
+    # === MOON PHASE (Schmidt 1868, p. 201): the Prague mechanism, ring of 57 teeth ===
+    - { id: sroub-koule, type: worm, starts: 2, assembly: faze, certainty: documented, evidence: "Schmidt 1868, p. 201: “Doppel-Spirale”",
+        note: "two-start worm; at each turn of the moon hand it advances the ring by 2 teeth" }
+    - { id: venec-koule, type: wheel, role: ring, toothing: worm, assembly: faze, teeth: 57, certainty: documented, evidence: "Schmidt 1868, p. 201",
+        note: "ring inside the moon ball; 57 teeth as in Prague after the repair of 1865–1866" }
+    - { id: koule-mesic, type: indication, kind: moon-phase, assembly: faze, shows: "Moon phase", target: "29.5306 d (synodic month)",
+        note: "half-gilt, half-black ball. Its revolution in the movement is 29.4989 d, so the Moon turns too fast and the ball is set back by 3 teeth in every leap year (Schmidt, pp. 201–202)" }
+
+    # === CALENDAR (Tab. II, lost) ===
+    - { id: kolo-kalendar, type: wheel, role: calendar, assembly: kalendar, certainty: missing, evidence: "described in Tab. II, lost" }
+    - { id: indikace-kalendar, type: indication, kind: calendar, assembly: kalendar, shows: "calendar", certainty: documented,
+        evidence: "Hollub, 10 June 1866; the “Auskünfte” assessment (inv. no. 675, fol. 15)", note: "calendar plate below the astrolabe as in Prague; according to Hollub's letter a “new original arrangement” that surpasses the Prague calendar “as a whole”" }
+
+  arbors:
+    # going train
+    - { id: h-valec-j, carries: [valec-j, kolo-a-j] }
+    - { id: h-b-j, carries: [p-b-j, kolo-b-j] }
+    - { id: h-c-j, carries: [p-c-j, kolo-c-j, vetrnik-j] }
+    - { id: h-kotva, carries: [kotva], motion: oscillating }
+    - { id: h-stavaci, carries: [stavaci-kotouc, koliky-ctvrti, kuzel-1], period: "2 h", certainty: assumed, evidence: "120 notches at one a minute, 8 pins at one a quarter hour" }
+    - { id: h-tyc, carries: [kuzel-2], certainty: documented, evidence: "Hollub 1866, Fig. 2, lines 8–10", note: "vertical transmission rod to the hands (Zeigertransmissionstange) with a coupling" }
+    # quarter striking
+    - { id: h-valec-c, carries: [valec-c, kolo-a-c, koliky-c] }
+    - { id: h-b-c, carries: [p-b-c, kolo-b-c] }
+    - { id: h-vetrnik-c, carries: [p-vetrnik-c, vetrnik-c] }
+    # hour striking
+    - { id: h-valec-h, carries: [valec-h, kolo-a-h, koliky-h, p-d-h], certainty: assumed, evidence: "pinion d most likely on the great-wheel arbor: 12 blows per turn, 12 teeth of wheel e" }
+    - { id: h-b-h, carries: [p-b-h, kolo-b-h] }
+    - { id: h-vetrnik-h, carries: [p-vetrnik-h, vetrnik-h] }
+    - { id: h-pocitadlo, carries: [pocitadlo-h] }
+    # astrolabe (Schmidt)
+    - { id: h-zarazka, carries: [zarazka-hl], motion: oscillating, certainty: assumed }
+    - { id: h-a, carries: [kolo-b43, rucka-a], period: "12 h", certainty: documented, evidence: "Schmidt 1868, p. 197: A, hour-hand arbor, 2 turns in 24 h of mean time" }
+    - { id: h-w, axis: os-w, carries: [kolo-c64, p-t, p-s, kolo-d17], period: "32/43 d", certainty: inferred, evidence: "Schmidt 1868, p. 197: W makes 43/32 turns a day" }
+    - { id: h-ef, carries: [kolo-e10, kolo-f16], note: "intermediate train D E F G" }
+    - { id: h-gm, axis: os-w, carries: [kolo-g11, p-m], note: "pipe loose on W" }
+    - { id: h-zverokruh, axis: os-astrolab, carries: [kolo-zverokruh, prsten-zverokruh], period: "23 h 56 min 4 s", certainty: inferred,
+        evidence: "Schmidt 1868, p. 198: 43/32 · 247/331 turns a day" }
+    - { id: h-slunce, axis: os-astrolab, carries: [kolo-slunce, rucka-slunce], period: "24 h", certainty: documented, evidence: "Schmidt 1868, p. 198" }
+    - { id: h-mesic, axis: os-astrolab, carries: [kolo-mesic, rucka-mesic], period: "24 h 50 min 28 s", certainty: inferred,
+        evidence: "from the tooth counts; relative revolution in the zodiac 27.32157930 d (Schmidt, p. 198)" }
+    # Moon phase: the ball is carried by the moon hand, the worm stands still relative to the frame
+    - { id: h-sroub-koule, carries: [sroub-koule], motion: fixed, certainty: inferred, evidence: "Schmidt, p. 201: by 2 teeth at each turn of the moon hand" }
+    - { id: h-koule, carrier: h-mesic, carries: [venec-koule, koule-mesic], period: "29.4989 d", certainty: inferred,
+        evidence: "relative to the moon hand: 2 teeth of 57 per turn of the hand, i.e. 509/148 · 11/16 · 10/17 · 256/344 · 57/2 = 29.4989 d (Schmidt, p. 201)" }
+    # calendar
+    - { id: h-kalendar, carries: [kolo-kalendar, indikace-kalendar], period: "365 d", certainty: assumed }
+
+  links:
+    # --- going train ---
+    - { type: drive, from: zavazi-j, to: valec-j }
+    - { type: mesh, from: kolo-a-j, to: p-b-j, certainty: assumed }       # 120 : 10
+    - { type: mesh, from: kolo-b-j, to: p-c-j, certainty: assumed }       # 120 : 10
+    - { type: drive, from: zavazi-rem, to: kotva, certainty: assumed, note: "the remontoire drives the escapement" }
+    - { type: flow, from: jdouci, to: krok }
+    - { type: flow, from: krok, to: oscilator }
+    - { type: mesh, from: kuzel-1, to: kuzel-2, angle: 90 }
+    - { type: flow, from: jdouci, to: ukazovaci, certainty: missing, note: "the description does not say how disc f is driven" }
+    - { type: drives, from: kuzel-2, to: cifernik-normal, note: "through the transmission rod and coupling" }
+    # --- quarter striking ---
+    - { type: drive, from: zavazi-c, to: valec-c }
+    - { type: mesh, from: kolo-a-c, to: p-b-c, certainty: assumed }       # 120 : 12
+    - { type: mesh, from: kolo-b-c, to: p-vetrnik-c, certainty: assumed } # 120 : 10
+    - { type: trigger, from: koliky-ctvrti, to: vypousteci-c, certainty: assumed, note: "release pins of disc f" }
+    - { type: trigger, from: vypousteci-c, to: zaverna-c }
+    - { type: blocks, from: zaverka-c, to: zaverna-c }
+    - { type: blocks, from: zaverna-c, to: kolo-a-c, certainty: assumed }
+    - { type: trigger, from: koliky-c, to: kladivo-c }
+    - { type: trigger, from: kladivo-c, to: zvony-c }
+    # --- hour striking: released by the quarter movement ---
+    - { type: trigger, from: ctvrti, to: hodiny, certainty: documented, evidence: "Hollub 1866, Fig. 1, h" }
+    - { type: trigger, from: vypousteci-h, to: zaverna-h, certainty: documented, evidence: "Hollub 1866, Fig. 1, h" }
+    - { type: drive, from: zavazi-h, to: valec-h }
+    - { type: mesh, from: kolo-a-h, to: p-b-h, certainty: assumed }       # 120 : 10
+    - { type: mesh, from: kolo-b-h, to: p-vetrnik-h, certainty: assumed } # 120 : 10
+    - { type: mesh, from: p-d-h, to: pocitadlo-h, certainty: documented, evidence: "Hollub 1866, Fig. 3, d → e" }  # 12 : 78
+    - { type: blocks, from: pocitadlo-h, to: zaverna-h }
+    - { type: blocks, from: zaverna-h, to: kolo-a-h, certainty: assumed }
+    - { type: trigger, from: koliky-h, to: kladivo-h }
+    - { type: trigger, from: kladivo-h, to: zvon-h }
+    # --- astrolabe (Schmidt): A → B 43 : C 64 → W; T, S and the intermediate train D E F G on W ---
+    # --- main movement: the normal movement releases it every minute (assumed) ---
+    - { type: trigger, from: stavaci-kotouc, to: zarazka-hl, certainty: assumed, note: "every 1 min",
+        evidence: "the same arrangement as Hollub's going movement (chronometer) on the Prague clock in 1866 (Schmidt 1868, p. 192); Tab. II lost. That disc f releases it is an assumption" }
+    - { type: blocks, from: zarazka-hl, to: kolo-b43, certainty: assumed }
+    - { type: flow, from: pohon-hl, to: hlavni, certainty: assumed, note: "train between the weight and arbor A unknown" }
+    - { type: drives, from: kolo-b43, to: rucka-a }
+    - { type: mesh, from: kolo-b43, to: kolo-c64 }       # 43 : 64
+    - { type: mesh, from: p-t, to: kolo-zverokruh }      # 247 : 331
+    - { type: mesh, from: p-s, to: kolo-slunce }         # 256 : 344
+    - { type: mesh, from: kolo-d17, to: kolo-e10 }       # 17 : 10
+    - { type: mesh, from: kolo-f16, to: kolo-g11 }       # 16 : 11
+    - { type: mesh, from: p-m, to: kolo-mesic }          # 148 : 509
+    - { type: drives, from: kolo-zverokruh, to: prsten-zverokruh }
+    - { type: drives, from: kolo-slunce, to: rucka-slunce }
+    - { type: drives, from: kolo-mesic, to: rucka-mesic }
+    # --- Moon phase ---
+    - { type: flow, from: astrolab, to: faze, note: "ball on the moon hand" }
+    - { type: mesh, from: sroub-koule, to: venec-koule, angle: 90 }   # 2 starts : 57
+    - { type: drives, from: venec-koule, to: koule-mesic }
+    # --- calendar ---
+    - { type: flow, from: astrolab, to: kalendar, certainty: missing, note: "drive of the calendar unknown" }
+    - { type: drives, from: kolo-kalendar, to: indikace-kalendar }
+
+references:
+  - "J. Hollub, Proposition zur Ausführung der neuen astronomischen Kunstuhr, enclosure of a letter of 10 June 1866. Olomouc City Archives, registry, inv. no. 675, sign. U1 (SOkA Olomouc)."
+  - "G. Schmidt, Ueber astronomische Uhren. Verhandlungen des Vereins zur Beförderung des Gewerbfleißes in Preußen 1868, pp. 192–204."
+  - "Sitzungsberichte der Königl. böhm. Gesellschaft der Wissenschaften in Prag, 1868, pp. 103–104 (meeting of 15 March 1868)."

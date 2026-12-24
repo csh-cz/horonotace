@@ -151,7 +151,8 @@ Oechslin's elevation:
 - the **frame** is a rectangle around the gear train; a **dashed dividing line** separates
   off the *dial side* (complications outside the frame).
 - the **escape wheel** = a segment with **saw-tooth ends** (or **dots** for a pin-wheel
-  escapement), with the **anchor** above it, and a label *escapement: <type>* to the right.
+  escapement), with the **anchor** above it, and a label *escapement: <type>* to the right. An anchor
+  recorded on its own arbor stands beside the escape wheel, joined to it by a dotted line.
 - **striking control** (levers) is drawn **right by its wheel** ("in-situ" layout); a
   **dashed edge with an arrowhead** = release (the arrow points at what is released), a
   **dotted one with a lock symbol** = locking.
@@ -160,7 +161,7 @@ Oechslin's elevation:
 - the **plates** of the movement (without a frame) are two horizontal lines labelled
   *deska* (*plate* in English).
 - **winding** on the winding arbor: **winding square + winding crank + ratchet wheel with
-  pawl**.
+  pawl**; drawn only when the model lists the winding.
 - below hangs the **weight** on a cable from the **drum**; the **pendulum** is indicated
   below the escapement.
 
@@ -656,7 +657,7 @@ in angle brackets, for example `<lever>` or `<paka>`.
 
 ### 8.7 A complete example — a simple weight-driven movement with an escapement
 
-A minimal but complete record: weight drive with a drum and winding, a going train, an
+A minimal but complete record: weight drive with a drum, a going train, an
 anchor escapement, a seconds pendulum, and a minute and hour hand.
 
 ```yaml
@@ -679,7 +680,9 @@ movement:
     - { id: hlavni-kolo, type: wheel, role: great,   assembly: jdouci, teeth: 96 }
     - { id: p-stredni,   type: pinion,             assembly: jdouci, teeth: 12 }
     - { id: stredni-kolo, type: wheel, role: center, assembly: jdouci, teeth: 90 }
-    - { id: p-krokove,   type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: p-treti,     type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: treti-kolo,  type: wheel, role: third, assembly: jdouci, teeth: 80 }
+    - { id: p-krokove,   type: pinion,             assembly: jdouci, teeth: 10 }
     - { id: krokove-kolo, type: escape-wheel, assembly: krok, teeth: 30 }
     - { id: kotva,    type: anchor,  assembly: krok }
     - { id: krok-typ, type: escapement,   kind: recoil-anchor, assembly: krok }
@@ -688,13 +691,16 @@ movement:
     - { id: rucka-h,  type: hand, shows: hours,  assembly: ukazovaci }
     - { id: kvadratura, type: motion-work, assembly: ukazovaci }
   arbors:
-    - { id: h-barrel,  carries: [buben, hlavni-kolo], period: "6 h" }
+    - { id: h-barrel,  carries: [buben, hlavni-kolo], period: "8 h" }
     - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
-    - { id: h-krokove, carries: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-treti,   carries: [p-treti, treti-kolo] }
+    - { id: h-krokove, carries: [p-krokove, krokove-kolo], period: "1 min" }
+    - { id: h-kotva,   carries: [kotva] }
   links:
     - { type: drive, from: zavazi, to: buben }
-    - { type: mesh, from: hlavni-kolo, to: p-stredni }
-    - { type: mesh, from: stredni-kolo, to: p-krokove }
+    - { type: mesh, from: hlavni-kolo, to: p-stredni }   # 96/12 = 8
+    - { type: mesh, from: stredni-kolo, to: p-treti }    # 90/12 = 7.5
+    - { type: mesh, from: treti-kolo, to: p-krokove }    # 80/10 = 8; 7.5 × 8 = 60 turns/h
     - { type: flow,    from: jdouci, to: krok }
     - { type: flow,    from: krok,   to: oscilator }
     - { type: drives, from: stredni-kolo, to: rucka-m }

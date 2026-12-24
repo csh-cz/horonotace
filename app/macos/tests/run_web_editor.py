@@ -556,6 +556,12 @@ def check_gallery(page, base):
                                                         else "Both views in full screen")
                             expand.click()
                             expect(page.locator("#comparePair")).to_be_visible()
+                            divider = page.locator("#divider")
+                            expect(divider).to_have_attribute("aria-orientation", "vertical")
+                            width = page.locator("#player").bounding_box()["width"]
+                            divider.press("ArrowRight")
+                            assert page.locator("#player").bounding_box()["width"] < width
+                            divider.press("Enter")
                             expect(page.locator(".stage")).to_be_in_viewport()
                             expect(page.locator("#player iframe")).to_be_in_viewport()
                             expand.click()

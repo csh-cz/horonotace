@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Poměr velikostí výkresu a 3D modelu v režimu **Vedle sebe** lze měnit
+  tažením dělicí čáry nebo šipkami i na celé obrazovce. Dvojklik nebo
+  klávesa **Enter** obnoví výchozí rozložení.
 - V režimu **Vedle sebe** lze u všech čtyř orlojů zvětšit oba pohledy
   na celou obrazovku a vybírat záběr z horní nabídky. Přepnutí zachová
   natočení 3D modelu i průběh přehrávání. Na výšku se pohledy řadí pod sebe.
@@ -72,6 +75,15 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - [Přehled českých a anglických klíčů YAML](spec/yaml-cs-en.md) a kontroly úplnosti slovníku
   ve schématech, příkladech a formuláři. Anglické příklady používají pro orloj
   `type: astronomical-clock` a anglické názvy indikací v Cremoně a Clusone.
+- [Olomoucký orloj — návrh obnovy z roku 1866](examples/olomouc-orloj-1866.yaml) česky
+  i [anglicky](examples/en/olomouc-orloj-1866.yaml), s elevací a čelním pohledem v galerii.
+  Nerealizovaný společný návrh J. Holluba (normální stroj s remontoárem, čtvrťové a hodinové
+  bití) a G. Schmidta (astronomické soukolí). Počty zubů jicího a bicích soukolí podle
+  Hollubovy „Proposition“ (AMO, inv. č. 675), astroláb s náhonem 43/64 a vlastními pastorky
+  247/331, 256/344 a předlohou 17/10 · 16/11 k měsíčnímu kolu 148/509 a fáze Měsíce s věncem
+  57 podle Schmidta (1868, s. 197–201). Pořadí kol v jicím a bicích soukolích, uvolňování
+  hlavního stroje každou minutu a jeho pohon jsou zapsány jako předpoklad: popis k Tab. II
+  se nedochoval.
 - [Fanzagův orloj v Clusone (1583)](examples/clusone-fanzago.yaml) česky
   i [anglicky](examples/en/clusone-fanzago.yaml), s elevací, čelním pohledem a číselníkem
   v galerii. Astronomické ústrojí podle rukopisného listu z konce 18. století a výukového
@@ -303,6 +315,19 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Příklady `ukazka-jednoduchy` a `vezni-pocitadlo`** — počty zubů odpovídají zapsaným
+  periodám: 96/12 (hřídel hlavního kola 8 h), 90/12 a 80/10 (krokové kolo 1 ot./min
+  s vteřinovým kyvadlem). Jednoduchý stroj proto dostal třetí kolo. Kotva má vlastní hřídel.
+  Opravené jsou i anglické příklady, opisy ve specifikaci a ve [spec/vrstva-b.md](spec/vrstva-b.md).
+- **Příklad `vezni-jici-bici`** — kotva má vlastní hřídel (`Kk30, Ko` místo `Kk30-Ko`)
+  a bicí soukolí má jako jicí natahovací čtyřhran a kliku. Upravené jsou i lineární zápisy
+  ve [spec/vrstva-b.md](spec/vrstva-b.md) a v obou článcích.
+- **Natahování v elevaci** — čtyřhran, klika a rohatka se kreslí jen tam, kde natahování
+  uvádí model (`klika`, `natahovaci-ctyrhran`, `klicek`, `natahovani`), ne u každého bubnu.
+  Značka tím zmizela z `ukazka-jednoduchy`, `italske-vezni` a z elevace pražského orloje.
+- **Kotva na vlastní hřídeli** — elevace ji staví vedle krokového kola, spojí je tečkovanou
+  čarou a pod kotvu kreslí kyvadlo; samostatné `Ko` v lineárním zápisu se čte jako kotva
+  s vlastní hřídelí.
 - 3D model Clusone: číslice na hodinovém prstenci i u hodin tmy mají jednotnou tloušťku tahů
   a ozdoby, lem a černá mezera kolem kotouče odpovídají fotografiím.
 - Formulář macOS upravuje anglické příklady v původním jazyce, zachovává

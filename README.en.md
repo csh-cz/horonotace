@@ -57,6 +57,12 @@ set of controls to play, pause, adjust the speed or reset the gears.
 The views stack on narrow screens. The **Side by side** link in the editor
 opens the published example in a new tab.
 
+Drag the divider to give the drawing or the model more space. When the
+views are stacked, drag up or down. You can also press **Tab** to focus the
+divider and use the arrow keys to move it. Double-click or press **Enter**
+to restore the default layout. The split carries over when entering and
+leaving full screen. On small screens it adjusts to keep the controls usable.
+
 Choose **Both views in full screen** to enlarge the drawing and the model.
 Use the menu at the top to switch meshes. Press **+** to zoom in on the
 drawing or drag to rotate the model. The views stack in portrait mode.

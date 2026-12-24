@@ -101,9 +101,9 @@ navazuje na tradiční zápis převodů. Typický věžní stroj 19. století, s
 soukolím, kotvovým krokem, vteřinovým kyvadlem a počitadlovým bitím, se zapíše takto:
 
 ```
-J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko,
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30, Ko,
    Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+B: Zv>>Bu-Ct-Kl-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 Řádek `J:` je jicí soukolí. Čte se: *závaží (Zv) pohání buben (Bu); na téže hřídeli je
@@ -111,10 +111,10 @@ natahovací čtyřhran (Ct), klika (Kl) a hlavní kolo s 96 zuby, které zabír�
 s 12 zuby. S pastorkem je na hřídeli minutové kolo s 96 zuby; to spouští (`!`) prvek
 s návěštím `^1` v bicím soukolí a nese minutovou ručku. Minutové kolo zabírá do pastorku
 12, s ním je na hřídeli mezilehlé kolo 90 v záběru s pastorkem 12 a s ním krokové kolo
-s 30 zuby (Kk30) a kotva (Ko). Krok je kotvový, kyvadlo má periodu 2 s, hodinovou ručku
+s 30 zuby (Kk30). Kotva (Ko) stojí za čárkou, protože má vlastní hřídel. Krok je kotvový, kyvadlo má periodu 2 s, hodinovou ručku
 pohání soukolí ručiček.*
 
-Řádek `B:` je bicí soukolí: *závaží, buben, hlavní kolo 96 (návěští `^2`) v záběru
+Řádek `B:` je bicí soukolí: *závaží, buben, natahovací čtyřhran a klika, hlavní kolo 96 (návěští `^2`) v záběru
 s pastorkem 12, kolo 84 s pastorkem 12 a kolíčkové kolo 48, které zvedá kladivo (Kd)
 a to bije na cimbál (Ci). Kolíčkové kolo zabírá do pastorku 8 větrníku (Ve).
 Vypouštěcí páka (Vp; má návěští `^1`, takže ji spouští minutové kolo) uvolní závěrnou páku
