@@ -50,12 +50,12 @@ stroj:
     - { id: astro,     typ: komplikace, umisteni: cifernik, nazev: "Slunce a Měsíc" }
 
   prvky:
-    # --- pohon: pero v perovníku → střívková struna → šnek → (rohatka se západkou) → hlavní kolo ---
+    # --- pohon: pero v pérovníku → střívková struna → šnek → (rohatka se západkou) → hlavní kolo ---
     - { id: pero,     typ: pero,     ustroji: pohon, material: "mosaz", zavity: 13.5, pozn: "mosazné pero, 13½ závitu" }
     - { id: perovnik, typ: perovnik, ustroji: pohon, material: "mosaz", vnejsi_prumer: 92.4, pozn: "plášť ⌀ 92,4 mm, víčka ⌀ 101 mm, výška 40 mm" }
-    - { id: rohatka-predpeti, typ: rohatka, ustroji: pohon, zuby: 25, zuby_nejistota: 1, vnejsi_prumer: 72, pozn: "rohatka předpětí pera na hřídeli perovníku (věnec vrtaných otvorů); přes hroty 71–72,5 mm" }
+    - { id: rohatka-predpeti, typ: rohatka, ustroji: pohon, zuby: 25, zuby_nejistota: 1, vnejsi_prumer: 72, pozn: "rohatka předpětí pera na hřídeli pérovníku (věnec vrtaných otvorů); přes hroty 71–72,5 mm" }
     - { id: zapadka-predpeti, typ: zapadka, ustroji: pohon, pozn: "západka předpětí, přinýtovaná k rámu" }
-    - { id: struna, typ: struna-snekova, ustroji: pohon, material: "střívko", pozn: "střívková struna z perovníku na šnek; v 18. století ji nahradil ocelový řetízek" }
+    - { id: struna, typ: struna-snekova, ustroji: pohon, material: "střívko", pozn: "střívková struna z pérovníku na šnek; v 18. století ji nahradil ocelový řetízek" }
     - { id: snek, typ: snek, ustroji: pohon, ulozeni: pevne, zavity: 8, prumer: "23,6 → 11,2 mm", pozn: "šnek (závitek), 8 pracovních závitů, kužel 46 mm, základna ⌀ 31 mm; otáčí se volně na hřídeli hlavního kola" }
     - { id: rohatka-natahu, typ: rohatka, ustroji: pohon, zuby: 18, vnejsi_prumer: 45, pozn: "natahovací rohatka na šneku" }
     - { id: zapadka-natahu, typ: zapadka, ustroji: pohon, pozn: "západka s pružinou na hlavním kole" }
@@ -157,7 +157,7 @@ stroj:
     - { id: h-korunove, nese: [p-korunove, korunove-kolo], perioda: "64,3 s", smer: rovnobezna, azimut: 0, vyska: 47.5, poloha: [-1.4, -0.9] }
     - { id: h-vreteno, nese: [vreteno, lihyr], poloha: [-3.0, -0.9], pozn: "vřeteno kolmo k deskám, na straně víka nese lihýř" }
     - { id: h-signal,  nese: [kolo-signal, kolo-kolikove, kolik-signalu], perioda: "1 h", poloha: [42.7, 40.6] }
-    - { id: h-perovnik, nese: [perovnik, pero, rohatka-predpeti], poloha: [-58.0, 0.0], pozn: "perovník se otáčí na své hřídeli; hřídel drží rohatka předpětí (nemá čtyřhran)" }
+    - { id: h-perovnik, nese: [perovnik, pero, rohatka-predpeti], poloha: [-58.0, 0.0], pozn: "pérovník se otáčí na své hřídeli; hřídel drží rohatka předpětí (nemá čtyřhran)" }
     # Střed: hodinová hřídel a na ní dvě soustředné trubky. Od desky k ciferníku: B · G · K+D.
     - { id: h-hodinova, osa: stred, nese: [kolo-b, kolicky-b], perioda: "24 h", poloha: [0, 0] }
     - { id: h-slunce,   osa: stred, nese: [kolo-g], perioda: "8856 h", poloha: [0, 0], pozn: "trubka na hodinové hřídeli; 369 d" }

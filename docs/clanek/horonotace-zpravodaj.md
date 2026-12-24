@@ -270,7 +270,7 @@ zubů jsou doložené dvěma nezávislými rozbory stroje, Vulliamyho zprávou [
 a Ottovými články v Horological Journal [9], které se v počtech zubů shodují.
 Rozměry a polohy hřídelí jsem odměřil z výkresů a fotografií a mají přesnost odhadu.
 
-Hodiny pohání pero v perovníku přes střívko a šnek, který vyrovnává klesající tah pera.
+Hodiny pohání pero v pérovníku přes střívko a šnek, který vyrovnává klesající tah pera.
 Jicí soukolí končí příčným kolem a korunovým kolem s 21 zuby vřetenového kroku
 s lihýřem. Jedna ručka ukazuje 24 hodin. Pod ciferníkem je kalendářní soukolí
 s ukazateli Slunce a Měsíce ve zvěrokruhu, stářím Měsíce a obrazcem aspektů. Kolo
@@ -757,7 +757,7 @@ proto má přednost posůvka.
 |:-:|---|---|---|
 | ![](symboly/zavazi.svg) | `Zv` | závaží | `zavazi` |
 | ![](symboly/buben.svg) | `Bu` | lanový buben | `buben` |
-| ![](symboly/perovnik.svg) | `Pv` | perovník | `perovnik` |
+| ![](symboly/perovnik.svg) | `Pv` | pérovník | `perovnik` |
 | ![](symboly/pero.svg) | `Pe` | péro tažné | `pero` |
 | ![](symboly/snek.svg) | `Sn` | šnek (závitek) | `snek` |
 | ![](symboly/retizek-snekovy.svg) | `Rs` | řetízek šnekový | `retizek-snekovy` |
@@ -858,7 +858,7 @@ s bitím (obr. 7), protože jejich stavbu každý zná. Babbage ale notaci zamý
 a zařízení všeho druhu: v témž článku ji ukázal i na jednom vodním zařízení a později ji
 používal hlavně pro své počítací stroje.
 
-![Obr. 7. Babbage [16], tabule VII: osmidenní hodiny s bitím. Dole dva perovníky
+![Obr. 7. Babbage [16], tabule VII: osmidenní hodiny s bitím. Dole dva pérovníky
 s vykreslenými pery, nad nimi šneky a kola. Písmena u součástí se opakují v notaci
 (obr. 9).](../img/babbage-1826/tab07-hodiny.jpg)
 
@@ -911,7 +911,7 @@ stejné číslo. Pro vzdálenost dvou míst a pro úhel dvou prvků na téže os
 značky.
 
 **Osmidenní hodiny.** Notace hodin zabírá tabuli IX (obr. 9). Jicí část začíná sloupci
-tíže, kyvadlo, vidlice a dvě palety, pokračuje soukolím a končí šnekem a perovníkem.
+tíže, kyvadlo, vidlice a dvě palety, pokračuje soukolím a končí šnekem a pérovníkem.
 Počty zubů a úhlové rychlosti jicí části jsou tyto (jednotkou je otáčka kola, které
 Babbage nazývá „escapement or 3rd wheel“, tedy jedna minuta):
 
@@ -954,7 +954,7 @@ se z větší části otáčí rovnoměrně, ale dvě jeho části na okamžik o
 přečteme podél její svislé čáry, vše, co se děje současně, podél vodorovné čáry daného
 času. Zpětně lze dohledat i pohon: minutová ručka je pevně na minutové trubce, ta je
 třením spojena s minutovým kolem, to je pevně na pastorku, do kterého zabírá hlavní
-kolo, hlavní kolo je rohatkou spojeno se šnekem a šnekem otáčí perovník, „počátek všech pohybů“.
+kolo, hlavní kolo je rohatkou spojeno se šnekem a šnekem otáčí pérovník, „počátek všech pohybů“.
 
 **Co z toho plyne pro horonotaci.** Horonotace od Babbage přebírá hlavní myšlenku, že
 spojení mezi částmi se dělí podle toho, zda a kdy se poháněná část pohne. Pojmenování

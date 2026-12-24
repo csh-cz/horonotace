@@ -27,7 +27,7 @@ ověřené nejsou, pokud poznámka neříká jinak.
 | `zavazi` | závaží | weight | Gewicht | tažné závaží |
 | `buben` | buben (lanový / řetězový) | drum / barrel | Trommel | pole `prumer`, `otacky`, `lano` |
 | `pero` | péro tažné / pohonná zpruha | mainspring | Zugfeder | |
-| `perovnik` | perovník | mainspring barrel | Federhaus | var. *bubínek pérový* (Sušický) |
+| `perovnik` | pérovník | mainspring barrel | Federhaus | var. *bubínek pérový* (Sušický) |
 | `snek` / `zavitek` | závitek / šnek | fusee | Schnecke | vyrovnává tah pera; POZOR: „šnek" znamená i šnekový převod; ten má typ `sroub-bez-konce` **[0.3]** (§2) |
 | `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette | |
 | `struna-snekova` **[0.2]** | střívková struna (šneku) | gut line | Darmsaite | ohebný člen starších strojů se šnekem; `material: "střívko"`. Hrana `pohon` ji uvádí polem `pres` |
@@ -72,7 +72,7 @@ a rohatka se západkou (drží nátah), jen když natahování uvádí model (`k
 | `role` | cs (glosář) | en | de | poznámka |
 |---|---|---|---|---|
 | `hlavni` | hlavní / hnací kolo | great wheel | Grundrad | u věžních na hřídeli bubnu |
-| `spodni` | kolo spodní / hřídelové | barrel wheel | Federhausrad | synonymum hlavního na perovníku |
+| `spodni` | kolo spodní / hřídelové | barrel wheel | Federhausrad | synonymum hlavního na pérovníku |
 | `minutove` | kolo minutové | center wheel | Minutenrad | 1 ot./h, nese minutovou ručku |
 | `mezitimni` | kolo mezilehlé | third wheel | Zwischenrad | identifikátor role zůstává `mezitimni` |
 | `sekundove` | kolo sekundové / vteřinové | fourth wheel | Sekundenrad | nese vteřinovou ručku |

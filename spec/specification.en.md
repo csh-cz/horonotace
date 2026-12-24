@@ -486,7 +486,7 @@ The `type`/`role`/`kind` values are **anchored to the horological glossary** (so
 | `weight` | závaží | weight | Gewicht |
 | `drum` | lanový buben (`diameter`,`turns`,`rope`) | drum | Trommel |
 | `mainspring` | péro tažné | mainspring | Zugfeder |
-| `barrel` | perovník | mainspring barrel | Federhaus |
+| `barrel` | pérovník | mainspring barrel | Federhaus |
 | `fusee` / `worm-thread` | závitek / šnek | fusee | Schnecke |
 | `fusee-chain` | řetízek šnekový | fusee chain | Schneckenkette |
 | `ratchet` | rohatka | ratchet wheel | Sperrad |

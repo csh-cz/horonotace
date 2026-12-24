@@ -381,7 +381,7 @@ def render(B, regions=None):
     konstr = B["doc"]["stroj"].get("konstrukce", {})
     je_ram = konstr.get("typ", "").endswith("ram")
 
-    # --- pohon perem: perovník (+ šnek/závitek) se kreslí místo závaží ---
+    # --- pohon perem: pérovník (+ šnek/závitek) se kreslí místo závaží ---
     SPRING_T = ("pero", "perovnik", "snek", "zavitek")
     FUSEE_T = ("snek", "zavitek")
     def ptyp(e): return P.get(e, {}).get("typ")
@@ -389,7 +389,7 @@ def render(B, regions=None):
                  and (ptyp(v.get("z")) in SPRING_T or ptyp(v.get("do")) in SPRING_T)]
     fusee_ids = {e for v in spring_vs for e in (v.get("z"), v.get("do")) if ptyp(e) in FUSEE_T}
     corder = list(corder)
-    for v in spring_vs:                          # hřídel perovníku bez kol → těsně před sloupec, který pohání
+    for v in spring_vs:                          # hřídel pérovníku bez kol → těsně před sloupec, který pohání
         cb, ct = B["col_of"](v.get("z")), B["col_of"](v.get("do"))
         if (ptyp(v.get("z")) == "perovnik" and cb in corder and ct in corder
                 and cb != ct and not col_gears[cb]):
@@ -584,7 +584,7 @@ def render(B, regions=None):
     verge_col = next((c for c in corder if not col_gears[c]
                       and any(P.get(e, {}).get("typ") == "vreteno"
                               for a in col_arbors[c] for e in B["arbor_elems"][a])), None)
-    extra_pos = {}                               # polohy prvků kreslených mimo řádky (šnek, perovník)
+    extra_pos = {}                               # polohy prvků kreslených mimo řádky (šnek, pérovník)
 
     s = []
     tx = []                                      # texty se kreslí až nakonec (navrch), s podkladem v barvě papíru
@@ -1115,7 +1115,7 @@ def render(B, regions=None):
         L(f'<text x="{x+34}" y="{sqy+3}" font-size="9" fill="{DRV}">{wlab}</text>')    # popisek v ose čtyřhranu
         boxes.append(tbox(x + 34, sqy + 3, wlab, 9))
 
-    # pohon perem: perovník / pero / šnek (závitek) na hnací hřídeli, žádné závaží
+    # pohon perem: pérovník / pero / šnek (závitek) na hnací hřídeli, žádné závaží
     barrel_cols, pero_cols, fusee_cols = {}, {}, {}
     for v in spring_vs:
         z, d = v.get("z"), v.get("do")
@@ -1125,30 +1125,30 @@ def render(B, regions=None):
             if ptyp(e) in FUSEE_T: fusee_cols[c] = P[e]
             elif ptyp(e) == "perovnik": barrel_cols[c] = P[e]
             elif ptyp(e) == "pero": pero_cols[c] = P[e]
-        cd_ = B["col_of"](d)                    # pero/perovník mimo hřídel pohání prvek na hřídeli
+        cd_ = B["col_of"](d)                    # pero/pérovník mimo hřídel pohání prvek na hřídeli
         if (ptyp(z) in ("pero", "perovnik") and B["col_of"](z) not in cx
                 and cd_ in cx and ptyp(d) not in SPRING_T):
             (barrel_cols if ptyp(z) == "perovnik" else pero_cols).setdefault(cd_, P[z])
     spring_drawn = bool(barrel_cols or pero_cols or fusee_cols)
     spring_ids = {id(v) for v in spring_vs} if spring_drawn else set()
     dy = botPlate - 40
-    for c, p in barrel_cols.items():            # perovník: kružnice se spirálou péra
+    for c, p in barrel_cols.items():            # pérovník: kružnice se spirálou péra
         x = cx[c]
         gO(x, dy)
         L(f'<circle cx="{x}" cy="{dy}" r="15" fill="{PAPER}" stroke="{DRV}" stroke-width="1.6"/>')
         L(spiral(x, dy, 2, 12, 2.2, clr=DRV, w=1.0))
         gC()
         dnum = (f"{p['vnejsi_prumer']:g}".replace(".", ",") + " mm") if p.get("vnejsi_prumer") else None
-        lab = "perovník" + (f" ⌀{p.get('prumer') or dnum}" if (p.get("prumer") or dnum) else "")
+        lab = "pérovník" + (f" ⌀{p.get('prumer') or dnum}" if (p.get("prumer") or dnum) else "")
         extra_pos[p["id"]] = (x, dy)
         gobs.append((x - gd(17), dy - gd(17), x + gd(17), dy + gd(17)))
         if WEB:
             L(f'<text x="{x+20}" y="{dy-7}" font-size="9.5" fill="{DRV}">{esc(lab)}</text>')
             boxes.append(tbox(x + 20, dy - 7, lab, 9.5))
-        else:                                    # větší písmo: popisek nad perovník, ať se nekryje se šnekem
+        else:                                    # větší písmo: popisek nad pérovník, ať se nekryje se šnekem
             put([(x - gd(17), dy - gd(17) - 6, "start"), (x + gd(20), dy - gd(7), "start"),
                  (x, dy + gd(17) + F(9.5), "middle")], lab, 9.5, f'fill="{DRV}"')
-    for c, p in pero_cols.items():              # pero bez perovníku: jen spirála
+    for c, p in pero_cols.items():              # pero bez pérovníku: jen spirála
         if c in barrel_cols: continue
         x = cx[c]
         L(spiral(x, dy, 1, 15, 2.6, clr=DRV, w=1.2))
@@ -1167,7 +1167,7 @@ def render(B, regions=None):
         boxes.append(tbox(x + gd(17), dy + 3, "šnek (závitek)", 9.5))
         gobs.append((x - gd(13), dy - gd(15), x + gd(13), dy + gd(15)))
         extra_pos[p["id"]] = (x, dy)
-    for v in spring_vs:                         # struna / řetízek z perovníku na šnek
+    for v in spring_vs:                         # struna / řetízek z pérovníku na šnek
         cz, cd_ = B["col_of"](v.get("z")), B["col_of"](v.get("do"))
         if (ptyp(v.get("z")) == "perovnik" and ptyp(v.get("do")) in FUSEE_T
                 and cz in cx and cd_ in cx and cz != cd_):

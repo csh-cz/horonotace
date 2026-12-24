@@ -454,7 +454,7 @@ Slug je ASCII bez diakritiky; český termín je preferovaný tvar z glosáře.
 | `zavazi` | závaží | weight | Gewicht |
 | `buben` | lanový buben (`prumer`,`otacky`,`lano`) | drum | Trommel |
 | `pero` | péro tažné | mainspring | Zugfeder |
-| `perovnik` | perovník | mainspring barrel | Federhaus |
+| `perovnik` | pérovník | mainspring barrel | Federhaus |
 | `snek` / `zavitek` | závitek / šnek | fusee | Schnecke |
 | `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette |
 | `rohatka` | rohatka | ratchet wheel | Sperrad |
