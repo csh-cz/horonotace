@@ -106,7 +106,7 @@ nemá, se píše celým slugem v lomených závorkách: `<venec>57`.
 
 | Skupina | Značky |
 |---|---|
-| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` perovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
+| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` pérovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
 | Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek · `Sk` šroub bez konce (číslo = počet chodů) · `Sg` segment · `Ra` rameno · `Va` vačka · `Vs` vstup · `Vy` výstup (od `Sk` dál 0.3 návrh) |
 | Krok | `Kr` krok · `Kk` krokové kolo · `Kn` korunové kolo · `Ki` kolíčkové kolo · `Cy` cylindrové kolo · `Ko` kotva · `Kg` kotva Grahamova · `Kp` kotva páková · `Vr` vřeteno · `Pk` paleta kolíková · `Cl` cylindr · `De` detent · `Pa` paleta |
 | Oscilátor | `Ky` kyvadlo · `Li` lihýř · `Fo` foliot · `Se` setrvačka · `Vl` vlásek |

@@ -30,7 +30,7 @@ stroj:
     # Pohon: Barrel for main Spring, Fusee
     - { id: pero, typ: pero, ustroji: pohon }
     - { id: perovnik, typ: perovnik, ustroji: pohon, pozn: "Barrel for main Spring" }
-    - { id: retizek, typ: retizek-snekovy, ustroji: pohon, pozn: "v tabulce jako sloupec není; spojení perovníku se šnekem" }
+    - { id: retizek, typ: retizek-snekovy, ustroji: pohon, pozn: "v tabulce jako sloupec není; spojení pérovníku se šnekem" }
     - { id: snek, typ: snek, ustroji: pohon, pozn: "Fusee, 1/720 ot./min" }
     # Jicí soukolí (Movement)
     - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 96, pozn: "Great Wheel, 1/720 ot./min = 1 ot./12 h" }

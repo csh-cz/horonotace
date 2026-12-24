@@ -767,7 +767,7 @@ def plan(B, regions=None):
                 sp.append(f"{round(c[0]+r_*math.cos(a0),1)},{round(c[1]-r_*math.sin(a0),1)}")
             A(f'<path d="M{" L".join(sp)}" fill="none" stroke="{clr}" stroke-width="0.7" stroke-opacity="0.4"/>')
             d_ = f" ⌀{num(p['vnejsi_prumer'])} mm" if p.get("vnejsi_prumer") else ""
-            labels.append((lv, pos(e), rr, T("perovník", "barrel") + d_, clr, 10))
+            labels.append((lv, pos(e), rr, T("pérovník", "barrel") + d_, clr, 10))
         elif kd == "fusee":
             ds = nums(p.get("prumer"))
             for d_ in (ds or [rr * 2 / k]):
@@ -866,7 +866,7 @@ def plan(B, regions=None):
         A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
           f'stroke="{INK}" stroke-width="1.1" stroke-dasharray="8 2 1 2"/>')
 
-    # --- struna / řetízek: tečna z perovníku na šnek ---
+    # --- struna / řetízek: tečna z pérovníku na šnek ---
     for v in vazby:
         z, d = v.get("z"), v.get("do")
         if v.get("typ") == "pohon" and z in P and d in P and kind(z) == "barrel" and kind(d) == "fusee" \

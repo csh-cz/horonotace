@@ -241,7 +241,7 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva D — šablona `prstence`**: ciferník popsaný seznamem prstenců se kreslí
   v měřítku, s legendou od okraje ke středu a s odečtem stáří Měsíce.
 - **Vrstva E — věrný plán**: skutečné průměry kol, patra stroje v samostatných panelech,
-  hřídel rovnoběžná s deskami z boku, perovník a šnek se strunou, rohatky, kolíky
+  hřídel rovnoběžná s deskami z boku, pérovník a šnek se strunou, rohatky, kolíky
   a hvězdice odlišené od kol v záběru; měřítko, obrys desky a kontrola dotyku záběrů.
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
@@ -283,10 +283,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   přegenerované z aktuálních Markdownů a renderů; postup zachycuje nový `tools/spec_docx.py`
   (pandoc, obrázky jako PNG 1700 px, odkazy do repozitáře jako text, obsah do úrovně 2).
 - **Popisky ve vrstvě E mimo vyplněné kotouče** — popisky nezasahují do vyplněných kotoučů
-  pastorků, perovníku ani šneku (jejich podklad by do kotouče vyřízl světlý pruh, např.
+  pastorků, pérovníku ani šneku (jejich podklad by do kotouče vyřízl světlý pruh, např.
   „korunové kolo 21" přes pastorek 10 u Čecha). Přednost má místo mimo kotouče; popisek celý
   uvnitř kotouče dostane podklad v jeho odstínu. Popisek rohatky může stát i vně souosého
-  perovníku; počty zubů souosých kol ve schematickém režimu stojí vně pastorku.
+  pérovníku; počty zubů souosých kol ve schematickém režimu stojí vně pastorku.
 - **Podklad popisků i ve vrstvách C a D** — popisky ve vrstvě C mají stejný podklad (halo)
   jako ve vrstvě E, asi půl em široký v barvě papíru. Ve vrstvě D (šablona prstenců) mají
   popisky podklad v barvě prstence pod nimi a kreslí se až po dělicích čarách; obvody
@@ -520,7 +520,7 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Italský věžní příklad: ručka italských hodin** — ručku už nepohání přímo minutové kolo
   (otočila by se jednou za hodinu), ale soukolí ručiček; perioda hlavního kola je 8 h podle
   převodu 96/12, ne 10 h. Elevace příkladu a ukázka ve `spec/vrstva-b.md` jsou přegenerované.
-- **Článek pro Zpravodaj: věcné opravy po revizi** — směr pohonu mezi perovníkem a šnekem
+- **Článek pro Zpravodaj: věcné opravy po revizi** — směr pohonu mezi pérovníkem a šnekem
   u Babbage, periody místo úhlových rychlostí, rozpor Babbageových 60 zubů krokového kola
   s vteřinovým kyvadlem, staročeské (italské) a německé hodiny, smyčka blokování bití,
   původ zápisu převodu zlomkem a dvě nejasné věty.
@@ -543,8 +543,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   nedoloženého „kolo mezitimní“ (identifikátor role se nemění) a pastorek má zuby, ne
   „listy“; Word verze specifikace jsou přegenerované.
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
-  nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
-  jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí
+  nekreslí lano se závažím. Kreslí se pérovník (kružnice se spirálou pera), šnek (závitek)
+  jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel pérovníku bez kol stojí
   hned vedle hřídele, kterou pohání. Je-li v modelu `klicek`, natahuje se klíčkem, ne klikou.
   Stroje se závažím se kreslí beze změny.
 - **Anglický režim bez češtiny**: anglické rendery C, D, E překládají i názvy z modelů

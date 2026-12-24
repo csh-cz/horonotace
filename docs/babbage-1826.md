@@ -31,7 +31,7 @@ použitelná. Hodinám patří tabule VII a VIII (výkresy) a IX (notace), beran
 
 ![Babbage 1826, tabule VII: osmidenní hodiny s bitím, pohled na stroj](img/babbage-1826/tab07-hodiny.jpg)
 
-*Tabule VII: osmidenní hodiny, pohled na stroj. Dole dva perovníky s vykreslenými pery,
+*Tabule VII: osmidenní hodiny, pohled na stroj. Dole dva pérovníky s vykreslenými pery,
 nad nimi šneky a kola; písmena odpovídají řádku „Signs“ v notaci.*
 
 ![Babbage 1826, tabule VIII: osmidenní hodiny, pohled na desku s bicím ústrojím](img/babbage-1826/tab08-hodiny.jpg)
@@ -129,7 +129,7 @@ dvěma poloměry nebo s úhlem vepsaným číslem). **[ověřeno, s. 255–258]*
 *Movement* (soukolí) a *Motion* (soukolí ručiček), *Reading off part* (ručky: hodinová,
 minutová, vteřinová), *Striking part* (bicí část) a *Repeating part* (opakovací část).
 Jicí část začíná sloupci *Gravity* (tíže), *Pendulum* (kyvadlo), *Crutch* (vidlice kyvadla)
-a *Pallet a*, *Pallet b* (palety). Pohon je pero v perovníku přes šnek (*Fusee*). **[ověřeno]**
+a *Pallet a*, *Pallet b* (palety). Pohon je pero v pérovníku přes šnek (*Fusee*). **[ověřeno]**
 
 ![Babbage 1826, tabule IX, levá horní čtvrtina: notace osmidenních hodin, jicí část a ručky](img/babbage-1826/tab09-notace-a.png)
 
@@ -198,7 +198,7 @@ početníku („hawk's bill“) a posůvka („gathering pallet“). **[ověřen
 Celou historii jedné části přečteme podél její indikační čáry, vše, co se děje současně,
 podél vodorovné čáry daného času. Zpětné dohledání pohonu ukazuje na minutové ručce:
 minutová ručka ← pevně → minutová trubka (*cannon pinion*) ← třením → minutové kolo
-← pevně → jeho pastorek ← záběrem → hlavní kolo ← rohatkou → šnek ← perovník, „počátek
+← pevně → jeho pastorek ← záběrem → hlavní kolo ← rohatkou → šnek ← pérovník, „počátek
 všech pohybů“. **[ověřeno]**
 
 ![Babbage 1826, tabule X: hydraulický beran a jeho notace](img/babbage-1826/tab10-beran.jpg)
@@ -291,7 +291,7 @@ J: Pe->>Pv>>Sn{12 h}@1+96.hlavni{12 h}@1/8{1 h}@2-64.minutove(/8{7 min 30 s}
 | záběr kol (prostá šipka bez příčky) | vazba `zaber` | vejde se |
 | tření: minutová trubka, hodinová a vteřinová ručka (přerušovaná šipka) | `spojka` s `druh: treci`, u ruček `ulozeni: treci` | vejde se |
 | rohatka mezi šnekem a hlavním kolem | `spojka` s `druh: rohatka` | vejde se |
-| perovník, šnek | `pero`, `perovnik`, `retizek-snekovy`, `snek`, vazba `pohon` | vejde se; řetízek Babbage jako sloupec nemá |
+| pérovník, šnek | `pero`, `perovnik`, `retizek-snekovy`, `snek`, vazba `pohon` | vejde se; řetízek Babbage jako sloupec nemá |
 | soustředné části ve středu (minutová trubka, hodinové kolo) | společná `osa` | vejde se |
 | kolík na kole převodu, který spouští bití (*Pin on Pinion of report*) | vazba `spousteni` k ústrojí `bici` | vejde se; kolík nemá vlastní prvek |
 | stupnice na hodinovém kole (*Snail*) | prvek `stupnice` na hřídeli hodinového kola | vejde se |
