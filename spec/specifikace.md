@@ -155,8 +155,8 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 
 Vlevo červené **jicí soukolí** (hnací kolo 96 → minutové 96 → mezilehlé 90 → krokové
 kolo 30, vteřinové kyvadlo, kotvový krok), vpravo zelené **bicí soukolí** (96 → 84 →
-kolíčkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na hnací
-hřídeli jicího soukolí natahování klikou (u bicího ho model neuvádí). Počty zubů jsou zde **ilustrativní** pro běžný
+kolíčkové 48 → větrník, počitadlo). Páky regulace bití sedí u svých kol; nahoře na obou
+hnacích hřídelích natahování klikou. Počty zubů jsou zde **ilustrativní** pro běžný
 stroj 19. století, ale převod jicího soukolí dává reálné vteřinové kyvadlo.
 
 ## 7. Pohled na ciferník (vrstva D)

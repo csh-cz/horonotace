@@ -57,9 +57,9 @@ Typický věžní stroj 19. století s jicím a bicím soukolím, kotvovým krok
 kyvadlem a počitadlovým bitím vypadá v lineárním zápisu takto:
 
 ```
-J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko,
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30, Ko,
    Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+B: Zv>>Bu-Ct-Kl-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 Prvky mají dvoupísmenné značky jako chemické prvky (Zv závaží, Bu buben, Kk krokové kolo,

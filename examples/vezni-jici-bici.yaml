@@ -48,6 +48,8 @@ stroj:
     # === BICÍ SOUKOLÍ (počitadlové hodinové bití) ===
     - { id: buben-b, typ: buben, ustroji: pohon-b, prumer: "180 mm", otacky: 8, lano: "ocelové lano", pozn: "lanový buben souosý s hnacím kolem bicího stroje" }
     - { id: zavazi-b, typ: zavazi, ustroji: pohon-b, pozn: "závaží bicího stroje na laně z bubnu" }
+    - { id: ctyrhran-b, typ: natahovaci-ctyrhran, ustroji: pohon-b, pozn: "natahování klikou" }
+    - { id: klika-b, typ: klika, ustroji: pohon-b }
     - { id: hlavni-kolo-b, typ: kolo, role: hlavni, ustroji: bici, zuby: 96, pozn: "hnací kolo bicího stroje, souosé s lanovým bubnem" }
     - { id: p-bici2, typ: pastorek, ustroji: bici, zuby: 12 }
     - { id: kolo-bici2, typ: kolo, ustroji: bici, zuby: 84 }
@@ -73,9 +75,10 @@ stroj:
     - { id: h-barrel-j, nese: [buben-j, hlavni-kolo-j, ctyrhran-j, klika-j], perioda: "8 h", pozn: "hřídel natahování: čtyřhran + klika + lanový buben + hnací kolo (souosé)" }
     - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
     - { id: h-treti, nese: [p-treti, treti-kolo] }
-    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva], perioda: "1 min" }
+    - { id: h-krokove, nese: [p-krokove, krokove-kolo], perioda: "1 min" }
+    - { id: h-kotva, nese: [kotva], pozn: "kotva na vlastní hřídeli" }
     # bicí
-    - { id: h-barrel-b, nese: [buben-b, hlavni-kolo-b], pozn: "lanový buben + hnací kolo (souosé)" }
+    - { id: h-barrel-b, nese: [buben-b, hlavni-kolo-b, ctyrhran-b, klika-b], pozn: "hřídel natahování: čtyřhran + klika + lanový buben + hnací kolo (souosé)" }
     - { id: h-bici2, nese: [p-bici2, kolo-bici2] }
     - { id: h-kolikove, nese: [p-kolikove, kolikove-kolo] }
     - { id: h-vetrnik, nese: [p-vetrnik, vetrnik] }

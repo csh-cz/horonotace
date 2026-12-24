@@ -217,8 +217,8 @@ větvemi, jejichž zápis je do písmene stejný.
 do běžného textu:
 
 ```
-J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-Ct-Kl-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 ## 8. Gramatika
@@ -288,8 +288,8 @@ Kanonický zápis všech modelů z `examples/` (`python3 tools/terse.py --all`).
 **Věžní stroj, jicí a bicí soukolí** – `vezni-jici-bici.yaml`
 
 ```
-[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-Ct-Kl-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 Regulace bití: minutové kolo spouští vypouštěcí páku (`^1`), ta závěrnou páku (`^3`),

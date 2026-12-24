@@ -173,8 +173,7 @@ Oechslin's elevation:
 On the left the red **going train** (great wheel 96 → center wheel 96 → third wheel 90 →
 escape wheel 30, seconds pendulum, anchor escapement); on the right the green **striking
 train** (96 → 84 → pin wheel 48 → fly, count wheel). The striking-control levers sit by
-their wheels; at the top, on the great-wheel arbor of the going train, crank winding
-(the model lists none for the striking train). The tooth counts
+their wheels; at the top, on both great-wheel arbors, crank winding. The tooth counts
 here are **illustrative** for a common 19th-century movement, but the going-train ratio
 yields a real seconds pendulum.
 

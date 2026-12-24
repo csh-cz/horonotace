@@ -319,10 +319,12 @@ verzování [SemVer](https://semver.org/lang/cs/).
   periodám: 96/12 (hřídel hlavního kola 8 h), 90/12 a 80/10 (krokové kolo 1 ot./min
   s vteřinovým kyvadlem). Jednoduchý stroj proto dostal třetí kolo. Kotva má vlastní hřídel.
   Opravené jsou i anglické příklady, opisy ve specifikaci a ve [spec/vrstva-b.md](spec/vrstva-b.md).
+- **Příklad `vezni-jici-bici`** — kotva má vlastní hřídel (`Kk30, Ko` místo `Kk30-Ko`)
+  a bicí soukolí má jako jicí natahovací čtyřhran a kliku. Upravené jsou i lineární zápisy
+  ve [spec/vrstva-b.md](spec/vrstva-b.md) a v obou článcích.
 - **Natahování v elevaci** — čtyřhran, klika a rohatka se kreslí jen tam, kde natahování
   uvádí model (`klika`, `natahovaci-ctyrhran`, `klicek`, `natahovani`), ne u každého bubnu.
-  Značka tím zmizela z `ukazka-jednoduchy`, `italske-vezni`, z bicího soukolí
-  `vezni-jici-bici` a z elevace pražského orloje.
+  Značka tím zmizela z `ukazka-jednoduchy`, `italske-vezni` a z elevace pražského orloje.
 - **Kotva na vlastní hřídeli** — elevace ji staví vedle krokového kola, spojí je tečkovanou
   čarou a pod kotvu kreslí kyvadlo; samostatné `Ko` v lineárním zápisu se čte jako kotva
   s vlastní hřídelí.
