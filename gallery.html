@@ -98,13 +98,13 @@
 <script>
 const T = {
   cs:{
-      L:{both:"Vedle sebe", "3D":"3D model", C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
+      L:{overview:"Přehled ústrojí", both:"Vedle sebe", "3D":"3D model", C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
       ST:{web:"web", tisk:"tisk", "tisk-barva":"barevný tisk", prezentace:"prezentace"},
       stTip:"Web · tisk (černobílý) · barevný tisk · prezentace (větší písmo a značky)",
       noSt:"Pro tento stroj je v galerii jen webový výkres. Vybraný styl si můžete",
       edSt:"otevřít v editoru."},
   en:{
-      L:{both:"Side by side", "3D":"3D model", C:"C · elevation", D:"D · dial", E:"E · front view"},
+      L:{overview:"Assembly overview", both:"Side by side", "3D":"3D model", C:"C · elevation", D:"D · dial", E:"E · front view"},
       ST:{web:"web", tisk:"print", "tisk-barva":"colour print", prezentace:"slides"},
       stTip:"Web · print (black and white) · colour print · slides (larger type and symbols)",
       noSt:"Only the web drawing is available here.",
@@ -123,6 +123,8 @@ const descriptions = {
     "Compare three coaxial wheels of equal diameter. In 3D, follow the Moon drive as modified in 1866."],
   "praga-orloj-taborsky": ["Jan Táborský rozdělil pražský orloj na čtyři „strany“. Zkuste podle jeho zprávy z roku 1570 rozlišit úlohu každé z nich.",
     "Jan Táborský described four divisions of the Prague astronomical clock in 1570. Follow the connections to discover what each one does."],
+  "olomouc-orloj-1811": ["Stav po opravě Johanna Martina Briegela, v němž orloj šel do roku 1823. Začněte přehledem ústrojí: plné čáry jsou doložené prameny, čárkované odvozené nebo předpokládané. Počty zubů mají jen dochovaná kola astrolábu a pastorky z nich odvozené.",
+    "The clock as repaired by Johann Martin Briegel, in use until 1823. Start with the assembly overview: solid lines are documented, broken lines inferred or assumed. Only the surviving wheels of the astrolabe and the pinions inferred from them have tooth counts."],
   "olomouc-orloj-1866": ["Nerealizovaný návrh Johanna Holluba a Gustava Schmidta. Porovnejte astroláb, kde má každé kolo vlastní pastorek, s pražským orlojem. Zápis odlišuje doložené počty zubů od předpokládaného pořadí kol.",
     "An unexecuted design by Johann Hollub and Gustav Schmidt. Compare its astrolabe, where each wheel has its own pinion, with the Prague clock. The notation separates documented tooth counts from the assumed order of the wheels."],
   "cech-1525": ["Stolní hodiny Jakuba Čecha z roku 1525 pohání pero. Sledujte přenos síly přes šnek a porovnejte soukolí s údaji na číselníku.",
@@ -159,7 +161,7 @@ function file(style, e=EXAMPLES[exi], view=layer){
   const s=lang==="en"?"-en":"";
   const d=style!=="web" ? `render/styly/${style}/` : "render/";   // ukázky stylů mají stejná jména souborů
   if(e.id==="__sym") return `${d}symboly${s}.svg`;
-  if(e.overview) return `render/${e.id}-ustroji${s}.svg`;
+  if(e.overview || view==="overview") return `render/${e.id}-ustroji${s}.svg`;
   if(view==="C") return `${d}${e.id}${s}.svg`;
   if(view==="E") return `${d}${e.id}-front${s}.svg`;
   if(view==="D") return `${d}${e.id}-cifernik${s}.svg`;
@@ -391,7 +393,7 @@ function draw({keepAnchor = false, viewer} = {}){
   img.alt=$("#cap").firstChild.textContent + (!model && pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];
   const chapter = e.id==="ukazka-jednoduchy" ? "8-7" : e.id.startsWith("praga-orloj") ? "10"
-    : e.overview ? "8-5b" : {both:"7b","3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
+    : e.overview ? "8-5b" : {overview:"8-5b", both:"7b","3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
   $("#related").href=specPath(lang)+"#sec-"+chapter;
   const number=chapter.replace("-", ".");
   $("#related").textContent=lang==="en" ? "Read section "+number+" of the specification" : "Přečíst oddíl "+number+" specifikace";

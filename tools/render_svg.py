@@ -815,6 +815,7 @@ def render(B, regions=None):
                                     rx=(right - left) / 2, ry=(bottom - top) / 2))
         else:
             L(f'<text x="{x+8}" y="{y+4}" font-size="11" font-style="italic" fill="{THIN}">?</text>')
+            if newer(B["doc"]): boxes.append(tbox(x + 8, y + 4, "?", 11))
 
     def sector(x, y, p, clr, side_):             # ozubený segment: jen rameno na straně záběru, zbytek kruhu tečkovaně
         r = rad(p)

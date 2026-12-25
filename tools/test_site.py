@@ -77,7 +77,7 @@ def check_guide_history(page, base, lang):
 def check_gallery(page, base, lang):
     page.goto(base + "gallery.html?lang=" + lang)
     sheets = page.locator("#sheets a")
-    expect(sheets).to_have_count(15)
+    expect(sheets).to_have_count(16)
     page.locator("#prev").click()
     expect(sheets.last).to_have_attribute("aria-current", "true")
     page.locator("#next").click()
@@ -93,18 +93,24 @@ def check_gallery(page, base, lang):
 
 
 def check_olomouc(page, base, lang):
-    # The 1866 design has an elevation and a front view, but no dial or 3D model.
-    page.goto(base + "gallery.html?example=olomouc-orloj-1866&layer=D&lang=" + lang)
-    tabs = page.locator("#tabs .tab")
-    expect(tabs).to_have_count(2)
-    expect(page.locator("#tabs .on")).to_have_text(tabs.first.text_content())
-    expect(page.locator("#about")).to_contain_text("Hollub")
+    # Neither state has a dial or a 3D model; the 1811 one opens with its assembly overview.
     suffix = "-en" if lang == "en" else ""
-    for index, name in enumerate(["olomouc-orloj-1866", "olomouc-orloj-1866-front"]):
-        tabs.nth(index).click()
-        view = page.locator("#view")
-        expect(view).to_have_attribute("src", re.compile(re.escape(name + suffix + ".svg") + "$"))
-        assert view.evaluate("img => img.decode().then(() => img.naturalWidth)") > 0
+    for example, person, views in (
+        ("olomouc-orloj-1811", "Briegel", ["-ustroji", "", "-front"]),
+        ("olomouc-orloj-1866", "Hollub", ["", "-front"]),
+    ):
+        page.goto(base + f"gallery.html?example={example}&layer=D&lang={lang}")
+        tabs = page.locator("#tabs .tab")
+        expect(tabs).to_have_count(len(views))
+        expect(page.locator("#tabs .on")).to_have_text(tabs.first.text_content())
+        expect(page.locator("#about")).to_contain_text(person)
+        for index, name in enumerate(views):
+            tabs.nth(index).click()
+            view = page.locator("#view")
+            expect(view).to_have_attribute("src", re.compile(re.escape(example + name + suffix + ".svg") + "$"))
+            assert view.evaluate("img => img.decode().then(() => img.naturalWidth)") > 0
+            layer = "overview" if name == "-ustroji" else "E" if name else "C"
+            expect(page.locator("#nEd")).to_have_attribute("href", re.compile(f"layer={layer}(&|$)"))
 
 
 def check_mesh_switch(page, base, lang):

@@ -154,6 +154,27 @@ TR = {
     "Náhon sféry": "Drive of the sphere", "Slunce (ukazatel hodin)": "Sun (hour pointer)",
     "Zvěrokruh a kalendář": "Zodiac and calendar", "hodiny (2 × 12 h)": "hours (2 × 12 h)",
     "Kotvový krok": "Anchor escapement", "délka noci": "length of the night",
+    # --- Olomoucký orloj po opravě 1810–1811: názvy z modelu ---
+    "Olomoucký orloj — stav po Briegelově opravě 1810–1811":
+        "Olomouc astronomical clock — after Briegel’s repair of 1810–1811",
+    "oprava Johann Martin Briegel (Brügel, Bürgel) se synem; ukazovací stroj astrolábu starší…":
+        "repair by Johann Martin Briegel (Brügel, Bürgel) and his son; dial work of the astrolabe older…",
+    "Věžní hodiny radnice (nad orlojem, mimo jeho stroj)": "Tower clock of the Town Hall (above, separate movement)",
+    "Pohon hlavního stroje": "Drive of the main movement", "Hlavní stroj (Fig. I)": "Main movement (Fig. I)",
+    "Krok hlavního stroje": "Escapement of the main movement",
+    "Ukazovací stroj astrolábu (Fig. VII)": "Dial work of the astrolabe (Fig. VII)",
+    "Minuty a hodiny (Fig. IX)": "Minutes and hours (Fig. IX)", "Sekundový ciferník": "Seconds dial",
+    "Vládci dnů v týdnu (Fig. X)": "Rulers of the weekdays (Fig. X)", "Kalendář (Fig. VIII)": "Calendar (Fig. VIII)",
+    "Fáze Měsíce (Fig. XII)": "Moon phase (Fig. XII)",
+    "Had, dvě hvězdy a dva měšťané": "Snake, two stars and two burghers",
+    "Bicí stroj (Fig. II)": "Striking movement (Fig. II)",
+    "Stroj zvonkohry (Fig. IIII, VI)": "Carillon movement (Fig. IIII, VI)",
+    "Tři králové a zvířata (Fig. III, XI)": "Three Kings and animals (Fig. III, XI)",
+    "Ciferník v radním sále": "Dial in the council hall",
+    "Samostatné hodiny za sekundovým ciferníkem (Fig. V, jen výkres 1832)":
+        "Separate clock behind the seconds dial (Fig. V, only in the 1832 drawing)",
+    "vládci dnů v týdnu": "rulers of the weekdays", "zvěrokruh a hvězdy": "zodiac and stars", "sekundy": "seconds", "hodiny (12 h)": "hours (12 h)",
+    "á 1 h": "every 1 h",
     # --- Olomoucký orloj, návrh 1866: název z modelu ---
     "Olomoucký orloj — návrh obnovy 1866 (Hollub a Schmidt)":
         "Olomouc astronomical clock — restoration design of 1866 (Hollub and Schmidt)",
