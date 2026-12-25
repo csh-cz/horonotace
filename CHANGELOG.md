@@ -6,6 +6,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Aplikace pro macOS převádí otevřený YAML mezi češtinou a angličtinou přímo
+  ve formuláři i v zobrazení zdrojového textu. Používá stejný převodník jako živý editor.
 - Živý editor převádí rozepsaný YAML mezi češtinou a angličtinou nezávisle
   na jazyku rozhraní. Zachovává komentáře, identifikátory a formátování.
 - V čelním pohledu zjednodušeného astrolábu lze zvýraznit záběr pro Slunce,
