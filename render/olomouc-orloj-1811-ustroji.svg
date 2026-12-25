@@ -1,6 +1,8 @@
 <svg viewBox="0 0 1164 1036" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
 <title>Olomoucký orloj — stav po Briegelově opravě 1810–1811</title>
 <rect width="1164" height="1036" fill="#f4eedd"/>
+<path d="M230,237.0 L268,237.0 L268,152.7 L299,152.7" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="4 3"/>
+<path d="M306,152.7 l-9,-4 v8 z" fill="#33506b"/>
 <path d="M496,112.4 L624,112.4 L624,141.0 L681.0,141.0" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="4 3"/>
 <path d="M688.0,141.0 l-9,-4 v8 z" fill="#33506b"/>
 <path d="M230,123.5 L258,123.5 L258,129.3 L299,129.3" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="9 4"/>
@@ -21,8 +23,8 @@
 <path d="M688.0,692.0 l-9,-4 v8 z" fill="#33506b"/>
 <path d="M496,156.9 L534,156.9 L534,773.0 L681.0,773.0" fill="none" stroke="#33506b" stroke-width="1.6"/>
 <path d="M688.0,773.0 l-9,-4 v8 z" fill="#33506b"/>
-<path d="M230,141.0 L248,141.0 L248,237.0 L299,237.0" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="9 4"/>
-<path d="M306,237.0 l-9,-4 v8 z" fill="#33506b"/>
+<path d="M230,141.0 L248,141.0 L248,341.0 L299,341.0" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="9 4"/>
+<path d="M306,341.0 l-9,-4 v8 z" fill="#33506b"/>
 <path d="M496,163.3 L524,163.3 L524,854.0 L681.0,854.0" fill="none" stroke="#9a3b2e" stroke-width="1.6" stroke-dasharray="4 3"/>
 <path d="M688.0,854.0 l-9,-4 v8 z" fill="#9a3b2e"/>
 <path d="M496,169.6 L514,169.6 L514,935.0 L681.0,935.0" fill="none" stroke="#9a3b2e" stroke-width="1.6"/>
@@ -31,8 +33,6 @@
 <path d="M934.0,935.0 l-9,-4 v8 z" fill="#33506b"/>
 <path d="M230,341.0 L239.5,341.0 L239.5,413 L614,413 L614,466.0 L681.0,466.0" fill="none" stroke="#33506b" stroke-width="1.6" stroke-dasharray="4 3"/>
 <path d="M688.0,466.0 l-9,-4 v8 z" fill="#33506b"/>
-<path d="M230,237.0 L268,237.0 L268,152.7 L299,152.7" fill="none" stroke="#33506b" stroke-width="1.6"/>
-<path d="M306,152.7 l-9,-4 v8 z" fill="#33506b"/>
 <rect x="40" y="106" width="190" height="70" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
 <path d="M213,114 v6 M208,120 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
 <rect x="40" y="210" width="190" height="54" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -50,7 +50,7 @@
 <rect x="688.0" y="908" width="190" height="54" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
 <path d="M861.0,916 v6 M856.0,922 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
 <rect x="934.0" y="908" width="190" height="54" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
-<rect x="306" y="210" width="190" height="54" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<rect x="306" y="298" width="190" height="86" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
 <rect x="40" y="298" width="190" height="86" rx="3" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5" stroke-dasharray="4 3"/>
 <path d="M213,306 v6 M208,312 h10 l-1.5,11 h-7 z" fill="none" stroke="#705f31" stroke-width="1.4"/>
 <line x1="40" y1="992" x2="66" y2="992" stroke="#33506b" stroke-width="1.6"/>
@@ -104,8 +104,8 @@
 <text x="946.0" y="928" font-size="13" text-anchor="start"  fill="#1f1c14">Tři králové a zvířata</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="946.0" y="944" font-size="13" text-anchor="start"  fill="#f4eedd">(Fig. III, XI)</text>
 <text x="946.0" y="944" font-size="13" text-anchor="start"  fill="#1f1c14">(Fig. III, XI)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="318" y="230" font-size="13" text-anchor="start"  fill="#f4eedd">Ciferník v radním sále</text>
-<text x="318" y="230" font-size="13" text-anchor="start"  fill="#1f1c14">Ciferník v radním sále</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="318" y="318" font-size="13" text-anchor="start"  fill="#f4eedd">Ciferník v radním sále</text>
+<text x="318" y="318" font-size="13" text-anchor="start"  fill="#1f1c14">Ciferník v radním sále</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="52" y="318" font-size="13" text-anchor="start"  fill="#f4eedd">Samostatné hodiny za</text>
 <text x="52" y="318" font-size="13" text-anchor="start"  fill="#1f1c14">Samostatné hodiny za</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="7.15" stroke-linejoin="round" x="52" y="334" font-size="13" text-anchor="start"  fill="#f4eedd">sekundovým ciferníkem</text>

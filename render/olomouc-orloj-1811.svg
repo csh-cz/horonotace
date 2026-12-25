@@ -432,8 +432,8 @@
 <line x1="3295.4" y1="313" x2="3315.4" y2="313" stroke="#1f1c14" stroke-width="1.2"/>
 <circle cx="153.0" cy="221" r="1.8" fill="#1f1c14"/>
 <path d="M153.0,221 L171.0,232 M153.0,221 L157.0,235" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<path d="M154.0,297 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<line x1="152.0" y1="297" x2="172.0" y2="297" stroke="#1f1c14" stroke-width="1.2"/>
+<path d="M108.0,297 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="106.0" y1="297" x2="126.0" y2="297" stroke="#1f1c14" stroke-width="1.2"/>
 <path d="M330.0,261 L1555.0,261.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <path d="M1560.0,261 L1555.0,264.0 L1555.0,258.0 z" fill="#9a3b2e"/>
 <path d="M3305.4,227 L3297.4,268.1" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
@@ -444,8 +444,8 @@
 <path d="M150.0,261 L155.0,258.0 L155.0,264.0 z" fill="#9a3b2e"/>
 <path d="M162.0,227 L150.0,261" fill="none" stroke="#9a3b2e" stroke-width="1" stroke-dasharray="2 3"/>
 <line x1="151.0" y1="240.0" x2="161.0" y2="248.0" stroke="#9a3b2e" stroke-width="2"/>
-<path d="M150.0,325 L153.4,295.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M154.0,290 L156.4,295.3 L150.5,294.6 z" fill="#9a3b2e"/>
+<path d="M150.0,325 L111.8,293.2" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M108.0,290 L113.8,290.9 L109.9,295.5 z" fill="#9a3b2e"/>
 <path d="M510.0,669 V727 H2100.0 V669" fill="none" stroke="#5b4b8a" stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="6 3"/>
 <rect x="150" y="800" width="9" height="9" fill="#1f1c14"/>
 <line x1="400" y1="798" x2="400" y2="811" stroke="#6b6253" stroke-width="1.1"/>
@@ -497,8 +497,8 @@
 <text x="158.0" y="265" font-size="11" font-style="italic" fill="#6b6253">?</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="188.0" y="265" font-size="11" font-style="italic" fill="#f4eedd">?</text>
 <text x="188.0" y="265" font-size="11" font-style="italic" fill="#6b6253">?</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="190.0" y="264" font-size="10" text-anchor="start" fill="#f4eedd">větrník</text>
-<text x="190.0" y="264" font-size="10" text-anchor="start" fill="#6b6253">větrník</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="190.0" y="276" font-size="10" text-anchor="start" fill="#f4eedd">větrník</text>
+<text x="190.0" y="276" font-size="10" text-anchor="start" fill="#6b6253">větrník</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="338.0" y="265" font-size="11" font-style="italic" fill="#f4eedd">?</text>
 <text x="338.0" y="265" font-size="11" font-style="italic" fill="#6b6253">?</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="338.0" y="329" font-size="11" font-style="italic" fill="#f4eedd">?</text>
@@ -597,8 +597,8 @@
 <text x="2707.4" y="108" font-size="10.5" fill="#2f7d5a">Měsíc</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="2713.4" y="123" font-size="10.5" fill="#f4eedd">zvěrokruh a hvězdy</text>
 <text x="2713.4" y="123" font-size="10.5" fill="#9a5a2e">zvěrokruh a hvězdy</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ hodiny</text>
-<text x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#3f7d56">▲ hodiny</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ hodiny (12 h)</text>
+<text x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#3f7d56">▲ hodiny (12 h)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2905.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ minuty</text>
 <text x="2905.4" y="93" font-size="11.5" text-anchor="middle" fill="#3f7d56">▲ minuty</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="960.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ vládci dnů v týdnu</text>
@@ -631,8 +631,8 @@
 <text x="3320.4" y="304" font-size="9" text-anchor="start" fill="#1f1c14">cimbál</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="177.0" y="224" font-size="9" text-anchor="start" fill="#f4eedd">vypouštěcí páka</text>
 <text x="177.0" y="224" font-size="9" text-anchor="start" fill="#1f1c14">vypouštěcí páka</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="177.0" y="288" font-size="9" text-anchor="start" fill="#f4eedd">cimbál</text>
-<text x="177.0" y="288" font-size="9" text-anchor="start" fill="#1f1c14">cimbál</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="131.0" y="288" font-size="9" text-anchor="start" fill="#f4eedd">cimbál</text>
+<text x="131.0" y="288" font-size="9" text-anchor="start" fill="#1f1c14">cimbál</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="1305.0" y="741" font-size="10" fill="#f4eedd" text-anchor="middle" font-style="italic">táž hřídel — prochází deskou k ciferníku</text>
 <text x="1305.0" y="741" font-size="10" fill="#6b6253" text-anchor="middle" font-style="italic">táž hřídel — prochází deskou k ciferníku</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="809" font-size="11" fill="#f4eedd">klíny = kolo spojené se svou dráhou</text>

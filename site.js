@@ -170,6 +170,7 @@ const clockExamples = [
   {id:"italske-vezni",        cs:"Italský stroj (imaginární)",       en:"Italian clock (imaginary)",      L:["C","E","D"]},
   {id:"praga-orloj",          cs:"Pražský orloj",                    en:"Prague Orloj",                   L:["C","E","D"], model3d:true},
   {id:"praga-orloj-taborsky", cs:"Orloj — Táborský 1570",            en:"Orloj — Táborský 1570",          L:["C","E"]},
+  {id:"olomouc-orloj-1811",   cs:"Olomoucký orloj — po opravě 1811", en:"Olomouc Orloj — after the 1811 repair", L:["overview","C","E"]},
   {id:"olomouc-orloj-1866",   cs:"Olomoucký orloj — návrh 1866",     en:"Olomouc Orloj — 1866 design",    L:["C","E"]},
   {id:"cremona-torrazzo",     cs:"Orloj na Torrazzu v Cremoně (1583)", en:"Torrazzo clock, Cremona (1583)", L:["C","E","D"], model3d:true},
   {id:"clusone-fanzago",      cs:"Fanzagův orloj v Clusone (1583)",  en:"Fanzago's clock, Clusone (1583)", L:["C","E","D"], model3d:true},

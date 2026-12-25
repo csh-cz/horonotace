@@ -75,6 +75,13 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - [Přehled českých a anglických klíčů YAML](spec/yaml-cs-en.md) a kontroly úplnosti slovníku
   ve schématech, příkladech a formuláři. Anglické příklady používají pro orloj
   `type: astronomical-clock` a anglické názvy indikací v Cremoně a Clusone.
+- [Olomoucký orloj — stav po Briegelově opravě 1810–1811](examples/olomouc-orloj-1811.yaml)
+  česky i [anglicky](examples/en/olomouc-orloj-1811.yaml), s přehledem ústrojí, elevací a čelním
+  pohledem v galerii. Co hlavní stroj poháněl, je zapsané podle Jurendeho kalendáře na rok 1813
+  (s. 128–131), vazba na věžní hodiny radnice podle spisu z roku 1811 (AMO, inv. č. 675).
+  Počty zubů jsou jen u dochovaných kol astrolábu (57/114, 57/118, 59, 30, 73) a u tří pastorků,
+  které z nich plynou. Tvar a rozmístění strojů podle Leowillova řezu z roku 1832 jsou předpoklad.
+- Galerie umí u jednoho příkladu ukázat přehled ústrojí vedle elevace a čelního pohledu.
 - [Olomoucký orloj — návrh obnovy z roku 1866](examples/olomouc-orloj-1866.yaml) česky
   i [anglicky](examples/en/olomouc-orloj-1866.yaml), s elevací a čelním pohledem v galerii.
   Nerealizovaný společný návrh J. Holluba (normální stroj s remontoárem, čtvrťové a hodinové
@@ -315,6 +322,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- V elevaci se otazník u kola s neznámým počtem zubů už nekryje s popiskem sousedního prvku,
+  například větrníku. Vydané výkresy se tím nezměnily.
 - **Příklady `ukazka-jednoduchy` a `vezni-pocitadlo`** — počty zubů odpovídají zapsaným
   periodám: 96/12 (hřídel hlavního kola 8 h), 90/12 a 80/10 (krokové kolo 1 ot./min
   s vteřinovým kyvadlem). Jednoduchý stroj proto dostal třetí kolo. Kotva má vlastní hřídel.

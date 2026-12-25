@@ -1,5 +1,5 @@
 <svg viewBox="0 0 3555.4 839" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,'Times New Roman',serif" role="img">
-<title>Olomoucký orloj — stav po Briegelově opravě 1810–1811</title><desc>Schematic gear elevation (horonotace, layer C).</desc>
+<title>Olomouc astronomical clock — after Briegel’s repair of 1810–1811</title><desc>Schematic gear elevation (horonotace, layer C).</desc>
 <rect width="3555.4" height="839" fill="#f4eedd"/>
 <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#33506b"/></marker></defs>
 <rect x="80" y="197" width="1962.0" height="472" fill="none" stroke="#1f1c14" stroke-width="2.4"/>
@@ -18,9 +18,9 @@
 <path d="M1714.0,175 L1714.0,167 L1826.0,167 L1826.0,175" fill="none" stroke="#6f7a2a" stroke-width="1.2"/>
 <line x1="1718.0" y1="167" x2="1718.0" y2="144" stroke="#6f7a2a" stroke-width="0.8" stroke-opacity="0.7"/>
 <path d="M2074.0,175 L2074.0,167 L2186.0,167 L2186.0,175" fill="none" stroke="#2f6b6b" stroke-width="1.2"/>
-<line x1="2083.0" y1="167" x2="2083.0" y2="159" stroke="#2f6b6b" stroke-width="0.8" stroke-opacity="0.7"/>
+<line x1="2088.1" y1="167" x2="2088.1" y2="159" stroke="#2f6b6b" stroke-width="0.8" stroke-opacity="0.7"/>
 <path d="M2284.0,175 L2284.0,167 L2931.4,167 L2931.4,175" fill="none" stroke="#3f7d56" stroke-width="1.2"/>
-<line x1="2777.2" y1="167" x2="2777.2" y2="159" stroke="#3f7d56" stroke-width="0.8" stroke-opacity="0.7"/>
+<line x1="2773.3" y1="167" x2="2773.3" y2="159" stroke="#3f7d56" stroke-width="0.8" stroke-opacity="0.7"/>
 <path d="M2284.0,175 L2284.0,160 L2781.4,160 L2781.4,175" fill="none" stroke="#33506b" stroke-width="1.2"/>
 <path d="M3029.4,175 L3029.4,167 L3261.4,167 L3261.4,175" fill="none" stroke="#33506b" stroke-width="1.2"/>
 <line x1="3145.4" y1="167" x2="3145.4" y2="159" stroke="#33506b" stroke-width="0.8" stroke-opacity="0.7"/>
@@ -432,8 +432,8 @@
 <line x1="3295.4" y1="313" x2="3315.4" y2="313" stroke="#1f1c14" stroke-width="1.2"/>
 <circle cx="153.0" cy="221" r="1.8" fill="#1f1c14"/>
 <path d="M153.0,221 L171.0,232 M153.0,221 L157.0,235" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<path d="M154.0,297 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
-<line x1="152.0" y1="297" x2="172.0" y2="297" stroke="#1f1c14" stroke-width="1.2"/>
+<path d="M108.0,297 q0,-14 8,-14 q8,0 8,14 z" fill="none" stroke="#1f1c14" stroke-width="1.4"/>
+<line x1="106.0" y1="297" x2="126.0" y2="297" stroke="#1f1c14" stroke-width="1.2"/>
 <path d="M330.0,261 L1555.0,261.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <path d="M1560.0,261 L1555.0,264.0 L1555.0,258.0 z" fill="#9a3b2e"/>
 <path d="M3305.4,227 L3297.4,268.1" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
@@ -444,8 +444,8 @@
 <path d="M150.0,261 L155.0,258.0 L155.0,264.0 z" fill="#9a3b2e"/>
 <path d="M162.0,227 L150.0,261" fill="none" stroke="#9a3b2e" stroke-width="1" stroke-dasharray="2 3"/>
 <line x1="151.0" y1="240.0" x2="161.0" y2="248.0" stroke="#9a3b2e" stroke-width="2"/>
-<path d="M150.0,325 L153.4,295.0" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<path d="M154.0,290 L156.4,295.3 L150.5,294.6 z" fill="#9a3b2e"/>
+<path d="M150.0,325 L111.8,293.2" fill="none" stroke="#9a3b2e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<path d="M108.0,290 L113.8,290.9 L109.9,295.5 z" fill="#9a3b2e"/>
 <path d="M510.0,669 V727 H2100.0 V669" fill="none" stroke="#5b4b8a" stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="6 3"/>
 <rect x="150" y="800" width="9" height="9" fill="#1f1c14"/>
 <line x1="400" y1="798" x2="400" y2="811" stroke="#6b6253" stroke-width="1.1"/>
@@ -453,32 +453,32 @@
 <line x1="403" y1="801" x2="403" y2="811" stroke="#6b6253" stroke-width="1"/>
 <line x1="394" y1="804" x2="394" y2="811" stroke="#6b6253" stroke-width="1"/>
 <line x1="406" y1="804" x2="406" y2="811" stroke="#6b6253" stroke-width="1"/>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="11.55" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Olomoucký orloj — stav po Briegelově opravě 1810–1811</text>
-<text x="150" y="38" font-size="21" fill="#1f1c14">Olomoucký orloj — stav po Briegelově opravě 1810–1811</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">oprava Johann Martin Briegel (Brügel, Bürgel) se synem; ukazovací stroj astrolábu starší…</text>
-<text x="150" y="59" font-size="12" fill="#6b6253">oprava Johann Martin Briegel (Brügel, Bürgel) se synem; ukazovací stroj astrolábu starší…</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="11.55" stroke-linejoin="round" x="150" y="38" font-size="21" fill="#f4eedd">Olomouc astronomical clock — after Briegel’s repair of 1810–1811</text>
+<text x="150" y="38" font-size="21" fill="#1f1c14">Olomouc astronomical clock — after Briegel’s repair of 1810–1811</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="150" y="59" font-size="12" fill="#f4eedd">repair by Johann Martin Briegel (Brügel, Bürgel) and his son; dial work of the astrolabe older…</text>
+<text x="150" y="59" font-size="12" fill="#6b6253">repair by Johann Martin Briegel (Brügel, Bürgel) and his son; dial work of the astrolabe older…</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.6" stroke-linejoin="round" x="84" y="185" font-size="12" fill="#f4eedd" font-style="italic">Frame — birdcage</text>
 <text x="84" y="185" font-size="12" fill="#6b6253" font-style="italic">Frame — birdcage</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2068.0" y="185" font-size="11.5" fill="#f4eedd" font-style="italic">on the dial side (outside the frame)</text>
 <text x="2068.0" y="185" font-size="11.5" fill="#6b6253" font-style="italic">on the dial side (outside the frame)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="165.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Stroj zvonkohry (Fig. IIII, VI)</text>
-<text x="165.0" y="155" font-size="12.5" fill="#b5702a" text-anchor="middle">Stroj zvonkohry (Fig. IIII, VI)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="570.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Hlavní stroj (Fig. I)</text>
-<text x="570.0" y="155" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Hlavní stroj (Fig. I)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="714.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Krok hlavního stroje</text>
-<text x="714.0" y="155" font-size="12.5" fill="#b5702a" text-anchor="middle">Krok hlavního stroje</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="1575.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Bicí stroj (Fig. II)</text>
-<text x="1575.0" y="155" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Bicí stroj (Fig. II)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="1574.2" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Samostatné hodiny za sekundovým ciferníkem (Fig. V, jen výkres 1832)</text>
-<text x="1574.2" y="140" font-size="12.5" fill="#6f7a2a" text-anchor="middle">Samostatné hodiny za sekundovým ciferníkem (Fig. V, jen výkres 1832)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="2083.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Fáze Měsíce (Fig. XII)</text>
-<text x="2083.0" y="155" font-size="12.5" fill="#2f6b6b" text-anchor="middle">Fáze Měsíce (Fig. XII)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="2777.2" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Minuty a hodiny (Fig. IX)</text>
-<text x="2777.2" y="155" font-size="12.5" fill="#3f7d56" text-anchor="middle">Minuty a hodiny (Fig. IX)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="2395.3" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Ukazovací stroj astrolábu (Fig. VII)</text>
-<text x="2395.3" y="155" font-size="12.5" fill="#33506b" text-anchor="middle">Ukazovací stroj astrolábu (Fig. VII)</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="3145.4" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Tři králové a zvířata (Fig. III, XI)</text>
-<text x="3145.4" y="155" font-size="12.5" fill="#33506b" text-anchor="middle">Tři králové a zvířata (Fig. III, XI)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="165.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Carillon movement (Fig. IIII, VI)</text>
+<text x="165.0" y="155" font-size="12.5" fill="#b5702a" text-anchor="middle">Carillon movement (Fig. IIII, VI)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="570.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Main movement (Fig. I)</text>
+<text x="570.0" y="155" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Main movement (Fig. I)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="753.4" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Escapement of the main movement</text>
+<text x="753.4" y="155" font-size="12.5" fill="#b5702a" text-anchor="middle">Escapement of the main movement</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="1575.0" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Striking movement (Fig. II)</text>
+<text x="1575.0" y="155" font-size="12.5" fill="#5b4b8a" text-anchor="middle">Striking movement (Fig. II)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="1552.8" y="140" font-size="12.5" fill="#f4eedd" text-anchor="middle">Separate clock behind the seconds dial (Fig. V, only in the 1832 drawing)</text>
+<text x="1552.8" y="140" font-size="12.5" fill="#6f7a2a" text-anchor="middle">Separate clock behind the seconds dial (Fig. V, only in the 1832 drawing)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="2088.1" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Moon phase (Fig. XII)</text>
+<text x="2088.1" y="155" font-size="12.5" fill="#2f6b6b" text-anchor="middle">Moon phase (Fig. XII)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="2773.3" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Minutes and hours (Fig. IX)</text>
+<text x="2773.3" y="155" font-size="12.5" fill="#3f7d56" text-anchor="middle">Minutes and hours (Fig. IX)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="2389.5" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Dial work of the astrolabe (Fig. VII)</text>
+<text x="2389.5" y="155" font-size="12.5" fill="#33506b" text-anchor="middle">Dial work of the astrolabe (Fig. VII)</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.88" stroke-linejoin="round" x="3145.4" y="155" font-size="12.5" fill="#f4eedd" text-anchor="middle">Three Kings and animals (Fig. III, XI)</text>
+<text x="3145.4" y="155" font-size="12.5" fill="#33506b" text-anchor="middle">Three Kings and animals (Fig. III, XI)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="2773.4" y="558" font-size="10.5" text-anchor="end" font-style="italic" fill="#f4eedd">arm (24 h)</text>
 <text x="2773.4" y="558" font-size="10.5" text-anchor="end" font-style="italic" fill="#2e5e8c">arm (24 h)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="425.0" y="337.0" font-size="9" fill="#f4eedd" font-style="italic">90°</text>
@@ -497,8 +497,8 @@
 <text x="158.0" y="265" font-size="11" font-style="italic" fill="#6b6253">?</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="188.0" y="265" font-size="11" font-style="italic" fill="#f4eedd">?</text>
 <text x="188.0" y="265" font-size="11" font-style="italic" fill="#6b6253">?</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="190.0" y="264" font-size="10" text-anchor="start" fill="#f4eedd">fly</text>
-<text x="190.0" y="264" font-size="10" text-anchor="start" fill="#6b6253">fly</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="190.0" y="276" font-size="10" text-anchor="start" fill="#f4eedd">fly</text>
+<text x="190.0" y="276" font-size="10" text-anchor="start" fill="#6b6253">fly</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="338.0" y="265" font-size="11" font-style="italic" fill="#f4eedd">?</text>
 <text x="338.0" y="265" font-size="11" font-style="italic" fill="#6b6253">?</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="338.0" y="329" font-size="11" font-style="italic" fill="#f4eedd">?</text>
@@ -595,20 +595,20 @@
 <text x="2701.4" y="93" font-size="10.5" fill="#2e5e8c">Sun</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="2707.4" y="108" font-size="10.5" fill="#f4eedd">Moon</text>
 <text x="2707.4" y="108" font-size="10.5" fill="#2f7d5a">Moon</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="2713.4" y="123" font-size="10.5" fill="#f4eedd">zvěrokruh a hvězdy</text>
-<text x="2713.4" y="123" font-size="10.5" fill="#9a5a2e">zvěrokruh a hvězdy</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ hodiny</text>
-<text x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#3f7d56">▲ hodiny</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="2713.4" y="123" font-size="10.5" fill="#f4eedd">zodiac and stars</text>
+<text x="2713.4" y="123" font-size="10.5" fill="#9a5a2e">zodiac and stars</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ hours (12 h)</text>
+<text x="2517.4" y="93" font-size="11.5" text-anchor="middle" fill="#3f7d56">▲ hours (12 h)</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2905.4" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ minutes</text>
 <text x="2905.4" y="93" font-size="11.5" text-anchor="middle" fill="#3f7d56">▲ minutes</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="960.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ vládci dnů v týdnu</text>
-<text x="960.0" y="93" font-size="11.5" text-anchor="middle" fill="#6b6253">▲ vládci dnů v týdnu</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="960.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ rulers of the weekdays</text>
+<text x="960.0" y="93" font-size="11.5" text-anchor="middle" fill="#6b6253">▲ rulers of the weekdays</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="1260.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ calendar</text>
 <text x="1260.0" y="93" font-size="11.5" text-anchor="middle" fill="#6b6253">▲ calendar</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="2160.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ Moon phase</text>
 <text x="2160.0" y="93" font-size="11.5" text-anchor="middle" fill="#2f6b6b">▲ Moon phase</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="1800.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ sekundy</text>
-<text x="1800.0" y="93" font-size="11.5" text-anchor="middle" fill="#6f7a2a">▲ sekundy</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="6.33" stroke-linejoin="round" x="1800.0" y="93" font-size="11.5" text-anchor="middle" fill="#f4eedd">▲ seconds</text>
+<text x="1800.0" y="93" font-size="11.5" text-anchor="middle" fill="#6f7a2a">▲ seconds</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="1964.0" y="392" font-size="10" text-anchor="start" fill="#f4eedd">anchor</text>
 <text x="1964.0" y="392" font-size="10" text-anchor="start" fill="#6b6253">anchor</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="1967.0" y="759" font-size="11" fill="#f4eedd">pendulum </text>
@@ -631,8 +631,8 @@
 <text x="3320.4" y="304" font-size="9" text-anchor="start" fill="#1f1c14">bell</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="177.0" y="224" font-size="9" text-anchor="start" fill="#f4eedd">lifting piece</text>
 <text x="177.0" y="224" font-size="9" text-anchor="start" fill="#1f1c14">lifting piece</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="177.0" y="288" font-size="9" text-anchor="start" fill="#f4eedd">bell</text>
-<text x="177.0" y="288" font-size="9" text-anchor="start" fill="#1f1c14">bell</text>
+<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="131.0" y="288" font-size="9" text-anchor="start" fill="#f4eedd">bell</text>
+<text x="131.0" y="288" font-size="9" text-anchor="start" fill="#1f1c14">bell</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round" x="1305.0" y="741" font-size="10" fill="#f4eedd" text-anchor="middle" font-style="italic">same arbor — passes through the plate to the dial</text>
 <text x="1305.0" y="741" font-size="10" fill="#6b6253" text-anchor="middle" font-style="italic">same arbor — passes through the plate to the dial</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="809" font-size="11" fill="#f4eedd">squares = wheel fixed to its path</text>

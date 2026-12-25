@@ -1,0 +1,305 @@
+# Olomouc astronomical clock — its state after the repair by Johann Martin Briegel (August 1810 – July 1811).
+# After this repair the clock ran until 1823. No technical description or drawing by Briegel is known.
+#
+# The record combines several kinds of sources and states for every item which of them it comes from:
+#   (1) Jurende's Mährischer Wanderer 1813, pp. 128–131 — the only description from the time when the repaired
+#       clock was running. It says which movement drove what. It gives no tooth counts and no construction.
+#   (2) Ludwig Leowille, section of the movement, Olomouc, 28 September 1832 (Fig. I–XII) — drawn nine years after
+#       the clock had stopped. Whether it records Briegel's movement or Leowille's design for a restoration is an
+#       open question: Fig. VII agrees with the surviving wheels, and the model VMO CH 79, probably of the state
+#       after Briegel, resembles Leowille's sketches (Knespl and Šimek 2019, p. 20), but the number of bells and the
+#       drive of the seconds hand differ from Jurende. Whatever is known only from the drawing therefore carries
+#       `certainty: assumed`.
+#   (3) The surviving wheels of the dial work in the Regional Museum in Olomouc — tooth counts after
+#       Knespl and Šimek 2019, pp. 20–23, and Vacková 2023, pp. 23–27.
+# Peyscha 1886, pp. 9–11, and after him Parsch 1900 repeat Jurende's description; they are not independent witnesses.
+#
+#   (4) File of the municipal council on the astronomical clock and the Town Hall clock — Zemský archiv v Opavě,
+#       SOkA Olomouc, Archiv města Olomouce (Olomouc City Archives), inv. no. 675, sign. U1, fol. 585 (administrator
+#       of the building office, 6 August 1811), fol. 589–593 (July 1811: faults of the tower clock and the
+#       experts' report of 30 July), fol. 596 (Roman Briegel, 13 July 1811) and fol. 601 (undated report).
+#
+# What controlled the main movement: in July 1811 the astronomical clock had a pendulum and a going train of its own,
+# and a single gearing connected it with the tower clock of the Town Hall (“nur blos durch einen Wechsel mit ersterer
+# in Verbindung gesetzt, sonst aber mit eigenem Perpentikl, Lauf- und gehwerk versehen”, fol. 596). The pendulum
+# therefore belongs to the main movement, which according to Jurende drove everything; the document does not say
+# exactly where it was.
+# On 30 July 1811 the experts from Kroměříž recorded that the Moon, the astrolabe, the indication of quarters and
+# hours, “der Wellische und 100jährige Kallender” and the two upper marching figures “von der Direction der obern
+# Turn Uhre zwar abhänget, aber doch in keiner schädlichen Verbindung stehet” (fol. 591–592). The link thus runs from
+# the tower clock to the astronomical clock. On 6 August 1811 the administrator of the building office added that the
+# load of the astronomical clock and of the dial in the council hall was carried by “ein anderes Mechanisches einfaches
+# Mittl” and that the tower clock controlled only its own dial work, “die Sekunden an der Kunstuhre” and two hammers
+# (fol. 585). The sources do not say what that device was, how the gearing passed on the control or how the clock's
+# own pendulum agreed with it. Nobody names the snake, the stars and the carillon among the dependent parts.
+# The separate clock with a pendulum and a weight (Fig. V) is known only from the drawing of 1832. It stands there
+# behind the seconds dial and nothing connects it to the main movement (Fig. I). Jurende, on the contrary, writes that
+# the main movement drove all four hands of the small dials, that is, the seconds hand too.
+# The elevation draws only one escapement with a pendulum, the one at Fig. V; kyvadlo-i is therefore only in the record.
+# After Briegel's death the clockmaker Sebastian Eckert and the locksmith Anton Hebling completed the movement
+# (fol. 601). The report does not say what they changed.
+# yaml-language-server: $schema=../../schema/horonotace.en.schema.json
+
+horonotace: "0.3"
+
+header:
+  name: "Olomouc astronomical clock — after Briegel’s repair of 1810–1811"
+  author: "repair by Johann Martin Briegel (Brügel, Bürgel) and his son; dial work of the astrolabe older (1573–1574)"
+  place: "Olomouc, Town Hall"
+  date: "1810–1811 (in use until 1823)"
+  type: astronomical-clock
+  functions: [astronomical, striking, calendar]
+  note: >
+    Jurende 1813 describes what each movement drove; the shape and position of the movements follow
+    Leowille's section of 1832 (an assumption for 1811); only the surviving wheels of the dial work
+    and the pinions inferred from them have tooth counts. The tooth counts of the main, striking and
+    carillon movements are unknown and the record does not supply them.
+
+movement:
+  construction:
+    type: birdcage
+    view: front
+    material: "iron"
+    note: "Several separate movements on four floors of the clock room, connected by arbors, rods and levers (Leowille 1832). “Das große eiserne Hauptwerk”: Jurende 1813, p. 131. The birdcage frame is an assumption: an interpretation of the front view of Fig. I, II and V; iron is documented for the main movement."
+
+  assemblies:
+    - { id: vez,       type: going-train,  name: "Tower clock of the Town Hall (above, separate movement)", certainty: documented, evidence: "Olomouc City Archives, inv. no. 675, fol. 590–593 (30 July 1811): a separate tower clock with an anchor, a pendulum and three winding barrels" }
+    - { id: pohon,     type: drive,           name: "Drive of the main movement", certainty: assumed, evidence: "Leowille 1832, Fig. I: weight on a pulley" }
+    - { id: hlavni,    type: going-train,  name: "Main movement (Fig. I)", certainty: documented, evidence: "Jurende 1813, p. 131: “Das große eiserne Hauptwerk der Stunden-Uhr”" }
+    - { id: krok,      type: escapement,            name: "Escapement of the main movement", certainty: inferred, evidence: "Olomouc City Archives, inv. no. 675, fol. 596 (13 July 1811): the clock has a pendulum and a going train of its own; Jurende 1813: the main movement drove everything" }
+    - { id: astrolab,  type: complication, drive: derived, location: dial, name: "Dial work of the astrolabe (Fig. VII)", certainty: documented, evidence: "surviving wheels; Jurende 1813, p. 131: “Stella-Planetarium”" }
+    - { id: hodiny,    type: indication,  drive: derived, location: dial, name: "Minutes and hours (Fig. IX)", certainty: documented, evidence: "Jurende 1813, p. 130 (first and second dial) and p. 131: “die 4 Zeiger auf den kleinen Tafeln”" }
+    - { id: sekundy,   type: indication,  drive: derived, location: dial, name: "Seconds dial", certainty: documented, evidence: "Jurende 1813, p. 131: “Sekunden-Uhr”" }
+    - { id: tyden,     type: complication, drive: derived, location: dial, name: "Rulers of the weekdays (Fig. X)", certainty: documented, evidence: "Jurende 1813, pp. 130 and 131: the fourth dial remained unchanged and its hand was driven by the main movement" }
+    - { id: kalendar,  type: complication, drive: derived, location: dial, name: "Calendar (Fig. VIII)", certainty: documented, evidence: "Jurende 1813, p. 131: “setzt den Kalender … in Bewegung”" }
+    - { id: mesic,     type: complication, drive: derived, location: dial, name: "Moon phase (Fig. XII)", certainty: documented, evidence: "Jurende 1813, p. 131: “so wie den Mond”" }
+    - { id: figury,    type: complication, drive: derived, location: dial, name: "Snake, two stars and two burghers", certainty: documented, evidence: "Jurende 1813, p. 131: “die Schlange, Sterne, die zwey Bürger”" }
+    - { id: biti,      type: striking-train,    name: "Striking movement (Fig. II)", certainty: assumed, evidence: "that the clock struck the hours is documented by Jurende 1813, p. 131: “Nach dem Glockenschlage der Stunde”; a separate movement is known only from Leowille 1832, Fig. II" }
+    - { id: hraci,     type: chiming-train, name: "Carillon movement (Fig. IIII, VI)", certainty: documented, evidence: "Jurende 1813, p. 131: “durch ein eigenes Werk”" }
+    - { id: kolotoce,  type: complication, drive: derived, location: dial, name: "Three Kings and animals (Fig. III, XI)", certainty: documented, evidence: "Jurende 1813, p. 131: “wodurch zugleich die heil. drey Könige und die Thiere der Schöpfung … Bewegung erhalten”" }
+    - { id: radni-sal, type: indication, drive: derived, location: dial, position: [1, 2], name: "Dial in the council hall", certainty: documented, evidence: "Jurende 1813, p. 131: “in dem entfernten Rathssaale das altböhmische Uhrblatt mit einem Zeiger wieder angesprochen wird”" }
+    - { id: list1832,  type: going-train,  name: "Separate clock behind the seconds dial (Fig. V, only in the 1832 drawing)", certainty: assumed, evidence: "Leowille 1832, Fig. V; not documented for 1811, Jurende describes a different drive" }
+
+  elements:
+    # === MAIN MOVEMENT (Leowille, Fig. I): three wheels one above another, tooth counts unknown ===
+    - { id: zavazi-i, type: weight, assembly: pohon, certainty: assumed, evidence: "Leowille 1832, Fig. I", note: "weight on a movable pulley" }
+    - { id: buben-i,  type: drum, assembly: pohon, certainty: assumed, evidence: "Leowille 1832: the ends of the rope run from the lower wheel of Fig. I down to the pulley", note: "the barrel itself is not drawn" }
+    - { id: kolo-i-1, type: wheel, role: great, assembly: hlavni, certainty: assumed, evidence: "Leowille 1832, Fig. I, lower wheel", note: "tooth count unknown; about 49 cm in diameter in the drawing" }
+    - { id: p-i-2,    type: pinion, assembly: hlavni, certainty: assumed, evidence: "not drawn, follows from the meshing of the wheels" }
+    - { id: kolo-i-2, type: wheel, role: third, assembly: hlavni, certainty: assumed, evidence: "Leowille 1832, Fig. I, middle wheel", note: "tooth count unknown; about 36 cm in diameter in the drawing" }
+    - { id: p-i-3,    type: pinion, assembly: hlavni, certainty: assumed, evidence: "not drawn, follows from the meshing of the wheels" }
+    - { id: kolo-i-3, type: escape-wheel, assembly: krok, certainty: assumed, evidence: "Leowille 1832, Fig. I, upper wheel", note: "tooth count unknown; about 23 cm in diameter in the drawing" }
+    - { id: kotva-i,  type: anchor, assembly: krok, certainty: assumed, evidence: "Leowille 1832, Fig. I", note: "an arc above the upper wheel, the same as in Fig. V. The sources of 1811 do not state the type of escapement" }
+    - { id: kyvadlo-i, type: pendulum, assembly: krok, certainty: inferred, evidence: "Olomouc City Archives, inv. no. 675, fol. 596 (13 July 1811): “mit eigenem Perpentikl”", note: "that the clock had a pendulum is documented; that it belonged to the main movement follows from Jurende's statement that this movement drove everything. Length and period unknown, the drawing of 1832 does not show it at Fig. I" }
+    - { id: odber-i,  type: wheel, toothing: bevel, assembly: hlavni, certainty: assumed, evidence: "Leowille 1832, Fig. I, small wheel on the arbor of the lower wheel", note: "drives a horizontal wheel on a vertical arbor; the kind of toothing is an interpretation" }
+    - { id: venec-s1, type: wheel, toothing: bevel, assembly: hlavni, certainty: assumed, evidence: "Leowille 1832, Fig. I, horizontal wheel", note: "on the vertical arbor that leads up to the Moon and down to the astrolabe" }
+    - { id: venec-s2, type: wheel, assembly: hlavni, certainty: assumed, evidence: "Leowille 1832, Fig. I, second horizontal wheel", note: "drives a second vertical arbor that ends at the floor of the dial storey; the drawing does not show what it drove" }
+
+    - { id: prevod-vez, type: wheel, assembly: hlavni, certainty: documented, evidence: "Olomouc City Archives, inv. no. 675, fol. 596 (13 July 1811): “nur blos durch einen Wechsel mit ersterer in Verbindung gesetzt”", note: "gearing between the tower clock of the Town Hall and the astronomical clock; the sources do not describe its form" }
+
+    # === MINUTES AND HOURS (Fig. VII left and Fig. IX) ===
+    - { id: hnaci-vii, type: wheel, toothing: bevel, assembly: hodiny, certainty: assumed, evidence: "Leowille 1832, Fig. VII, small wheel below the end of the vertical arbor", note: "tooth count unknown; the vertical arbor from the main movement ends just above it and no mesh is drawn, so the link between the wheels is left out here" }
+    - { id: p-vii,     type: pinion, assembly: astrolab, teeth: 6, certainty: inferred, evidence: "Vacková 2023, p. 23: calculation with 6 teeth (72 : 6), so that the arbor turns once an hour", note: "lost" }
+    - { id: sikma-a,   type: wheel, toothing: bevel, assembly: hodiny, certainty: assumed, evidence: "Leowille 1832, Fig. IX, oblique arbor" }
+    - { id: sikma-b,   type: wheel, toothing: bevel, assembly: hodiny, certainty: assumed, evidence: "Leowille 1832, Fig. IX, wheel at the upper end of the vertical rod", note: "transmission from the oblique arbor through the wheel of the lower dial to the vertical rod of the upper dial; the drawing does not show how the parts mesh" }
+    - { id: r-minuty,  type: hand, assembly: hodiny, shows: "minutes", certainty: documented, evidence: "Jurende 1813, p. 130: “ein Minutenzeiger, welcher alle Stunden seine Runde macht”; p. 131: the dial remained unchanged", note: "in Leowille the upper left dial (1832, sheet 3)" }
+    - { id: r-hodiny,  type: hand, assembly: hodiny, shows: "hours (12 h)", certainty: documented, evidence: "Jurende 1813, p. 130: one turn in 12 hours; p. 131: the dial remained unchanged", note: "in Leowille the lower left dial (1832, sheet 3)" }
+
+    # === DIAL WORK OF THE ASTROLABE (Fig. VII; surviving wheels) ===
+    - { id: mezikolo-72, type: wheel, role: third, assembly: astrolab, teeth: 72, certainty: documented, evidence: "surviving; Vacková 2023, p. 23" }
+    - { id: mezikolo-57, type: lantern-pinion, assembly: astrolab, teeth: 57, certainty: documented, evidence: "surviving; Vacková 2023, p. 23", note: "57 trundles; drives the sun wheel and the moon wheel together" }
+    - { id: kolo-slunce, type: wheel, role: sun, assembly: astrolab, teeth: 114, outer_diameter: 930, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 939)" }
+    - { id: kolo-mesic,  type: wheel, role: moon, assembly: astrolab, teeth: 118, outer_diameter: 930, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 938)" }
+    - { id: kolo-59,     type: wheel, assembly: astrolab, teeth: 59, outer_diameter: 407, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 938)", note: "fixed to the moon wheel" }
+    - { id: p-6,         type: pinion, role: idler, assembly: astrolab, teeth: 6, certainty: inferred, evidence: "Vacková 2023, p. 24; lost (p. 26); the small ring between the wheels in Fig. VII", note: "idler pinion on the sun wheel, reverses the direction" }
+    - { id: kolo-30,     type: wheel, assembly: astrolab, teeth: 30, outer_diameter: 210, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 939)", note: "mounted on the sun wheel, travels round with it" }
+    - { id: p-3,         type: pinion, assembly: astrolab, teeth: 3, certainty: inferred, evidence: "Vacková 2023, p. 24; only three teeth give a year of 365 days" }
+    - { id: kolo-73,     type: wheel, role: ecliptic, assembly: astrolab, teeth: 73, outer_diameter: 640, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 937)" }
+    - { id: rete,        type: indication, kind: zodiac, assembly: astrolab, shows: "zodiac and stars", target: "365.2422 d (tropical year)", certainty: documented, evidence: "surviving rete, diameter 146 cm; Knespl and Šimek 2019, note 4 (CH 936)" }
+    - { id: r-slunce,    type: hand, assembly: astrolab, shows: "Sun", certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 942)" }
+    - { id: r-mesic,     type: hand, assembly: astrolab, shows: "Moon", target: "29.5306 d (synodic month)", certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 943)" }
+
+    # === SECONDS DIAL (Jurende: third dial, formerly the unequal hours) ===
+    - { id: r-sekundy, type: hand, assembly: sekundy, shows: "seconds", certainty: documented, evidence: "Jurende 1813, p. 131", note: "lower right dial, replaced the unequal hours; “Hier schlägt … jede Sekund-Minute an” (omitted: “überraschend für den Idioten”, that is, for the layman)" }
+
+    # === WEEK, CALENDAR, MOON ===
+    - { id: kolik-tyden, type: pins, assembly: tyden, teeth: 1, certainty: assumed, evidence: "Vacková 2023, p. 27: a pin on the sun wheel" }
+    - { id: paka-tyden,  type: lever, assembly: tyden, certainty: assumed, evidence: "Leowille 1832, Fig. VII–X: lever from the dial work to the disc; the lever with a fragment survives (Knespl and Šimek 2019, p. 21)" }
+    - { id: kotouc-tyden, type: indication, kind: calendar, assembly: tyden, shows: "rulers of the weekdays", certainty: inferred, evidence: "Knespl and Šimek 2019, p. 20: the pointer and the lever feed belong to the state before 1810; Jurende 1813, p. 131: the fourth dial unchanged; Leowille 1832, Fig. X: seven fields", note: "Jurende 1813, p. 130, describes the fourth dial differently: it shows “die Sterninzeit”, it is a “Halbzirkel”, and Jurende marks the statement “(??)”. That it is the same indication is an interpretation" }
+    - { id: tyc-kalendar, type: lever, assembly: kalendar, certainty: assumed, evidence: "Leowille 1832: vertical rod from Fig. VII to the rim of Fig. VIII", note: "the drawing does not show how the rod advanced the disc" }
+    - { id: kotouc-kalendar, type: indication, kind: calendar, assembly: kalendar, shows: "calendar", certainty: documented, evidence: "Jurende 1813, p. 131: the calendar for the years 1746–1849 unchanged" }
+    - { id: kuzel-xii-a, type: wheel, toothing: bevel, assembly: mesic, certainty: assumed, evidence: "Leowille 1832, at Fig. XII" }
+    - { id: kuzel-xii-b, type: wheel, toothing: bevel, assembly: mesic, certainty: assumed, evidence: "Leowille 1832, at Fig. XII" }
+    - { id: p-xii,       type: pinion, assembly: mesic, certainty: assumed, evidence: "Leowille 1832, Fig. XII, dotted" }
+    - { id: kolo-xii,    type: wheel, role: moon, assembly: mesic, certainty: assumed, evidence: "Leowille 1832, Fig. XII", note: "disc with two Moons, about 1.4 m in diameter in the drawing. Vacková 2023, p. 45, gives a wheel of 235 teeth for the disc of 1746; that it is the same disc is not documented" }
+    - { id: faze-mesice, type: indication, kind: moon-phase, assembly: mesic, shows: "Moon phase", certainty: documented, evidence: "Jurende 1813, p. 131" }
+
+    # === FIGURES DRIVEN BY THE MAIN MOVEMENT (only Jurende, not shown in the drawing) ===
+    - { id: had,      type: indication, kind: automaton, assembly: figury, shows: "snake on the tree, moving every second", certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { id: hvezdy,   type: indication, kind: automaton, assembly: figury, shows: "two stars above Jesus and Mary", certainty: documented, evidence: "Jurende 1813, p. 131: “über welchen sich zwey Sterne bewegen”" }
+    - { id: mestane,  type: indication, kind: automaton, assembly: figury, shows: "two marching burghers", certainty: documented, evidence: "Jurende 1813, p. 131" }
+
+    # === DIAL IN THE COUNCIL HALL ===
+    - { id: r-sal, type: hand, assembly: radni-sal, shows: "Old Bohemian hours in the council hall", certainty: documented, evidence: "Jurende 1813, p. 131", note: "for 1746 Jurende writes on p. 130 that a special system of wheels and rods (“Räder- und Stangenwerk”) drove it from the second floor, without saying how it was connected" }
+
+    # === STRIKING MOVEMENT (Leowille, Fig. II) ===
+    - { id: kolo-ii-1, type: wheel, role: great, assembly: biti, certainty: assumed, evidence: "Leowille 1832, Fig. II, lower wheel", note: "tooth count unknown; about 33 cm in diameter in the drawing" }
+    - { id: kolo-ii-2, type: wheel, assembly: biti, certainty: assumed, evidence: "Leowille 1832, Fig. II, upper wheel", note: "tooth count unknown" }
+    - { id: paka-ii,   type: lifting-piece, assembly: biti, certainty: assumed, evidence: "Leowille 1832, Fig. II, levers on the left connected by a rod" }
+    - { id: kladivo-ii, type: hammer, assembly: biti, certainty: assumed, evidence: "Leowille 1832, above Fig. II" }
+    - { id: zvon-ii,   type: chime-bell, assembly: biti, certainty: assumed, evidence: "Leowille 1832, circle above Fig. II; it may also be a disc" }
+
+    # === CARILLON MOVEMENT (Leowille, Fig. IIII and VI) ===
+    - { id: zavazi-iv, type: weight, assembly: hraci, certainty: assumed, evidence: "Leowille 1832: rope from Fig. IIII upwards; no weight is drawn" }
+    - { id: kolo-iv-1, type: wheel, role: great, assembly: hraci, certainty: assumed, evidence: "Leowille 1832, Fig. IIII, large wheel", note: "tooth count unknown" }
+    - { id: p-iv,      type: pinion, assembly: hraci, certainty: assumed, evidence: "Leowille 1832, Fig. IIII" }
+    - { id: vetrnik-iv, type: fly, assembly: hraci, certainty: assumed, evidence: "Leowille 1832, Fig. IIII, arm with a vane at the upper left" }
+    - { id: paka-iv,   type: lifting-piece, assembly: hraci, certainty: assumed, evidence: "Leowille 1832, Fig. IIII: rod from above to the lever" }
+    - { id: valec-vi,  type: music-cylinder, assembly: hraci, certainty: assumed, evidence: "Leowille 1832, Fig. VI; the seven tunes are documented by Jurende 1813, p. 131", note: "one of seven tunes every hour" }
+    - { id: zvonky,    type: chime-bell, count: 11, assembly: hraci, certainty: documented, evidence: "Jurende 1813, p. 131: “bestehet jetzt aus 11 neuen Glockenschaalen”", note: "Leowille 1832, Fig. VI, draws about 19 of them, which does not match the state of 1811" }
+
+    # === CAROUSELS OF FIGURES (Leowille, Fig. XI and III) ===
+    - { id: kuzel-iv-a, type: wheel, toothing: bevel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, to the right of Fig. IIII" }
+    - { id: kuzel-iv-b, type: wheel, toothing: bevel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, to the right of Fig. IIII" }
+    - { id: cevky-1,    type: lantern-pinion, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, at Fig. XI, lower right" }
+    - { id: kolo-xi-p1, type: wheel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, Fig. XI right, lower wheel" }
+    - { id: kolo-xi-p2, type: wheel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, Fig. XI right, upper wheel" }
+    - { id: cevky-2,    type: lantern-pinion, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, at Fig. III on the right" }
+    - { id: kuzel-2a,   type: wheel, toothing: bevel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, at Fig. III on the right" }
+    - { id: kuzel-2b,   type: wheel, toothing: bevel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, Fig. III" }
+    - { id: kuzel-3a,   type: wheel, toothing: bevel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, Fig. III" }
+    - { id: kuzel-3b,   type: wheel, toothing: bevel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, at Fig. III on the left" }
+    - { id: cevky-3,    type: lantern-pinion, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, at Fig. III on the left" }
+    - { id: kolo-xi-l,  type: wheel, assembly: kolotoce, certainty: assumed, evidence: "Leowille 1832, Fig. XI left, upper wheel" }
+    - { id: figury-p,   type: indication, kind: automaton, assembly: kolotoce, shows: "carousel of figures on the right", certainty: documented, evidence: "Jurende 1813, p. 131: the Three Kings and the animals of the Creation; which figures were on which side is not determined here" }
+    - { id: figury-l,   type: indication, kind: automaton, assembly: kolotoce, shows: "carousel of figures on the left", certainty: documented, evidence: "Jurende 1813, p. 131" }
+
+    # === SEPARATE CLOCK BEHIND THE SECONDS DIAL (only the 1832 drawing, Fig. V) ===
+    - { id: zavazi-v,  type: weight, assembly: list1832, certainty: assumed, evidence: "Leowille 1832, Fig. V" }
+    - { id: buben-v,   type: drum, assembly: list1832, certainty: assumed, evidence: "not drawn, follows from the rope of the weight" }
+    - { id: kolo-v-1,  type: wheel, role: great, assembly: list1832, certainty: assumed, evidence: "Leowille 1832, Fig. V, lower wheel", note: "tooth count unknown; about 32 cm in diameter in the drawing" }
+    - { id: p-v-2,     type: pinion, assembly: list1832, certainty: assumed, evidence: "not drawn, follows from the meshing of the wheels" }
+    - { id: kolo-v-2,  type: wheel, role: third, assembly: list1832, certainty: assumed, evidence: "Leowille 1832, Fig. V, middle wheel", note: "tooth count unknown; about 23 cm in diameter in the drawing" }
+    - { id: p-v-3,     type: pinion, assembly: list1832, certainty: assumed, evidence: "not drawn, follows from the meshing of the wheels" }
+    - { id: kolo-v-3,  type: escape-wheel, assembly: list1832, certainty: assumed, evidence: "Leowille 1832, Fig. V, upper wheel", note: "tooth count unknown; in the drawing the axis of the wheel lies behind the centre of the seconds dial" }
+    - { id: kotva-v,   type: anchor, assembly: list1832, certainty: assumed, evidence: "Leowille 1832, Fig. V, arc above the upper wheel" }
+    - { id: kyvadlo-v, type: pendulum, assembly: list1832, certainty: assumed, evidence: "Leowille 1832, Fig. V", note: "no period recorded; the length drawn to the scale of the sheet (about 1.8 m) does not match a seconds pendulum" }
+
+  arbors:
+    # main movement
+    - { id: h-i-1, carries: [buben-i, kolo-i-1, odber-i], certainty: assumed }
+    - { id: h-i-2, carries: [p-i-2, kolo-i-2], certainty: assumed }
+    - { id: h-i-3, carries: [p-i-3, kolo-i-3], certainty: assumed }
+    - { id: h-s1,  carries: [venec-s1, kuzel-xii-a], direction: parallel, certainty: assumed, note: "vertical arbor from Fig. I up to Fig. XII and down to Fig. VII" }
+    - { id: h-s2,  carries: [venec-s2], direction: parallel, certainty: assumed, note: "second vertical arbor" }
+    # minutes and hours
+    - { id: h-hnaci, carries: [hnaci-vii, p-vii], period: "1 h", certainty: inferred, evidence: "72 : 6 and 12 h of the intermediate wheel (Vacková 2023, p. 23)" }
+    - { id: h-sikma, carries: [sikma-a], direction: parallel, certainty: assumed }
+    - { id: h-svisla, carries: [sikma-b], direction: parallel, certainty: assumed, note: "vertical rod to the upper left dial" }
+    # dial work of the astrolabe
+    - { id: h-mezikolo, carries: [mezikolo-72, mezikolo-57], period: "12 h", certainty: inferred, evidence: "114 : 57" }
+    - { id: h-slunce, axis: os-astrolab, carries: [kolo-slunce, r-slunce, kolik-tyden], period: "24 h", sense: clockwise, certainty: inferred, evidence: "the sun hand goes round once a day" }
+    - { id: h-mesic,  axis: os-astrolab, carries: [kolo-mesic, kolo-59, r-mesic], period: "472/19 h", sense: clockwise, certainty: inferred, evidence: "24 h · 118/114; 29.5 d relative to the Sun" }
+    - { id: h-p6,     carrier: h-slunce, carries: [p-6], period: "3 d", certainty: inferred }
+    - { id: h-30,     carrier: h-slunce, carries: [kolo-30, p-3], period: "15 d", certainty: inferred }
+    - { id: h-rete,   axis: os-astrolab, carrier: h-slunce, carries: [kolo-73, rete], period: "365 d", sense: clockwise, certainty: inferred, evidence: "relative to the Sun 29.5 · 30/59 · 73/3 = 365 d" }
+    # week, calendar, Moon
+    - { id: h-paka-t, carries: [paka-tyden], motion: oscillating, certainty: assumed }
+    - { id: h-tyden,  carries: [kotouc-tyden], period: "7 d", certainty: inferred, evidence: "seven fields, one a day" }
+    - { id: h-tyc-k, carries: [tyc-kalendar], motion: oscillating, certainty: assumed }
+    - { id: h-kalendar, carries: [kotouc-kalendar], period: "365 d", certainty: inferred, evidence: "annual calendar disc" }
+    - { id: h-xii-v,  carries: [kuzel-xii-b, p-xii], direction: parallel, certainty: assumed }
+    - { id: h-xii,    carries: [kolo-xii, faze-mesice], certainty: assumed }
+    # striking
+    - { id: h-ii-1, carries: [kolo-ii-1], certainty: assumed }
+    - { id: h-ii-2, carries: [kolo-ii-2], certainty: assumed }
+    # carillon and carousels
+    - { id: h-iv-1, carries: [kolo-iv-1, valec-vi], certainty: assumed, note: "the barrel is connected by a coupling" }
+    - { id: h-iv-2, carries: [p-iv, vetrnik-iv], certainty: assumed, note: "between the large wheel and the fly the drawing shows a further train whose meshes are not clear" }
+    - { id: h-iv-p, carries: [kuzel-iv-a], certainty: assumed }
+    - { id: h-c1,   carries: [kuzel-iv-b, cevky-1], certainty: assumed }
+    - { id: h-xi-p, carries: [kolo-xi-p1, kolo-xi-p2, figury-p], certainty: assumed }
+    - { id: h-c2,   carries: [cevky-2, kuzel-2a], certainty: assumed }
+    - { id: h-iii,  carries: [kuzel-2b, kuzel-3a], certainty: assumed, note: "horizontal arbor of Fig. III across the full width of the clock room" }
+    - { id: h-c3,   carries: [kuzel-3b, cevky-3], certainty: assumed }
+    - { id: h-xi-l, carries: [kolo-xi-l, figury-l], certainty: assumed }
+    # Fig. V
+    - { id: h-v-1, carries: [buben-v, kolo-v-1], certainty: assumed }
+    - { id: h-v-2, carries: [p-v-2, kolo-v-2], certainty: assumed }
+    - { id: h-v-3, carries: [p-v-3, kolo-v-3], certainty: assumed }
+    - { id: h-v-k, carries: [kotva-v], motion: oscillating, certainty: assumed }
+
+  links:
+    # --- main movement ---
+    - { type: drive, from: zavazi-i, to: buben-i, certainty: assumed }
+    - { type: flow,   from: pohon, to: hlavni, certainty: assumed }
+    - { type: mesh, from: kolo-i-1, to: p-i-2, certainty: assumed }
+    - { type: mesh, from: kolo-i-2, to: p-i-3, certainty: assumed }
+    - { type: flow,   from: hlavni, to: krok, certainty: assumed }
+    - { type: mesh, from: odber-i, to: venec-s1, angle: 90, certainty: assumed }
+    - { type: mesh, from: venec-s1, to: venec-s2, certainty: assumed }
+    - { type: flow, from: vez, to: hlavni, certainty: inferred, evidence: "Olomouc City Archives, inv. no. 675, fol. 591–592 (30 July 1811): “von der Direction der obern Turn Uhre zwar abhänget”", note: "the dependence of the Moon, the astrolabe, the quarters and hours, the calendars and two figures on the tower clock is documented; that it passed through the main movement follows from combining this with Jurende. The tower clock controlled the astronomical clock and did not drive it: the load was carried by “ein anderes Mechanisches einfaches Mittl” (fol. 585, 6 August 1811)" }
+    # --- what the main movement drove (Jurende 1813, p. 131) ---
+    - { type: flow, from: hlavni, to: astrolab, certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: flow, from: hlavni, to: hodiny,   certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: flow, from: hlavni, to: sekundy,  certainty: documented, evidence: "Jurende 1813, p. 131: “die 4 Zeiger auf den kleinen Tafeln”, the seconds dial is one of them", note: "Leowille 1832 draws a separate movement behind this dial" }
+    - { type: flow, from: vez, to: sekundy, certainty: inferred, evidence: "Olomouc City Archives, inv. no. 675, fol. 585 (6 August 1811): the tower clock is to control “die Sekunden an der Kunstuhre”", note: "the control is documented; the document does not say whether it was direct or passed through the main movement. For the drive of the hand see the previous link" }
+    - { type: flow, from: hlavni, to: tyden,    certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: flow, from: hlavni, to: kalendar, certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: flow, from: hlavni, to: mesic,    certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: flow, from: hlavni, to: figury,   certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: flow, from: vez, to: radni-sal, certainty: inferred, evidence: "Olomouc City Archives, inv. no. 675, fol. 589–593 (July 1811): the dial work in the council hall and the transmission rods to it are listed among the faults of the tower clock", note: "according to fol. 585 (6 August 1811) the load of the rods was carried by the same device as for the astronomical clock; Jurende 1813, p. 131, describes the dial in the hall together with the astronomical clock" }
+    # --- minutes and hours ---
+    - { type: mesh, from: hnaci-vii, to: sikma-a, angle: 90, certainty: assumed }
+    - { type: drives, from: sikma-a, to: r-hodiny, certainty: assumed }
+    - { type: drives, from: sikma-b, to: r-minuty, certainty: assumed }
+    # --- dial work of the astrolabe ---
+    - { type: mesh, from: p-vii, to: mezikolo-72, certainty: inferred }          # 6 : 72
+    - { type: mesh, from: mezikolo-57, to: kolo-slunce, certainty: documented }    # 57 : 114
+    - { type: mesh, from: mezikolo-57, to: kolo-mesic, certainty: documented }     # 57 : 118
+    - { type: mesh, from: kolo-59, to: p-6, certainty: inferred }                # 59 : 6
+    - { type: mesh, from: p-6, to: kolo-30, certainty: inferred }                # 6 : 30
+    - { type: mesh, from: p-3, to: kolo-73, certainty: inferred }                # 3 : 73
+    - { type: drives, from: kolo-slunce, to: r-slunce }
+    - { type: drives, from: kolo-mesic, to: r-mesic }
+    - { type: drives, from: kolo-73, to: rete }
+    # --- week, calendar, Moon ---
+    - { type: drives, from: kolik-tyden, to: paka-tyden, certainty: assumed }
+    - { type: drives, from: paka-tyden, to: kotouc-tyden, certainty: assumed }
+    - { type: drives, from: tyc-kalendar, to: kotouc-kalendar, certainty: assumed }
+    - { type: mesh, from: kuzel-xii-a, to: kuzel-xii-b, angle: 90, certainty: assumed }
+    - { type: mesh, from: p-xii, to: kolo-xii, certainty: assumed }
+    - { type: drives, from: kolo-xii, to: faze-mesice, certainty: assumed }
+    # --- striking ---
+    - { type: mesh, from: kolo-ii-1, to: kolo-ii-2, certainty: assumed, note: "the wheels overlap in the drawing; no pinion is drawn between them" }
+    - { type: trigger, from: hlavni, to: biti, certainty: assumed, evidence: "Leowille 1832: horizontal rod between the levers at Fig. I and Fig. II" }
+    - { type: trigger, from: paka-ii, to: kladivo-ii, certainty: assumed }
+    - { type: trigger, from: kladivo-ii, to: zvon-ii, certainty: assumed }
+    # --- carillon ---
+    - { type: trigger, from: hlavni, to: hraci, certainty: documented, evidence: "Jurende 1813, p. 131: “hebt auch das Glockenspiel aus”", note: "every 1 h" }
+    - { type: drive, from: zavazi-iv, to: kolo-iv-1, certainty: assumed }
+    - { type: mesh, from: kolo-iv-1, to: p-iv, certainty: assumed }
+    - { type: blocks, from: paka-iv, to: kolo-iv-1, certainty: assumed }
+    - { type: trigger, from: valec-vi, to: zvonky, certainty: assumed }
+    - { type: flow, from: hraci, to: kolotoce, certainty: documented, evidence: "Jurende 1813, p. 131" }
+    - { type: coupling, kind: rigid, from: kolo-iv-1, to: valec-vi, certainty: assumed, evidence: "Leowille 1832, between Fig. VI and IIII", note: "coupling at the left end of the arbor of Fig. IIII" }
+    - { type: coupling, kind: rigid, from: kolo-iv-1, to: kuzel-iv-a, certainty: assumed, evidence: "Leowille 1832, to the right of Fig. IIII", note: "coupling at the right end of the arbor of Fig. IIII" }
+    - { type: mesh, from: kuzel-iv-a, to: kuzel-iv-b, angle: 90, certainty: assumed }
+    - { type: mesh, from: cevky-1, to: kolo-xi-p1, certainty: assumed }
+    - { type: mesh, from: kolo-xi-p2, to: cevky-2, certainty: assumed }
+    - { type: mesh, from: kuzel-2a, to: kuzel-2b, angle: 90, certainty: assumed }
+    - { type: mesh, from: kuzel-3a, to: kuzel-3b, angle: 90, certainty: assumed }
+    - { type: mesh, from: cevky-3, to: kolo-xi-l, certainty: assumed }
+    # --- Fig. V, only the 1832 drawing; nothing connects it to the main movement ---
+    - { type: drive, from: zavazi-v, to: buben-v, certainty: assumed }
+    - { type: mesh, from: kolo-v-1, to: p-v-2, certainty: assumed }
+    - { type: mesh, from: kolo-v-2, to: p-v-3, certainty: assumed }
+    - { type: drives, from: kolo-v-3, to: r-sekundy, certainty: assumed, evidence: "Leowille 1832, sheets 1 and 3: the axis of the upper wheel of Fig. V lies behind the centre of the seconds dial; contradicts Jurende 1813" }
+
+references:
+  - "Jurende's Mährischer Wanderer. Geschäfts- und Unterhaltungs-Kalender für die Länder der Monarchie auf das Jahr 1813, pp. 128–131."
+  - "F. Peyscha, Olmützer Kunstuhr. Olmütz 1886, pp. 9–11."
+  - "L. Leowille, section of the movement and front of the Olomouc astronomical clock, Olomouc, 28 September 1832. Státní okresní archiv Olomouc, Archiv města Olomouce, M1-1, inv. no. 318, box 74, sign. 45, sheets 1 and 3."
+  - "G. Oestmann, Die astronomische Uhr am Rathaus zu Olmütz/Olomouc. In: M. Schukowski, U. Jahnke, W. Fehlberg (eds.), Mittelalterliche astronomische Großuhren (Acta Historica Astronomiae 49), Leipzig 2014, pp. 125–154, here p. 143."
+  - "D. Knespl, M. Šimek, Replika číselníkového patra olomouckého orloje dle zobrazení Josefa Vladislava Fischera z roku 1805. Zpravodaj Společnosti přátel starožitných hodin 34/2019, pp. 20–23."
+  - "V. Vacková, Olomoucký orloj. Bachelor's thesis, Faculty of Science, Palacký University, Olomouc 2023, pp. 22–27 and 45."
