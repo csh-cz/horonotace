@@ -21,11 +21,109 @@ Znovu ho otevřete klepnutím na záhlaví nebo odkazem v patičce.
 Když vedle obsahu není pro tabulku dost místa, zobrazí se údaje pod sebou
 s popisky ze záhlaví. Ve slovníku tak uvidíte u hesla všechny tři jazyky.
 
+V galerii i v živém editoru přibližte výkres tlačítkem **+**, gestem dvou prstů
+nebo kolečkem myši s klávesou Alt. Detail posouvejte tažením. Po výběru
+výkresu klávesou Tab fungují také **+**, **−** a šipky. Tlačítko
+**Přizpůsobit** nebo klávesa **0** vrátí celý výkres do okna. Režim
+**Celá obrazovka** ukončíte klávesou Esc. Export vždy obsahuje celý výkres.
+
+V čelním pohledu **E** v galerii i editoru klepněte na kolo, pastorek nebo
+šnek. Když se kola překrývají, klepejte na stejné místo. Postupně projdete
+všechny záběry v daném místě a pak se znovu zobrazí celé soukolí. Zkuste
+třeba pastorek s 19 zuby v Clusone. Pohání kolo Slunce i kolo Měsíce.
+Na těsně sousedící obvody si výkres přibližte. V galerii otevřete původní
+SVG klepnutím na pozadí nebo klávesou Enter při zaměření výkresu.
+
+Po výběru záběru sledujte zlatou značku na hnací části a tyrkysovou na
+hnané. Při rychlosti **1×** trvá jedna otáčka rychlejší části 8 sekund.
+Posuvníkem přehrávání pozastavíte a projdete tuto otáčku ručně.
+Tlačítko **↺** vrátí obě značky na začátek. Při zapnutém omezení pohybu
+spusťte animaci tlačítkem **Přehrát**.
+
+Pohyb ukazuje převodový poměr podle počtu zubů nebo chodů šneku.
+V Clusone sledujete planetová kola vůči kolu Slunce a fázi Měsíce vůči
+měsíčnímu kotouči. Když v editoru změníte počty zubů, poměr se přepočítá.
+Značky jsou jen v interaktivním náhledu. Exporty zůstávají statické.
+
+V galerii vyberte záběr a klepněte na **Zobrazit ve 3D**. Když v modelu
+vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
+U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě
+číselníku nebo elevace. Zrušíte ho volbou **Všechny** nebo změnou příkladu.
+
+Na záložce **Vedle sebe** uvidíte čelní pohled i 3D model současně.
+Zkuste [opravu Měsíce v Praze](gallery.html?lang=cs&example=praga-orloj&layer=both&pair=correction-1).
+Vyberte záběr v jednom z pohledů. V druhém se zvýrazní stejná dvojice.
+Oběma sadami ovladačů můžete pohyb spustit, pozastavit, změnit rychlost
+nebo se vrátit na začátek. Na úzké obrazovce jsou pohledy pod sebou.
+Z editoru otevřete společný pohled na publikovaný příklad odkazem
+**Oba pohledy vedle sebe**.
+
+Tažením dělicí čáry dáte víc místa výkresu nebo modelu. Jsou-li pohledy
+pod sebou, táhněte nahoru nebo dolů. Dělicí čáru můžete vybrat klávesou
+**Tab** a posouvat šipkami. Dvojklikem nebo klávesou **Enter** obnovíte
+výchozí rozložení. Poměr se zachová při přechodu na celou obrazovku
+i zpět. Na malém displeji se dočasně upraví, aby zůstalo místo na ovladače.
+
+Tlačítkem **Oba pohledy na celou obrazovku** zvětšíte výkres i model.
+Záběr můžete změnit v horní nabídce. Výkres přiblížíte tlačítkem **+**,
+model natočíte tažením. Na telefonu na výšku se pohledy řadí pod sebe.
+Tlačítkem **Zavřít** nebo klávesou **Esc** se vrátíte do galerie.
+Poloha kol, rychlost i stav přehrávání se při přepnutí zachovají.
+Pokud prohlížeč celou obrazovku nepovolí, využijí pohledy celé jeho okno.
+
+Při přepnutí mezi **E** a **3D** zůstanou obě kola ve stejné poloze.
+Přehrávání po načtení pokračuje stejnou rychlostí. Pokud jste je pozastavili,
+zůstane stát. Posuvníky přitom ukazují různé úseky pohybu. V čelním pohledu
+jde obvykle o jednu otáčku, ve 3D o zvolený časový interval. U jicího stroje
+Staroměstského orloje zkuste ve 3D zvolit **5 min**. I v čelním pohledu pak
+uvidíte pět minutových kroků včetně prodlev mezi nimi.
+
+V samostatně otevřeném modelu vede odkaz **Čelní pohled** zpět do galerie.
+Z editoru otevřete v nové kartě **Původní záběr ve 3D**. Nová karta převezme
+stav přehrávání při otevření a dál ji ovládáte samostatně. Model vychází
+z publikovaného příkladu, změny YAML se do něj nepromítají.
+
+V [čelním pohledu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)
+lze zvýraznit každý z osmi záběrů. Projděte oba stupně **Opravy Měsíce**
+(**157 → 26**, **28 → 169**) a potom zvolte **Měsíc** (**24 → 379**).
+Šipka vede od hnacího kola k hnanému. Kroužek označuje místo dotyku.
+Výběr se zachová při přechodu do editoru a v exportech SVG, PNG a PDF.
+Tlačítko **Všechny** vrátí celé soukolí.
+
+V [3D modelu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=3D)
+klepněte na ozubené kolo nebo na **Vybrat z 8 záběrů**. Hnací kolo je zlaté,
+hnané tyrkysové. Přepínejte mezi celou dvojicí a detailem zubů, posuvníkem
+procházejte pohyb. Zkuste [první stupeň opravy Měsíce](gallery.html?lang=cs&example=praga-orloj&layer=3D&pair=correction-1)
+a pokračujte přes **28 → 169** až k měsíčnímu pastorku. Výběr se zachová
+mezi 3D modelem a čelním pohledem i při otevření editoru. Na číselníku si
+můžete během 48 sekund prohlédnout měsíc nebo rok chodu.
+
+V [Cremoně](gallery.html?lang=cs&example=cremona-torrazzo&layer=3D&pair=r16-17)
+si prohlédněte devět záběrů včetně šneku, který pohání Draka.
+V [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=3D&pair=c3-5)
+je sedm záběrů. Zkuste přepnout mezi Sluncem a Měsícem. Obě kola pohání
+tentýž pastorek s 19 zuby. Tlačítkem **Vybrat záběr** nebo klepnutím na kolo
+v soukolí oddělíte zlatou hnací a tyrkysovou hnanou část. Přepínejte mezi
+**Celou dvojicí** a **Detailem zubů**. Posuvníkem můžete procházet pohyb
+v obou směrech. Odkaz na zvolený záběr funguje i po přepnutí jazyka.
+
+V čelním pohledu [Cremony](gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
+nebo [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
+vyberte záběr podle názvu a počtů zubů. U šneku udává první číslo počet chodů.
+Vlevo najdete dvojici v soukolí, vpravo ji vidíte samostatně v jiném měřítku.
+Výběr zůstane při přechodu do 3D i do editoru. V editoru se popisky mění
+podle YAML. Do SVG, PNG i PDF se přenese právě zobrazené zvýraznění.
+
 V [čelním pohledu zjednodušeného astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=E)
 zvolte **Slunce**, **Zvěrokruh** nebo **Měsíc**. Zvýrazní se obě kola v záběru
 a místo dotyku. Popisek ukáže počty zubů, identifikátory z YAML a polohu
 pastorku v elevaci. Výběr se přenese do editoru i do staženého výkresu.
 Volba **Všechny** vrátí úplný pohled.
+
+V [3D modelu astrolábu](gallery.html?lang=cs&example=orloj-astrolab&layer=3D)
+vyberte pohled **Tři pastorky** a klepněte na pastorek. V pohledu
+**Detail záběru** můžete posuvníkem sledovat, jak jeho zuby zabírají
+do velkého kola. Při přepnutí z čelního pohledu do 3D a zpět se výběr zachová.
 
 V galerii stáhnete pod schématem původní YAML ve zvoleném jazyce. [Anglické příklady](examples/en/)
 používají [anglické klíče a řízený slovník](schema/horonotace.en.schema.json).
@@ -54,6 +152,36 @@ V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
+V režimu **A · YAML** editor čísluje řádky a barevně rozlišuje klíče, hodnoty
+a komentáře. Enter zachová odsazení a po klíči bez hodnoty přidá dvě mezery.
+Začněte psát klíč nebo stiskněte **Ctrl+mezerník** či tlačítko **Doplnit**.
+Šipkami vyberte návrh, potvrďte ho klávesou Enter nebo Tab, případně nabídku
+zavřete klávesou Esc. Zkratka CS nebo EN na tlačítku označuje jazyk YAML.
+Dokud ho nelze určit, editor nabízí klíče z obou schémat.
+
+Pod vstupem **A · YAML** otevřete **Diagnostiku**. Kliknutím na hlášení
+nebo klávesou Enter vyberete příslušný řádek. Jazyk dokumentu určuje schéma,
+jazyk rozhraní určuje jazyk hlášení. Editor kontroluje syntaxi, typy hodnot,
+povinná pole, jedinečnost ID a odkazy uvnitř dokumentu. Odkazované soubory
+neotevírá. Překlepy v rozšiřitelných polích hlásí jako varování. Pro vlastní
+údaje použijte předponu `x-`.
+
+Chyba zablokuje výpočet a export výkresu do opravy. YAML lze uložit vždy.
+Varování nezabrání práci s neúplným strojem. Zkuste u věžních hodin změnit
+první `zuby: 96` na `zuby: 97`. Panel ukáže nesoulad period u dvou hřídelí.
+Kontrola smyslu otáčení i period závisí na známých vazbách a zadaných údajích.
+
+Tlačítkem **Otevřít YAML** načtete soubor `.yaml` nebo `.yml` v UTF-8.
+**Uložit YAML** (Ctrl+S nebo ⌘S) stáhne kopii i v případě, že zápis obsahuje
+chybu. Původní soubor na disku se tím nepřepíše. Ve vrstvě B zkratka
+stáhne právě zobrazený lineární zápis jako text.
+
+Po otevření souboru nebo úpravě příkladu se dokument automaticky ukládá
+v tomto prohlížeči. Po obnovení stránky se otevře znovu. V nabídce **Koncepty**
+můžete obnovit i starší dokument nebo smazat jeho místní kopii. Před výměnou
+rozpracovaného dokumentu si editor vyžádá potvrzení. Vymazáním dat webu
+přijdete i o koncepty. Na sdíleném počítači po práci místní kopii smažte.
+
 Ve vstupu **A · YAML** zvolte **YAML do angličtiny** nebo **YAML do češtiny**.
 Směr převodu určuje právě otevřený zápis. Jazyk rozhraní se nezmění.
 Editor přeloží klíče a řízené hodnoty a upraví název souboru schématu v direktivě
@@ -81,7 +209,7 @@ jsou statické a ke čtení nepotřebují Python ani připojení ke GitHubu.
 Nad náhledem v editoru zvolte formát a stiskněte **Stáhnout**. Vektorové **SVG**
 má šířku nejvýše 155 mm. Vložte ho do Wordu jako obrázek. V užším sloupci
 ho Word může zmenšit. **PNG** má delší stranu 3508 pixelů.
-**PDF** obsahuje stejný rastrový obraz na jedné stránce A4. Změny v YAML se neukládají.
+**PDF** obsahuje stejný rastrový obraz na jedné stránce A4.
 Pokud pro číselník (D) chybí šablona, tlačítko **Stáhnout** je neaktivní.
 U šablony `sablona: prstence` doplňte do seznamu `prstence` alespoň jeden
 prstenec. Můžete také zvolit elevaci (C) nebo čelní pohled (E).
@@ -157,7 +285,7 @@ validovatelný, vykreslitelný a počitatelný graf. Horonotace tu mezeru vyplň
 | [examples/](examples/) | Funkční příklady (věžní stroj, italský stroj, orloj, Táborský 1570, hodiny Jakuba Čecha 1525, orloj na Torrazzu v Cremoně 1583, Fanzagův orloj v Clusone 1583, vymyšlené ukázky planetového soukolí a rozvodu) |
 | [tools/](tools/) | Renderery: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (přehled ústrojí), `symboly.py` (list symbolů); `periody.py` (periody hřídelí v přesných zlomcích a kontrola odkazů mezi soubory); `terse.py` — kanonizátor a parser vrstvy B; `styly.py` (styly vykreslení web / tisk / tisk-barva / prezentace); `check.py` (validace příkladů a porovnání renderů s `render/` i s ukázkami stylů), `overlaps.py` (překryvy popisků v SVG), `spec_docx.py` (Word verze specifikace a článku pandocem) |
 | [render/](render/) | Vygenerovaná SVG schémata a list symbolů; [render/styly/](render/styly/) ukázky stylů tisk, tisk-barva a prezentace |
-| model3d/ | 3D modely sestavené v Blenderu ze zápisu, každý s GLB, náhledy a skripty: [orloj na Torrazzu v Cremoně](model3d/cremona-torrazzo/README.md) a [Fanzagův orloj v Clusone](model3d/clusone-fanzago/README.md) |
+| model3d/ | 3D modely sestavené v Blenderu ze zápisu, každý s GLB, náhledy a skripty: [Staroměstský orloj](model3d/praga-orloj/README.md), [zjednodušený astroláb](model3d/orloj-astrolab/README.md), [orloj na Torrazzu v Cremoně](model3d/cremona-torrazzo/README.md) a [Fanzagův orloj v Clusone](model3d/clusone-fanzago/README.md) |
 | [docs/](docs/) | Symboly, kroky, regulace bití, Oechslin/Roegel, rešerše |
 
 ## Styly vykreslení
@@ -256,6 +384,7 @@ python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.t
 python3 -m playwright install --only-shell chromium
 python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
+python3 model3d/check_mesh_links.py
 ```
 
 ## Licence

@@ -44,7 +44,14 @@ h1 em { display:block; color:var(--accent); }
 .dial > span { display:flex; align-items:center; justify-content:center; gap:9px; font-style:italic; font-size:.96rem; margin-top:10px; }
 .dial:hover { color:var(--accent); }
 
-#navod { border-top:1px solid var(--line); }
+#navod, #review { border-top:1px solid var(--line); }
+.review-link { display:inline-block; margin-top:18px; }
+#review { padding-top:36px; }
+#review > p { margin-top:16px; max-width:68ch; font-size:1.12rem; }
+#review .steps { margin-bottom:36px; counter-reset:review; }
+#review .steps li::before { content:counter(review) "."; }
+#review .steps li { counter-increment:review; display:flex; flex-direction:column; align-items:flex-start; }
+#review .steps p { margin-bottom:.75rem; flex:1; }
 #navod, #galerie { padding:36px 0 42px; }
 .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:4%; list-style:none; margin:28px 0 0; padding:0; }
 .steps li { position:relative; padding-left:2.25rem; }
@@ -69,7 +76,10 @@ select { border:1px solid var(--line); background:#fffaf0; max-width:100%; }
 .stage img { display:block; width:100%; max-height:76vh; object-fit:contain; }
 #galerie [hidden] { display:none; }
 #player iframe { display:block; width:100%; height:clamp(490px,74dvh,840px); border:0; }
-#model .grp { gap:.25rem 1.5rem; margin-top:.75rem; }
+@media (max-width:860px) {
+  #player iframe:not([src^="model3d/orloj-astrolab/"]) { min-height:600px; }
+}
+#modelLinks { gap:.25rem 1.5rem; margin-top:.75rem; }
 .cap { color:var(--mut); font-size:.94rem; margin:10px 0 0; }
 footer { flex-wrap:wrap; gap:12px 24px; padding:22px 0 32px; color:var(--mut); font-size:.9rem; border-top:1px solid var(--line); }
 footer span { margin-right:auto; }

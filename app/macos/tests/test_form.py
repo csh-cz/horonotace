@@ -433,7 +433,7 @@ class FormTests(unittest.TestCase):
     def test_edit_all_published_models_in_their_source_language(self):
         for folder, name in ((EXAMPLES, "nazev"), (EXAMPLES / "en", "name")):
             paths = sorted(folder.glob("*.yaml"))
-            self.assertEqual(len(paths), 13)
+            self.assertEqual(len(paths), 15)
             for path in paths:
                 with self.subTest(path=path):
                     source = path.read_text()
@@ -795,8 +795,8 @@ movement:
 
     def test_shorten_block_lists_created_or_opened_by_the_form(self):
         source = (EXAMPLES / "ukazka-jednoduchy.yaml").read_text()
-        block = source.replace('- { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }',
-                               '- id: h-barrel\n      nese:\n        - buben\n        - hlavni-kolo\n      perioda: "6 h"')
+        block = source.replace('- { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "8 h" }',
+                               '- id: h-barrel\n      nese:\n        - buben\n        - hlavni-kolo\n      perioda: "8 h"')
         self.assertNotEqual(source, block)
         self.assertEqual(load_model(source), load_model(block))
         for nl in ("\n", "\r\n"):

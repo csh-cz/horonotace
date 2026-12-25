@@ -151,7 +151,8 @@ Oechslin's elevation:
 - the **frame** is a rectangle around the gear train; a **dashed dividing line** separates
   off the *dial side* (complications outside the frame).
 - the **escape wheel** = a segment with **saw-tooth ends** (or **dots** for a pin-wheel
-  escapement), with the **anchor** above it, and a label *escapement: <type>* to the right.
+  escapement), with the **anchor** above it, and a label *escapement: <type>* to the right. An anchor
+  recorded on its own arbor stands beside the escape wheel, joined to it by a dotted line.
 - **striking control** (levers) is drawn **right by its wheel** ("in-situ" layout); a
   **dashed edge with an arrowhead** = release (the arrow points at what is released), a
   **dotted one with a lock symbol** = locking.
@@ -160,7 +161,7 @@ Oechslin's elevation:
 - the **plates** of the movement (without a frame) are two horizontal lines labelled
   *deska* (*plate* in English).
 - **winding** on the winding arbor: **winding square + winding crank + ratchet wheel with
-  pawl**.
+  pawl**; drawn only when the model lists the winding.
 - below hangs the **weight** on a cable from the **drum**; the **pendulum** is indicated
   below the escapement.
 
@@ -485,7 +486,7 @@ The `type`/`role`/`kind` values are **anchored to the horological glossary** (so
 | `weight` | závaží | weight | Gewicht |
 | `drum` | lanový buben (`diameter`,`turns`,`rope`) | drum | Trommel |
 | `mainspring` | péro tažné | mainspring | Zugfeder |
-| `barrel` | perovník | mainspring barrel | Federhaus |
+| `barrel` | pérovník | mainspring barrel | Federhaus |
 | `fusee` / `worm-thread` | závitek / šnek | fusee | Schnecke |
 | `fusee-chain` | řetízek šnekový | fusee chain | Schneckenkette |
 | `ratchet` | rohatka | ratchet wheel | Sperrad |
@@ -656,7 +657,7 @@ in angle brackets, for example `<lever>` or `<paka>`.
 
 ### 8.7 A complete example — a simple weight-driven movement with an escapement
 
-A minimal but complete record: weight drive with a drum and winding, a going train, an
+A minimal but complete record: weight drive with a drum, a going train, an
 anchor escapement, a seconds pendulum, and a minute and hour hand.
 
 ```yaml
@@ -679,7 +680,9 @@ movement:
     - { id: hlavni-kolo, type: wheel, role: great,   assembly: jdouci, teeth: 96 }
     - { id: p-stredni,   type: pinion,             assembly: jdouci, teeth: 12 }
     - { id: stredni-kolo, type: wheel, role: center, assembly: jdouci, teeth: 90 }
-    - { id: p-krokove,   type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: p-treti,     type: pinion,             assembly: jdouci, teeth: 12 }
+    - { id: treti-kolo,  type: wheel, role: third, assembly: jdouci, teeth: 80 }
+    - { id: p-krokove,   type: pinion,             assembly: jdouci, teeth: 10 }
     - { id: krokove-kolo, type: escape-wheel, assembly: krok, teeth: 30 }
     - { id: kotva,    type: anchor,  assembly: krok }
     - { id: krok-typ, type: escapement,   kind: recoil-anchor, assembly: krok }
@@ -688,13 +691,16 @@ movement:
     - { id: rucka-h,  type: hand, shows: hours,  assembly: ukazovaci }
     - { id: kvadratura, type: motion-work, assembly: ukazovaci }
   arbors:
-    - { id: h-barrel,  carries: [buben, hlavni-kolo], period: "6 h" }
+    - { id: h-barrel,  carries: [buben, hlavni-kolo], period: "8 h" }
     - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
-    - { id: h-krokove, carries: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-treti,   carries: [p-treti, treti-kolo] }
+    - { id: h-krokove, carries: [p-krokove, krokove-kolo], period: "1 min" }
+    - { id: h-kotva,   carries: [kotva] }
   links:
     - { type: drive, from: zavazi, to: buben }
-    - { type: mesh, from: hlavni-kolo, to: p-stredni }
-    - { type: mesh, from: stredni-kolo, to: p-krokove }
+    - { type: mesh, from: hlavni-kolo, to: p-stredni }   # 96/12 = 8
+    - { type: mesh, from: stredni-kolo, to: p-treti }    # 90/12 = 7.5
+    - { type: mesh, from: treti-kolo, to: p-krokove }    # 80/10 = 8; 7.5 × 8 = 60 turns/h
     - { type: flow,    from: jdouci, to: krok }
     - { type: flow,    from: krok,   to: oscilator }
     - { type: drives, from: stredni-kolo, to: rucka-m }
@@ -728,24 +734,33 @@ Documentation: [docs/symboly.md](../docs/symboly.md), [docs/kroky.md](../docs/kr
 
 ## 10. A detailed example — the gear train of the Prague Old Town astronomical dial
 
-As a real example of a **gear train** (notably the concentric tubes of the astrolabe),
-the Prague astronomical dial is recorded from documented sources (§14); its dial is not
-given here as a model (see §7):
+The [YAML record](../examples/en/praga-orloj.yaml) and [3D model](../gallery.html?example=praga-orloj&layer=3D&lang=en)
+show the main movement after the 1866 repair. Seen from the square, the three
+116 cm wheels line up on a single axis. Each has its own 24-tooth pinion and turns at a different speed.
 
-- **astrolabe** — a common pinion of 24 teeth drives the concentric rings **365 / 366 /
-  379** (zodiac / Sun / Moon),
-- **moon phase** — a ring of 57 teeth,
-- **calendarium** — a wheel of 365 teeth,
-- **wrought birdcage/posted frame**; the moon phase and calendarium are on the dial side,
-  outside the frame.
-
-Elevation (layer C):
+- The **zodiac** wheel on the solid arbor has 365 teeth and the **Sun** wheel
+  on the middle tube has 366. Both pinions are fixed to the weight arbor,
+  which makes 15.25 turns a day.
+- The **Moon** wheel on the outer tube has 379 teeth. A 157-tooth wheel drives
+  two pinions fixed together on the lower pivot. The first has 26 teeth and
+  the second has 28. The latter drives a 169-tooth wheel on a free sleeve
+  carrying the Moon pinion. The ratio (157 × 28) / (26 × 169) increases the
+  pinion speed by just under 0.046%. The hand completes a turn in 24 h 50 min 28 s
+  relative to the dial and in 27.321685 days relative to the zodiac.
+- The half-silvered globe shows the **Moon phase**. A weight holds a two-start
+  worm upright. The 57-tooth ring advances two teeth relative to the hand on
+  each turn of the hand. The cycle lasts 29.498868 days.
+- The **going train** drives the fly through 112 → 7, 72 → 12 and 60 → 61.
+  Božek’s chronometer releases it once a minute. The final driving wheel has
+  60 teeth in [Erben’s equation](https://orloj.eu/download/rkp.3412_Erben.pdf#page=30)
+  although his prose gives 72.
 
 ![Elevation of the Prague astronomical dial](../render/praga-orloj-en.svg)
 
-Record: [examples/praga-orloj.yaml](../examples/en/praga-orloj.yaml). The tooth counts of the
-*going* train of the astronomical dial are not unambiguously documented in the public
-sources — in the record they are marked as **undocumented**, and we do not invent them.
+The [front view](../render/praga-orloj-front-en.svg) separates the two stages
+of the [lunar correction](https://orloj.eu/download/rkp.3412_Erben.pdf#page=32).
+Arbor spacing and pitch diameters are illustrative. The [dial view](../render/praga-orloj-cifernik-en.svg)
+also shows the calendar with its 365-tooth wheel beside the astrolabe.
 
 A historical variant (the 16th-century state, four "sides" after Táborský's *Report on the
 Astronomical Dial* of 1570 and the burgomaster's Letter of 1410) is captured by

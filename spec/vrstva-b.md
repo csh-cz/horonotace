@@ -17,12 +17,13 @@ a rychlé zadání do nástroje. Vychází z tradičního zápisu převodů (`96
 indikace, větvení a vazby mezi ústrojími.
 
 ```
-J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}
+J: Zv>>Bu-96/12-90(>Ru=minuty)/12-80/10-Kk30, Ko, Kr:kotvovy, Ky{2 s}
 ```
 
 Čte se: *jicí soukolí – závaží pohání buben, na téže hřídeli kolo 96 zubů v záběru
 s pastorkem 12; s ním na hřídeli kolo 90, které pohání minutovou ručku a zabírá do
-pastorku 12; s ním krokové kolo 30 zubů a kotva. Krok kotvový, kyvadlo s periodou 2 s.*
+pastorku 12; s ním kolo 80 v záběru s pastorkem 10 a s ním krokové kolo 30 zubů. Kotva má
+vlastní hřídel. Krok kotvový, kyvadlo s periodou 2 s.*
 
 Vrstva B je **ztrátová projekce** vrstvy A. Nese topologii, počty zubů a hlavní
 upřesnění; nenese identifikátory, poznámky, názvy ani rozměry (viz §9). Zdrojem
@@ -105,7 +106,7 @@ nemá, se píše celým slugem v lomených závorkách: `<venec>57`.
 
 | Skupina | Značky |
 |---|---|
-| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` perovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
+| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` pérovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
 | Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek · `Sk` šroub bez konce (číslo = počet chodů) · `Sg` segment · `Ra` rameno · `Va` vačka · `Vs` vstup · `Vy` výstup (od `Sk` dál 0.3 návrh) |
 | Krok | `Kr` krok · `Kk` krokové kolo · `Kn` korunové kolo · `Ki` kolíčkové kolo · `Cy` cylindrové kolo · `Ko` kotva · `Kg` kotva Grahamova · `Kp` kotva páková · `Vr` vřeteno · `Pk` paleta kolíková · `Cl` cylindr · `De` detent · `Pa` paleta |
 | Oscilátor | `Ky` kyvadlo · `Li` lihýř · `Fo` foliot · `Se` setrvačka · `Vl` vlásek |
@@ -154,7 +155,8 @@ Soukolí je graf, ne řetěz. Zápis proto přebírá dva prostředky ze SMILES.
 24(/365->Ru=hvezdy)(/366->Ru=Slunce)/379->Ru=Měsíc
 ```
 
-Společný pastorek 24 zabírá do tří kol. Poslední větev se nezávorkuje.
+V tomto příkladu větvení zabírá jediný pastorek do tří kol. Poslední větev se nezávorkuje.
+U pražského orloje níže má každé kolo svůj pastorek.
 
 **Křížový odkaz** spojí prvky, které v řetězu nestojí vedle sebe – jiné sekce, druhý
 vstup do téhož prvku, smyčku. Cílový prvek dostane návěští `^1`, odkaz na něj se
@@ -215,8 +217,8 @@ větvemi, jejichž zápis je do písmene stejný.
 do běžného textu:
 
 ```
-J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-Ct-Kl-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 ## 8. Gramatika
@@ -266,7 +268,7 @@ Při převodu B → A se model **normalizuje**:
 - prvky dostanou `id` podle typu (`kolo-1`, `pastorek-2`, …), hřídele `h-1`, …,
 - prvky se do ústrojí zařadí podle typu (§6), i když je původní model řadil jinak,
 - doplní se běžný tok mezi ústrojími,
-- osamocený rotující prvek (kolo, pastorek, buben, závěrkové kolo, větrník, vřeteno…)
+- osamocený rotující prvek (kolo, pastorek, buben, závěrkové kolo, větrník, vřeteno, kotva…)
   dostane vlastní hřídel; páky, kyvadlo, ručka či ciferník bez `-` hřídel nemají.
 
 Zaručeno je: `B(A(B(M))) = B(M)` – zápis vygenerovaný z modelu se po přečtení
@@ -280,14 +282,14 @@ Kanonický zápis všech modelů z `examples/` (`python3 tools/terse.py --all`).
 **Jednoduchý závažový stroj** – `ukazka-jednoduchy.yaml`
 
 ```
-[desky] J: Zv>>Bu{6 h}-96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Sr>Ru=hodiny
+[desky] J: Zv>>Bu{8 h}-96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-80.mezitimni/10{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Sr>Ru=hodiny
 ```
 
 **Věžní stroj, jicí a bicí soukolí** – `vezni-jici-bici.yaml`
 
 ```
-[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-Ct-Kl-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 Regulace bití: minutové kolo spouští vypouštěcí páku (`^1`), ta závěrnou páku (`^3`),
@@ -297,7 +299,7 @@ která blokuje hlavní kolo bicího soukolí (`^2`); závěrkové kolo s počita
 **Věžní stroj s počitadlem** – `vezni-pocitadlo.yaml`
 
 ```
-[klecovy-ram] J: Zv{12 h}->>96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/10-80.mezitimni/8-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny, &J!&B;
+[klecovy-ram] J: Zv{8 h}->>96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-80.mezitimni/10{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny, &J!&B;
 B: Zv-Za:pocitadlo, Ci, Kd, Ve
 ```
 
@@ -318,15 +320,17 @@ faze: K59^1->In:faze-mesice
 **Staroměstský orloj** – `praga-orloj.yaml`
 
 ```
-[klecovy-ram] J: Zv>>K.jdouci, Kr:vretenovy, Li, &J(~!&B)!^1;
+[klecovy-ram] J: Zv>>Bu@1^1-112.hlavni/Cp7-72/Cp12-K60/61{1 min}-Ve^2, &J(~!&B)!^3, &J.oscilator(!&staroceske)!^2;
 B: Zv>>&B, Ci, Kd, Za:pocitadlo, In:automat;
-astrolab: 24(/365.ekliptika{hvězdný den (≈ 23 h 56 min)}@1->In:zverokruh=zvěrokruh)(/366.slunce{24 h (sluneční den)}@1->Ru=Slunce)/379.mesic{hvězdný měsíc}@1(/^2)->Ru=Měsíc;
-faze: K57.venec^2->In:faze-mesice="fáze Měsíce";
-kalendar: 365.kalendar^1(>^3)->In:kalendar=kalendář, Cf;
-staroceske: In:staroceske-hodiny="staročeský čas"^3
+astrolab: 24(-^1)(/365.hvezdny@2->In:zverokruh=zvěrokruh)-24/366.slunecni{+24 h}@2->Ru=Slunce, 24@1^4/379.mesicni@2^5->Ru=Měsíc, In="Měsíc ve zvěrokruhu";
+faze: Sk2{0}/57.venec{-}*5->In:faze-mesice="fáze Měsíce";
+kalendar: 365.kalendar^3->In:kalendar=kalendář, Cf;
+oprava: 157(-^1)/26-28/169-^4;
+staroceske: In:staroceske-hodiny="staročeský čas"
 ```
 
-Zkráceně jádro astrolábu: `24(/365@1->In:zverokruh)(/366@1->Ru=Slunce)/379@1->Ru=Měsíc`.
+Větev `oprava` spojuje závažní hřídel s volnou trubkou měsíčního pastorku.
+Odkaz `^4` vede od kola se 169 zuby k pastorku s 24 zuby, který pohání kolo s 379 zuby.
 
 **Orloj podle Táborského (1570)** – `praga-orloj-taborsky.yaml`
 

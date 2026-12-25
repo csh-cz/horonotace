@@ -42,6 +42,7 @@
           <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
         </a>
       </div>
+      <a class="review-link" href="#review" data-i18n="reviewLink">Pro horology · Jak návrh připomínkovat</a>
     </div>
     <a class="dial" href="gallery.html?example=cech-1525&amp;layer=D">
       <div class="detail"><img src="render/cech-1525-cifernik.svg" alt=""></div>
@@ -99,16 +100,36 @@
       <li><h3><a href="editor.html" data-i18n="edit">Změňte počet zubů</a></h3>
         <p><span data-i18n="try">V živém editoru počkejte na načtení věžního stroje. V zápisu YAML změňte první</span>
           <code data-i18n="oldCount">zuby: 96</code> <span data-i18n="to">na</span> <code data-i18n="newCount">zuby: 97</code>.
-          <span data-i18n="result">Rozbalte Výpočty. Celkový převod se změní ze 480 na 485. Proč teď nesouhlasí doba otáčky minutového kola? Změny se neukládají.</span></p>
+          <span data-i18n="result">Rozbalte Výpočty. Celkový převod se změní ze 480 na 485. Proč teď nesouhlasí doba otáčky minutového kola? Koncept zůstane v prohlížeči. Soubor si stáhnete tlačítkem „Uložit YAML“.</span></p>
       </li>
     </ol>
     <p class="tip" data-i18n="save">Nad náhledem v editoru zvolte formát a stiskněte „Stáhnout“. Do Wordu se hodí vektorové SVG. Pro tisk na A4 vyberte PDF, pro obrázek v pixelech PNG.</p>
   </section>
-  <section class="reading">
-    <h2 data-i18n="proposal">Návrh k diskusi</h2>
-    <div>
-      <p class="discussion" data-i18n="discussion">David Knespl z Českého spolku horologického předkládá zápis k diskusi muzejníkům, restaurátorům, hodinářům i sběratelům. Zkuste popsat vlastní stroj. Kterou součást jste ve slovníku nenašli? Kde potřebujete k zápisu připojit vysvětlení nebo pramen?</p>
-      <a href="spec/index.html#sec-12" data-i18n="feedback">Otázky a postup pro připomínky</a>
+  <section id="review" aria-labelledby="reviewTitle">
+    <h2 id="reviewTitle" data-i18n="proposal">Horonotace k odborné diskusi</h2>
+    <p data-i18n="discussion">Poznáte ze zápisu, jak je stroj uspořádaný a jak funguje? Vyberte si jednu z následujících otázek. Stačí i jediná konkrétní připomínka.</p>
+    <ol class="steps">
+      <li><h3><a href="gallery.html?example=orloj-astrolab&amp;layer=E&amp;pair=moon" data-i18n="reviewMesh">Je záběr čitelný?</a></h3>
+        <p data-i18n="reviewMeshText">V čelním pohledu na zjednodušený astroláb je zvýrazněný pohon Měsíce. Poznáte, která kola spolu zabírají a která jen leží na stejné ose? Porovnejte pohled s elevací C.</p>
+        <a href="spec/index.html#sec-9" data-i18n="reviewSymbols">Značky součástí · § 9</a></li>
+      <li><h3><a href="editor.html?example=vezni-jici-bici&amp;layer=C&amp;styl=web" data-i18n="reviewRatio">Souhlasí převod?</a></h3>
+        <p data-i18n="reviewRatioText">U věžních hodin sledujte jicí soukolí od hlavního kola ke krokovému. Rozbalte Výpočty. Dospěli jste také k převodu 480? Který údaj jste při kontrole museli hledat?</p>
+        <a href="spec/index.html#sec-11" data-i18n="reviewCalc">Výpočty · § 11</a></li>
+      <li><h3><a href="gallery.html?example=cremona-torrazzo&amp;layer=3D" data-i18n="reviewSource">Co dokládá pramen?</a></h3>
+        <p data-i18n="reviewSourceText">V Cremoně známe počty zubů astronomického soukolí. U jicího a bicího stroje je použité prameny neuvádějí. Je v modelu a zápisu jasné, co je doložené a co autor odvodil?</p>
+        <a href="editor.html?example=cremona-torrazzo&amp;layer=C&amp;styl=web" data-i18n="reviewProof">Cremona v editoru · jistota a doklad</a></li>
+    </ol>
+    <div class="reading">
+      <div>
+        <h3 data-i18n="reply">Jak poslat připomínku</h3>
+        <p data-i18n="replyText">Odpovězte přímo na zprávu, ve které vám přišel odkaz na web. Uveďte stroj, pohled nebo oddíl specifikace, co je nejasné a jak byste zápis upravili. U odborného názvu pomůže pramen nebo místní úzus.</p>
+        <a href="spec/index.html#sec-12" data-i18n="feedback">Další otázky k odborné diskusi</a>
+      </div>
+      <div class="train">
+        <h3 data-i18n="replyExample">Příklad připomínky</h3>
+        <p data-i18n="replySample">„Cremona, pohled C. U krokového kola bych potřeboval rozlišit počet kolíků odhadnutý z fotografie od počtu ověřeného na stroji. Šlo by tuto informaci uvést přímo u značky kola?“</p>
+        <a id="issue" href="https://github.com/csh-cz/horonotace/issues/new" data-i18n="issue">Napsat veřejnou připomínku na GitHubu</a>
+      </div>
     </div>
   </section>
 </main>
@@ -167,9 +188,24 @@ const applyLanguage = setupLanguage({
   train:"96/12-90/12-Ew30", oldCount:"teeth: 96", newCount:"teeth: 97",
   beats:"The minute wheel turns once an hour. In that time the escape wheel makes 96/12 × 90/12 = 60 turns. Two beats per tooth give 3,600 beats per hour.",
   verify:"Check the calculation in the editor",
-  proposal:"A proposal for discussion",
-  discussion:"David Knespl of the Czech Horological Society invites museum curators, conservators, clockmakers and collectors to try the notation on a clock they know. Which parts are missing from the vocabulary? Where would you need to add an explanation or cite a source?",
-  feedback:"Questions and how to comment",
+  reviewLink:"For horologists · How to review the proposal",
+  proposal:"Horonotace for peer review",
+  discussion:"Can you tell from the record how the movement is arranged and how it works? Choose one question below. Even a single specific observation will help.",
+  reviewMesh:"Can you identify the mesh?",
+  reviewMeshText:"The front view of the simplified astrolabe highlights the Moon drive. Can you tell which wheels mesh and which merely share an axis? Compare this view with elevation C.",
+  reviewSymbols:"Component symbols · § 9",
+  reviewRatio:"Does the ratio agree?",
+  reviewRatioText:"Trace the tower clock’s going train from the great wheel to the escape wheel. Expand Calculations. Do you also get a ratio of 480? Which figures were hard to find?",
+  reviewCalc:"Calculations · § 11",
+  reviewSource:"What do the sources tell us?",
+  reviewSourceText:"At Cremona the tooth counts of the astronomical train are documented. The sources give no counts for the going and striking trains. Can you distinguish documented details from inferences in the model and the record?",
+  reviewProof:"Cremona in the editor · certainty and evidence",
+  reply:"How to comment",
+  replyText:"Reply to the message that brought you here. Identify the clock, view or section, explain what was unclear and suggest a change. For terminology, a source or an example of local usage helps.",
+  feedback:"Further questions for reviewers",
+  replyExample:"Sample comment",
+  replySample:"“Cremona, elevation C. I’d like to distinguish a pin count estimated from a photograph from one verified on the escape wheel itself. Could the drawing show this next to the wheel symbol?”",
+  issue:"Leave a public comment on GitHub",
   heading:"How to describe", subject:"a clock movement",
   description:"What drives the hands and what releases the strike? How many teeth does each wheel have? Horonotace is a proposed notation for clock movements. A single description lets you draw a diagram, calculate ratios and cite a train on one line.",
   browse:"Explore the gallery", open:"Open the editor", clock:"Table clock by Jakub Čech, 1525",
@@ -179,8 +215,12 @@ const applyLanguage = setupLanguage({
   compare:"Compare the views",
   views:"On the clock by Jakub Čech, follow the meshing wheels in the elevation (C). The front view (E) shows them as circles. Switch to the dial (D) and find the Sun indicator.",
   edit:"Change a tooth count", try:"Wait for the tower clock to load in the live editor. In the YAML text, change the first",
-  to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? Edits are not saved.",
+  to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? The draft stays in your browser. Select “Save YAML” to download a copy.",
 }, lang => {
+  const comment = lang === "en"
+    ? "Clock, view or section\n\nObservation\n\nSuggested change\n\nSource or example (optional)\n"
+    : "Stroj, pohled nebo oddíl\n\nPřipomínka\n\nNávrh úpravy\n\nPramen nebo příklad (nepovinné)\n";
+  document.querySelector("#issue").search = new URLSearchParams({body:comment});
   showLayer(document.querySelector('#layers [aria-pressed="true"]').dataset.layer, lang);
   rememberView({lang});
   viewSearch = location.search;

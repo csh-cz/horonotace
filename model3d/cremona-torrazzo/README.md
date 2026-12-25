@@ -63,7 +63,7 @@ točilo, stojí a je potlačené.
 | 365 dní | Slunce | průchod zvěrokruhem a kalendářem |
 | 7 200 dní | Drak | oběh uzlů měsíční dráhy |
 
-V pohledech na soukolí při delší době stojí kola, která by za 48 sekund udělala víc než
+V přehledu soukolí při delší době stojí kola, která by za 48 sekund udělala víc než
 16 otáček. Kolo, které do nich zabírá, se přitom může otáčet dál. Pro kontrolu záběru
 R1 s R2 zvolte jednu hodinu. Pravidla jsou ve sdíleném modulu
 [`intervals.mjs`](../intervals.mjs).
@@ -79,6 +79,39 @@ Pohyb je plynulý podle středních převodů. Model nezahrnuje ruční korekce,
 jednotlivá vypouštění krokem ani dynamiku styku zubů. V kleci zůstávají
 jicí a bicí stroj v klidu. Kontrola `python3 check_motion.py` ověří vzorky
 animace všech deseti hřídelí a šikmého přívodu přímo ve vyvezeném GLB.
+
+## Jednotlivé záběry
+
+[Zvolte šnek](../../gallery.html?lang=cs&example=cremona-torrazzo&layer=3D&pair=r16-17)
+a sledujte, jak jedna otáčka jednochodého šneku posune kolo Draka o jeden zub.
+Šnek se otočí za 40 dní, kolo se 180 zuby za 7 200 dní. V nabídce je celkem
+devět záběrů astrária včetně pravoúhlého převodu R12–R13.
+
+Tlačítko **Vybrat záběr** nebo klepnutí na kolo v soukolí otevře detail.
+Zlatá část pohání tyrkysovou. Obě se pohybují i při dlouhém intervalu.
+Tři délky intervalu mění rychlost přehrávání, každý průchod trvá 48 sekund.
+Přepnutím na **Celou dvojici** zachováte okamžik zobrazený na posuvníku.
+Tlačítko **Všechny** vrátí přehled soukolí a původní délku intervalu.
+Galerie přenáší parametr `pair` při změně jazyka i do samostatného prohlížeče.
+Výběr se zachová i při přepnutí na
+[čelní pohled](../../gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
+a při přechodu do editoru. Vlevo jsou zvýrazněné obě součásti na původních
+místech. Vpravo je samostatné schéma, které pro čitelnost zvětšuje malé pastorky.
+Kroužek ve výkresu označuje dotyk roztečných kružnic jen tam, kde se ve schématu
+skutečně dotýkají. Po úpravě YAML se popisky změní v editoru a jeho exportech.
+Galerie a 3D model vycházejí z publikovaného příkladu.
+
+Sdílený modul [gear-pairs.mjs](../gear-pairs.mjs) čte počty zubů z GLB.
+Profily zubů jsou schematické a mají vůli pro animaci. Z modelu nelze odvodit
+výrobní rozměry. První kontrola po načtení GLB ověří směry a poměry otáček
+a hledá průniky ve 24 polohách během jedné rozteče. Druhá používá Playwright,
+Chromium a Pillow k ověření obou jazyků na mobilní i stolní šířce.
+Obě kontroly spusťte z kořene repozitáře.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 --python model3d/check_italian_meshes.py
+python3 model3d/check_italian_viewers.py
+```
 
 ## Sestavení
 

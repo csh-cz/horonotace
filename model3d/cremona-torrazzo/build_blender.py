@@ -21,6 +21,9 @@ import bpy
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+from parts import FORMS  # noqa: E402
+
 BUILD = os.path.join(HERE, "build")
 P = json.load(open(os.path.join(BUILD, "params.json"), encoding="utf-8"))
 S = 0.001                       # mm -> m
@@ -128,14 +131,6 @@ class Geo:
         return self.add(v, f)
 
 
-# tooth forms: (fraction of the pitch from the middle of the tooth, fraction of its height)
-FORMS = {
-    "round": [(-0.5, 0), (-0.32, 0.55), (-0.2, 0.9), (0.0, 1.0), (0.2, 0.9), (0.32, 0.55)],   # hand-filed
-    "square": [(-0.5, 0), (-0.27, 0), (-0.25, 1), (0.25, 1), (0.27, 0)],                    # castellated
-    "saw": [(-0.5, 0), (-0.2, 0.34), (0.1, 0.68), (0.38, 1)],                               # count wheel
-}
-
-
 def toothed_rim(g, z, r, th, rot=0.0, rim=None, form="round", inner=None):
     """Flat rim with z teeth on the pitch radius r; returns the inner radius of the rim.
 
@@ -210,7 +205,8 @@ def lantern(w, arbor_r):
     g = Geo()
     z, r, ln = w["z"], w["r"], w.get("length", 70.0)
     pitch = TAU * r / z
-    sd = min(16.0, 0.45 * pitch)
+    # The crossing pins on R12 also have to clear the near plate of R13.
+    sd = w.get("trundle", min(16.0, 0.45 * pitch))
     for z0 in (-ln / 2 - 8, ln / 2):
         g.cyl(r + sd * 0.9, z0, z0 + 8, 36, bore=None)
     for k in range(z):
@@ -222,10 +218,10 @@ def lantern(w, arbor_r):
 def pinwheel(w, arbor_r):
     g = Geo()
     z, r, ln = w["z"], w["r"], w.get("length", 45.0)
-    g.cyl(r + 16, -6, 6, 36)
+    g.cyl(r + 16, -4, 4, 36)
     for k in range(z):
         a = w["rot"] + TAU * k / z
-        g.cyl(8, 6, 6 + ln, 10, at=(r * math.cos(a), r * math.sin(a)))
+        g.cyl(6, 4, 4 + ln, 12, at=(r * math.cos(a), r * math.sin(a)))
     return g
 
 
@@ -277,7 +273,7 @@ def fly(w, arbor_r):
 def worm(w, arbor_r):
     g = Geo()
     r, ln, lead = w["r"], w["length"], w["lead"]
-    core, tip = r - 12, r + 10
+    core, tip = r - 12, r + 5
     g.cyl(core, -ln / 2, ln / 2, 32)
     seg, turns = 36, ln / lead
     steps = int(seg * turns)
@@ -288,8 +284,8 @@ def worm(w, arbor_r):
         zz = -ln / 2 + lead * i / seg
         t = w["rot"] - TAU * zz / lead
         c, s = math.cos(t), math.sin(t)
-        v += [(core * c, core * s, zz - 0.28 * lead), (tip * c, tip * s, zz - 0.07 * lead),
-              (tip * c, tip * s, zz + 0.07 * lead), (core * c, core * s, zz + 0.28 * lead)]
+        v += [(core * c, core * s, zz - 0.21 * lead), (tip * c, tip * s, zz - 0.055 * lead),
+              (tip * c, tip * s, zz + 0.055 * lead), (core * c, core * s, zz + 0.21 * lead)]
     for i in range(steps):
         a, b = 4 * i, 4 * i + 4
         f += [(a, b, b + 1, a + 1), (a + 1, b + 1, b + 2, a + 2), (a + 2, b + 2, b + 3, a + 3)]

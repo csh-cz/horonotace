@@ -832,11 +832,13 @@ class CalculationTests(unittest.TestCase):
 
     def test_no_assumed_time_base_or_unknown_escapement(self):
         model = example("ukazka-jednoduchy")
+        self.assertEqual(vypocty.calculate(model)["warnings"], [])
+        model["stroj"]["hridele"][0]["perioda"] = "6 h"      # contradicts 96/12 and the 1 h centre arbor
         self.assertIn("45 min", vypocty.calculate(model)["warnings"][0])
         for h in model["stroj"]["hridele"]:
             h.pop("perioda", None)
         report = sections(model)
-        self.assertEqual(report["Train ratio"]["h-barrel → h-krokove"], "60")
+        self.assertEqual(report["Train ratio"]["h-barrel → h-krokove"], "480")
         self.assertIn("missing", report["Escapement"]["krokove-kolo"])
         self.assertIn("missing", report["Running time"]["buben"])
         model["stroj"]["hridele"][0]["perioda"] = "6 h"
@@ -1011,6 +1013,179 @@ class SiteTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_prague_1866_train(self):
+        for lang in ("cs", "en"):
+            with self.subTest(lang=lang):
+                path = EXAMPLES / ("en" if lang == "en" else "") / "praga-orloj.yaml"
+                model = load_model_file(path)
+                movement = model["stroj"]
+                arbors = {a["id"]: a for a in movement["hridele"]}
+                parts = {p["id"]: p for p in movement["prvky"]}
+                mount = {e: a for a, h in arbors.items() for e in h["nese"]}
+                meshes = [(v["z"], v["do"]) for v in movement["vazby"] if v["typ"] == "zaber"]
+                self.assertCountEqual([(parts[a].get("zuby", parts[a].get("chody")), parts[b]["zuby"])
+                                       for a, b in meshes],
+                                      [(112, 7), (72, 12), (60, 61), (24, 365), (24, 366), (24, 379),
+                                       (157, 26), (28, 169), (2, 57)])
+                for a, b in meshes:
+                    if a == "sroub-koule":
+                        continue
+                    distance = abs(arbors[mount[a]]["poloha"][1] - arbors[mount[b]]["poloha"][1])
+                    self.assertAlmostEqual(parts[a]["roztecny_prumer"] + parts[b]["roztecny_prumer"],
+                                           2 * distance)
+                self.assertEqual(mount["p-y"], mount["p-x"])
+                self.assertEqual(mount["kolo-w"], mount["p-slunce"])
+                self.assertEqual(mount["p-zverokruh"], mount["p-slunce"])
+                self.assertEqual(mount["kolo-v"], mount["p-mesic"])
+                self.assertNotEqual(mount["kolo-v"], mount["kolo-w"])
+                self.assertEqual(arbors[mount["kolo-v"]]["osa"], arbors[mount["kolo-w"]]["osa"])
+                wheels = ["kolo-zverokruh", "kolo-slunce", "kolo-mesic"]
+                self.assertEqual(len({arbors[mount[e]]["osa"] for e in wheels}), 1)
+                self.assertEqual(len({mount[e] for e in wheels}), 3)
+                self.assertEqual({parts[e]["vnejsi_prumer"] for e in wheels}, {1160})
+                solver = periody.Solver(model)
+                self.assertEqual(solver.problems, [])
+                self.assertEqual(solver.absolute("h-slunce"), [1])
+                self.assertEqual(solver.absolute("h-vetrnik"), [1440])
+                speed = solver.absolute("h-trubka")[0] / solver.absolute("h-pastorek")[0]
+                self.assertEqual(speed, Fraction(4396, 4394))
+                moon = solver.absolute("h-mesic")[0]
+                self.assertEqual(moon, Fraction(804468, 832663))
+                self.assertAlmostEqual(1 / (solver.absolute("h-zverokruh")[0] - moon), 27.321685, places=6)
+                self.assertEqual(moon - solver.absolute("h-koule")[0], moon * Fraction(2, 57))
+
+    def test_italian_front_pairs_match_drawn_parts_and_live_edits(self):
+        for city, count in (("cremona-torrazzo", 9), ("clusone-fanzago", 7)):
+            for lang in ("cs", "en"):
+                path = EXAMPLES / ("en" if lang == "en" else "") / f"{city}.yaml"
+                suffix = "-en" if lang == "en" else ""
+                published = EXAMPLES.parent / "render" / f"{city}-front{suffix}.svg"
+                self.assertEqual(api.render(path.read_text(), "E", lang), published.read_text())
+                model = load_model_file(path)
+                st = model["stroj"]
+                parts = {p["id"]: p for p in st["prvky"]}
+                links = [(v["z"], v["do"]) for v in st["vazby"] if v["typ"] == "zaber"]
+                self.assertEqual(len(links), count)
+                st["vazby"].reverse()
+                if "sroub-drak" in parts:
+                    parts["sroub-drak"]["chody"] = 2
+                else:
+                    # Equal counts must not conflate the two ends of the conical pinion.
+                    parts["kolo-mesic"]["zuby"] = 57
+                for style in ("web", "tisk", "tisk-barva", "prezentace", "clanek"):
+                    with self.subTest(city=city, lang=lang, style=style):
+                        regions = []
+                        svg = ET.fromstring(api.render(yaml.safe_dump(model), "E", lang, style, regions=regions))
+                        drawn = {r["id"]: r for r in regions}
+                        groups = svg.findall(".//{*}g[@class='astro-mesh']")
+                        self.assertEqual(len({g.get("id") for g in groups}), count)
+                        found = []
+                        for group in groups:
+                            self.assertEqual(group.get("display"), "none")
+                            # The inset has its own local coordinates. Only check the main projection here.
+                            shapes = group.findall("./*[@data-part]")
+                            b, a = [shape.get("data-part") for shape in shapes]
+                            found.append((a, b))
+                            n = parts[a].get("chody") or parts[a]["zuby"]
+                            self.assertEqual(group.get("data-teeth"), f'{n} → {parts[b]["zuby"]}')
+                            for shape in shapes:
+                                region = drawn[shape.get("data-part")]
+                                if shape.tag.endswith("rect"):
+                                    self.assertEqual(shape.get("data-part"), "sroub-drak")
+                                    for axis, dim in (("x", "width"), ("y", "height")):
+                                        half = float(shape.get(dim)) / 2
+                                        self.assertEqual(half, region["r" + axis])
+                                        self.assertAlmostEqual(float(shape.get(axis)) + half, region[axis])
+                                else:
+                                    coords = tuple(float(shape.get(k)) for k in ("cx", "cy", "r"))
+                                    self.assertEqual(coords, (region["x"], region["y"], region["rx"]))
+                        self.assertCountEqual(found, links)
+
+    def test_italian_front_requires_a_matching_directed_link(self):
+        model = example("clusone-fanzago")
+        links = model["stroj"]["vazby"]
+        link = next(v for v in links if v.get("z") == "p-19" and v.get("do") == "kolo-mesic")
+        links.remove(link)
+        svg = api.render(yaml.safe_dump(model), "E")
+        self.assertNotIn('id="mesh-c3-4"', svg)
+        self.assertIn('id="mesh-c3-5"', svg)
+        self.assertIn('id="mesh-c-fg"', svg)
+        # A partial model may still have links before the arbors are assigned.
+        model["stroj"]["hridele"] = []
+        self.assertNotIn("astro-mesh", api.render(yaml.safe_dump(model), "E"))
+
+    def test_prague_selectable_meshes_follow_pitch_circles(self):
+        pairs = {
+            "going-1": ("going", "p-koruna"),
+            "going-2": ("kolo-koruna", "p-mezi"),
+            "going-3": ("kolo-mezi", "kolo-vetrnik"),
+            "sun": ("p-slunce", "kolo-slunce"),
+            "zodiac": ("p-zverokruh", "kolo-zverokruh"),
+            "moon": ("p-mesic", "kolo-mesic"),
+            "correction-1": ("kolo-w", "p-y"),
+            "correction-2": ("p-x", "kolo-v"),
+        }
+        for lang in ("cs", "en"):
+            model = example(("en/" if lang == "en" else "") + "praga-orloj")
+            parts = {p["id"]: p for p in model["stroj"]["prvky"]}
+            # Reordering links must not swap the two stages or the three going meshes.
+            model["stroj"]["vazby"].reverse()
+            parts["kolo-w"]["zuby"] = 158
+            for style in ("web", "tisk", "tisk-barva", "prezentace", "clanek"):
+                with self.subTest(lang=lang, style=style):
+                    regions = []
+                    svg = ET.fromstring(api.render(yaml.safe_dump(model), "E", lang, style, regions=regions))
+                    discs = {r["id"]: (r["x"], r["y"], r["rx"]) for r in regions}
+                    groups = svg.findall(".//{*}g[@class='astro-mesh']")
+                    self.assertCountEqual([g.get("id") for g in groups], ["mesh-" + key for key in pairs])
+                    for g in groups:
+                        self.assertEqual(g.get("display"), "none")
+                        key = g.get("id").removeprefix("mesh-")
+                        a, b = pairs[key]
+                        counts = f'{parts[a]["zuby"]} → {parts[b]["zuby"]}'
+                        self.assertEqual(g.get("data-teeth"), counts)
+                        self.assertIn(counts, list(g.itertext()))
+                        self.assertIn(f"{a} → {b}", list(g.itertext()))
+                        if key.startswith("correction"):
+                            self.assertIn("Oprava Měsíce" if lang == "cs" else "Lunar correction", "".join(g.itertext()))
+                        wheels = g.findall("{*}circle[@fill-opacity]")
+                        self.assertEqual([tuple(float(c.get(k)) for k in ("cx", "cy", "r")) for c in wheels],
+                                         [discs[a], discs[b]])
+                        point = g.findall("{*}circle")[-1]
+                        for part in (a, b):
+                            x, y, radius = discs[part]
+                            distance = ((float(point.get("cx"))-x)**2 + (float(point.get("cy"))-y)**2)**0.5
+                            self.assertAlmostEqual(distance, radius, delta=0.02)
+
+    def test_prague_diagrams_match_live_editor(self):
+        for lang in ("cs", "en"):
+            path = EXAMPLES / ("en" if lang == "en" else "") / "praga-orloj.yaml"
+            source = path.read_text()
+            for layer, view in (("C", ""), ("E", "-front"), ("D", "-cifernik")):
+                with self.subTest(lang=lang, layer=layer):
+                    regions = []
+                    svg = api.render(source, layer, lang, regions=regions)
+                    suffix = "-en" if lang == "en" else ""
+                    published = EXAMPLES.parent / "render" / f"praga-orloj{view}{suffix}.svg"
+                    self.assertEqual(svg.strip(), published.read_text().strip())
+                    # The first region is the wheel. Later ones include its tooth-count label.
+                    centers = {}
+                    for r in regions:
+                        centers.setdefault(r["id"], (r["x"], r["y"]))
+                    if layer == "C":
+                        for v in load_model_file(path)["stroj"]["vazby"]:
+                            if v["typ"] == "zaber":
+                                self.assertEqual(centers[v["z"]][1], centers[v["do"]][1])
+                    if layer == "E":
+                        for pair in ("157 → 26", "28 → 169", "24 → 379", "2 → 57"):
+                            self.assertIn(pair, svg)
+                        self.assertIn("Lunar correction" if lang == "en" else "Oprava Měsíce", svg)
+                        self.assertEqual(centers["kolo-mesic"], centers["kolo-slunce"])
+                        self.assertNotEqual(centers["kolo-w"], centers["kolo-v"])
+                    if layer == "D":
+                        self.assertEqual(svg.count(">XII</text>"), 2)
+                        self.assertLess(svg.index('id="earth"'), svg.index(">Moon<" if lang == "en" else ">Měsíc<"))
+
     def test_astrolabe_wheels_turn_independently_on_one_axis(self):
         for lang in ("cs", "en"):
             path = EXAMPLES / ("en" if lang == "en" else "") / "orloj-astrolab.yaml"

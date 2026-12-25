@@ -20,6 +20,8 @@
   label.lbl { font-size:12px; color:var(--mut); }
   select { font-family:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; background:#fff; }
   .tab { font-family:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--mut); cursor:pointer; }
+  .mesh-action { flex-wrap:wrap; gap:0 16px; }
+  #meshModel, #meshCompare { color:var(--accent); font-size:14px; }
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
@@ -28,16 +30,31 @@
   .chip.ok { background:#e3efe4; color:#2f6b4f; } .chip.err { background:#f2ddd8; color:#9a3b2e; } .chip.wait, .chip.unavailable { background:#efe7d2; color:#6b6253; }
   body { display:flex; flex-direction:column; }
   header, .controls { flex:none; }
-  main { display:flex; flex:1; min-height:320px; }
+  main { display:flex; flex:1; min-height:min-content; }
   .pane { flex:1 1 50%; min-width:0; display:flex; flex-direction:column; }
   .pane.left { border-right:1px solid var(--line); }
   .phead { font-size:11px; color:var(--mut); padding:5px 12px; border-bottom:1px solid #eadfc8; background:var(--panel); }
   .input-head { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
-  #convertYaml { margin-left:auto; padding:5px 9px; font:inherit; font-size:13px; color:var(--accent);
+  #suggestYaml { margin-left:auto; }
+  #suggestYaml, #convertYaml { padding:5px 9px; font:inherit; font-size:13px; color:var(--accent);
     background:white; border:1px solid var(--accent); border-radius:5px; cursor:pointer; }
-  #convertYaml:hover:enabled { background:var(--accent); color:white; }
+  #suggestYaml:hover, #convertYaml:hover:enabled { background:var(--accent); color:white; }
   #convertYaml:disabled { color:var(--mut); border-color:var(--line); cursor:default; }
   #convertError:not(:empty) { padding:6px 12px; color:var(--accent); font-size:14px; }
+  #documents { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; padding:6px 12px; border-bottom:1px solid var(--line); }
+  #documents button, dialog button { font:inherit; font-size:13px; padding:5px 9px; color:var(--accent); background:white; border:1px solid var(--line); border-radius:5px; cursor:pointer; }
+  #documents button:hover:enabled, dialog button:hover:enabled { border-color:var(--accent); }
+  #documents button:disabled, dialog button:disabled { color:var(--mut); cursor:default; }
+  #documents #saveYaml { background:var(--accent); color:white; }
+  #draftStatus { color:#2f6b4f; font-size:12px; }
+  #draftStatus.warning { color:var(--accent); }
+  #ex { max-width:min(100%, 24em); }
+  #draftDialog { width:min(34rem, 80vw); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:10px; }
+  #draftDialog::backdrop { background:#211c1566; }
+  #draftTitle { margin:0; font-size:20px; }
+  #closeDrafts { float:right; }
+  #draftList > div { display:flex; align-items:center; flex-wrap:wrap; gap:6px; border-top:1px solid var(--line); padding:10px 0; }
+  #draftList span { flex:1 1 11rem; overflow-wrap:anywhere; }
   .preview-head { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px; }
   .export { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   #download { display:flex; align-items:center; gap:6px; font:inherit; font-size:14px; cursor:pointer;
@@ -46,18 +63,60 @@
   #download:disabled { background:#786e5d; cursor:default; }
   #download:focus-visible, #format:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
   #exportError:not(:empty) { padding:8px 12px; color:var(--accent); font-size:14px; }
-  textarea { flex:1; min-height:calc(6em + 24px); border:0; resize:none; padding:12px; font-family:ui-monospace,Menlo,Consolas,monospace;
-    font-size:12.5px; line-height:1.5; color:#33302a; background:#fbf7ec; outline:none; white-space:pre; overflow:auto; }
+  #source { flex:1; position:relative; display:flex; min-height:calc(6em + 24px); background:#fbf7ec;
+    --gutter:48px; overflow:hidden; }
+  #source.yaml { padding-left:var(--gutter); }
+  #ed, #source pre { margin:0; border:0; padding:12px; box-sizing:border-box; white-space:pre;
+    font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace; font-variant-ligatures:none;
+    color:#33302a; background:transparent; }
+  #ed { position:relative; flex:1; min-width:0; min-height:0; resize:none; outline:none; overflow:auto; }
+  #source:focus-within { box-shadow:inset 0 0 0 1px var(--accent); }
+  #source pre { display:none; position:absolute; top:0; bottom:0; overflow:hidden; pointer-events:none; user-select:none; }
+  #source.yaml pre { display:block; }
+  #source #lineNumbers { left:0; width:var(--gutter); padding-inline:0 8px; text-align:right;
+    color:#736953; background:#f1ead9; border-right:1px solid var(--line); }
+  #yamlPaint { left:var(--gutter); right:0; }
+  #source.yaml #ed { color:transparent; caret-color:#332610; }
+  #source.yaml #ed::selection { background:rgba(95,150,210,.35); color:transparent; }
+  .y-key { color:#854019; }
+  .y-string { color:#216749; }
+  .y-comment { color:#69695f; }
+  .y-number, .y-literal { color:#28568a; }
+  .y-symbol { color:#765323; }
+  .y-alias { color:#763f83; }
+  #yamlMenu { position:fixed; z-index:100; margin:0; padding:3px; list-style:none; overflow:auto;
+    min-width:14ch; max-width:90vw; max-height:min(190px,32vh); font:13px/1.6 ui-monospace,monospace;
+    background:var(--panel); border:1px solid var(--line); box-shadow:0 3px 12px #362a1a33; border-radius:5px; }
+  #yamlMenu li { padding:2px 8px; cursor:pointer; }
+  #yamlMenu li:hover { background:#eee2cb; }
+  #yamlMenu li[aria-selected=true] { background:var(--accent); color:white; }
+  @media (forced-colors:active) {
+    #source.yaml #yamlPaint { display:none; }
+    #source.yaml #ed { color:CanvasText; caret-color:auto; }
+    #source.yaml #ed::selection { color:HighlightText; background:Highlight; }
+    #yamlMenu li[aria-selected=true] { outline:2px solid Highlight; }
+  }
   .bline { flex:none; max-height:7.5em; overflow:auto; padding:6px 12px; border-top:1px solid var(--line);
     background:var(--panel); font-size:11px; color:var(--mut); }
   .bline code { display:block; margin-top:2px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px;
     color:#33302a; white-space:pre-wrap; word-break:break-all; user-select:all; }
   .bline a { color:var(--accent); text-decoration:none; }
+  #diagnostics { max-height:26vh; font-size:13px; }
+  #diagnostics summary { cursor:pointer; padding:3px 0; color:#2f6b4f; }
+  #diagnostics[data-level="error"] summary, #issueList .error strong { color:#922e24; }
+  #diagnostics[data-level="warning"] summary, #issueList .warning strong { color:#774800; }
+  #issueList { list-style:none; margin:0; padding:0; }
+  #issueList button { width:100%; display:block; font:inherit; line-height:1.45; color:var(--ink); text-align:left;
+    border:0; border-top:1px solid var(--line); background:none; padding:6px 2px; overflow-wrap:anywhere; cursor:pointer; }
+  #issueList button:hover, #issueList button:focus-visible { background:#fffaf0; text-decoration:underline; }
+  #diagnostics p { margin:5px 0; }
+  #diagnostics[hidden] { display:none; }
+  #ed:focus-visible { outline:2px solid #977234; outline-offset:-2px; }
   #calculations { max-height:25vh; font-size:13px; }
   #calculations summary { color:var(--accent); cursor:pointer; padding:2px 0; }
   #results { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); margin:6px 0; line-height:1.55; }
-  .stage { flex:1; overflow:auto; padding:14px; display:flex; align-items:flex-start; justify-content:center; }
-  .stage svg { max-width:100%; height:auto; }
+  #stage:not(:has(svg)) { overflow:auto; user-select:text; touch-action:auto; }
+  .diagram-view:not(:has(#stage svg)):not(.expanded) .diagram-tools { display:none; }
   .err { color:#9a3b2e; font-family:ui-monospace,monospace; font-size:12px; white-space:pre-wrap; padding:10px; }
   #boot { position:fixed; inset:0; background:rgba(244,238,221,.94); display:flex; align-items:center; justify-content:center;
     flex-direction:column; gap:12px; z-index:9; text-align:center; padding:20px; }
@@ -70,10 +129,11 @@
   }
 </style>
 <link rel="stylesheet" href="mesh.css">
+<link rel="stylesheet" href="diagram-view.css">
 </head>
 <body>
 <header>
-  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML nebo lineární zápis. Změny se neukládají.</span>
+  <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Upravte YAML nebo lineární zápis. Koncepty zůstávají v tomto prohlížeči.</span>
   <nav><a href="gallery.html" id="nGal">← galerie</a> <a id="nSpec" href="spec/index.html">Specifikace</a> <a href="https://github.com/csh-cz/horonotace">GitHub</a></nav>
 </header>
 <div class="controls">
@@ -90,6 +150,19 @@
 </div>
 <main>
   <div class="pane left">
+    <div id="documents">
+      <input type="file" id="yamlFile" accept=".yaml,.yml" hidden>
+      <button id="openYaml"></button>
+      <button id="saveYaml"></button>
+      <button id="showDrafts"></button>
+      <span id="draftStatus" role="status"></span>
+    </div>
+    <dialog id="draftDialog" aria-labelledby="draftTitle">
+      <button id="closeDrafts"></button>
+      <h2 id="draftTitle"></h2>
+      <p id="draftHint"></p>
+      <div id="draftList"></div>
+    </dialog>
     <div class="phead input-head">
       <label id="phL" for="syntax">Vstup</label>
       <select id="syntax" autocomplete="off" disabled>
@@ -97,10 +170,22 @@
         <option value="cs">B · CS</option>
         <option value="en">B · EN</option>
       </select>
+      <button id="suggestYaml" aria-controls="yamlMenu" aria-haspopup="listbox" aria-expanded="false" hidden></button>
       <button id="convertYaml" disabled></button>
     </div>
     <div id="convertError" role="alert"></div>
-    <textarea aria-labelledby="phL syntax" id="ed" spellcheck="false"></textarea>
+    <div id="source">
+      <pre id="lineNumbers" aria-hidden="true"></pre>
+      <pre id="yamlPaint" aria-hidden="true"></pre>
+      <textarea aria-labelledby="phL syntax" id="ed" wrap="off" spellcheck="false" autocapitalize="off"
+        autocorrect="off" aria-autocomplete="list" aria-controls="yamlMenu" aria-keyshortcuts="Control+Space"></textarea>
+    </div>
+    <ul id="yamlMenu" role="listbox" hidden></ul>
+    <details class="bline" id="diagnostics" hidden>
+      <summary><span id="diagnosticLabel" role="status"></span></summary>
+      <ul id="issueList"></ul>
+      <p id="diagnosticHint"></p>
+    </details>
     <details class="bline" id="calculations">
       <summary id="calcLabel">Výpočty</summary>
       <pre id="results"></pre>
@@ -126,6 +211,11 @@
       </div>
     </div>
     <div class="mesh-picker" id="meshes" role="group" hidden></div>
+    <div class="mesh-action">
+      <span id="meshHint" hidden></span>
+      <a id="meshModel" target="_blank" rel="noopener" hidden></a>
+      <a id="meshCompare" target="_blank" rel="noopener" hidden></a>
+    </div>
     <div id="exportError" role="alert"></div>
     <div class="stage" id="stage"></div>
   </div>
@@ -133,11 +223,17 @@
 <div id="boot"><div class="sp"></div><div id="bmsg">Načítám Python v prohlížeči (Pyodide, ~10&nbsp;s)…</div></div>
 
 <script src="site.js"></script>
+<script src="diagram-view.js"></script>
+<script src="mesh-playback.js"></script>
+<script src="mesh-motion.js"></script>
+<script src="mesh-picking.js"></script>
 <script src="diagram-export.js"></script>
+<script src="editor-documents.js"></script>
+<script src="editor-yaml.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const I = {
-  cs:{sub:"Upravte YAML nebo lineární zápis. Změny se neukládají.", ex:"Příklad:", gal:"← galerie",
+  cs:{sub:"Upravte YAML nebo lineární zápis. Koncepty zůstávají v tomto prohlížeči.", ex:"Příklad:", gal:"← galerie",
       convert:"Převést YAML", toEn:"YAML do angličtiny", toCs:"YAML do češtiny",
       convertTip:"Převést klíče a řízené hodnoty. Komentáře, texty a identifikátory zůstanou zachované.",
       convertError:"Převod nelze provést beze změny významu. Zkontrolujte klíče a sdílené kotvy YAML. Text zůstal zachovaný.",
@@ -147,7 +243,7 @@ const I = {
       ok:"✓ vykresleno", unavailable:"Číselník není k dispozici", waiting:"překresluji…", err:"⚠ chyba", bootErr:"Chyba načítání: ",
       title:"Horonotace — živý editor", blHref:"index.html?lang=cs#zapis", L:{overview:"Přehled ústrojí",C:"C · elevace",D:"D · číselník",E:"E · čelní"},
       styl:"Styl:", ST:{web:"web", tisk:"tisk (technický)", "tisk-barva":"tisk barevně", prezentace:"prezentace"}},
-  en:{sub:"Edit YAML or linear notation. Edits are not saved.", ex:"Example:", gal:"← gallery",
+  en:{sub:"Edit YAML or linear notation. Drafts stay in this browser.", ex:"Example:", gal:"← gallery",
       convert:"Convert YAML", toEn:"YAML to English", toCs:"YAML to Czech",
       convertTip:"Convert keys and vocabulary values. Keep comments, text and identifiers.",
       convertError:"Cannot convert without changing the model. Check the keys and shared YAML anchors. Your text is unchanged.",
@@ -171,7 +267,8 @@ function pickLang(){                      // ?lang=en|cs, jinak naposledy zvolen
 }
 let py, doRender, doTerse, doCalculate, linearYaml, ready=false, lang=pickLang(), styl=pickStyl(), layer="C", exi=0, timer=null;
 
-let convertYaml, sourceLanguage, convertedDraft=false;
+let convertYaml, sourceLanguage, diagnose, refreshSource;
+const yamlSchemas = {};
 let loading=false, requestId=0, exporting=false;
 
 function updateDownload(){
@@ -182,7 +279,7 @@ function updateDownload(){
 
 async function download(){
   const format=$("#format").value;
-  const name=[EX[exi].id, layer, lang, styl, meshes.value].filter(Boolean).join("-")+"."+format;
+  const name=[sourceName().replace(/\.ya?ml$/i,""), layer, lang, styl, meshes.value].filter(Boolean).join("-")+"."+format;
   const svg=$("#stage svg");
   if(!svg || $("#download").disabled) return;
   exporting=true;
@@ -202,9 +299,17 @@ async function download(){
 async function boot(){
   try{
     py = await loadPyodide({ indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
-    await py.loadPackage("pyyaml");
+    await py.loadPackage(["pyyaml","jsonschema"]);
+    py.FS.mkdirTree("/schema");
+    for(const name of ["horonotace.schema.json","horonotace.en.schema.json"]){
+      const response=await fetch("schema/"+name);
+      if(!response.ok) throw Error(name+" "+response.status);
+      const contents = await response.text();
+      yamlSchemas[name.includes(".en.") ? "en" : "cs"] = JSON.parse(contents);
+      py.FS.writeFile("/schema/"+name, contents);
+    }
     py.FS.mkdirTree("/tools");
-    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","yaml_source","periody","vypocty","api"]){
+    for(const f of ["i18n","styly","gear_counts","render_svg","render_prehled","render_dial","render_front","symboly","terse","notation","yaml_merge","yaml_source","periody","vypocty","api","diagnostics"]){
       const t = await (await fetch("tools/"+f+".py")).text();
       py.FS.writeFile("/tools/"+f+".py", t);
     }
@@ -212,17 +317,20 @@ async function boot(){
 import sys
 sys.path.insert(0, '/tools')
 from yaml_source import convert_yaml, source_language
+from diagnostics import diagnostics_json
 from api import render as do_render, to_linear as do_terse, calculation_text, linear_yaml
 `);
+    diagnose = py.globals.get("diagnostics_json");
     convertYaml = py.globals.get("convert_yaml");
     sourceLanguage = py.globals.get("source_language");
     doRender = py.globals.get("do_render");
     linearYaml = py.globals.get("linear_yaml");
     doTerse = py.globals.get("do_terse");
     doCalculate = py.globals.get("calculation_text");
+    refreshSource = setupYamlEditor($("#ed"), yamlSchemas);
     ready = true;
     $("#boot").style.display="none";
-    await loadExample(exi);
+    if(!resumeDraft()) await loadExample(exi);
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }
@@ -245,7 +353,7 @@ function translateDraft(){
     const text=convertYaml(input.value,$("#convertYaml").value);
     // The full draft stays independent of the UI language and linear drafts.
     input.value=yamlText=text;
-    convertedDraft=true;
+    autosave();
     input.scrollTop=top;
     input.scrollLeft=left;
   }catch(error){
@@ -254,7 +362,7 @@ function translateDraft(){
   }
   update();
 }
-function changeSyntax(){
+function changeSyntax(remember=true){
   const input=$("#ed");
   if(syntax==="yaml") yamlText=input.value;
   else if(input.value===initialLine) delete drafts[syntax];
@@ -266,16 +374,17 @@ function changeSyntax(){
     catch{ initialLine=""; }
     input.value=drafts[syntax] ?? initialLine;
   }
+  if(remember && draftKey && !unsaved) autosave();
+  else documentControls();
   update();
   $("#ed").focus();
 }
 
-// Until a successful fetch, only the empty editor is pristine.
-let originalText = "";
 async function loadExample(i){
   const id=++requestId;
   clearTimeout(timer);
   loading=true;
+  documentControls();
   chip("wait", I[lang].waiting);
   $("#ed").disabled=$("#syntax").disabled=true;
   try{
@@ -283,55 +392,145 @@ async function loadExample(i){
     if(!response.ok) throw Error(response.statusText);
     const text=await response.text();
     if(id!==requestId) return;
+    if(i!==exi || fileName) meshes.value="";
     if(i!==exi){
       if(EX[i].overview) layer="overview";
       else if(layer==="overview") layer="C";
     }
-    exi=i;
-    syntax=$("#syntax").value="yaml";
-    drafts={};
-    $("#ed").value=text;
-    originalText=$("#ed").value;
-    convertedDraft=false;
+    installSource({example:EX[i].id, yaml:text});
     applyTabs();
   }catch(error){
     if(id!==requestId) return;
     $("#stage").textContent=I[lang].bootErr+error;
     $("#bstr").textContent="—";
-    $("#ex").value=exi;
+    selectSource();
     chip("err", I[lang].err);
     return;
   }finally{
     if(id===requestId){
       loading=false;
+      documentControls();
       $("#ed").disabled=$("#syntax").disabled=false;
     }
   }
   update();
 }
+const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), showMesh);
-let overlays = [];
+const picking = meshPicking($(".stage"), $("#meshes"));
+let overlays = [], incoming = meshPlayback.take();
+meshPlayback.link($("#meshModel"), picking.snapshot);
+meshPlayback.link($("#meshCompare"), picking.snapshot);
+meshPlayback.link($("#nGal"), picking.snapshot);
 function showMesh(){
   const svg = $("#stage svg");
   $("#exportError").textContent="";
-  const pair = meshes.show(lang, overlays.length > 0, overlays.map(g => g.id.slice(5)));
+  const available = Object.fromEntries(overlays.map(g => [g.id.slice(5), g.dataset.teeth]));
+  const pair = meshes.show(lang, overlays.length > 0, available);
   // Only the active overlay belongs in the preview and in SVG, PNG and PDF exports.
   for(const g of overlays) {
     if(g.id === "mesh-" + pair) svg.append(g);
     else g.remove();
   }
-  const view={lang, styl, layer, example:EX[exi].id};
+  picking.select(pair);
+  const view={lang, styl, layer, example:fileName ? "" : EX[exi].id};
   rememberView({...view, pair});
   if(pair) view.pair=pair;
   $("#nGal").href="gallery.html?"+new URLSearchParams(view);
+  // Only the published examples have a matching static GLB. Keep drafts in this tab.
+  const published = pair && Object.hasOwn(publishedMeshes[view.example] || {}, pair);
+  for (const [id, target, cs, en] of [
+    ["#meshModel", "3D", "Původní záběr ve 3D", "Original mesh in 3D"],
+    ["#meshCompare", "both", "Oba pohledy vedle sebe", "Side by side"]
+  ]) {
+    const link = $(id);
+    link.hidden = !published;
+    if (!published) link.removeAttribute("href");
+    else {
+      link.textContent = (lang === "en" ? en : cs) + " ↗";
+      link.href = "gallery.html?" + new URLSearchParams({...view, layer:target});
+    }
+  }
+}
+const diagnosticLabels = {
+  cs:{title:"Diagnostika", error:"Chyba", warning:"Varování", info:"Informace", line:"Řádek",
+      clean:"Bez chyb a varování", counts:["Chyby","Varování","Informace"],
+      scope:"Kontroluje se aktuální dokument. Odkazy do jiných souborů se neověřují.",
+      jump:"Kliknutím přejdete na řádek v YAML.", failed:"Kontrolu YAML se nepodařilo dokončit."},
+  en:{title:"Diagnostics", error:"Error", warning:"Warning", info:"Information", line:"Line",
+      clean:"No errors or warnings", counts:["Errors","Warnings","Information"],
+      scope:"Only the current document is checked. External file references are not verified.",
+      jump:"Select a message to go to its YAML line.", failed:"Could not complete YAML validation."}
+};
+function jumpToIssue(issue){
+  const ed=$("#ed"), lines=ed.value.split("\n");
+  const index=Math.min(lines.length,issue.line)-1;
+  const start=lines.slice(0,index).reduce((n,line)=>n+line.length+1,0);
+  const css=getComputedStyle(ed);
+  ed.focus({preventScroll:true});
+  ed.setSelectionRange(start,start+lines[index].length);
+  ed.scrollTop=(index+.5)*parseFloat(css.lineHeight)-ed.clientHeight/2+parseFloat(css.paddingTop);
+  // PyYAML counts Unicode code points, textarea selection offsets use UTF-16.
+  const ctx=document.createElement("canvas").getContext("2d");
+  ctx.font=css.fontSize+" "+css.fontFamily;
+  const prefix=Array.from(lines[index]).slice(0,issue.column).join("");
+  ed.scrollLeft=ctx.measureText(prefix).width-ed.clientWidth/3;
+  ed.scrollIntoView({block:"nearest"});
+}
+function showDiagnostics(issues){
+  const t=diagnosticLabels[lang], panel=$("#diagnostics"), list=$("#issueList");
+  const levels=["error","warning","info"], counts=[];
+  list.replaceChildren();
+  for(const [i,level] of levels.entries()){
+    const group=issues.filter(issue=>issue.level===level).sort((a,b)=>a.line-b.line);
+    if(group.length) counts.push(t.counts[i]+" ("+group.length+")");
+    for(const issue of group){
+      const item=document.createElement("li"), button=document.createElement("button");
+      const label=document.createElement("strong");
+      label.textContent=t[level]+" · "+t.line+" "+issue.line;
+      button.append(label," — "+issue.message);
+      button.className=level;
+      button.onclick=()=>jumpToIssue(issue);
+      item.append(button);
+      list.append(item);
+    }
+  }
+  const level=levels.find(l=>issues.some(issue=>issue.level===l)) || "ok";
+  if(level!==panel.dataset.level) panel.open=level==="error" || level==="warning";
+  panel.dataset.level=level;
+  $("#diagnosticLabel").textContent=t.title+" · "+(counts.join(" · ") || t.clean);
+  $("#diagnosticHint").textContent=(issues.length ? t.jump+" " : "")+t.scope;
+  panel.hidden=false;
 }
 function update(){
+  refreshSource?.();
   if(!ready || loading) return;
   clearTimeout(timer);
   chip("wait", I[lang].waiting);
   const text = $("#ed").value;
   timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
+      if(syntax==="yaml"){
+        let issues;
+        try { issues=JSON.parse(diagnose(text,lang)); }
+        catch(error){
+          console.error(error);
+          issues=[{level:"error",line:1,column:0,message:diagnosticLabels[lang].failed}];
+        }
+        showDiagnostics(issues);
+        const errors=issues.filter(issue=>issue.level==="error");
+        if(errors.length){
+          const first=errors[0];
+          const status=layer==="D" && errors.every(issue=>issue.emptyDial) ? "unavailable" : "err";
+          previewText="";
+          overlays=[];
+          showMesh();
+          chip(status,I[lang][status]);
+          $("#bstr").textContent="—";
+          $("#stage").innerHTML='<div class="err">'+esc(first.detail || first.message)+'</div>';
+          return;
+        }
+      }
       previewText=syntax==="yaml" ? text : linearYaml(text,syntax);
       const svg = doRender(previewText, layer, lang, styl);
       $("#stage").innerHTML = svg;
@@ -340,6 +539,8 @@ function update(){
         $("#stage .mesh-switch")?.remove();
         for(const g of overlays) g.removeAttribute("display");
       }
+      picking.preview($("#stage svg"), overlays, fileName ? "" : EX[exi].id, incoming);
+      incoming = undefined;
       showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
@@ -359,7 +560,7 @@ function update(){
   }, 0);
 }
 function showCalculations(){
-  if(!ready || loading || $("#chip.wait") || $("#chip.err")) return;
+  if(!ready || loading || !previewText || $("#chip.wait") || $("#chip.err")) return;
   try{ $("#results").textContent=doCalculate(previewText, lang) || I[lang].insufficient; }
   catch(e){ $("#results").textContent=I[lang].insufficient; }
 }
@@ -367,9 +568,17 @@ $("#calculations").addEventListener("toggle", () => {
   if($("#calculations").open) showCalculations();
 });
 function chip(cls,txt){
+  if(cls!=="wait") showDiagram(lang, sourceName()+"|"+layer);
+  if(cls==="wait"){
+    $("#diagnostics").hidden=true;
+    $("#issueList").replaceChildren();
+  }
   conversionButton(null);
   $("#convertError").textContent="";
-  if(cls!=="ok") $("#meshes").hidden=true;
+  if(cls!=="ok"){
+    picking.clear();
+    $("#meshes").hidden=$("#meshModel").hidden=$("#meshCompare").hidden=true;
+  }
   $("#results").textContent="";
   const c=$("#chip");
   c.className="chip "+cls;
@@ -403,7 +612,8 @@ function applyI18n(){
   $("#nSpec").href=specPath(lang);
   $("#nSpec").textContent=lang==="en"?"Specification":"Specifikace";
   applyTabs();
-  [...$("#ex").options].forEach((o,i)=>o.textContent=lang==="en"?EX[i].en:EX[i].cs);
+  EX.forEach((e,i)=>$("#ex").options[i].textContent=e[lang]);
+  documentControls();
   $("#lang").querySelectorAll("span").forEach(x=>x.classList.toggle("on", x.dataset.l===lang));
   document.documentElement.lang=lang; document.title=t.title;
   try{ localStorage.setItem("horonotace-lang", lang); }catch(_){}
@@ -418,8 +628,12 @@ function init(){
   const requestedLayer=params.get("layer");
   if(["C","D","E","overview"].includes(requestedLayer)) layer=requestedLayer;
   else if(EX[exi].overview) layer="overview";
-  sel.onchange=()=>loadExample(+sel.value);
-  $("#syntax").onchange=changeSyntax;
+  setupDocuments();
+  sel.onchange=()=>{
+    if(sel.value==="file" || !canReplace()) selectSource();
+    else loadExample(+sel.value);
+  };
+  $("#syntax").onchange=()=>changeSyntax();
   $("#convertYaml").onclick=translateDraft;
   conversionButton(null);
   $("#download").onclick=download;
@@ -434,7 +648,8 @@ function init(){
     lang=s.dataset.l;
     applyI18n();
     // Switch the example only while pristine. Never replace a draft on a language change.
-    if(ready && (loading || (syntax==="yaml" && !convertedDraft && !Object.keys(drafts).length && $("#ed").value===originalText))) {
+    const pristine = !fileName && !draftKey && !unsaved && syntax==="yaml";
+    if(ready && (loading || pristine)) {
       loadExample(+sel.value);
     } else update();
   });

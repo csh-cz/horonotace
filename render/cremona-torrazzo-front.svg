@@ -98,4 +98,207 @@
 <text x="55" y="417.0" font-size="10" text-anchor="start"  fill="#8a8170">Drak (uzly měsíční dráhy)</text>
 <text x="589.1" y="417.0" font-size="10" text-anchor="end" font-style="italic" aria-hidden="true" fill="#f4eedd" stroke="#f4eedd" stroke-width="5.5" stroke-linejoin="round">horonotace · vrstva E</text>
 <text x="589.1" y="417.0" font-size="10" text-anchor="end" font-style="italic" fill="#8a8170">horonotace · vrstva E</text>
+<style class="mesh-switch">.astro-mesh:target { display: inline }</style>
+<g id="mesh-r1-2" class="astro-mesh" display="none" data-teeth="7 → 168" data-driver="p-stroj" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="93.4" y1="199.2" x2="158.0" y2="228.0" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-zeme" cx="158.0" cy="228.0" r="67.9" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="158.0" cy="228.0" r="1.7" fill="#106965"/>
+<circle data-part="p-stroj" cx="93.4" cy="199.2" r="2.8" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="93.4" cy="199.2" r="1.7" fill="#99550b"/>
+<circle cx="95.96" cy="200.34" r="1.4" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Vstup</text>
+<text y="-73" font-size="25" fill="#1f1c14">7 → 168</text>
+<circle data-part="p-stroj" cx="-48.0" cy="-9" r="8" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-48.0" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-zeme" cx="8" cy="-9" r="48.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="8" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 7</text>
+<text y="82" font-size="15" fill="#99550b">p-stroj</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 168</text>
+<text y="126" font-size="15" fill="#106965">kolo-zeme</text>
+</g></g>
+<g id="mesh-r3-4" class="astro-mesh" display="none" data-teeth="40 → 40" data-driver="kolo-hnaci" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="158.0" y1="228.0" x2="187.5" y2="214.9" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-vlozene" cx="187.5" cy="214.9" r="16.2" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="187.5" cy="214.9" r="1.7" fill="#106965"/>
+<circle data-part="kolo-hnaci" cx="158.0" cy="228.0" r="16.2" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="158.0" cy="228.0" r="1.7" fill="#99550b"/>
+<circle cx="172.75" cy="221.45" r="4" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Mezikolo</text>
+<text y="-73" font-size="25" fill="#1f1c14">40 → 40</text>
+<circle data-part="kolo-hnaci" cx="-37.0" cy="-9" r="37.0" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-37.0" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-vlozene" cx="37.0" cy="-9" r="37.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="37.0" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 40</text>
+<text y="82" font-size="15" fill="#99550b">kolo-hnaci</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 40</text>
+<text y="126" font-size="15" fill="#106965">kolo-vlozene</text>
+</g></g>
+<g id="mesh-r4-5" class="astro-mesh" display="none" data-teeth="40 → 37" data-driver="kolo-vlozene" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="187.5" y1="214.9" x2="225.6" y2="197.9" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-mesic-37" cx="225.6" cy="197.9" r="15.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="225.6" cy="197.9" r="1.7" fill="#106965"/>
+<circle data-part="kolo-vlozene" cx="187.5" cy="214.9" r="16.2" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="187.5" cy="214.9" r="1.7" fill="#99550b"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Předloha</text>
+<text y="-73" font-size="25" fill="#1f1c14">40 → 37</text>
+<circle data-part="kolo-vlozene" cx="-35.56" cy="-9" r="38.44" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-35.56" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-mesic-37" cx="38.44" cy="-9" r="35.56" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="38.44" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 40</text>
+<text y="82" font-size="15" fill="#99550b">kolo-vlozene</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 37</text>
+<text y="126" font-size="15" fill="#106965">kolo-mesic-37</text>
+</g></g>
+<g id="mesh-r6-7" class="astro-mesh" display="none" data-teeth="6 → 177" data-driver="p-mesic" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="225.6" y1="197.9" x2="158.0" y2="228.0" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-mesic" cx="158.0" cy="228.0" r="71.5" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="158.0" cy="228.0" r="1.7" fill="#106965"/>
+<circle data-part="p-mesic" cx="225.6" cy="197.9" r="2.4" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="225.6" cy="197.9" r="1.7" fill="#99550b"/>
+<circle cx="223.40" cy="198.88" r="1.2" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Měsíc</text>
+<text y="-73" font-size="25" fill="#1f1c14">6 → 177</text>
+<circle data-part="p-mesic" cx="-48.0" cy="-9" r="8" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-48.0" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-mesic" cx="8" cy="-9" r="48.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="8" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 6</text>
+<text y="82" font-size="15" fill="#99550b">p-mesic</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 177</text>
+<text y="126" font-size="15" fill="#106965">kolo-mesic</text>
+</g></g>
+<g id="mesh-r8-9" class="astro-mesh" display="none" data-teeth="6 → 180" data-driver="p-vlozeny" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="187.5" y1="214.9" x2="279.4" y2="188.5" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-30d" cx="279.4" cy="188.5" r="72.7" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="279.4" cy="188.5" r="1.7" fill="#106965"/>
+<circle data-part="p-vlozeny" cx="187.5" cy="214.9" r="2.4" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="187.5" cy="214.9" r="1.7" fill="#99550b"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">30 dní</text>
+<text y="-73" font-size="25" fill="#1f1c14">6 → 180</text>
+<circle data-part="p-vlozeny" cx="-48.0" cy="-9" r="8" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-48.0" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-30d" cx="8" cy="-9" r="48.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="8" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 6</text>
+<text y="82" font-size="15" fill="#99550b">p-vlozeny</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 180</text>
+<text y="126" font-size="15" fill="#106965">kolo-30d</text>
+</g></g>
+<g id="mesh-r10-11" class="astro-mesh" display="none" data-teeth="24 → 292" data-driver="p-slunce" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="279.4" y1="188.5" x2="158.0" y2="228.0" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-slunce" cx="158.0" cy="228.0" r="118.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="158.0" cy="228.0" r="1.7" fill="#106965"/>
+<circle data-part="p-slunce" cx="279.4" cy="188.5" r="9.7" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="279.4" cy="188.5" r="1.7" fill="#99550b"/>
+<circle cx="270.18" cy="191.50" r="4" fill="#f4eedd" stroke="#1f1c14" stroke-width="1.5"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Slunce</text>
+<text y="-73" font-size="25" fill="#1f1c14">24 → 292</text>
+<circle data-part="p-slunce" cx="-48.0" cy="-9" r="8" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-48.0" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-slunce" cx="8" cy="-9" r="48.0" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="8" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 24</text>
+<text y="82" font-size="15" fill="#99550b">p-slunce</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 292</text>
+<text y="126" font-size="15" fill="#106965">kolo-slunce</text>
+</g></g>
+<g id="mesh-r12-13" class="astro-mesh" display="none" data-teeth="8 → 8" data-driver="p-drak-a" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="279.4" y1="188.5" x2="276.8" y2="194.4" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="p-drak-b" cx="276.8" cy="194.4" r="3.2" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="276.8" cy="194.4" r="1.7" fill="#106965"/>
+<circle data-part="p-drak-a" cx="279.4" cy="188.5" r="3.2" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="279.4" cy="188.5" r="1.7" fill="#99550b"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Drak 1</text>
+<text y="-73" font-size="25" fill="#1f1c14">8 → 8</text>
+<circle data-part="p-drak-a" cx="-17" cy="-9" r="39" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-17" cy="-9" r="1.7" fill="#99550b"/>
+<circle cx="15.00" cy="-9.00" r="3" fill="#99550b"/>
+<circle cx="5.63" cy="13.63" r="3" fill="#99550b"/>
+<circle cx="-17.00" cy="23.00" r="3" fill="#99550b"/>
+<circle cx="-39.63" cy="13.63" r="3" fill="#99550b"/>
+<circle cx="-49.00" cy="-9.00" r="3" fill="#99550b"/>
+<circle cx="-39.63" cy="-31.63" r="3" fill="#99550b"/>
+<circle cx="-17.00" cy="-41.00" r="3" fill="#99550b"/>
+<circle cx="5.63" cy="-31.63" r="3" fill="#99550b"/>
+<path d="M17 -42 H64 M17 24 H64 M21 -19 H60 M21 1 H60" stroke="#106965" stroke-width="3"/>
+<path d="M19 -48 V30 M62 -48 V30" stroke="#106965" stroke-width="5"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 8</text>
+<text y="82" font-size="15" fill="#99550b">p-drak-a</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 8</text>
+<text y="126" font-size="15" fill="#106965">p-drak-b</text>
+</g></g>
+<g id="mesh-r14-15" class="astro-mesh" display="none" data-teeth="18 → 24" data-driver="p-drak-18" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="276.8" y1="194.4" x2="232.7" y2="261.2" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-drak-24" cx="232.7" cy="261.2" r="9.7" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="232.7" cy="261.2" r="1.7" fill="#106965"/>
+<circle data-part="p-drak-18" cx="276.8" cy="194.4" r="7.3" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="276.8" cy="194.4" r="1.7" fill="#99550b"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Drak 2</text>
+<text y="-73" font-size="25" fill="#1f1c14">18 → 24</text>
+<circle data-part="p-drak-18" cx="-42.29" cy="-9" r="31.71" fill="#99550b" fill-opacity="0.16" stroke="#99550b" stroke-width="2.5"/>
+<circle cx="-42.29" cy="-9" r="1.7" fill="#99550b"/>
+<circle data-part="kolo-drak-24" cx="31.71" cy="-9" r="42.29" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="31.71" cy="-9" r="1.7" fill="#106965"/>
+<text y="64" font-size="16" fill="#99550b">Hnací · 18</text>
+<text y="82" font-size="15" fill="#99550b">p-drak-18</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 24</text>
+<text y="126" font-size="15" fill="#106965">kolo-drak-24</text>
+</g></g>
+<g id="mesh-r16-17" class="astro-mesh" display="none" data-teeth="1 → 180" data-driver="sroub-drak" fill="#1f1c14">
+<rect y="72" width="629.1" height="294.0" fill="#f4eedd" opacity="0.84"/>
+<line x1="232.7" y1="261.2" x2="158.0" y2="228.0" stroke="#8a8170" stroke-dasharray="4 3"/>
+<circle data-part="kolo-drak" cx="158.0" cy="228.0" r="72.7" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="158.0" cy="228.0" r="1.7" fill="#106965"/>
+<rect data-part="sroub-drak" x="227.7" y="250.2" width="10" height="22" fill="#f4eedd" stroke="#99550b" stroke-width="2"/>
+<path d="M227.7 252.2 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M227.7 256.2 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M227.7 260.2 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M227.7 264.2 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M227.7 268.2 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<g transform="translate(535.1 219.0)" text-anchor="middle">
+<path d="M-88 -122 V122" stroke="#8a8170" opacity="0.5"/>
+<text y="-102" font-size="21" fill="#1f1c14">Šnek</text>
+<text y="-73" font-size="25" fill="#1f1c14">1 → 180</text>
+<circle data-part="kolo-drak" cx="12" cy="-9" r="42" fill="#106965" fill-opacity="0.16" stroke="#106965" stroke-width="2.5"/>
+<circle cx="12" cy="-9" r="1.7" fill="#106965"/>
+<g transform="translate(-41 -9) scale(2.2)">
+<rect data-part="sroub-drak" x="-5" y="-11" width="10" height="22" fill="#f4eedd" stroke="#99550b" stroke-width="2"/>
+<path d="M-5 -9 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M-5 -5 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M-5 -1 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M-5 3 l10 3" stroke="#99550b" stroke-width="1.5"/>
+<path d="M-5 7 l10 3" stroke="#99550b" stroke-width="1.5"/>
+</g>
+<text y="64" font-size="16" fill="#99550b">Chody šneku · 1</text>
+<text y="82" font-size="15" fill="#99550b">sroub-drak</text>
+<text y="108" font-size="16" fill="#106965">Hnané · 180</text>
+<text y="126" font-size="15" fill="#106965">kolo-drak</text>
+</g></g>
 </svg>

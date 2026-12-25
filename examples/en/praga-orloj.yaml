@@ -1,61 +1,69 @@
-# Prague Old Town astronomical clock (Orloj) — astronomical dial (astrolabe)
-# Original mechanism of 1410 (Mikuláš of Kadaň, calculations by Jan Šindel). Restored 1864–66 by the city commission, chronometer by R. Božek in 1866.
-#
-# Sources for tooth counts and construction
-#   - Horský, Z. & Procházka, E. (1964): Prague's Astronomical Horloge.
-#   - orloj.eu (Otakar Zámečník) — http://www.orloj.eu/cs/zuby_kol_astrolabu.htm
-#   - cs/en Wikipedia (cross-check)
-# Documented tooth counts for the astrolabe, lunar sphere and calendar.
-# Sources omit exact counts for the going train from the weight to the pinion. See notes.
+# Prague Old Town astronomical clock — main movement after the 1864–66 restoration.
+# K. J. Erben (1867), manuscript 3412, part III, especially the calculations on pp. 30–33.
+# https://orloj.eu/download/rkp.3412_Erben.pdf#page=30
+# https://www.orloj.eu/cs/orloj_jici.htm — photographs of the drive, arbors and 116 cm wheels.
+# https://www.orloj.eu/cs/orloj_mesic.htm — gravity mechanism inside the globe.
 # yaml-language-server: $schema=../../schema/horonotace.en.schema.json
 
-horonotace: "0.1"
+horonotace: "0.3"
 
 header:
   name: "Prague Old-Town astronomical dial"
-  author: "Mikuláš of Kadaň, calculations by Jan Šindel (1410). Chronometer by Romuald Božek (1866)"
-  place: "Old Town Hall, Prague"
-  date: "1410 (with later reconstructions)"
+  author: "Mikuláš of Kadaň, calculations by Jan Šindel (1410). Romuald Božek’s chronometer (1866)"
+  place: "Prague, Old Town Hall"
+  date: "1410 (with later restorations)"
   type: astronomical-clock
   wikidata: Q729370
-  note: "Models the astrolabe, Moon phase, calendar and Old Bohemian time. Documented tooth counts."
+  note: "After the 1866 repair. Arbor positions and pitch diameters in mm are illustrative values from the 3D model."
 
 movement:
-  # A large wrought-iron posted frame with taper pins (birdcage construction).
-  # Wheels on square-section arbors. The striking train has a separate frame.
-  construction: { type: birdcage, material: "hand-wrought iron", note: "corner posts and crossbars secured by taper pins, square-section arbors" }
+  construction: { type: birdcage, material: "hand-forged iron", view: front, note: "View from the square. The striking train has a separate frame." }
 
   assemblies:
-    - { id: pohon, type: drive, name: "Drive (weight)" }
+    - { id: pohon, type: drive, name: "Weight drive" }
     - { id: jdouci, type: going-train, name: "Going train" }
-    - { id: krok, type: escapement, name: "Escapement" }
-    - { id: oscilator, type: oscillator, name: "Oscillator" }
-    - { id: astrolab, type: complication, name: "Astrolabe (Sun / Moon / zodiac)" }
-    - { id: faze, type: complication, location: dial, name: "Moon phase (semi-silvered sphere)" }
-    - { id: kalendar, type: complication, location: dial, name: "Calendarium (plate)" }
-    - { id: staroceske, type: complication, location: dial, name: "Old Bohemian (Italian) time" }
+    - { id: regulator, type: oscillator, name: "Božek’s chronometer", note: "A separate movement releases the fly once a minute." }
+    - { id: astrolab, type: complication, name: "Astrolabe" }
+    - { id: oprava, type: complication, name: "Lunar correction (1866)" }
+    - { id: faze, type: complication, location: dial, name: "Moon phase" }
+    - { id: kalendar, type: complication, location: dial, name: "Calendar" }
+    - { id: staroceske, type: complication, location: dial, drive: independent, name: "Old Bohemian time" }
     - { id: bici, type: striking-train, name: "Striking train and apostles" }
 
   elements:
-    # --- drive and going train ---
+    # The fly makes 1,440 turns per day. Erben’s equation gives the last driving wheel 60 teeth.
     - { id: zavazi, type: weight, assembly: pohon }
-    - { id: going, type: wheel, role: going, assembly: jdouci, note: "sources omit the exact tooth counts of the going train, so zuby is left out" }
-    # originally a verge and foliot. The foliot was removed in 1866 and Božek’s chronometer releases the movement every minute (orloj.eu)
-    - { id: krok-orloj, type: escapement, kind: verge, assembly: krok, note: "originally a foliot. Since 1866 Božek’s chronometer releases the train every minute" }
-    - { id: lihyr, type: balance-bar, assembly: oscilator, note: "original regulator, replaced by R. Božek’s chronometer in 1866" }
+    - { id: buben, type: drum, assembly: pohon }
+    - { id: going, type: wheel, role: great, assembly: jdouci, teeth: 112, pitch_diameter: 729.411765 }
+    - { id: p-koruna, type: lantern-pinion, assembly: jdouci, teeth: 7, pitch_diameter: 45.588235 }
+    - { id: kolo-koruna, type: wheel, assembly: jdouci, teeth: 72, pitch_diameter: 540 }
+    - { id: p-mezi, type: lantern-pinion, assembly: jdouci, teeth: 12, pitch_diameter: 90 }
+    - { id: kolo-mezi, type: wheel, assembly: jdouci, teeth: 60, pitch_diameter: 330.247934 }
+    - { id: kolo-vetrnik, type: wheel, assembly: jdouci, teeth: 61, pitch_diameter: 335.752066 }
+    - { id: vetrnik, type: fly, assembly: jdouci }
 
-    # --- ASTROLABE: common 24-tooth pinion → three coaxial wheels on concentric tubes ---
-    - { id: pastorek-spol, type: pinion, assembly: astrolab, teeth: 24, note: "common driving pinion of the astrolabe" }
-    - { id: kolo-zverokruh, type: wheel, role: ecliptic, assembly: astrolab, teeth: 365, note: "zodiac wheel, one revolution per sidereal day" }
-    - { id: kolo-slunce, type: wheel, role: sun, assembly: astrolab, teeth: 366, note: "solar wheel, one revolution per solar day (24 h)" }
-    - { id: kolo-mesic, type: wheel, role: moon, assembly: astrolab, teeth: 379, note: "lunar wheel tracking mean lunar motion along the ecliptic" }
+    # Three 24-tooth pinions. Only the first two are fixed to the weight arbor.
+    - { id: p-zverokruh, type: pinion, assembly: astrolab, teeth: 24, pitch_diameter: 75 }
+    - { id: p-slunce, type: pinion, assembly: astrolab, teeth: 24, pitch_diameter: 75 }
+    - { id: p-mesic, type: pinion, assembly: astrolab, teeth: 24, pitch_diameter: 75 }
+    - { id: kolo-zverokruh, type: wheel, role: sidereal, assembly: astrolab, teeth: 365, outer_diameter: 1160, pitch_diameter: 1148 }
+    - { id: kolo-slunce, type: wheel, role: solar, assembly: astrolab, teeth: 366, outer_diameter: 1160, pitch_diameter: 1148 }
+    - { id: kolo-mesic, type: wheel, role: lunar, assembly: astrolab, teeth: 379, outer_diameter: 1160, pitch_diameter: 1148 }
     - { id: prsten-zverokruh, type: indication, kind: zodiac, assembly: astrolab, shows: "zodiac" }
     - { id: rucka-slunce, type: hand, shows: "Sun", assembly: astrolab }
     - { id: rucka-mesic, type: hand, shows: "Moon", assembly: astrolab }
+    - { id: mesic-ve-zverokruhu, type: indication, assembly: astrolab, shows: "Moon in the zodiac", reads: { scale: prsten-zverokruh, pointer: rucka-mesic }, note: "One revolution relative to the zodiac takes 27.321685 days." }
 
-    # --- MOON PHASE: 57-tooth internal ring driven by a two-start worm with a gravity weight ---
-    - { id: venec-koule, type: wheel, role: ring, assembly: faze, teeth: 57, note: "internal teeth in the sphere driven by a two-start worm and eccentric gravity weight. One revolution per synodic month (about 29.53 days)" }
-    - { id: koule-mesic, type: indication, kind: moon-phase, shows: "Moon phase", assembly: faze }
+    # Calculated by Schmidt and built by Daněk. Letters follow Erben’s description.
+    - { id: kolo-w, type: wheel, assembly: oprava, teeth: 157, pitch_diameter: 444.404372 }
+    - { id: p-y, type: pinion, assembly: oprava, teeth: 26, pitch_diameter: 73.595628 }
+    - { id: p-x, type: pinion, assembly: oprava, teeth: 28, pitch_diameter: 73.624365 }
+    - { id: kolo-v, type: wheel, assembly: oprava, teeth: 169, pitch_diameter: 444.375635 }
+
+    # Gravity holds the worm upright. The shell advances two teeth per turn of the hand.
+    - { id: sroub-koule, type: worm, starts: 2, assembly: faze }
+    - { id: venec-koule, type: wheel, role: ring, toothing: internal, assembly: faze, teeth: 57 }
+    - { id: koule-mesic, type: indication, kind: moon-phase, shows: "Moon phase", assembly: faze, note: "The half-silvered globe turns once in 29.498868 days relative to the hand." }
 
     # --- CALENDAR ---
     - { id: kolo-kalendar, type: wheel, role: calendar, assembly: kalendar, teeth: 365, note: "advances one tooth at midnight, one revolution per year" }
@@ -63,7 +71,7 @@ movement:
     - { id: indikace-kalendar, type: indication, kind: calendar, shows: "calendar", assembly: kalendar }
 
     # --- OLD BOHEMIAN TIME ---
-    - { id: prsten-staroceske, type: indication, kind: old-bohemian-hours, shows: "Old Bohemian time", assembly: staroceske, note: "rotating outer ring with Schwabacher numerals, hours counted from sunset, driven by a crank from the calendar" }
+    - { id: prsten-staroceske, type: indication, kind: old-bohemian-hours, shows: "Old Bohemian time", assembly: staroceske, note: "Rotating outer ring with Schwabacher numerals counting from sunset. Today it has its own cam drive." }
 
     # --- STRIKING TRAIN ---
     - { id: zavazi-bici, type: weight, assembly: bici }
@@ -73,37 +81,46 @@ movement:
     - { id: apostolove, type: indication, kind: automaton, assembly: bici, note: "procession of the apostles (figures by V. Sucharda after 1945), rooster added in 1882" }
 
   arbors:
-    - { id: h-pastorek, carries: [pastorek-spol] }
-    # three concentric tubes (Stützrohr) on the shared astrolabe axis
-    - { id: h-zverokruh, axis: os-astrolab, carries: [kolo-zverokruh, prsten-zverokruh], period: "sidereal day (≈ 23 h 56 min)", note: "outer concentric tube" }
-    - { id: h-slunce, axis: os-astrolab, carries: [kolo-slunce, rucka-slunce], period: "24 h (solar day)", note: "concentric tube" }
-    - { id: h-mesic, axis: os-astrolab, carries: [kolo-mesic, rucka-mesic], period: "sidereal month", note: "concentric tube also carrying the lunar sphere frame" }
-    - { id: h-koule, carries: [venec-koule, koule-mesic] }
+    - { id: h-pastorek, axis: os-pohon, position: [0, -611.5], carries: [going, buben, p-zverokruh, kolo-w, p-slunce], note: "Weight arbor, 15.25 turns a day." }
+    - { id: h-trubka, axis: os-pohon, position: [0, -611.5], carries: [kolo-v, p-mesic], note: "Free sleeve on the weight arbor. Both wheel and pinion are fixed to the sleeve." }
+
+    # From the central arbor outwards. A common axis does not imply a common speed.
+    - { id: h-zverokruh, axis: os-astrolab, position: [0, 0], carries: [kolo-zverokruh, prsten-zverokruh], note: "Solid central arbor. One turn in 365/366 of a day." }
+    - { id: h-slunce, axis: os-astrolab, position: [0, 0], carries: [kolo-slunce, rucka-slunce], period: "24 h", sense: clockwise, note: "Middle tube." }
+    - { id: h-mesic, axis: os-astrolab, position: [0, 0], carries: [kolo-mesic, rucka-mesic], note: "Outer tube. One turn relative to the dial in 24 h 50 min 28 s." }
+
+    - { id: h-oprava, position: [0, -870.5], carries: [p-y, p-x], note: "The two pinions turn together on the lower pivot." }
+
+    - { id: h-koruna, position: [0, -224], carries: [p-koruna, kolo-koruna] }
+    - { id: h-mezi, position: [0, 91], carries: [p-mezi, kolo-mezi] }
+    - { id: h-vetrnik, position: [0, 424], carries: [kolo-vetrnik, vetrnik], period: "1 min" }
+
+    - { id: h-sroub, carries: [sroub-koule], motion: fixed, note: "Orientation fixed relative to the vertical while the centre moves." }
+    - { id: h-koule, carries: [venec-koule, koule-mesic], carrier: h-mesic, sense: counterclockwise }
     - { id: h-kalendar, carries: [kolo-kalendar, indikace-kalendar] }
 
   links:
-    # drive and regulation
-    - { type: drive, from: zavazi, to: going }
+    - { type: drive, from: zavazi, to: buben }
     - { type: flow, from: pohon, to: jdouci }
-    - { type: flow, from: jdouci, to: krok }
-    - { type: flow, from: krok, to: oscilator }
-    # astrolabe: common driving pinion → three coaxial driven wheels
-    - { type: mesh, from: pastorek-spol, to: kolo-zverokruh, note: "i = 365/24" }
-    - { type: mesh, from: pastorek-spol, to: kolo-slunce, note: "i = 366/24" }
-    - { type: mesh, from: pastorek-spol, to: kolo-mesic, note: "i = 379/24" }
+    - { type: mesh, from: going, to: p-koruna }
+    - { type: mesh, from: kolo-koruna, to: p-mezi }
+    - { type: mesh, from: kolo-mezi, to: kolo-vetrnik }
+    - { type: trigger, from: regulator, to: vetrnik, note: "One turn per release at one-minute intervals." }
+
+    - { type: mesh, from: p-zverokruh, to: kolo-zverokruh }
+    - { type: mesh, from: kolo-w, to: p-y }
+    - { type: mesh, from: p-slunce, to: kolo-slunce }
+    - { type: mesh, from: p-x, to: kolo-v }
+    - { type: mesh, from: p-mesic, to: kolo-mesic }
     - { type: drives, from: kolo-zverokruh, to: prsten-zverokruh }
     - { type: drives, from: kolo-slunce, to: rucka-slunce }
     - { type: drives, from: kolo-mesic, to: rucka-mesic }
-    # Moon phase, 57-tooth ring driven from the lunar wheel by a two-start worm.
-    # differential: the sphere frame turns with the lunar hand (carrier) → V_abs = V_rel + V_carrier
-    - { type: mesh, from: kolo-mesic, to: venec-koule, note: "via a two-start worm, one revolution per synodic month" }
+    - { type: mesh, from: sroub-koule, to: venec-koule, angle: 90 }
     - { type: drives, from: venec-koule, to: koule-mesic }
-    # calendar advanced one tooth at midnight by the going train
-    - { type: trigger, from: jdouci, to: kolo-kalendar, note: "advances one tooth at midnight" }
+
+    - { type: trigger, from: jdouci, to: kolo-kalendar, note: "One tooth at midnight." }
     - { type: drives, from: kolo-kalendar, to: indikace-kalendar }
-    # Old Bohemian time driven by a crank from the calendar
-    - { type: drives, from: kolo-kalendar, to: prsten-staroceske, note: "crank linkage" }
-    # striking
+    - { type: trigger, from: regulator, to: staroceske, note: "Independent drive for the 24-hour ring." }
     - { type: flow, from: jdouci, to: bici }
     - { type: trigger, from: jdouci, to: bici }
     - { type: drive, from: zavazi-bici, to: bici }

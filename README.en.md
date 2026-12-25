@@ -22,11 +22,109 @@ When space beside the contents is limited, table cells stack vertically
 with labels from the column headings. Each vocabulary entry shows all three
 languages together.
 
+In the gallery and live editor, zoom in with **+**, pinch with two fingers
+or hold Alt while scrolling the mouse wheel. Drag to pan. Tab to the drawing
+to use **+**, **−** and the arrow keys. Select **Fit** or press **0** to
+see the whole drawing again. Press Esc to leave **Full screen**.
+Exports always include the entire drawing.
+
+In the **E** front view of the gallery or editor, tap a wheel, pinion or worm.
+Where gears overlap, tap the same spot again to cycle through the meshes
+there and return to the complete train. Try the 19-tooth pinion in Clusone.
+It drives both the Sun and Moon wheels. Zoom in to distinguish nearby rims.
+In the gallery, tap the background or focus the drawing and press Enter to
+open the original SVG.
+
+Select a mesh to follow the gold mark on the driver and the teal mark on the
+driven part. At **1×** the faster part turns once in eight seconds. Drag the
+slider to pause and trace that turn by hand. Press **↺** to reset both marks.
+If you prefer reduced motion, press **Play** to start.
+
+The speed ratio follows the tooth counts or the number of worm starts.
+In Clusone the planetary gears move relative to the Sun wheel and the
+Moon phase gears relative to the Moon disc. Editing tooth counts updates
+the ratio in the live preview. Exports remain static and omit the moving marks.
+
+In the gallery, select a mesh and choose **Show in 3D**. Pick another pair
+in the model and **Show in front view** highlights that pair in the drawing.
+For the astrolabe, Prague, Cremona and Clusone, the selection also survives
+a visit to the dial or elevation. Choose **All** or switch examples to clear it.
+
+Choose **Side by side** to see the front drawing and the 3D model together.
+Try the [Prague lunar correction](gallery.html?lang=en&example=praga-orloj&layer=both&pair=correction-1).
+Select a mesh in either view to highlight the same pair in both. Use either
+set of controls to play, pause, adjust the speed or reset the gears.
+The views stack on narrow screens. The **Side by side** link in the editor
+opens the published example in a new tab.
+
+Drag the divider to give the drawing or the model more space. When the
+views are stacked, drag up or down. You can also press **Tab** to focus the
+divider and use the arrow keys to move it. Double-click or press **Enter**
+to restore the default layout. The split carries over when entering and
+leaving full screen. On small screens it adjusts to keep the controls usable.
+
+Choose **Both views in full screen** to enlarge the drawing and the model.
+Use the menu at the top to switch meshes. Press **+** to zoom in on the
+drawing or drag to rotate the model. The views stack in portrait mode.
+Choose **Exit full screen** or press **Esc** to return to the gallery.
+Gear positions, playback speed and play or pause state carry over in both
+directions. If full screen is unavailable, the views fill the browser window.
+
+Switch between **E** and **3D** to see both gears at the same position.
+Once the view loads, playback continues at the same speed or stays paused.
+The sliders cover different spans. The front view normally shows one turn,
+while the 3D model shows the selected time interval. Try **5 min** on the
+Prague going train in 3D. The front view will also show the five one-minute
+steps, including the pause between releases.
+
+In a standalone model, **Front view** returns to the gallery. In the editor,
+**Original mesh in 3D** opens the published example in a new tab.
+The new tab starts with the current playback settings and position.
+You can then control each tab independently. Local YAML edits do not
+change the 3D model.
+
+In the [front view of the Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=E&pair=correction-1),
+highlight any of the eight meshes. Follow the two **Lunar correction** stages
+(**157 → 26**, **28 → 169**), then choose **Moon** (**24 → 379**).
+The arrow points from driver to follower. The small ring marks the point of contact.
+The selection carries over to the editor and its SVG, PNG and PDF exports.
+Choose **All** to see the complete train again.
+
+In the [3D Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=3D),
+tap a gear or choose **Explore 8 meshes**. The driver is gold and the driven
+gear is teal. Switch between the whole pair and a close-up of the teeth.
+Use the slider to follow the [first stage of the 1866 lunar correction](gallery.html?lang=en&example=praga-orloj&layer=3D&pair=correction-1),
+then select **28 → 169** and finally **Moon**. The selection carries over
+between the 3D model and the front view and into the editor.
+On the dial, watch a month or a year in 48 seconds.
+
+Explore nine meshes in [Cremona](gallery.html?lang=en&example=cremona-torrazzo&layer=3D&pair=r16-17),
+including the worm that drives the Dragon, and seven in
+[Clusone](gallery.html?lang=en&example=clusone-fanzago&layer=3D&pair=c3-5).
+Try switching between the Sun and Moon wheels in Clusone. The same 19-tooth
+pinion drives both. Choose **Select a mesh** or tap a gear in the train
+to isolate the gold driver and the teal driven gear. Switch between
+**Whole pair** and **Tooth detail** and drag the slider in either direction.
+The gallery link keeps your selection when you switch languages.
+
+In the front view of [Cremona](gallery.html?lang=en&example=cremona-torrazzo&layer=E&pair=r16-17)
+or [Clusone](gallery.html?lang=en&example=clusone-fanzago&layer=E&pair=c3-4),
+select a mesh by name and tooth counts. For the worm, the first number counts
+starts. The left view locates the pair in the train. The right view shows it
+separately at its own scale. Your selection carries over to 3D and to the
+editor, where labels follow YAML edits. SVG, PNG and PDF exports preserve
+the current highlight.
+
 In the [front view of the simplified astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=E),
 choose **Sun**, **Zodiac** or **Moon** to highlight the driving pinion,
 the driven wheel and their point of mesh. The label shows both tooth counts,
 the YAML identifiers and the pinion’s position in elevation. The selection
 carries over to the editor and its exports. Choose **All** to reset the view.
+
+In the [3D astrolabe](gallery.html?lang=en&example=orloj-astrolab&layer=3D),
+choose **Three pinions** and tap a pinion. Switch to **Mesh detail** and
+move the slider to follow its teeth engaging the wheel. The selection carries
+over when switching between the front view and the 3D model.
 
 Download the original YAML in the selected language below any clock in the gallery.
 The [English models](examples/en/) use [English YAML](schema/horonotace.en.schema.json)
@@ -58,6 +156,36 @@ Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
 
+In **A · YAML**, the editor numbers lines and highlights keys, values and
+comments. Enter keeps the current indentation and adds two spaces after a
+key with no value. Start typing a key, press **Ctrl+Space** or click **Suggest**.
+Use the arrow keys to select a suggestion, Enter or Tab to accept it and Esc to
+dismiss the list. CS or EN on the button indicates the YAML language. Until
+the editor can identify it, suggestions come from both schemas.
+
+Open **Diagnostics** below **A · YAML**. Click a message or press Enter to
+select the corresponding source line. The document determines the schema and
+the interface determines the message language. The editor checks syntax, value
+types, required fields, unique IDs and references within the current document.
+It never opens linked files. Unrecognised fields on extensible records produce
+warnings. Use the `x-` prefix for custom fields.
+
+Errors block calculations and diagram export until corrected. You can always
+save the YAML. Warnings allow work on incomplete movements. In the tower clock,
+change the first `teeth: 96` to `teeth: 97` to see period discrepancies on two
+arbors. Checks of periods and rotation depend on the known links and input data.
+
+Use **Open YAML** to read a UTF-8 `.yaml` or `.yml` file. **Save YAML**
+(Ctrl+S or ⌘S) downloads a copy even if the source contains errors. The
+original file on disk stays intact. In layer B the shortcut downloads the
+visible linear notation as a text file.
+
+Opening a file or editing an example starts automatic saving in this browser.
+Reloading the page restores the document. Use **Drafts** to reopen an earlier
+document or delete its local copy. The editor asks before replacing your work.
+Clearing site data removes drafts. On a shared computer, delete the local copy
+when you finish.
+
 In **A · YAML**, choose **YAML to English** or **YAML to Czech**. The current
 document determines the direction. The interface stays in the same language.
 The editor converts keys and vocabulary values and updates the schema filename
@@ -65,8 +193,7 @@ in a `yaml-language-server` directive. Comments, IDs, references and free text
 stay intact. If a shared anchor would change an ID, the editor keeps the original.
 
 Under **Input**, choose **A · YAML**, **B · CS** or **B · EN**. Each linear form
-starts from the current YAML. Once edited, it stays a separate draft until you
-load another example or leave the page. Linear edits do not overwrite the YAML
+starts from the current YAML. Each edited form is saved separately. Linear edits do not overwrite the YAML
 because the short form omits details such as notes and dimensions.
 
 Changing language in the editor replaces
@@ -86,7 +213,7 @@ Readers need neither Python nor access to GitHub.
 Choose a format above the preview and select **Download**. Vector **SVG** is up to
 155 mm wide. Insert it as a picture in Word. Word may scale it down to fit a narrower
 column. **PNG** measures 3508 pixels on its longer side.
-**PDF** places the same raster image on one A4 page. YAML edits are not saved.
+**PDF** places the same raster image on one A4 page.
 If a dial (D) has no template, **Download** is disabled. For `sablona: prstence`,
 add at least one ring to the `prstence` list. You can also choose the elevation (C)
 or the front view (E).
@@ -164,7 +291,7 @@ validatable, renderable, computable graph. Horonotace fills that gap.
 | [examples/](examples/) | Working examples (tower clock, Italian clock, Prague Orloj, Táborský 1570, the Jakub Čech clock of 1525, the Torrazzo clock in Cremona of 1583, Fanzago's clock in Clusone of 1583, invented examples of a planetary train and a take-off) |
 | [tools/](tools/) | Renderers: `render_svg.py` (C), `render_dial.py` (D), `render_front.py` (E), `render_prehled.py` (overview of assemblies), `symboly.py` (symbol sheet); `periody.py` (arbor periods as exact fractions and a check of links between files); `terse.py` — layer B canonicaliser and parser; `styly.py` (render styles web / print / colour print / slides); `check.py` (example validation and render regression against `render/` and the style samples), `overlaps.py` (overlapping labels in SVG), `spec_docx.py` (Word copies of the specification via pandoc) |
 | [render/](render/) | Generated SVG schematics and the symbol sheet; [render/styly/](render/styly/) samples of the print, colour print and slides styles |
-| model3d/ | 3D models built in Blender from the descriptions, each with a GLB, previews and scripts (notes in Czech): [the Torrazzo clock in Cremona](model3d/cremona-torrazzo/README.md) and [the Fanzago clock in Clusone](model3d/clusone-fanzago/README.md) |
+| model3d/ | 3D models built in Blender from the descriptions, each with a GLB, previews and scripts (notes in Czech): [the Prague Orloj](model3d/praga-orloj/README.md), [the simplified astrolabe](model3d/orloj-astrolab/README.md), [the Torrazzo clock in Cremona](model3d/cremona-torrazzo/README.md) and [the Fanzago clock in Clusone](model3d/clusone-fanzago/README.md) |
 | [docs/](docs/) | Symbols, escapements, striking regulation, Oechslin/Roegel, prior-art survey |
 
 ## Render styles
@@ -266,6 +393,7 @@ python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.t
 python3 -m playwright install --only-shell chromium
 python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
+python3 model3d/check_mesh_links.py
 ```
 
 ## Licence

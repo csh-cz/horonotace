@@ -204,6 +204,20 @@ def build(doc, own_rows=False):
             r = row[g]
             while r in used: r += 1
             row[g] = r; used.add(r)
+    # A compound train can return to a separate sleeve on the driving
+    # axis. Keep the two ends of each independent mesh in one plane.
+    drivers = defaultdict(set)
+    for z, d in meshes:
+        drivers[col_of(z)].add(arbor_of.get(z))
+    stacked = (newer(doc) and not split_of and sum(len(a) > 1 for a in col_arbors.values()) >= 2
+               and len(in_mesh) == 2 * len(meshes) and in_mesh <= row.keys()
+               and any(P[e].get("roztecny_prumer") for e in in_mesh)
+               and any(drivers[col_of(d)] - {arbor_of.get(d)} for _, d in meshes))
+    if stacked:
+        for i, (z, d) in enumerate(meshes):
+            row[z] = row[d] = i
+        for g in row.keys() - in_mesh:
+            row[g] += len(meshes)
     # součásti 0.3 (vačka, páka…) mají ve sloupci vlastní řádek; člen poháněný přes `pohani` stojí
     # ve stejném řádku jako to, co ho pohání, když je tam volno
     mech = [e for seq in arbor_elems.values() for e in seq if e in P and P[e].get("typ") in MECH_ROW and e not in row]
@@ -240,6 +254,10 @@ def build(doc, own_rows=False):
         if (not col_gears[c] and esc_cols and c not in esc_cols
                 and any(P.get(e, {}).get("typ") == "vreteno" for a in arbs for e in arbor_elems[a])):
             links.append((esc_cols[-1], c))
+        for e in (e for a in arbs for e in arbor_elems[a] if P.get(e, {}).get("typ") == "kotva"):
+            if not col_gears[c] and esc_cols and c not in esc_cols:      # kotva na vlastní hřídeli: u krokového kola
+                links.append((esc_cols[-1], c))
+                row[e] = next(row[g] for g in col_gears[esc_cols[-1]] if P[g].get("typ") in ("krokove-kolo", "korunove-kolo"))
     for a, b in links:
         cadj[a].add(b); cadj[b].add(a)
     rootcol = col_of(root) if root else None
@@ -315,6 +333,14 @@ def build(doc, own_rows=False):
                 i = rest.index(ca)
                 corder = rest[:i] + mv[::-1] + [ca] + A + [c for c in rest[i + 1:] if c not in mv]
 
+    if stacked and rootcol:
+        # Unfold the longer drive branch to the left of the driving shaft.
+        frame = [c for c in corder if not col_rank(c)]
+        output = [c for c in frame if c != rootcol and len(col_arbors[c]) > 1]
+        left = [c for c in frame if c != rootcol and c not in output]
+        left.sort(key=lambda c: min((row[g] for g in col_gears[c]), default=0))
+        corder = left[::-1] + [rootcol] + output + [c for c in corder if col_rank(c)]
+
     crossed = 0                                  # spoje záběru, které vedou přes cizí kolo nebo součást
     pos = {c: i for i, c in enumerate(corder)}
     for z, d in meshes:
@@ -328,7 +354,7 @@ def build(doc, own_rows=False):
         alt = build(doc, own_rows=True)
         if alt["crossed"] < crossed: return alt
 
-    return dict(doc=doc, P=P, vazby=vazby, meshes=meshes, ust_name=ust_name, crossed=crossed, carried=carried,
+    return dict(stacked=stacked, doc=doc, P=P, vazby=vazby, meshes=meshes, ust_name=ust_name, crossed=crossed, carried=carried,
                 arbor_of=arbor_of, arbor_elems=arbor_elems, col_of=col_of,
                 col_arbors=col_arbors, col_gears=col_gears, corder=corder,
                 row=row, is_gear=is_gear, split_of=split_of, corder0=corder0)
@@ -355,7 +381,7 @@ def render(B, regions=None):
     konstr = B["doc"]["stroj"].get("konstrukce", {})
     je_ram = konstr.get("typ", "").endswith("ram")
 
-    # --- pohon perem: perovník (+ šnek/závitek) se kreslí místo závaží ---
+    # --- pohon perem: pérovník (+ šnek/závitek) se kreslí místo závaží ---
     SPRING_T = ("pero", "perovnik", "snek", "zavitek")
     FUSEE_T = ("snek", "zavitek")
     def ptyp(e): return P.get(e, {}).get("typ")
@@ -363,7 +389,7 @@ def render(B, regions=None):
                  and (ptyp(v.get("z")) in SPRING_T or ptyp(v.get("do")) in SPRING_T)]
     fusee_ids = {e for v in spring_vs for e in (v.get("z"), v.get("do")) if ptyp(e) in FUSEE_T}
     corder = list(corder)
-    for v in spring_vs:                          # hřídel perovníku bez kol → těsně před sloupec, který pohání
+    for v in spring_vs:                          # hřídel pérovníku bez kol → těsně před sloupec, který pohání
         cb, ct = B["col_of"](v.get("z")), B["col_of"](v.get("do"))
         if (ptyp(v.get("z")) == "perovnik" and cb in corder and ct in corder
                 and cb != ct and not col_gears[cb]):
@@ -377,7 +403,11 @@ def render(B, regions=None):
     # poloměr kola ∝ roztečnému průměru (konstantní modul ve stroji), škálováno per-stroj
     zs = [p["zuby"] for p in P.values() if isinstance(p.get("zuby"), int)]
     zmax = max(zs) if zs else 1
-    def rad(z):
+    pitch = max((p.get("roztecny_prumer") or 0 for p in P.values()), default=0) if B["stacked"] else 0
+    def rad(p):
+        if pitch and p.get("roztecny_prumer"):
+            return round(max(3.0, 62.0 * p["roztecny_prumer"] / pitch), 1)
+        z = p.get("zuby")
         return round(max(3.0, 62.0 * z / zmax), 1) if isinstance(z, int) else 10.0
 
     # --- rozteč sloupců = středová vzdálenost záběru × MESH_FACTOR (1,0 = přímý záběr) ---
@@ -385,7 +415,7 @@ def render(B, regions=None):
         best = None
         for z, d in B["meshes"]:
             if {B["col_of"](z), B["col_of"](d)} == {ca, cb}:
-                v = rad(P[z].get("zuby")) + rad(P[d].get("zuby"))
+                v = rad(P[z]) + rad(P[d])
                 best = v if best is None else max(best, v)
         return best
     GAP_DEFAULT = 150
@@ -397,10 +427,10 @@ def render(B, regions=None):
     for i, c in enumerate(corder):
         if i:
             cd = mesh_cd(corder[i-1], c)
-            x += max(30, (cd * MESH_FACTOR) if cd else GAP_DEFAULT)
+            x += max(104 if B["stacked"] else 30, (cd * MESH_FACTOR) if cd else GAP_DEFAULT)
             if not in_frame(c) and in_frame(corder[i-1]):      # první sloupec za rámem: až za stojkou a dělicí čarou
                 last_in = max(cx[k] for k in corder[:i] if in_frame(k))
-                wid = max([rad(P[g].get("zuby")) for g in col_gears[c]] + [10.0])
+                wid = max([rad(P[g]) for g in col_gears[c]] + [10.0])
                 x = max(x, last_in + 92 + 18 + wid + 16)
         cx[c] = round(x, 1)
     REG_TYPES = ("pocetnik", "stupnice", "srdcovka", "posuvka", "vypousteci-kolo",
@@ -427,6 +457,28 @@ def render(B, regions=None):
         t = str(txt)
         if LANG == "en": t = i18n.TR.get(t, t)
         return len(t) * F(size) * 0.52
+
+    # --- typ kroku (pro odlišení krokového kola + štítek) ---
+    krok_druh = next((p.get("druh") for p in P.values()
+                      if p.get("typ") == "krok" and p.get("druh")), None)  # ber prvek s druhem, ne dle pořadí
+    KROK_CS = {"vretenovy": "vřetenový", "foliotovy": "vřetenový (foliotový)",
+               "kotvovy": "kotvový", "grahamuv": "Grahamův", "amantuv": "Amantův",
+               "robertuv": "Robertův", "brocotuv": "Brocotův", "valeckovy": "cylindrový",
+               "chronometrovy": "chronometrový", "volny-kotvovy": "volný kotvový", "hippuv": "Hippův"}
+
+    # sloupec kotvy na vlastní hřídeli (kotva na hřídeli krokového kola se kreslí přímo nad ním)
+    anchor_col = next((c for c in corder if not col_gears[c]
+                       and any(P.get(e, {}).get("typ") == "kotva"
+                               for a in col_arbors[c] for e in B["arbor_elems"][a])), None)
+    if anchor_col:                               # mezi krokové kolo a kotvu se musí vejít štítek kroku
+        ew = next((e for c in corder for e in col_gears[c] if P[e].get("typ") == "krokove-kolo"), None)
+        c0 = B["col_of"](ew) if ew else None
+        if c0 in cx and cx[anchor_col] > cx[c0]:
+            need = rad(P[ew]) + 8 + tw("krok: " + KROK_CS.get(krok_druh, krok_druh or "—"), 10) + gd(16)
+            more = round(max(0, need - (cx[anchor_col] - cx[c0])), 1)
+            for c in corder[corder.index(anchor_col):]: cx[c] = round(cx[c] + more, 1)
+            W = round(W + more, 1)
+            if more: styly.canvas(W)
 
     # --- svorky ústrojí nad deskou: rozvržení popisků do řádků (bez překryvů) ---
     blk_cols = defaultdict(set)
@@ -528,19 +580,11 @@ def render(B, regions=None):
     def is_tube(c):
         return len(carbs[c]) > 1
 
-    # --- typ kroku (pro odlišení krokového kola + štítek) ---
-    krok_druh = next((p.get("druh") for p in P.values()
-                      if p.get("typ") == "krok" and p.get("druh")), None)  # ber prvek s druhem, ne dle pořadí
-    KROK_CS = {"vretenovy": "vřetenový", "foliotovy": "vřetenový (foliotový)",
-               "kotvovy": "kotvový", "grahamuv": "Grahamův", "amantuv": "Amantův",
-               "robertuv": "Robertův", "brocotuv": "Brocotův", "valeckovy": "cylindrový",
-               "chronometrovy": "chronometrový", "volny-kotvovy": "volný kotvový", "hippuv": "Hippův"}
-
     # sloupec vřetene: hřídel bez kol, která nese vřeteno (kolmá ke korunovému kolu)
     verge_col = next((c for c in corder if not col_gears[c]
                       and any(P.get(e, {}).get("typ") == "vreteno"
                               for a in col_arbors[c] for e in B["arbor_elems"][a])), None)
-    extra_pos = {}                               # polohy prvků kreslených mimo řádky (šnek, perovník)
+    extra_pos = {}                               # polohy prvků kreslených mimo řádky (šnek, pérovník)
 
     s = []
     tx = []                                      # texty se kreslí až nakonec (navrch), s podkladem v barvě papíru
@@ -598,7 +642,7 @@ def render(B, regions=None):
     if styly.keep("title"):
         L(f'<text x="{LEFT}" y="38" font-size="21" fill="{INK}">{esc(hl.get("nazev",""))}</text>')
     sub = " · ".join(filter(None, [hl.get("autor",""), hl.get("datace","")]))
-    if len(sub) > 92: sub = sub[:92].rsplit(" ", 1)[0] + "…"
+    if len(sub) > 92 and (not B["stacked"] or tw(sub, 12) > W - LEFT - 20): sub = sub[:92].rsplit(" ", 1)[0] + "…"
     if not WEB and tw(sub, 12) > W - LEFT - 20:  # větší písmo: podtitul zkrátit na šířku plátna
         n = int((W - LEFT - 20) / (F(12) * 0.52)) - 1
         sub = sub[:n].rsplit(" ", 1)[0] + "…"
@@ -667,7 +711,7 @@ def render(B, regions=None):
             for c in cols: span[c] = (y0, y1)
     for a, xa, cols, y0, y1 in arms:
         clr = aclr.get(a, THIN)
-        wid = lambda c: max([rad(P[g].get("zuby")) for g in col_gears[c]] + [10.0])
+        wid = lambda c: max([rad(P[g]) for g in col_gears[c]] + [10.0])
         lo, hi = min([xa] + [cx[c] - wid(c) - 14 for c in cols]), max([xa] + [cx[c] + wid(c) + 14 for c in cols])
         L(f'<rect x="{round(lo,1)}" y="{y0}" width="{round(hi-lo,1)}" height="{y1-y0}" fill="{clr}" fill-opacity="0.05"/>')
         for yy in (y0, y1):
@@ -708,7 +752,7 @@ def render(B, regions=None):
     for c in corder:                             # úsečky kol = překážky pro popisky a značky
         for g in col_gears[c]:
             if g in row:
-                r_ = rad(P[g].get("zuby"))
+                r_ = rad(P[g])
                 gobs.append((cx[c] - r_ - 3, gy(g) - 7, cx[c] + r_ + 3, gy(g) + 7))
 
     # --- záběry: spoj od obvodu k obvodu (roztečná kružnice ke kružnici) ---
@@ -719,7 +763,7 @@ def render(B, regions=None):
             continue
         x1, x2 = gx(z), gx(d)
         y1, y2 = gy(z), gy(d)
-        r1, r2 = rad(P[z].get("zuby")), rad(P[d].get("zuby"))
+        r1, r2 = rad(P[z]), rad(P[d])
         if x1 <= x2: sx, ex = x1 + r1, x2 - r2
         else:        sx, ex = x1 - r1, x2 + r2
         xm = (sx + ex) / 2
@@ -739,7 +783,7 @@ def render(B, regions=None):
 
     # --- kola: úsečka = roztečný průměr (délka ∝ z), koncové čepy, náboj ---
     def gear(x, y, p, clr, escape=None):
-        z = p.get("zuby"); r = rad(z)
+        z = p.get("zuby"); r = rad(p)
         if regions is not None:
             regions.append(dict(id=p["id"], x=x, y=y, rx=max(7, r), ry=8))
         L(f'<line x1="{x-r}" y1="{y}" x2="{x+r}" y2="{y}" stroke="{clr}" stroke-width="1.9"/>')   # rozteč. úsečka
@@ -771,9 +815,10 @@ def render(B, regions=None):
                                     rx=(right - left) / 2, ry=(bottom - top) / 2))
         else:
             L(f'<text x="{x+8}" y="{y+4}" font-size="11" font-style="italic" fill="{THIN}">?</text>')
+            if newer(B["doc"]): boxes.append(tbox(x + 8, y + 4, "?", 11))
 
     def sector(x, y, p, clr, side_):             # ozubený segment: jen rameno na straně záběru, zbytek kruhu tečkovaně
-        r = rad(p.get("zuby"))
+        r = rad(p)
         if regions is not None:
             regions.append(dict(id=p["id"], x=x + side_ * r / 2, y=y, rx=r / 2, ry=8))
         L(f'<line x1="{x}" y1="{y}" x2="{x+side_*r}" y2="{y}" stroke="{clr}" stroke-width="1.9"/>')
@@ -869,7 +914,7 @@ def render(B, regions=None):
                     if HR.get(a, {}).get("pohyb") == "pevny":       # stojí: místo klínu šrafa pevného bodu
                         L(f'<path d="M{x-9},{yy+4} H{x+9} M{x-8},{yy+9} l4,-5 M{x-3},{yy+9} l4,-5 M{x+2},{yy+9} l4,-5" '
                           f'fill="none" stroke="{clr}" stroke-width="1.2"/>')
-                        put([(x - rad(p.get("zuby")) - 5, yy + 4, "end"), (x - rad(p.get("zuby")) - 5, yy + 16, "end")],
+                        put([(x - rad(p) - 5, yy + 4, "end"), (x - rad(p) - 5, yy + 16, "end")],
                             T("stojí", "fixed"), 10, f'font-style="italic" fill="{clr}"')
                     elif p.get("ulozeni") == "volne":
                         pass                             # volně na hřídeli: bez klínu
@@ -884,16 +929,16 @@ def render(B, regions=None):
                         L(f'<rect x="{x-3}" y="{yy-3}" width="6" height="6" fill="{clr}"/>')
                     if es:                               # štítek druhu kroku u krokového kola
                         lab = "krok: " + KROK_CS.get(krok_druh, krok_druh or "—")
-                        ly_ = yy - 7 if (verge_col and p.get("typ") == "korunove-kolo") else yy + 3
+                        ly_ = yy - 7 if (verge_col and p.get("typ") == "korunove-kolo") or anchor_col else yy + 3
                         if WEB:
-                            L(f'<text x="{round(x+rad(p.get("zuby"))+8,1)}" y="{ly_}" '
+                            L(f'<text x="{round(x+rad(p)+8,1)}" y="{ly_}" '
                               f'font-size="10" font-style="italic" fill="{clr}">{esc(lab)}</text>')
-                            boxes.append(tbox(x + rad(p.get("zuby")) + 8, ly_, lab, 10))
+                            boxes.append(tbox(x + rad(p) + 8, ly_, lab, 10))
                         else:                    # větší písmo: štítek tam, kde se nekryje (i pod čárou)
-                            put([(x + rad(p.get("zuby")) + 8, ly_, "start"),
-                                 (x + rad(p.get("zuby")) + 8, yy + 6 + F(10), "start"),
-                                 (x + rad(p.get("zuby")) + 8, yy - 9 - F(10), "start"),
-                                 (x - rad(p.get("zuby")) - 8, yy + 3, "end")],
+                            put([(x + rad(p) + 8, ly_, "start"),
+                                 (x + rad(p) + 8, yy + 6 + F(10), "start"),
+                                 (x + rad(p) + 8, yy - 9 - F(10), "start"),
+                                 (x - rad(p) - 8, yy + 3, "end")],
                                 lab, 10, f'font-style="italic" fill="{clr}"')
                 elif p.get("typ") in ("kotva",):     # kotva NAD krokovým kolem (ramena + palety + čep)
                     y = gy(e)
@@ -993,7 +1038,7 @@ def render(B, regions=None):
         cw = next(g for g in col_gears[esc_col] if P[g].get("typ") in ("krokove-kolo", "korunove-kolo"))
         vx, vy = cx[verge_col], gy(cw)
         sg = 1 if vx > cx[esc_col] else -1
-        L(f'<line x1="{round(cx[esc_col]+sg*(rad(P[cw].get("zuby"))+6),1)}" y1="{vy}" x2="{vx-sg*7}" y2="{vy}" '
+        L(f'<line x1="{round(cx[esc_col]+sg*(rad(P[cw])+6),1)}" y1="{vy}" x2="{vx-sg*7}" y2="{vy}" '
           f'stroke="{ACC}" stroke-width="1" stroke-dasharray="2 3"/>')
         gO(vx, vy)
         for dyv in (-9, 9):                      # dvě palety proti zubům korunového kola
@@ -1005,8 +1050,19 @@ def render(B, regions=None):
         else:
             put([(vx + gd(8), vy + 3, "start"), (vx + gd(8), vy + gd(16) + F(10), "start"),
                  (vx + gd(8), vy - gd(16) - 3, "start")], "vřeteno", 10, f'fill="{THIN}"')
+    if esc_col and anchor_col in cx:             # kotva na vlastní hřídeli: spoj s krokovým kolem a popisek
+        cw = next(g for g in col_gears[esc_col] if P[g].get("typ") in ("krokove-kolo", "korunove-kolo"))
+        ax, ay = cx[anchor_col], gy(cw)
+        sg = 1 if ax > cx[esc_col] else -1
+        L(f'<line x1="{round(cx[esc_col]+sg*(rad(P[cw])+6),1)}" y1="{ay}" x2="{ax-sg*gd(12)}" y2="{ay}" '
+          f'stroke="{ACC}" stroke-width="1" stroke-dasharray="2 3"/>')
+        gobs.append((ax - gd(11), ay - gd(19), ax + gd(11), ay + 1))
+        put([(ax + gd(14), ay + 3, "start"), (ax + gd(8), ay + 4 + F(10), "start"), (ax - gd(8), ay + 4 + F(10), "end")],
+            "kotva", 10, f'fill="{THIN}"')
     if osc and esc_col:
-        x = cx[verge_col] if (verge_col in cx and osc.get("typ") != "kyvadlo") else cx[esc_col]; by = botPlate
+        x = cx[esc_col]; by = botPlate           # kyvadlo řídí kotvu; lihýř sedí na vřetenu
+        if osc.get("typ") == "kyvadlo": x = cx.get(anchor_col, x)
+        else: x = cx.get(verge_col, x)
         if osc.get("typ") in ("kyvadlo",):
             L(f'<line x1="{x}" y1="{by}" x2="{x}" y2="{by+74}" stroke="{INK}" stroke-width="1.3"/>')
             L(f'<circle cx="{x}" cy="{by+86}" r="11" fill="none" stroke="{INK}" stroke-width="1.6"/>')
@@ -1030,11 +1086,14 @@ def render(B, regions=None):
         L(f'<line x1="{round(xa,1)}" y1="{ya}" x2="{round(xb,1)}" y2="{yb}" stroke="{OUT}" stroke-width="1.2" marker-end="url(#ar)"/>')
 
     def winding(x, col, drum=None):
-        """Natahování na hnací hřídeli: čtyřhran + klika (nebo klíček) + rohatka se západkou."""
+        """Natahování na hnací hřídeli, jen když ho model uvádí: čtyřhran + rohatka se západkou
+        a podle modelu klika nebo klíček. Prvek natahování bez hřídele patří k bubnu téhož ústrojí."""
         on_col = [P[e] for a in col_arbors[col] for e in B["arbor_elems"][a] if e in P]
+        if drum:
+            on_col += [p for e, p in P.items() if e not in arbor_of and p.get("ustroji") == drum.get("ustroji")]
         wind = next((p for p in on_col
-                     if p.get("typ") in ("klika", "natahovaci-ctyrhran", "natahovani")), None)
-        if not (drum or wind):
+                     if p.get("typ") in ("klika", "klicek", "natahovaci-ctyrhran", "natahovani")), None)
+        if not wind:
             return
         sqy = TOP_PLATE + 20
         L(f'<rect x="{x-4}" y="{sqy-4}" width="8" height="8" fill="none" stroke="{DRV}" '
@@ -1044,7 +1103,7 @@ def render(B, regions=None):
         if by_key:                                                                         # klíček (dřík + očko)
             L(f'<line x1="{x}" y1="{sqy}" x2="{x+17}" y2="{sqy}" stroke="{DRV}" stroke-width="1.6"/>')
             L(f'<ellipse cx="{x+23}" cy="{sqy}" rx="6" ry="8" fill="none" stroke="{DRV}" stroke-width="1.5"/>')
-        else:                                                                              # klika (rameno + držadlo)
+        elif any(p.get("typ") == "klika" for p in on_col):                                 # klika (rameno + držadlo)
             L(f'<path d="M{x},{sqy} h26 v-20" fill="none" stroke="{DRV}" stroke-width="1.6"/>')
             L(f'<circle cx="{x+26}" cy="{sqy-20}" r="2.8" fill="{DRV}"/>')                 # rukojeť
         ry = sqy + 19                                                                      # rohatka + západka
@@ -1057,7 +1116,7 @@ def render(B, regions=None):
         L(f'<text x="{x+34}" y="{sqy+3}" font-size="9" fill="{DRV}">{wlab}</text>')    # popisek v ose čtyřhranu
         boxes.append(tbox(x + 34, sqy + 3, wlab, 9))
 
-    # pohon perem: perovník / pero / šnek (závitek) na hnací hřídeli, žádné závaží
+    # pohon perem: pérovník / pero / šnek (závitek) na hnací hřídeli, žádné závaží
     barrel_cols, pero_cols, fusee_cols = {}, {}, {}
     for v in spring_vs:
         z, d = v.get("z"), v.get("do")
@@ -1067,30 +1126,30 @@ def render(B, regions=None):
             if ptyp(e) in FUSEE_T: fusee_cols[c] = P[e]
             elif ptyp(e) == "perovnik": barrel_cols[c] = P[e]
             elif ptyp(e) == "pero": pero_cols[c] = P[e]
-        cd_ = B["col_of"](d)                    # pero/perovník mimo hřídel pohání prvek na hřídeli
+        cd_ = B["col_of"](d)                    # pero/pérovník mimo hřídel pohání prvek na hřídeli
         if (ptyp(z) in ("pero", "perovnik") and B["col_of"](z) not in cx
                 and cd_ in cx and ptyp(d) not in SPRING_T):
             (barrel_cols if ptyp(z) == "perovnik" else pero_cols).setdefault(cd_, P[z])
     spring_drawn = bool(barrel_cols or pero_cols or fusee_cols)
     spring_ids = {id(v) for v in spring_vs} if spring_drawn else set()
     dy = botPlate - 40
-    for c, p in barrel_cols.items():            # perovník: kružnice se spirálou péra
+    for c, p in barrel_cols.items():            # pérovník: kružnice se spirálou péra
         x = cx[c]
         gO(x, dy)
         L(f'<circle cx="{x}" cy="{dy}" r="15" fill="{PAPER}" stroke="{DRV}" stroke-width="1.6"/>')
         L(spiral(x, dy, 2, 12, 2.2, clr=DRV, w=1.0))
         gC()
         dnum = (f"{p['vnejsi_prumer']:g}".replace(".", ",") + " mm") if p.get("vnejsi_prumer") else None
-        lab = "perovník" + (f" ⌀{p.get('prumer') or dnum}" if (p.get("prumer") or dnum) else "")
+        lab = "pérovník" + (f" ⌀{p.get('prumer') or dnum}" if (p.get("prumer") or dnum) else "")
         extra_pos[p["id"]] = (x, dy)
         gobs.append((x - gd(17), dy - gd(17), x + gd(17), dy + gd(17)))
         if WEB:
             L(f'<text x="{x+20}" y="{dy-7}" font-size="9.5" fill="{DRV}">{esc(lab)}</text>')
             boxes.append(tbox(x + 20, dy - 7, lab, 9.5))
-        else:                                    # větší písmo: popisek nad perovník, ať se nekryje se šnekem
+        else:                                    # větší písmo: popisek nad pérovník, ať se nekryje se šnekem
             put([(x - gd(17), dy - gd(17) - 6, "start"), (x + gd(20), dy - gd(7), "start"),
                  (x, dy + gd(17) + F(9.5), "middle")], lab, 9.5, f'fill="{DRV}"')
-    for c, p in pero_cols.items():              # pero bez perovníku: jen spirála
+    for c, p in pero_cols.items():              # pero bez pérovníku: jen spirála
         if c in barrel_cols: continue
         x = cx[c]
         L(spiral(x, dy, 1, 15, 2.6, clr=DRV, w=1.2))
@@ -1109,7 +1168,7 @@ def render(B, regions=None):
         boxes.append(tbox(x + gd(17), dy + 3, "šnek (závitek)", 9.5))
         gobs.append((x - gd(13), dy - gd(15), x + gd(13), dy + gd(15)))
         extra_pos[p["id"]] = (x, dy)
-    for v in spring_vs:                         # struna / řetízek z perovníku na šnek
+    for v in spring_vs:                         # struna / řetízek z pérovníku na šnek
         cz, cd_ = B["col_of"](v.get("z")), B["col_of"](v.get("do"))
         if (ptyp(v.get("z")) == "perovnik" and ptyp(v.get("do")) in FUSEE_T
                 and cz in cx and cd_ in cx and cz != cd_):
@@ -1165,6 +1224,9 @@ def render(B, regions=None):
             L(f'<text x="{wx}" y="{botPlate+30+gd(26)+dF(16, 10.5)}" font-size="10.5" fill="{DRV}" text-anchor="middle">závaží</text>')
             # natahování: čtyřhran + klika na natahovacím čepu (vrch hnací hřídele) + rohatka/západka (drží nátah)
             winding(x, col, drum)
+        elif newer(B["doc"]) and any(u["id"] == v.get("do") and u.get("typ") == "soukoli-bici"
+                                       for u in B["doc"]["stroj"].get("ustroji", [])):
+            continue  # An unmodelled striking drive is not a missing going train.
         elif not box_done:
             box_done = True
             x = LEFT - 110
@@ -1214,6 +1276,8 @@ def render(B, regions=None):
         c = B["col_of"](e)
         if c in cx and e in row: return (cx[c], gy(e))
         gg = [g for cc2 in corder for g in col_gears[cc2] if P[g].get("ustroji") == e]
+        if gg and B["stacked"]:
+            gg.sort(key=lambda g: (row[g], P[g].get("role") != "hlavni"))
         if gg: return (cx[B["col_of"](gg[0])], gy(gg[0]))   # blok → první kolo bloku
         return None
 
@@ -1289,6 +1353,12 @@ def render(B, regions=None):
         if not (a and b): continue
         if t == "spousteni":                     # čárkovaně se šipkou u toho, co se spouští
             a, b = port(v.get("z"), True), port(v.get("do"), False)
+            if B["stacked"] and v.get("z") in B["ust_name"] and abs(b[1]-a[1]) > ROWH:
+                # Take a release from an assembly between mesh planes.
+                lane = a[1] + math.copysign(ROWH/2, b[1]-a[1])
+                L(f'<path d="M{a[0]},{a[1]} V{lane} H{b[0]-22} V{b[1]}" fill="none" '
+                  f'stroke="{ACC}" stroke-width="1.2" stroke-dasharray="5 3"/>')
+                a = (b[0]-22, b[1])
             dx, dy = b[0] - a[0], b[1] - a[1]; dl = math.hypot(dx, dy)
             if dl < 8: continue                  # hlava kladiva u zvonu: dotyk stačí
             ux, uy = dx / dl, dy / dl
@@ -1336,8 +1406,9 @@ def render(B, regions=None):
         for dxl, dh in ((-3, 3), (3, 3), (-6, 6), (6, 6)):                                                     # kratší trubky
             L(f'<line x1="{cxl+dxl}" y1="{yy-11+dh}" x2="{cxl+dxl}" y2="{yy+2}" stroke="{THIN}" stroke-width="1"/>')
         L(f'<text x="{cxl+14}" y="{yy}" font-size="11" fill="{THIN}">osa (nejdelší) + kratší trubky → ukazatele</text>')
-        L(f'<text x="{LEFT}" y="{H-12}" font-size="10" fill="{THIN}" font-style="italic">'
-          f'barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)</text>')
+        key = ("barva = jednotlivá dráha (osa/trubka) · délka úsečky v rámu podle roztečného průměru"
+               if pitch else "barva = jednotlivá dráha (osa/trubka) · délka úsečky kola ∝ roztečnému průměru (∝ z)")
+        L(f'<text x="{LEFT}" y="{H-12}" font-size="10" fill="{THIN}" font-style="italic">{key}</text>')
     if styly.keep("legend"):                     # doplňky 0.3 na vlastním řádku nad legendou
         more = []
         if arms: more.append(T("silný rám = rameno, které unáší hřídele uvnitř; jejich periody platí vůči němu",

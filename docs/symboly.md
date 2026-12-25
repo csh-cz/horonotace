@@ -20,7 +20,7 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 |---|---|---|---|---|
 | `zavazi` | závaží | weight | Gewicht | Pohon |
 | `buben` | lanový buben | drum | Trommel | Pohon |
-| `perovnik` | perovník | mainspring barrel | Federhaus | Pohon |
+| `perovnik` | pérovník | mainspring barrel | Federhaus | Pohon |
 | `pero` | péro tažné | mainspring | Zugfeder | Pohon |
 | `snek` | závitek / šnek | fusee | Schnecke | Pohon |
 | `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette | Pohon |

@@ -48,6 +48,8 @@ movement:
     # === STRIKING TRAIN (count-wheel hour strike) ===
     - { id: buben-b, type: drum, assembly: pohon-b, diameter: "180 mm", turns: 8, rope: "steel wire rope", note: "rope drum coaxial with the striking great wheel" }
     - { id: zavazi-b, type: weight, assembly: pohon-b, note: "striking weight suspended by a rope from the drum" }
+    - { id: ctyrhran-b, type: winding-square, assembly: pohon-b, note: "winding by crank" }
+    - { id: klika-b, type: crank, assembly: pohon-b }
     - { id: hlavni-kolo-b, type: wheel, role: great, assembly: bici, teeth: 96, note: "striking great wheel coaxial with the rope drum" }
     - { id: p-bici2, type: pinion, assembly: bici, teeth: 12 }
     - { id: kolo-bici2, type: wheel, assembly: bici, teeth: 84 }
@@ -73,9 +75,10 @@ movement:
     - { id: h-barrel-j, carries: [buben-j, hlavni-kolo-j, ctyrhran-j, klika-j], period: "8 h", note: "winding arbor with square, crank, rope drum and great wheel on the same axis" }
     - { id: h-stredni, carries: [p-stredni, stredni-kolo], period: "1 h" }
     - { id: h-treti, carries: [p-treti, treti-kolo] }
-    - { id: h-krokove, carries: [p-krokove, krokove-kolo, kotva], period: "1 min" }
+    - { id: h-krokove, carries: [p-krokove, krokove-kolo], period: "1 min" }
+    - { id: h-kotva, carries: [kotva], note: "anchor on its own arbor" }
     # striking
-    - { id: h-barrel-b, carries: [buben-b, hlavni-kolo-b], note: "rope drum and great wheel on the same axis" }
+    - { id: h-barrel-b, carries: [buben-b, hlavni-kolo-b, ctyrhran-b, klika-b], note: "winding arbor with square, crank, rope drum and great wheel on the same axis" }
     - { id: h-bici2, carries: [p-bici2, kolo-bici2] }
     - { id: h-kolikove, carries: [p-kolikove, kolikove-kolo] }
     - { id: h-vetrnik, carries: [p-vetrnik, vetrnik] }

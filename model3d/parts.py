@@ -119,6 +119,10 @@ class Geo:
 
 # tooth forms: (fraction of the pitch from the middle of the tooth, fraction of its height)
 FORMS = {
+    # Animated astronomical wheels. The pitch circle is at 0.45 of the nominal
+    # height. Keep clearance at the tip and flanks through an entire pitch.
+    "mesh": [(-0.33, 0), (-0.205, 0.45), (-0.09, 0.73), (0, 0.78),
+             (0.09, 0.73), (0.205, 0.45), (0.33, 0)],
     "round": [(-0.5, 0), (-0.32, 0.55), (-0.2, 0.9), (0.0, 1.0), (0.2, 0.9), (0.32, 0.55)],   # hand-filed
     "square": [(-0.5, 0), (-0.27, 0), (-0.25, 1), (0.25, 1), (0.27, 0)],                    # castellated
     "saw": [(-0.5, 0), (-0.2, 0.34), (0.1, 0.68), (0.38, 1)],                               # count wheel
@@ -301,7 +305,7 @@ def disc(w, arbor_r):
 def cone(w, arbor_r):
     """Long conical leaf pinion: pitch radius r_dial at the end towards the dial, r_room at the other."""
     g = Geo()
-    z, ln, prof = w["z"], w["length"], FORMS["round"]
+    z, ln, prof = w["z"], w["length"], FORMS[w.get("form", "round")]
     n = len(prof) * z
     v = []
     for zz, r in ((-ln / 2, w["r_room"]), (ln / 2, w["r_dial"])):

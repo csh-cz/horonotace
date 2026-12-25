@@ -33,9 +33,9 @@ stroj:
     - { id: hlavni-kolo, typ: kolo, role: hlavni, ustroji: jdouci, zuby: 96 }
     - { id: p-stredni, typ: pastorek, ustroji: jdouci, zuby: 12 }
     - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90, pozn: "nese minutovou ručku, 1 ot./h" }
-    - { id: p-treti, typ: pastorek, ustroji: jdouci, zuby: 10 }
+    - { id: p-treti, typ: pastorek, ustroji: jdouci, zuby: 12 }
     - { id: treti-kolo, typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 80 }
-    - { id: p-krokove, typ: pastorek, ustroji: jdouci, zuby: 8 }
+    - { id: p-krokove, typ: pastorek, ustroji: jdouci, zuby: 10 }
     # krok
     - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30 }
     - { id: kotva, typ: kotva, ustroji: krok }
@@ -56,10 +56,11 @@ stroj:
 
   # --- HŘÍDELE: souosé prvky (sdílené nety) ---
   hridele:
-    - { id: h-hlavni, nese: [zavazi-j, hlavni-kolo], perioda: "12 h" }
+    - { id: h-hlavni, nese: [zavazi-j, hlavni-kolo], perioda: "8 h" }
     - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
     - { id: h-treti, nese: [p-treti, treti-kolo] }
-    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-krokove, nese: [p-krokove, krokove-kolo], perioda: "1 min" }
+    - { id: h-kotva, nese: [kotva] }
     - { id: h-bici, nese: [zavazi-b, pocitadlo] }
 
   # --- VAZBY: hrany grafu ---
@@ -68,8 +69,8 @@ stroj:
     - { typ: pohon, z: zavazi-j, do: hlavni-kolo }
     # záběry jicího soukolí (úroveň 2)
     - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
-    - { typ: zaber, z: stredni-kolo, do: p-treti }    # 90/10 = 9
-    - { typ: zaber, z: treti-kolo, do: p-krokove }    # 80/8  = 10
+    - { typ: zaber, z: stredni-kolo, do: p-treti }    # 90/12 = 7,5
+    - { typ: zaber, z: treti-kolo, do: p-krokove }    # 80/10 = 8; 7,5 × 8 = 60 ot./h
     # tok mezi ústrojími (úroveň 1, blokové schéma)
     - { typ: tok, z: pohon-j, do: jdouci }
     - { typ: tok, z: jdouci, do: krok }

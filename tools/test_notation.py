@@ -11,6 +11,7 @@ import jsonschema
 import yaml
 
 import api
+from diagnostics import diagnose
 import notation
 import schema_en
 import terse
@@ -508,6 +509,97 @@ movement:
         self.assertEqual(load_model(output), terse.parse(line, "en"))
         canonical = subprocess.check_output(cmd + ["--canon", line], text=True)
         self.assertEqual(canonical.strip(), line)
+
+
+class DiagnosticTests(unittest.TestCase):
+    def test_examples_in_both_languages(self):
+        for path in EXAMPLES.rglob("*.yaml"):
+            with self.subTest(path=path):
+                issues = diagnose(path.read_text(encoding="utf-8"))
+                self.assertFalse([i for i in issues if i["level"] == "error"], issues)
+
+    def test_yaml_marks_and_overrides(self):
+        for text, line in [('stroj:\n  prvky: [', 2),
+                           ('stroj: {}\nstroj: {}', 2),
+                           ('stroj:\n  prvky:\n    - {id: a, typ: kolo, zuby: !!int bad}', 3)]:
+            self.assertEqual(diagnose(text)[0]["line"], line)
+        source = """horonotace: "0.3"
+stroj:
+  prvky:
+    - id: a
+      typ: kolo
+      <<: &base
+        zuby: -3
+    - id: b
+      typ: kolo
+      <<: *base
+      zuby: 10
+"""
+        self.assertEqual([i["line"] for i in diagnose(source)], [7])
+
+    def test_schema_language_and_extensions(self):
+        source = """horonotace: "0.3"
+movement:
+  elements:
+    - id: a
+      type: wheel
+      x-local: 1
+      teethXXX: 8
+  arborrs: []
+"""
+        typo, closed = diagnose(source)
+        self.assertIn("Mysleli jste „teeth“", typo["message"])
+        self.assertEqual((typo["level"], typo["line"]), ("warning", 7))
+        self.assertEqual((closed["level"], closed["line"]), ("error", 8))
+        self.assertIn("arbors", closed["message"])
+        self.assertIn("Use “teeth”", diagnose(source.replace("teethXXX", "zuby"), "en")[0]["message"])
+        self.assertIn("required", diagnose("movement: {}", "en")[0]["message"])
+
+    def test_reference_lines(self):
+        source = """horonotace: "0.3"
+movement:
+  elements:
+    - {id: a, type: wheel}
+    - {id: a, type: wheel}
+  arbors:
+    - id: spindle
+      axis: free-label
+      carries:
+        - a
+        - missing
+        - a
+      carrier: missing
+  links:
+    - type: mesh
+      from: a
+      to: missing
+"""
+        issues = diagnose(source, "en")
+        self.assertEqual(sorted(i["line"] for i in issues), [5, 11, 12, 13, 17])
+        self.assertTrue(all(i["level"] == "error" for i in issues))
+
+    def test_mechanical_locations(self):
+        source = """horonotace: "0.3"
+stroj:
+  prvky:
+    - {id: a, typ: kolo, zuby: 96}
+    - {id: b, typ: pastorek, zuby: 12}
+  hridele:
+    - {id: h-a, nese: [a], perioda: 8 h, smysl: po-smeru}
+    - id: h-b
+      nese: [b]
+      perioda: 2 h
+      smysl: po-smeru
+  vazby:
+    - {typ: zaber, z: a, do: b}
+"""
+        issues = diagnose(source, "en")
+        self.assertEqual([i["line"] for i in issues], [10, 11])
+        self.assertTrue(all(i["level"] == "warning" for i in issues))
+        self.assertIn("computed 1 h", issues[0]["message"])
+        self.assertIn("sense of rotation", issues[1]["message"])
+        self.assertEqual(diagnose(source.replace("2 h", "1 h").replace("smysl: po-smeru\n  vazby",
+                                                                         "smysl: proti-smeru\n  vazby")), [])
 
 
 if __name__ == "__main__":

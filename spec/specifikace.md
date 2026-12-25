@@ -137,14 +137,16 @@ Vrstva C kreslí stroj **z boku** jako kinematické schéma v duchu Oechslinovy 
 - **rám** je obdélník kolem soukolí; **čárkovaná dělicí čára** odděluje *stranu
   ciferníku* (komplikace mimo rám).
 - **krokové kolo** = úsečka s **pilovými konci** (nebo **tečkami** u kolíčkového
-  kroku), nad ním **kotva**, vpravo štítek *krok: <typ>*.
+  kroku), nad ním **kotva**, vpravo štítek *krok: <typ>*. Kotva zapsaná na vlastní hřídeli
+  stojí vedle něj a spojuje je tečkovaná čára.
 - **regulace bití** (páky) se kreslí **přímo u svého kola** (layout „in-situ");
   **čárkovaná hrana se šipkou** = spouštění (šipka míří k tomu, co se spouští),
   **tečkovaná se značkou zámku** = blokování.
 - **kladivo a zvon** (cimbál): zvon stojí přímo u hlavy kladiva; spouštění vede od kolíku
   k čepu kladiva a od hlavy kladiva ke zvonu.
 - **desky** stroje (bez rámu) jsou dvě vodorovné čáry s popiskem *deska*.
-- **natahování** na natahovacím čepu: **čtyřhran + klika + rohatka se západkou**.
+- **natahování** na natahovacím čepu: **čtyřhran + klika + rohatka se západkou**; kreslí se,
+  jen když natahování uvádí model.
 - dole visí **závaží** na laně z **bubnu**; **kyvadlo** je naznačeno pod krokem.
 
 **Příklad — typický věžní stroj** (jicí + bicí, flatbed rám):
@@ -452,7 +454,7 @@ Slug je ASCII bez diakritiky; český termín je preferovaný tvar z glosáře.
 | `zavazi` | závaží | weight | Gewicht |
 | `buben` | lanový buben (`prumer`,`otacky`,`lano`) | drum | Trommel |
 | `pero` | péro tažné | mainspring | Zugfeder |
-| `perovnik` | perovník | mainspring barrel | Federhaus |
+| `perovnik` | pérovník | mainspring barrel | Federhaus |
 | `snek` / `zavitek` | závitek / šnek | fusee | Schnecke |
 | `retizek-snekovy` | řetízek šnekový | fusee chain | Schneckenkette |
 | `rohatka` | rohatka | ratchet wheel | Sperrad |
@@ -617,7 +619,7 @@ Typ bez zkratky uzavřete do lomených závorek, například `<paka>` nebo `<lev
 
 ### 8.7 Kompletní příklad — jednoduchý závažový stroj s krokem
 
-Minimální, ale úplný zápis: závažový pohon s bubnem a natahováním, jicí soukolí,
+Minimální, ale úplný zápis: závažový pohon s bubnem, jicí soukolí,
 kotvový krok, vteřinové kyvadlo, minutová a hodinová ručka.
 
 ```yaml
@@ -640,7 +642,9 @@ stroj:
     - { id: hlavni-kolo, typ: kolo, role: hlavni,   ustroji: jdouci, zuby: 96 }
     - { id: p-stredni,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
     - { id: stredni-kolo, typ: kolo, role: minutove, ustroji: jdouci, zuby: 90 }
-    - { id: p-krokove,   typ: pastorek,             ustroji: jdouci, zuby: 12 }
+    - { id: p-treti,     typ: pastorek,             ustroji: jdouci, zuby: 12 }
+    - { id: treti-kolo,  typ: kolo, role: mezitimni, ustroji: jdouci, zuby: 80 }
+    - { id: p-krokove,   typ: pastorek,             ustroji: jdouci, zuby: 10 }
     - { id: krokove-kolo, typ: krokove-kolo, ustroji: krok, zuby: 30 }
     - { id: kotva,    typ: kotva,  ustroji: krok }
     - { id: krok-typ, typ: krok,   druh: kotvovy, ustroji: krok }
@@ -649,13 +653,16 @@ stroj:
     - { id: rucka-h,  typ: rucka, ukazuje: hodiny,  ustroji: ukazovaci }
     - { id: kvadratura, typ: soukoli-rucek, ustroji: ukazovaci }
   hridele:
-    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "6 h" }
+    - { id: h-barrel,  nese: [buben, hlavni-kolo], perioda: "8 h" }
     - { id: h-stredni, nese: [p-stredni, stredni-kolo], perioda: "1 h" }
-    - { id: h-krokove, nese: [p-krokove, krokove-kolo, kotva] }
+    - { id: h-treti,   nese: [p-treti, treti-kolo] }
+    - { id: h-krokove, nese: [p-krokove, krokove-kolo], perioda: "1 min" }
+    - { id: h-kotva,   nese: [kotva] }
   vazby:
     - { typ: pohon, z: zavazi, do: buben }
     - { typ: zaber, z: hlavni-kolo, do: p-stredni }   # 96/12 = 8
-    - { typ: zaber, z: stredni-kolo, do: p-krokove }  # 90/12 = 7,5
+    - { typ: zaber, z: stredni-kolo, do: p-treti }    # 90/12 = 7,5
+    - { typ: zaber, z: treti-kolo, do: p-krokove }    # 80/10 = 8; 7,5 × 8 = 60 ot./h
     - { typ: tok,    z: jdouci, do: krok }
     - { typ: tok,    z: krok,   do: oscilator }
     - { typ: pohani, z: stredni-kolo, do: rucka-m }
@@ -686,23 +693,31 @@ Dokumentace: [docs/symboly.md](../docs/symboly.md), [docs/kroky.md](../docs/krok
 
 ## 10. Podrobný příklad — soukolí Staroměstského orloje
 
-Jako reálný příklad **soukolí** (zejm. soustředných trubek astrolábu) je zapsán
-pražský orloj z doložených pramenů (§14); jeho číselník zde jako vzorový neuvádíme
-(viz §7):
+[Zápis YAML](../examples/praga-orloj.yaml) a [3D model](../gallery.html?example=praga-orloj&layer=3D)
+zachycují hlavní stroj po opravě z roku 1866. Při pohledu z náměstí se tři kola
+o průměru 116 cm překrývají. Každé má vlastní pastorek s 24 zuby a otáčí se jinou rychlostí.
 
-- **astroláb** — společný pastorek 24 zubů pohání soustředné kruhy **365 / 366 / 379**
-  (zvěrokruh / Slunce / Měsíc),
-- **fáze Měsíce** — věnec 57 zubů,
-- **kalendárium** — kolo 365 zubů,
-- **kovaný klecový rám**; fáze a kalendárium jsou na straně ciferníku, mimo rám.
-
-Elevace (vrstva C):
+- **Zvěrokruh** na plné hřídeli má 365 zubů, **Slunce** na prostřední trubce 366.
+  Oba pastorky jsou pevné na závažní hřídeli, která se otočí 15,25krát za den.
+- **Měsíc** na vnější trubce má 379 zubů. Kolo se 157 zuby pohání dvojici
+  spojených pastorků na spodním čepu. První má 26 zubů, druhý 28. Ten zabírá
+  do kola se 169 zuby na volné trubce, která nese i měsíční pastorek.
+  Poměr (157 × 28) / (26 × 169) zrychluje pastorek o necelých 0,046 %.
+  Ručka oběhne číselník za 24 h 50 min 28 s a zvěrokruh za 27,321685 dne.
+- **Fáze Měsíce** ukazuje polostříbřená koule. Závaží drží dvouchodý šroub
+  ve stálém směru. Při jedné otáčce ručky se vůči ní věnec s 57 zuby pootočí
+  o dva zuby. Cyklus trvá 29,498868 dne.
+- **Jicí soukolí** vede přes záběry 112 → 7, 72 → 12 a 60 → 61 k větrníku.
+  Božkův chronometr jej uvolní jednou za minutu. Poslední hnací kolo má podle
+  [Erbenovy rovnice](https://orloj.eu/download/rkp.3412_Erben.pdf#page=30) 60 zubů,
+  ve slovním popisu je uvedeno 72.
 
 ![Elevace pražského orloje](../render/praga-orloj.svg)
 
-Zápis: [examples/praga-orloj.yaml](../examples/praga-orloj.yaml). Počty zubů *jicího*
-soukolí orloje nejsou ve veřejných pramenech jednoznačně doloženy — v zápisu jsou
-označeny jako **nedoložené** a nevymýšlíme je.
+[Čelní pohled](../render/praga-orloj-front.svg) odděluje oba stupně
+[opravy Měsíce](https://orloj.eu/download/rkp.3412_Erben.pdf#page=32).
+Rozteče os a roztečné průměry jsou ilustrativní. Na [číselníku](../render/praga-orloj-cifernik.svg)
+je vedle astrolábu také kalendárium s kolem o 365 zubech.
 
 Historickou variantu (stav 16. století, čtyři „strany" podle Táborského *Zprávy o orloji*
 1570 a Listu purkmistra 1410) zachycuje

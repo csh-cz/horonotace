@@ -6,7 +6,7 @@ writing, in-text citation and quick input.  It is a *lossy projection* of the
 structural model (layer A): it keeps the topology, tooth counts and the key
 qualifiers, and drops ids, notes, names, materials and positions.
 
-    J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}
+    J: Zv>>Bu-96/12-90(>Ru=minuty)/12-80/10-Kk30, Ko, Kr:kotvovy, Ky{2 s}
 
     96/12      mesh (zaber), driver/driven — the classic train count
     -          same arbor (hridel)
@@ -95,7 +95,7 @@ GEAR = {"kolo", "pastorek", "cevkovy-pastorek", "krokove-kolo", "korunove-kolo",
         "kolickove-kolo", "cylindrove-kolo", "vypousteci-kolo", "venec"}
 # a lone element of these types sits on an arbor of its own
 ROTARY = GEAR | {"buben", "perovnik", "snek", "zavitek", "rohatka", "zaverka", "pocitadlo",
-                 "stupnice", "srdcovka", "posuvka", "vetrnik", "vreteno",
+                 "stupnice", "srdcovka", "posuvka", "vetrnik", "vreteno", "kotva", "kotva-grahamova", "kotva-pakova",
                  "sroub-bez-konce", "vstup", "vystup", "rameno", "segment", "vacka", "paka", "kladka",
                  "hraci-valec"}
 WORM = "sroub-bez-konce"           # its number is the number of starts (chody), not of teeth

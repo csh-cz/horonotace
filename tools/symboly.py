@@ -337,7 +337,7 @@ def g_sberaci_palec(x, y):  # gathering pallet — kotouč s palcem (sbírá po�
 SYM = [
     ("zavazi", "závaží", "weight", "Gewicht", "Pohon", g_zavazi),
     ("buben", "lanový buben", "drum", "Trommel", "Pohon", g_buben),
-    ("perovnik", "perovník", "mainspring barrel", "Federhaus", "Pohon", g_perovnik),
+    ("perovnik", "pérovník", "mainspring barrel", "Federhaus", "Pohon", g_perovnik),
     ("pero", "péro tažné", "mainspring", "Zugfeder", "Pohon", g_pero),
     ("snek", "závitek / šnek", "fusee", "Schnecke", "Pohon", g_snek),
     ("retizek-snekovy", "řetízek šnekový", "fusee chain", "Schneckenkette", "Pohon", g_retizek),

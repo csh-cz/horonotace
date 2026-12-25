@@ -70,7 +70,7 @@ na své stupnici urazil.
 | 29,5 dne | Měsíc | stáří Měsíce na stupnici 1–29 a fáze v okénku |
 | 365 dní | Slunce | datum, znamení a délka noci na kotouči, který se pod ním otočí; Měsíc stojí |
 
-V pohledech na soukolí při delší simulaci stojí kola, která by za 48 sekund udělala víc než
+V přehledu soukolí při delší simulaci stojí kola, která by za 48 sekund udělala víc než
 16 otáček. Kolo, které do nich zabírá, se přitom může otáčet dál. Pravidla jsou ve sdíleném
 modulu [`intervals.mjs`](../intervals.mjs).
 
@@ -87,6 +87,41 @@ Pro samostatnou offline verzi spusťte ve složce modelu následující příkaz
 mkdir -p build/player
 npm install --prefix ./build/player --no-save three@0.180.0 esbuild@0.28.2
 node viewer.mjs
+```
+
+## Jednotlivé záběry
+
+Ze sedmi záběrů zkuste nejprve [Slunce](../../gallery.html?lang=cs&example=clusone-fanzago&layer=3D&pair=c3-5)
+a [Měsíc](../../gallery.html?lang=cs&example=clusone-fanzago&layer=3D&pair=c3-4).
+Kuželový pastorek s 19 zuby pohání na jednom konci kolo s 57 zuby a na druhém
+kolo s 59 zuby. U tří záběrů převodu zvěrokruhu sledujete pohyb z kola Slunce.
+U kol F a G ho sledujete z kotouče Měsíce. Uvedené doby otáček se v těchto
+pohledech vztahují k nosiči, takže je vidět i pomalý vzájemný pohyb kol.
+
+Tlačítko **Vybrat záběr** nebo klepnutí na kolo v soukolí otevře detail.
+Zlatá část pohání tyrkysovou. Obě se pohybují i při dlouhém intervalu.
+Tři délky intervalu mění rychlost přehrávání, každý průchod trvá 48 sekund.
+Přepnutím na **Celou dvojici** zachováte okamžik zobrazený na posuvníku.
+Tlačítko **Všechny** vrátí přehled soukolí a původní délku intervalu.
+Galerie přenáší parametr `pair` při změně jazyka i do samostatného prohlížeče.
+Výběr se zachová i při přepnutí na
+[čelní pohled](../../gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
+a při přechodu do editoru. Vlevo jsou zvýrazněné obě součásti na původních
+místech. Vpravo je samostatné schéma, které pro čitelnost zvětšuje malé pastorky.
+Kroužek ve výkresu označuje dotyk roztečných kružnic jen tam, kde se ve schématu
+skutečně dotýkají. Po úpravě YAML se popisky změní v editoru a jeho exportech.
+Galerie a 3D model vycházejí z publikovaného příkladu.
+
+Sdílený modul [gear-pairs.mjs](../gear-pairs.mjs) čte počty zubů z GLB.
+Profily zubů jsou schematické a mají vůli pro animaci. Z modelu nelze odvodit
+výrobní rozměry. První kontrola po načtení GLB ověří směry a poměry otáček
+a hledá průniky ve 24 polohách během jedné rozteče. Druhá používá Playwright,
+Chromium a Pillow k ověření obou jazyků na mobilní i stolní šířce.
+Obě kontroly spusťte z kořene repozitáře.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 --python model3d/check_italian_meshes.py
+python3 model3d/check_italian_viewers.py
 ```
 
 ## Sestavení
