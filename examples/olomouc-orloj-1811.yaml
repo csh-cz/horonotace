@@ -1,0 +1,302 @@
+# Olomoucký orloj — stav po opravě Johanna Martina Briegela (srpen 1810 – červenec 1811).
+# Orloj po této opravě šel do roku 1823. Technický popis ani výkres od Briegela neznáme.
+#
+# Zápis spojuje tři druhy pramenů a u každého údaje říká, z kterého je:
+#   (1) Jurende's Mährischer Wanderer 1813, s. 128–131 — jediný popis z doby, kdy opravený orloj šel.
+#       Říká, co který stroj poháněl. Počty zubů ani konstrukci stroje neuvádí.
+#   (2) Ludwig Leowille, řez strojem orloje, Olomouc 28. 9. 1832 (Fig. I–XII) — výkres vznikl devět let
+#       po zastavení orloje. Zda zachycuje Briegelův stroj, nebo Leowillův návrh obnovy, je otevřené: Fig. VII
+#       souhlasí s dochovanými koly a model VMO CH 79, zřejmě ze stavu po Briegelovi, je Leowillovým nákresům
+#       podobný (Knespl a Šimek 2019, s. 20), ale počet zvonků a pohon sekundové ručky se liší od Jurendeho.
+#       Co je jen na výkresu, má proto jistotu „predpoklad“.
+#   (3) Dochovaná kola ukazovacího stroje ve Vlastivědném muzeu v Olomouci — počty zubů podle
+#       Knespl a Šimek 2019, s. 20–23, a Vacková 2023, s. 23–27.
+# Peyscha 1886, s. 9–11, a po něm Parsch 1900 opakují popis z Jurendeho; samostatným svědectvím nejsou.
+#
+#   (4) Spis magistrátu o orloji a radničních hodinách — Zemský archiv v Opavě, SOkA Olomouc, Archiv města
+#       Olomouce, inv. č. 675, sign. U1, fol. 590–593 (protokol znalců, 30. 7. 1811), fol. 596 (Roman Briegel,
+#       13. 7. 1811) a fol. 601 (zpráva bez data).
+#
+# Čím se hlavní stroj řídil: orloj měl v červenci 1811 vlastní kyvadlo a jicí stroj a s věžními hodinami
+# radnice ho spojoval jen jeden převod („nur blos durch einen Wechsel mit ersterer in Verbindung gesetzt, sonst
+# aber mit eigenem Perpentikl, Lauf- und gehwerk versehen“, fol. 596). Kyvadlo proto patří k hlavnímu stroji,
+# který podle Jurendeho všechno poháněl; kde přesně bylo, listina neříká.
+# Znalci z Kroměříže 30. 7. 1811 zapsali, že Měsíc, astroláb, ukazování čtvrtí a hodin, „der Wellische und
+# 100jährige Kallender“ a dvě horní pochodující figury „von der Direction der obern Turn Uhre zwar abhänget,
+# aber doch in keiner schädlichen Verbindung stehet“ (fol. 591–592). Směr vazby je tedy od věžních hodin
+# k orloji. Správce stavebního úřadu 6. 8. 1811 dodal, že zátěž orloje a ciferníku v zasedací síni nese „ein
+# anderes Mechanisches einfaches Mittl“ a věžní hodiny řídí jen své ukazovací soukolí, „die Sekunden an der
+# Kunstuhre“ a dvě kladiva (fol. 585). Co to zařízení bylo, jak převod řízení přenášel a jak se s ním shodovalo
+# vlastní kyvadlo, prameny neříkají. Hada, hvězdy a zvonkohru mezi závislými částmi nejmenuje nikdo.
+# Samostatné hodiny s kyvadlem a závažím (Fig. V) zná jen výkres z roku 1832. Stojí na něm za sekundovým
+# ciferníkem a nic je nespojuje s hlavním strojem (Fig. I). Jurende naopak píše, že všechny čtyři ručky
+# malých ciferníků, tedy i sekundovou, poháněl hlavní stroj.
+# Schéma kreslí jen jeden krok s kyvadlem, a to u Fig. V; kyvadlo-i je proto jen v zápisu.
+# Po Briegelově smrti stroj dokončovali hodinář Sebastian Eckert a zámečník Anton Hebling (fol. 601). Co
+# změnili, zpráva neříká.
+# yaml-language-server: $schema=../schema/horonotace.schema.json
+
+horonotace: "0.3"
+
+hlavicka:
+  nazev: "Olomoucký orloj — stav po Briegelově opravě 1810–1811"
+  autor: "oprava Johann Martin Briegel (Brügel, Bürgel) se synem; ukazovací stroj astrolábu starší (1573–1574)"
+  misto: "Olomouc, radnice"
+  datace: "1810–1811 (v chodu do roku 1823)"
+  typ: orloj
+  funkce: [astronomicke, bici, kalendarni]
+  pozn: >
+    Co který stroj poháněl, popisuje Jurende 1813; tvar a umístění strojů je podle Leowillova řezu
+    z roku 1832 (pro rok 1811 předpoklad); počty zubů mají jen dochovaná kola ukazovacího stroje.
+    Počty zubů hlavního, bicího a hracího stroje nejsou známé a zápis je nedoplňuje.
+
+stroj:
+  konstrukce:
+    typ: klecovy-ram
+    pohled: zepredu
+    material: "železo"
+    pozn: "Několik samostatných strojů ve čtyřech patrech strojovny, spojených hřídeli, táhly a pákami (Leowille 1832). „Das große eiserne Hauptwerk“: Jurende 1813, s. 131. Klecový rám je výklad čelního pohledu na Fig. I, II a V."
+    jistota: predpoklad
+    doklad: "Leowille 1832; železo hlavního stroje Jurende 1813, s. 131"
+
+  ustroji:
+    - { id: vez,       typ: soukoli-jdouci,  nazev: "Věžní hodiny radnice (nad orlojem, mimo jeho stroj)", jistota: dolozeno, doklad: "AM Olomouc, inv. č. 675, fol. 590–593 (30. 7. 1811): samostatné věžní hodiny s kotvou, kyvadlem a třemi navíjecími válci" }
+    - { id: pohon,     typ: pohon,           nazev: "Pohon hlavního stroje", jistota: predpoklad, doklad: "Leowille 1832, Fig. I: závaží na kladce" }
+    - { id: hlavni,    typ: soukoli-jdouci,  nazev: "Hlavní stroj (Fig. I)", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „Das große eiserne Hauptwerk der Stunden-Uhr“" }
+    - { id: krok,      typ: krok,            nazev: "Krok hlavního stroje", jistota: odvozeno, doklad: "AM Olomouc, inv. č. 675, fol. 596 (13. 7. 1811): orloj má vlastní kyvadlo a jicí stroj; Jurende 1813: vše poháněl hlavní stroj" }
+    - { id: astrolab,  typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Ukazovací stroj astrolábu (Fig. VII)", jistota: dolozeno, doklad: "dochovaná kola; Jurende 1813, s. 131: „Stella-Planetarium“" }
+    - { id: hodiny,    typ: ukazovaci,  pohon: odvozeny, umisteni: cifernik, nazev: "Minuty a hodiny (Fig. IX)", jistota: dolozeno, doklad: "Jurende 1813, s. 130 (první a druhá tabule) a s. 131: „die 4 Zeiger auf den kleinen Tafeln“" }
+    - { id: sekundy,   typ: ukazovaci,  pohon: odvozeny, umisteni: cifernik, nazev: "Sekundový ciferník", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „Sekunden-Uhr“" }
+    - { id: tyden,     typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Vládci dnů v týdnu (Fig. X)", jistota: dolozeno, doklad: "Jurende 1813, s. 130 a 131: čtvrtá tabule zůstala beze změny a její ručku poháněl hlavní stroj" }
+    - { id: kalendar,  typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Kalendář (Fig. VIII)", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „setzt den Kalender … in Bewegung“" }
+    - { id: mesic,     typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Fáze Měsíce (Fig. XII)", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „so wie den Mond“" }
+    - { id: figury,    typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Had, dvě hvězdy a dva měšťané", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „die Schlange, Sterne, die zwey Bürger“" }
+    - { id: biti,      typ: soukoli-bici,    nazev: "Bicí stroj (Fig. II)", jistota: predpoklad, doklad: "že orloj hodiny odbíjel, dokládá Jurende 1813, s. 131: „Nach dem Glockenschlage der Stunde“; samostatný stroj zná jen Leowille 1832, Fig. II" }
+    - { id: hraci,     typ: soukoli-zvonici, nazev: "Stroj zvonkohry (Fig. IIII, VI)", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „durch ein eigenes Werk“" }
+    - { id: kolotoce,  typ: komplikace, pohon: odvozeny, umisteni: cifernik, nazev: "Tři králové a zvířata (Fig. III, XI)", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „wodurch zugleich die heil. drey Könige und die Thiere der Schöpfung … Bewegung erhalten“" }
+    - { id: radni-sal, typ: ukazovaci, pohon: odvozeny, umisteni: cifernik, nazev: "Ciferník v radním sále", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „in dem entfernten Rathssaale das altböhmische Uhrblatt mit einem Zeiger wieder angesprochen wird“" }
+    - { id: list1832,  typ: soukoli-jdouci,  nazev: "Samostatné hodiny za sekundovým ciferníkem (Fig. V, jen výkres 1832)", jistota: predpoklad, doklad: "Leowille 1832, Fig. V; pro rok 1811 nedoložené, Jurende popisuje jiný pohon" }
+
+  prvky:
+    # === HLAVNÍ STROJ (Leowille, Fig. I): tři kola nad sebou, počty zubů neznámé ===
+    - { id: zavazi-i, typ: zavazi, ustroji: pohon, jistota: predpoklad, doklad: "Leowille 1832, Fig. I", pozn: "závaží na volné kladce" }
+    - { id: buben-i,  typ: buben, ustroji: pohon, jistota: predpoklad, doklad: "Leowille 1832: konce lana jdou od spodního kola Fig. I dolů ke kladce", pozn: "samotný buben zakreslený není" }
+    - { id: kolo-i-1, typ: kolo, role: hlavni, ustroji: hlavni, jistota: predpoklad, doklad: "Leowille 1832, Fig. I, spodní kolo", pozn: "počet zubů neznámý; na výkresu ø asi 49 cm" }
+    - { id: p-i-2,    typ: pastorek, ustroji: hlavni, jistota: predpoklad, doklad: "zakreslený není, plyne ze záběru kol" }
+    - { id: kolo-i-2, typ: kolo, role: mezitimni, ustroji: hlavni, jistota: predpoklad, doklad: "Leowille 1832, Fig. I, prostřední kolo", pozn: "počet zubů neznámý; na výkresu ø asi 36 cm" }
+    - { id: p-i-3,    typ: pastorek, ustroji: hlavni, jistota: predpoklad, doklad: "zakreslený není, plyne ze záběru kol" }
+    - { id: kolo-i-3, typ: krokove-kolo, ustroji: krok, jistota: predpoklad, doklad: "Leowille 1832, Fig. I, horní kolo", pozn: "počet zubů neznámý; na výkresu ø asi 23 cm" }
+    - { id: kotva-i,  typ: kotva, ustroji: krok, jistota: predpoklad, doklad: "Leowille 1832, Fig. I", pozn: "oblouk nad horním kolem, stejný jako u Fig. V. Druh kroku prameny z roku 1811 neuvádějí" }
+    - { id: kyvadlo-i, typ: kyvadlo, ustroji: krok, jistota: odvozeno, doklad: "AM Olomouc, inv. č. 675, fol. 596 (13. 7. 1811): „mit eigenem Perpentikl“", pozn: "že orloj kyvadlo měl, je doložené; že patřilo hlavnímu stroji, plyne z toho, že podle Jurendeho vše poháněl. Délka a perioda neznámé, výkres 1832 ho u Fig. I neukazuje" }
+    - { id: odber-i,  typ: kolo, ozubeni: kuzelove, ustroji: hlavni, jistota: predpoklad, doklad: "Leowille 1832, Fig. I, malé kolo na hřídeli spodního kola", pozn: "pohání vodorovný věnec na svislém hřídeli; druh ozubení je výklad" }
+    - { id: venec-s1, typ: kolo, ozubeni: kuzelove, ustroji: hlavni, jistota: predpoklad, doklad: "Leowille 1832, Fig. I, vodorovný věnec", pozn: "na svislém hřídeli, který vede nahoru k Měsíci a dolů k astrolábu" }
+    - { id: venec-s2, typ: kolo, ustroji: hlavni, jistota: predpoklad, doklad: "Leowille 1832, Fig. I, druhý vodorovný věnec", pozn: "žene druhý svislý hřídel, který končí u podlahy číselníkového patra; co poháněl, výkres neukazuje" }
+
+    - { id: prevod-vez, typ: kolo, role: prevod, ustroji: hlavni, jistota: dolozeno, doklad: "AM Olomouc, inv. č. 675, fol. 596 (13. 7. 1811): „nur blos durch einen Wechsel mit ersterer in Verbindung gesetzt“", pozn: "převod mezi věžními hodinami radnice a orlojem; jeho podobu prameny neříkají" }
+
+    # === MINUTY A HODINY (Fig. VII vlevo a Fig. IX) ===
+    - { id: hnaci-vii, typ: kolo, ozubeni: kuzelove, ustroji: hodiny, jistota: predpoklad, doklad: "Leowille 1832, Fig. VII, malé kolo pod koncem svislého hřídele", pozn: "počet zubů neznámý; svislý hřídel od hlavního stroje končí těsně nad ním, záběr zakreslený není, proto tu vazba mezi koly chybí" }
+    - { id: p-vii,     typ: pastorek, ustroji: astrolab, zuby: 6, jistota: odvozeno, doklad: "Vacková 2023, s. 23: výpočet se 6 zuby (72 : 6), aby se hřídel otočil za hodinu", pozn: "nedochovaný" }
+    - { id: sikma-a,   typ: kolo, ozubeni: kuzelove, ustroji: hodiny, jistota: predpoklad, doklad: "Leowille 1832, Fig. IX, šikmý hřídel" }
+    - { id: sikma-b,   typ: kolo, ozubeni: kuzelove, ustroji: hodiny, jistota: predpoklad, doklad: "Leowille 1832, Fig. IX, kolo na horním konci svislé tyče", pozn: "převod od šikmého hřídele přes kolo dolního ciferníku ke svislé tyči horního ciferníku; jak spolu části zabírají, výkres neukazuje" }
+    - { id: r-minuty,  typ: rucka, ustroji: hodiny, ukazuje: "minuty", jistota: dolozeno, doklad: "Jurende 1813, s. 130: „ein Minutenzeiger, welcher alle Stunden seine Runde macht“; s. 131: tabule zůstala beze změny", pozn: "u Leowilla ciferník vlevo nahoře (1832, list 3)" }
+    - { id: r-hodiny,  typ: rucka, ustroji: hodiny, ukazuje: "hodiny", jistota: dolozeno, doklad: "Jurende 1813, s. 130: oběh za 12 hodin; s. 131: tabule zůstala beze změny", pozn: "u Leowilla ciferník vlevo dole (1832, list 3)" }
+
+    # === UKAZOVACÍ STROJ ASTROLÁBU (Fig. VII; dochovaná kola) ===
+    - { id: mezikolo-72, typ: kolo, role: mezitimni, ustroji: astrolab, zuby: 72, jistota: dolozeno, doklad: "dochované; Vacková 2023, s. 23" }
+    - { id: mezikolo-57, typ: cevkovy-pastorek, ustroji: astrolab, zuby: 57, jistota: dolozeno, doklad: "dochované; Vacková 2023, s. 23", pozn: "57 cévek; společně žene sluneční i měsíční kolo" }
+    - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: astrolab, zuby: 114, vnejsi_prumer: 930, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 939)" }
+    - { id: kolo-mesic,  typ: kolo, role: mesic, ustroji: astrolab, zuby: 118, vnejsi_prumer: 930, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 938)" }
+    - { id: kolo-59,     typ: kolo, ustroji: astrolab, zuby: 59, vnejsi_prumer: 407, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 938)", pozn: "pevně spojené s měsíčním kolem" }
+    - { id: p-6,         typ: pastorek, role: vlozene, ustroji: astrolab, zuby: 6, jistota: odvozeno, doklad: "Vacková 2023, s. 24; nedochovaný (s. 26); malý kroužek mezi koly na Fig. VII", pozn: "vložený pastorek na slunečním kole, obrací smysl" }
+    - { id: kolo-30,     typ: kolo, ustroji: astrolab, zuby: 30, vnejsi_prumer: 210, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 939)", pozn: "uložené na slunečním kole, obíhá s ním" }
+    - { id: p-3,         typ: pastorek, ustroji: astrolab, zuby: 3, jistota: odvozeno, doklad: "Vacková 2023, s. 24; jen se třemi zuby vyjde rok 365 dní" }
+    - { id: kolo-73,     typ: kolo, role: ekliptika, ustroji: astrolab, zuby: 73, vnejsi_prumer: 640, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 937)" }
+    - { id: rete,        typ: indikace, druh: zverokruh, ustroji: astrolab, ukazuje: "zvěrokruh a hvězdy", cil: "365,2422 d (tropický rok)", jistota: dolozeno, doklad: "dochovaná síť ø 146 cm; Knespl a Šimek 2019, pozn. 4 (CH 936)" }
+    - { id: r-slunce,    typ: rucka, ustroji: astrolab, ukazuje: "Slunce", jistota: dolozeno, doklad: "dochovaná; Knespl a Šimek 2019, pozn. 4 (CH 942)" }
+    - { id: r-mesic,     typ: rucka, ustroji: astrolab, ukazuje: "Měsíc", cil: "29,5306 d (synodický měsíc)", jistota: dolozeno, doklad: "dochovaná; Knespl a Šimek 2019, pozn. 4 (CH 943)" }
+
+    # === SEKUNDOVÝ CIFERNÍK (Jurende: třetí tabule, dříve nerovnoměrné hodiny) ===
+    - { id: r-sekundy, typ: rucka, ustroji: sekundy, ukazuje: "sekundy", jistota: dolozeno, doklad: "Jurende 1813, s. 131", pozn: "ciferník vpravo dole, nahradil nerovnoměrné hodiny; „Hier schlägt … jede Sekund-Minute an“ (vynecháno „überraschend für den Idioten“, tj. pro laika)" }
+
+    # === TÝDEN, KALENDÁŘ, MĚSÍC ===
+    - { id: kolik-tyden, typ: koliky, ustroji: tyden, zuby: 1, jistota: predpoklad, doklad: "Vacková 2023, s. 27: kolík na slunečním kole" }
+    - { id: paka-tyden,  typ: paka, ustroji: tyden, jistota: predpoklad, doklad: "Leowille 1832, Fig. VII–X: páka od ukazovacího stroje ke kotouči; páka se zlomkem dochovaná (Knespl a Šimek 2019, s. 21)" }
+    - { id: kotouc-tyden, typ: indikace, druh: tyden, ustroji: tyden, ukazuje: "vládci dnů v týdnu", jistota: odvozeno, doklad: "Knespl a Šimek 2019, s. 20: ukazatel i pákový posuv jsou ze stavu před rokem 1810; Jurende 1813, s. 131: čtvrtá tabule beze změny; Leowille 1832, Fig. X: sedm polí", pozn: "Jurende 1813, s. 130, popisuje čtvrtou tabuli jinak: ukazuje „die Sterninzeit“, je to „Halbzirkel“, a údaj sám označuje „(??)“. Že jde o týž ukazatel, je výklad" }
+    - { id: tyc-kalendar, typ: paka, ustroji: kalendar, jistota: predpoklad, doklad: "Leowille 1832: svislá tyč od Fig. VII k okraji Fig. VIII", pozn: "jak tyč kotoučem pootáčela, výkres neukazuje" }
+    - { id: kotouc-kalendar, typ: indikace, druh: kalendar, ustroji: kalendar, ukazuje: "kalendář", jistota: dolozeno, doklad: "Jurende 1813, s. 131: kalendář na léta 1746–1849 beze změny" }
+    - { id: kuzel-xii-a, typ: kolo, ozubeni: kuzelove, ustroji: mesic, jistota: predpoklad, doklad: "Leowille 1832, u Fig. XII" }
+    - { id: kuzel-xii-b, typ: kolo, ozubeni: kuzelove, ustroji: mesic, jistota: predpoklad, doklad: "Leowille 1832, u Fig. XII" }
+    - { id: p-xii,       typ: pastorek, ustroji: mesic, jistota: predpoklad, doklad: "Leowille 1832, Fig. XII, tečkovaně" }
+    - { id: kolo-xii,    typ: kolo, role: mesic, ustroji: mesic, jistota: predpoklad, doklad: "Leowille 1832, Fig. XII", pozn: "kotouč se dvěma Měsíci, na výkresu ø asi 1,4 m. Vacková 2023, s. 45, uvádí u kotouče z roku 1746 kolo s 235 zuby; že jde o týž kotouč, doložené není" }
+    - { id: faze-mesice, typ: indikace, druh: faze-mesice, ustroji: mesic, ukazuje: "fáze Měsíce", jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+
+    # === FIGURY POHÁNĚNÉ HLAVNÍM STROJEM (jen Jurende, výkres je neukazuje) ===
+    - { id: had,      typ: indikace, druh: figury, ustroji: figury, ukazuje: "had na stromě, pohyb po sekundách", jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { id: hvezdy,   typ: indikace, druh: figury, ustroji: figury, ukazuje: "dvě hvězdy nad Ježíšem a Marií", jistota: dolozeno, doklad: "Jurende 1813, s. 131: „über welchen sich zwey Sterne bewegen“" }
+    - { id: mestane,  typ: indikace, druh: figury, ustroji: figury, ukazuje: "dva pochodující měšťané", jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+
+    # === CIFERNÍK V RADNÍM SÁLE ===
+    - { id: r-sal, typ: rucka, ustroji: radni-sal, ukazuje: "staročeské hodiny v radním sále", jistota: dolozeno, doklad: "Jurende 1813, s. 131", pozn: "k roku 1746 Jurende na s. 130 píše, že ho z druhého patra poháněl zvláštní převod kol a tyčí („Räder- und Stangenwerk“); jak byl připojený, neříká" }
+
+    # === BICÍ STROJ (Leowille, Fig. II) ===
+    - { id: kolo-ii-1, typ: kolo, role: hlavni, ustroji: biti, jistota: predpoklad, doklad: "Leowille 1832, Fig. II, spodní kolo", pozn: "počet zubů neznámý; na výkresu ø asi 33 cm" }
+    - { id: kolo-ii-2, typ: kolo, ustroji: biti, jistota: predpoklad, doklad: "Leowille 1832, Fig. II, horní kolo", pozn: "počet zubů neznámý" }
+    - { id: paka-ii,   typ: vypousteci-paka, ustroji: biti, jistota: predpoklad, doklad: "Leowille 1832, Fig. II, páky vlevo spojené táhlem" }
+    - { id: kladivo-ii, typ: kladivko, ustroji: biti, jistota: predpoklad, doklad: "Leowille 1832, nad Fig. II" }
+    - { id: zvon-ii,   typ: cimbal, ustroji: biti, jistota: predpoklad, doklad: "Leowille 1832, kruh nad Fig. II; může jít i o kotouč" }
+
+    # === STROJ ZVONKOHRY (Leowille, Fig. IIII a VI) ===
+    - { id: zavazi-iv, typ: zavazi, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832: lano od Fig. IIII vzhůru; závaží zakreslené není" }
+    - { id: kolo-iv-1, typ: kolo, role: hlavni, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, Fig. IIII, velké kolo", pozn: "počet zubů neznámý" }
+    - { id: p-iv,      typ: pastorek, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, Fig. IIII" }
+    - { id: vetrnik-iv, typ: vetrnik, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, Fig. IIII, rameno s listem vlevo nahoře" }
+    - { id: paka-iv,   typ: vypousteci-paka, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, Fig. IIII: táhlo shora na páku" }
+    - { id: valec-vi,  typ: hraci-valec, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, Fig. VI; sedm skladeb dokládá Jurende 1813, s. 131", pozn: "každou hodinu jedna ze sedmi skladeb" }
+    - { id: zvonky,    typ: cimbal, pocet: 11, ustroji: hraci, jistota: dolozeno, doklad: "Jurende 1813, s. 131: „bestehet jetzt aus 11 neuen Glockenschaalen“", pozn: "Leowille 1832, Fig. VI, jich kreslí asi 19, stavu z roku 1811 tedy neodpovídá" }
+    - { id: spojka-l,  typ: spojka, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, mezi Fig. VI a IIII" }
+    - { id: spojka-p,  typ: spojka, ustroji: hraci, jistota: predpoklad, doklad: "Leowille 1832, vpravo od Fig. IIII" }
+
+    # === KOLOTOČE FIGUR (Leowille, Fig. XI a III) ===
+    - { id: kuzel-iv-a, typ: kolo, ozubeni: kuzelove, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, vpravo od Fig. IIII" }
+    - { id: kuzel-iv-b, typ: kolo, ozubeni: kuzelove, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, vpravo od Fig. IIII" }
+    - { id: cevky-1,    typ: cevkovy-pastorek, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, u Fig. XI vpravo dole" }
+    - { id: kolo-xi-p1, typ: kolo, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, Fig. XI vpravo, spodní kolo" }
+    - { id: kolo-xi-p2, typ: kolo, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, Fig. XI vpravo, horní kolo" }
+    - { id: cevky-2,    typ: cevkovy-pastorek, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, u Fig. III vpravo" }
+    - { id: kuzel-2a,   typ: kolo, ozubeni: kuzelove, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, u Fig. III vpravo" }
+    - { id: kuzel-2b,   typ: kolo, ozubeni: kuzelove, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, Fig. III" }
+    - { id: kuzel-3a,   typ: kolo, ozubeni: kuzelove, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, Fig. III" }
+    - { id: kuzel-3b,   typ: kolo, ozubeni: kuzelove, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, u Fig. III vlevo" }
+    - { id: cevky-3,    typ: cevkovy-pastorek, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, u Fig. III vlevo" }
+    - { id: kolo-xi-l,  typ: kolo, ustroji: kolotoce, jistota: predpoklad, doklad: "Leowille 1832, Fig. XI vlevo, horní kolo" }
+    - { id: figury-p,   typ: indikace, druh: figury, ustroji: kolotoce, ukazuje: "kolotoč figur vpravo", jistota: dolozeno, doklad: "Jurende 1813, s. 131: Tři králové a zvířata stvoření; které figury byly na které straně, tu neurčujeme" }
+    - { id: figury-l,   typ: indikace, druh: figury, ustroji: kolotoce, ukazuje: "kolotoč figur vlevo", jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+
+    # === SAMOSTATNÉ HODINY ZA SEKUNDOVÝM CIFERNÍKEM (jen výkres 1832, Fig. V) ===
+    - { id: zavazi-v,  typ: zavazi, ustroji: list1832, jistota: predpoklad, doklad: "Leowille 1832, Fig. V" }
+    - { id: buben-v,   typ: buben, ustroji: list1832, jistota: predpoklad, doklad: "zakreslený není, plyne z lana závaží" }
+    - { id: kolo-v-1,  typ: kolo, role: hlavni, ustroji: list1832, jistota: predpoklad, doklad: "Leowille 1832, Fig. V, spodní kolo", pozn: "počet zubů neznámý; na výkresu ø asi 32 cm" }
+    - { id: p-v-2,     typ: pastorek, ustroji: list1832, jistota: predpoklad, doklad: "zakreslený není, plyne ze záběru kol" }
+    - { id: kolo-v-2,  typ: kolo, role: mezitimni, ustroji: list1832, jistota: predpoklad, doklad: "Leowille 1832, Fig. V, prostřední kolo", pozn: "počet zubů neznámý; na výkresu ø asi 23 cm" }
+    - { id: p-v-3,     typ: pastorek, ustroji: list1832, jistota: predpoklad, doklad: "zakreslený není, plyne ze záběru kol" }
+    - { id: kolo-v-3,  typ: krokove-kolo, ustroji: list1832, jistota: predpoklad, doklad: "Leowille 1832, Fig. V, horní kolo", pozn: "počet zubů neznámý; osa kola leží na výkresu za středem sekundového ciferníku" }
+    - { id: kotva-v,   typ: kotva, ustroji: list1832, jistota: predpoklad, doklad: "Leowille 1832, Fig. V, oblouk nad horním kolem" }
+    - { id: kyvadlo-v, typ: kyvadlo, ustroji: list1832, jistota: predpoklad, doklad: "Leowille 1832, Fig. V", pozn: "perioda nezapsaná; délka nakreslená v měřítku listu (asi 1,8 m) sekundovému kyvadlu neodpovídá" }
+
+  hridele:
+    # hlavní stroj
+    - { id: h-i-1, nese: [buben-i, kolo-i-1, odber-i], jistota: predpoklad }
+    - { id: h-i-2, nese: [p-i-2, kolo-i-2], jistota: predpoklad }
+    - { id: h-i-3, nese: [p-i-3, kolo-i-3], jistota: predpoklad }
+    - { id: h-s1,  nese: [venec-s1, kuzel-xii-a], smer: rovnobezna, jistota: predpoklad, pozn: "svislý hřídel od Fig. I nahoru k Fig. XII a dolů k Fig. VII" }
+    - { id: h-s2,  nese: [venec-s2], smer: rovnobezna, jistota: predpoklad, pozn: "druhý svislý hřídel" }
+    # minuty a hodiny
+    - { id: h-hnaci, nese: [hnaci-vii, p-vii], perioda: "1 h", jistota: odvozeno, doklad: "72 : 6 a 12 h mezilehlého kola (Vacková 2023, s. 23)" }
+    - { id: h-sikma, nese: [sikma-a], smer: rovnobezna, jistota: predpoklad }
+    - { id: h-svisla, nese: [sikma-b], smer: rovnobezna, jistota: predpoklad, pozn: "svislá tyč k hornímu levému ciferníku" }
+    # ukazovací stroj astrolábu
+    - { id: h-mezikolo, nese: [mezikolo-72, mezikolo-57], perioda: "12 h", jistota: odvozeno, doklad: "114 : 57" }
+    - { id: h-slunce, osa: os-astrolab, nese: [kolo-slunce, r-slunce, kolik-tyden], perioda: "24 h", smysl: po-smeru, jistota: odvozeno, doklad: "ručka Slunce oběhne za den" }
+    - { id: h-mesic,  osa: os-astrolab, nese: [kolo-mesic, kolo-59, r-mesic], perioda: "472/19 h", smysl: po-smeru, jistota: odvozeno, doklad: "24 h · 118/114; proti Slunci 29,5 d" }
+    - { id: h-p6,     unasec: h-slunce, nese: [p-6], perioda: "3 d", jistota: odvozeno }
+    - { id: h-30,     unasec: h-slunce, nese: [kolo-30, p-3], perioda: "15 d", jistota: odvozeno }
+    - { id: h-rete,   osa: os-astrolab, unasec: h-slunce, nese: [kolo-73, rete], perioda: "365 d", smysl: po-smeru, jistota: odvozeno, doklad: "vůči Slunci 29,5 · 30/59 · 73/3 = 365 d" }
+    # týden, kalendář, Měsíc
+    - { id: h-paka-t, nese: [paka-tyden], pohyb: kyvavy, jistota: predpoklad }
+    - { id: h-tyden,  nese: [kotouc-tyden], perioda: "7 d", jistota: odvozeno, doklad: "sedm polí, jedno na den" }
+    - { id: h-tyc-k, nese: [tyc-kalendar], pohyb: kyvavy, jistota: predpoklad }
+    - { id: h-kalendar, nese: [kotouc-kalendar], perioda: "365 d", jistota: odvozeno, doklad: "roční kalendářní kotouč" }
+    - { id: h-xii-v,  nese: [kuzel-xii-b, p-xii], smer: rovnobezna, jistota: predpoklad }
+    - { id: h-xii,    nese: [kolo-xii, faze-mesice], jistota: predpoklad }
+    # bití
+    - { id: h-ii-1, nese: [kolo-ii-1], jistota: predpoklad }
+    - { id: h-ii-2, nese: [kolo-ii-2], jistota: predpoklad }
+    # zvonkohra a kolotoče
+    - { id: h-iv-1, nese: [kolo-iv-1, spojka-l, valec-vi], jistota: predpoklad, pozn: "válec je připojený spojkou" }
+    - { id: h-iv-2, nese: [p-iv, vetrnik-iv], jistota: predpoklad, pozn: "mezi velkým kolem a větrníkem je na výkresu ještě další soukolí, jehož záběry nejsou zřetelné" }
+    - { id: h-iv-p, nese: [spojka-p, kuzel-iv-a], jistota: predpoklad }
+    - { id: h-c1,   nese: [kuzel-iv-b, cevky-1], jistota: predpoklad }
+    - { id: h-xi-p, nese: [kolo-xi-p1, kolo-xi-p2, figury-p], jistota: predpoklad }
+    - { id: h-c2,   nese: [cevky-2, kuzel-2a], jistota: predpoklad }
+    - { id: h-iii,  nese: [kuzel-2b, kuzel-3a], jistota: predpoklad, pozn: "vodorovný hřídel Fig. III přes celou šířku strojovny" }
+    - { id: h-c3,   nese: [kuzel-3b, cevky-3], jistota: predpoklad }
+    - { id: h-xi-l, nese: [kolo-xi-l, figury-l], jistota: predpoklad }
+    # Fig. V
+    - { id: h-v-1, nese: [buben-v, kolo-v-1], jistota: predpoklad }
+    - { id: h-v-2, nese: [p-v-2, kolo-v-2], jistota: predpoklad }
+    - { id: h-v-3, nese: [p-v-3, kolo-v-3], jistota: predpoklad }
+    - { id: h-v-k, nese: [kotva-v], pohyb: kyvavy, jistota: predpoklad }
+
+  vazby:
+    # --- hlavní stroj ---
+    - { typ: pohon, z: zavazi-i, do: buben-i, jistota: predpoklad }
+    - { typ: zaber, z: kolo-i-1, do: p-i-2, jistota: predpoklad }
+    - { typ: zaber, z: kolo-i-2, do: p-i-3, jistota: predpoklad }
+    - { typ: tok,   z: hlavni, do: krok, jistota: predpoklad }
+    - { typ: zaber, z: odber-i, do: venec-s1, uhel: 90, jistota: predpoklad }
+    - { typ: zaber, z: venec-s1, do: venec-s2, jistota: predpoklad }
+    - { typ: tok, z: vez, do: hlavni, jistota: odvozeno, doklad: "AM Olomouc, inv. č. 675, fol. 591–592 (30. 7. 1811): „von der Direction der obern Turn Uhre zwar abhänget“", pozn: "závislost Měsíce, astrolábu, čtvrtí a hodin, kalendářů a dvou figur na věžních hodinách je doložená; že šla přes hlavní stroj, plyne ze spojení s Jurendem. Věžní hodiny orloj řídily, nepoháněly: zátěž neslo „ein anderes Mechanisches einfaches Mittl“ (fol. 585, 6. 8. 1811)" }
+    # --- co hlavní stroj poháněl (Jurende 1813, s. 131) ---
+    - { typ: tok, z: hlavni, do: astrolab, jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: tok, z: hlavni, do: hodiny,   jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: tok, z: hlavni, do: sekundy,  jistota: dolozeno, doklad: "Jurende 1813, s. 131: „die 4 Zeiger auf den kleinen Tafeln“, sekundový ciferník je jeden z nich", pozn: "Leowille 1832 kreslí za tímto ciferníkem samostatný stroj" }
+    - { typ: tok, z: vez, do: sekundy, jistota: odvozeno, doklad: "AM Olomouc, inv. č. 675, fol. 585 (6. 8. 1811): věžní hodiny mají řídit „die Sekunden an der Kunstuhre“", pozn: "řízení je doložené; zda šlo přímo, nebo přes hlavní stroj, listina neříká. Pohon ručky viz předchozí vazba" }
+    - { typ: tok, z: hlavni, do: tyden,    jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: tok, z: hlavni, do: kalendar, jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: tok, z: hlavni, do: mesic,    jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: tok, z: hlavni, do: figury,   jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: tok, z: vez, do: radni-sal, jistota: odvozeno, doklad: "AM Olomouc, inv. č. 675, fol. 589–593 (červenec 1811): ukazovací soukolí v zasedací síni i převodové tyče k němu jsou uvedené mezi závadami věžních hodin", pozn: "zátěž tyčí neslo podle fol. 585 (6. 8. 1811) totéž zařízení jako u orloje; Jurende 1813, s. 131, ciferník v sále popisuje spolu s orlojem" }
+    # --- minuty a hodiny ---
+    - { typ: zaber, z: hnaci-vii, do: sikma-a, uhel: 90, jistota: predpoklad }
+    - { typ: pohani, z: sikma-a, do: r-hodiny, jistota: predpoklad }
+    - { typ: pohani, z: sikma-b, do: r-minuty, jistota: predpoklad }
+    # --- ukazovací stroj astrolábu ---
+    - { typ: zaber, z: p-vii, do: mezikolo-72, jistota: odvozeno }          # 6 : 72
+    - { typ: zaber, z: mezikolo-57, do: kolo-slunce, jistota: dolozeno }    # 57 : 114
+    - { typ: zaber, z: mezikolo-57, do: kolo-mesic, jistota: dolozeno }     # 57 : 118
+    - { typ: zaber, z: kolo-59, do: p-6, jistota: odvozeno }                # 59 : 6
+    - { typ: zaber, z: p-6, do: kolo-30, jistota: odvozeno }                # 6 : 30
+    - { typ: zaber, z: p-3, do: kolo-73, jistota: odvozeno }                # 3 : 73
+    - { typ: pohani, z: kolo-slunce, do: r-slunce }
+    - { typ: pohani, z: kolo-mesic, do: r-mesic }
+    - { typ: pohani, z: kolo-73, do: rete }
+    # --- týden, kalendář, Měsíc ---
+    - { typ: pohani, z: kolik-tyden, do: paka-tyden, jistota: predpoklad }
+    - { typ: pohani, z: paka-tyden, do: kotouc-tyden, jistota: predpoklad }
+    - { typ: pohani, z: tyc-kalendar, do: kotouc-kalendar, jistota: predpoklad }
+    - { typ: zaber, z: kuzel-xii-a, do: kuzel-xii-b, uhel: 90, jistota: predpoklad }
+    - { typ: zaber, z: p-xii, do: kolo-xii, jistota: predpoklad }
+    - { typ: pohani, z: kolo-xii, do: faze-mesice, jistota: predpoklad }
+    # --- bití ---
+    - { typ: zaber, z: kolo-ii-1, do: kolo-ii-2, jistota: predpoklad, pozn: "na výkresu se kola překrývají; pastorek mezi nimi zakreslený není" }
+    - { typ: spousteni, z: hlavni, do: biti, jistota: predpoklad, doklad: "Leowille 1832: vodorovné táhlo mezi pákami u Fig. I a Fig. II" }
+    - { typ: spousteni, z: paka-ii, do: kladivo-ii, jistota: predpoklad }
+    - { typ: spousteni, z: kladivo-ii, do: zvon-ii, jistota: predpoklad }
+    # --- zvonkohra ---
+    - { typ: spousteni, z: hlavni, do: hraci, jistota: dolozeno, doklad: "Jurende 1813, s. 131: „hebt auch das Glockenspiel aus“", pozn: "á 1 h" }
+    - { typ: pohon, z: zavazi-iv, do: kolo-iv-1, jistota: predpoklad }
+    - { typ: zaber, z: kolo-iv-1, do: p-iv, jistota: predpoklad }
+    - { typ: blokuje, z: paka-iv, do: kolo-iv-1, jistota: predpoklad }
+    - { typ: spousteni, z: valec-vi, do: zvonky, jistota: predpoklad }
+    - { typ: tok, z: hraci, do: kolotoce, jistota: dolozeno, doklad: "Jurende 1813, s. 131" }
+    - { typ: spojka, druh: pevna, z: spojka-l, do: spojka-p, jistota: predpoklad, pozn: "hřídel Fig. IIII má spojku na obou koncích: vlevo k válci, vpravo ke kolotočům" }
+    - { typ: zaber, z: kuzel-iv-a, do: kuzel-iv-b, uhel: 90, jistota: predpoklad }
+    - { typ: zaber, z: cevky-1, do: kolo-xi-p1, jistota: predpoklad }
+    - { typ: zaber, z: kolo-xi-p2, do: cevky-2, jistota: predpoklad }
+    - { typ: zaber, z: kuzel-2a, do: kuzel-2b, uhel: 90, jistota: predpoklad }
+    - { typ: zaber, z: kuzel-3a, do: kuzel-3b, uhel: 90, jistota: predpoklad }
+    - { typ: zaber, z: cevky-3, do: kolo-xi-l, jistota: predpoklad }
+    # --- Fig. V, jen výkres 1832; s hlavním strojem ho nic nespojuje ---
+    - { typ: pohon, z: zavazi-v, do: buben-v, jistota: predpoklad }
+    - { typ: zaber, z: kolo-v-1, do: p-v-2, jistota: predpoklad }
+    - { typ: zaber, z: kolo-v-2, do: p-v-3, jistota: predpoklad }
+    - { typ: pohani, z: kolo-v-3, do: r-sekundy, jistota: predpoklad, doklad: "Leowille 1832, listy 1 a 3: osa horního kola Fig. V leží za středem sekundového ciferníku; odporuje Jurendemu 1813" }
+
+reference:
+  - "Jurende's Mährischer Wanderer. Geschäfts- und Unterhaltungs-Kalender für die Länder der Monarchie auf das Jahr 1813, s. 128–131."
+  - "F. Peyscha, Olmützer Kunstuhr. Olmütz 1886, s. 9–11."
+  - "L. Leowille, řez strojem a líc olomouckého orloje, Olomouc 28. 9. 1832. Státní okresní archiv Olomouc, Archiv města Olomouce, M1-1, inv. č. 318, kart. 74, sign. 45, listy 1 a 3."
+  - "G. Oestmann, Die astronomische Uhr am Rathaus zu Olmütz/Olomouc. In: M. Schukowski, U. Jahnke, W. Fehlberg (Hg.), Mittelalterliche astronomische Großuhren (Acta Historica Astronomiae 49), Leipzig 2014, s. 125–154, zde s. 143."
+  - "D. Knespl, M. Šimek, Replika číselníkového patra olomouckého orloje dle zobrazení Josefa Vladislava Fischera z roku 1805. Zpravodaj Společnosti přátel starožitných hodin 34/2019, s. 20–23."
+  - "V. Vacková, Olomoucký orloj. Bakalářská práce, Přírodovědecká fakulta Univerzity Palackého, Olomouc 2023, s. 22–27 a 45."
