@@ -38,6 +38,17 @@ jazyka rozhraní zůstane dokument ve svém jazyce. Formulář dál nabízí
 hodnoty odpovídající jeho schématu. Do anglického stroje vkládejte soukolí
 anglickými zkratkami, třeba `G: 96/12-90/12-Ew30`.
 
+Vedle přepínače **Formulář / YAML** zvolte **YAML do angličtiny** nebo
+**YAML do češtiny**. Směr určuje jazyk otevřeného dokumentu. Převod funguje
+v obou zobrazeních i bez připojení. Rozpracovanou úpravu ve formuláři nejprve
+potvrďte nebo zrušte a opravte případné chyby zápisu.
+
+Převod změní klíče, řízené hodnoty a název schématu v direktivě
+`yaml-language-server`. Komentáře, identifikátory, odkazy, volné texty
+i formátování zůstanou zachované. Když stejná kotva YAML slouží jako klíčové
+slovo i jako identifikátor a převod by změnil význam, aplikace ponechá původní
+text. Jazyk rozhraní ani popisků výkresu se při převodu nemění.
+
 Pokud v anglickém souboru stojí `mounting: volne`, ve formuláři vyberte
 `loose`. Cesta k chybě vede přes `movement/elements` k poli `mounting`.
 Dokud údaj neopravíte, výpočty ani export nejsou k dispozici. V českém

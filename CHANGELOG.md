@@ -6,6 +6,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Aplikace pro macOS převádí otevřený YAML mezi češtinou a angličtinou přímo
+  ve formuláři i v zobrazení zdrojového textu. Používá stejný převodník jako živý editor.
 - Poměr velikostí výkresu a 3D modelu v režimu **Vedle sebe** lze měnit
   tažením dělicí čáry nebo šipkami i na celé obrazovce. Dvojklik nebo
   klávesa **Enter** obnoví výchozí rozložení.

@@ -47,6 +47,8 @@ struct Workspace: View {
     @State private var backupError: String?
     @State private var exportError: String?
     @State private var exporting = false
+    @State private var converting = false
+    @State private var conversionError: String?
 
     var cs: Bool { language == "cs" }
     var records: [Record] { form?.records ?? [] }
@@ -193,12 +195,56 @@ struct Workspace: View {
         if !document.text.utf8.elementsEqual(candidate.utf8) { document = ClockDocument(text: candidate) }
     }
 
+    private var conversionTitle: String {
+        if converting { return cs ? "Převádím…" : "Converting…" }
+        guard let english = form?.english else { return cs ? "Převést YAML" : "Convert YAML" }
+        if english { return cs ? "YAML do češtiny" : "YAML to Czech" }
+        return cs ? "YAML do angličtiny" : "YAML to English"
+    }
+
+    private var canConvert: Bool {
+        !converting && draft == nil && inspected == inspection && form?.english != nil && issues.isEmpty
+    }
+
+    private func convertYAML() async {
+        guard canConvert, let english = form?.english else { return }
+        converting = true
+        defer { converting = false }
+        let source = document.text
+        let query = Request(op: "convert", text: source, target: english ? "cs" : "en")
+        do {
+            let response = try await core.send(query)
+            // One document replacement, just like Apply in the form. Never
+            // overwrite typing, Undo or a new form draft during the request.
+            guard draft == nil, document.text.utf8.elementsEqual(source.utf8) else { return }
+            guard let text = response.text else { throw PreviewError("Missing YAML") }
+            document = ClockDocument(text: text)
+        } catch {
+            guard draft == nil, document.text.utf8.elementsEqual(source.utf8) else { return }
+            let message = cs ? "Zápis zůstal beze změny. Zkontrolujte klíče a sdílené kotvy YAML." :
+                               "Your document is unchanged. Check the keys and shared YAML anchors."
+            conversionError = message + "\n\n" + error.localizedDescription
+        }
+    }
+
     private var center: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $sourceMode) {
-                Text(cs ? "Formulář" : "Form").tag(false)
-                Text("YAML").tag(true)
-            }.labelsHidden().pickerStyle(.segmented).padding(10).disabled(draft != nil)
+            HStack {
+                Picker("", selection: $sourceMode) {
+                    Text(cs ? "Formulář" : "Form").tag(false)
+                    Text("YAML").tag(true)
+                }.labelsHidden().pickerStyle(.segmented).disabled(draft != nil)
+                Button(conversionTitle) {
+                    Task { await convertYAML() }
+                }
+                .fixedSize()
+                .disabled(!canConvert)
+                .help(cs ? "Převést klíče a řízené hodnoty YAML. Komentáře a identifikátory zůstanou zachované." :
+                           "Convert YAML keys and vocabulary values. Keep comments and identifiers.")
+            }.padding(10)
+            .alert(cs ? "Převod YAML se nezdařil" : "YAML conversion failed", isPresented: Binding(
+                get: { conversionError != nil }, set: { if !$0 { conversionError = nil } }
+            )) { Button("OK") {} } message: { Text(conversionError ?? "") }
             Divider()
             if sourceMode {
                 YAMLSource(text: $document.text)

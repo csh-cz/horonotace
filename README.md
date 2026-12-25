@@ -250,6 +250,10 @@ upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte př
 **Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
 s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
 
+Vedle přepínače **Formulář / YAML** najdete **YAML do angličtiny** nebo
+**YAML do češtiny**. Převod zachová komentáře i identifikátory. Jazyk rozhraní
+a popisků výkresu se nezmění.
+
 Formulář zachová jazyk otevřeného YAML, jeho komentáře i formátování
 mimo upravovaná pole. Názvy klíčů, nabízené hodnoty, cesty k chybám a
 lineární zápis odpovídají souboru i po přepnutí jazyka aplikace.

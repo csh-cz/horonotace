@@ -256,6 +256,10 @@ in YAML, with an offline preview alongside. Try **From Template → ukazka-jedno
 The app builds from source on Apple silicon. Public distribution still requires
 Developer ID signing and notarization.
 
+Choose **YAML to English** or **YAML to Czech** beside **Form / YAML** to convert
+the open document offline. Comments and IDs stay intact. The interface and diagram
+labels keep their own language settings.
+
 Form edits preserve the YAML language, comments and formatting outside
 the edited fields. The keys, available values, diagnostic paths and linear
 notation follow the document language even if you switch the interface language.

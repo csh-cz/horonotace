@@ -67,7 +67,7 @@ class BundleTests(unittest.TestCase):
 
     def test_resources(self):
         self.assertEqual((ROOT / "slovnik-typu.md").read_bytes(), (REPO / "spec/slovnik-typu.md").read_bytes())
-        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse notation yaml_merge gear_counts periody vypocty api".split()
+        tools = "render_svg render_front render_dial render_prehled styly i18n symboly terse notation yaml_merge yaml_source gear_counts periody vypocty api".split()
         sources = {
             "tools": [REPO / "tools" / (name + ".py") for name in tools],
             "core": list((APP / "core").glob("*.py")),
@@ -170,6 +170,15 @@ class BundleTests(unittest.TestCase):
                 result = request("validate", text=text)
                 self.assertEqual(result["errors"], [], file.name)
                 self.assertIn("jsonschema", result["validator"])
+                converted = request("convert", text=text, target="en")["text"]
+                self.assertEqual(request("validate", text=converted)["errors"], [], file.name)
+                self.assertEqual(request("convert", text=converted, target="cs")["text"], text, file.name)
+                original = (REPO / "examples/en" / file.name).read_text()
+                translated = request("convert", text=original, target="cs")["text"]
+                self.assertEqual(request("convert", text=translated, target="en")["text"], original, file.name)
+            ambiguous = 'horonotace: "0.3"\nstroj: {prvky: [{typ: &t kolo, id: *t, zuby: 12}]}'
+            request("convert", text=ambiguous, target="en", success=False)
+            request("convert", text=mixed, target="cs", success=False)
             tower = models["vezni-pocitadlo"]
             report = request("inspect", text=models["cech-1525"])["calculations"]
             self.assertIn("2352 kyvů/h", str(report))
