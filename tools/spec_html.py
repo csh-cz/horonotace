@@ -68,6 +68,7 @@ def build(lang, source, target):
   <a class="brand" href="../index.html?lang={lang}">Horonotace</a>
   <nav>
     <a href="../index.html?lang={lang}">{'Home' if en else 'Úvod'}</a>
+    <a href="../symbols.html?lang={lang}">{'Symbols' if en else 'Symboly'}</a>
     <a href="{gallery}">{'Gallery' if en else 'Galerie'}</a>
     <a href="../editor.html?lang={lang}">{'Live editor' if en else 'Živý editor'}</a>
   </nav>

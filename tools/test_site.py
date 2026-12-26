@@ -77,7 +77,12 @@ def check_guide_history(page, base, lang):
 def check_gallery(page, base, lang):
     page.goto(base + "gallery.html?lang=" + lang)
     sheets = page.locator("#sheets a")
-    expect(sheets).to_have_count(16)
+    examples = {f.stem for f in (ROOT / "examples").glob("*.yaml")}
+    expect(page.locator("#ex option")).to_have_count(len(examples))
+    expect(sheets).to_have_count(len(examples))
+    assert {parse_qs(urlsplit(link.get_attribute("href")).query)["example"][0]
+            for link in sheets.all()} == examples
+    expect(page.locator("#howToRead")).to_have_attribute("href", re.compile(f"symbols.html[?]lang={lang}"))
     page.locator("#prev").click()
     expect(sheets.last).to_have_attribute("aria-current", "true")
     page.locator("#next").click()
@@ -90,6 +95,71 @@ def check_gallery(page, base, lang):
     expect(page.locator("#tabs .on")).to_contain_text("D")
     expect(page.locator("#about")).not_to_be_empty()
     check_width(page)
+
+
+def check_symbols(page, base, lang):
+    en = lang == "en"
+    page.goto(base + "index.html?lang=" + lang)
+    expect(page.locator('a[data-i18n="key"]')).to_have_attribute("href", re.compile(f"lang={lang}#catalogue"))
+    page.locator('nav [data-i18n="symbols"]').click()
+    expect(page.locator("h1")).to_have_text("How to read an elevation" if en else "Jak číst elevaci")
+    expect(page.locator("#connections li svg")).to_have_count(6)
+    expect(page.locator("#connections li p:not(:empty)")).to_have_count(6)
+    suffix = "-en" if en else ""
+    expect(page.locator("#elevation")).to_have_attribute("href", f"render/ukazka-jednoduchy{suffix}.svg")
+    expect(page.locator("#counts text")).to_have_text(["96", "12", "90", "12", "80", "10", "30"])
+    check_width(page)
+    for i, button in enumerate(page.locator("#drawing button").all(), 1):
+        button.click()
+        expect(page.locator(f"#step-{i}")).to_be_visible()
+        expect(page.locator(f"#step-{i}")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(f"#highlight path:nth-child({i})")).to_be_visible()
+    page.locator('a[data-i18n="jump"]').click()
+    expect(page.locator("#catalogue h2")).to_be_in_viewport()
+    expect(page.locator("#entries li:visible svg")).to_have_count(48)
+    expect(page.locator("#entries li p:not(:empty)")).to_have_count(48)
+    expect(page.locator("#entries h3")).to_have_count(8)
+    check_width(page)
+    if page.viewport_size["width"] not in (320, 1280):
+        return
+    page.locator("#find").fill("cevkovy")
+    result = page.locator("#entries li:visible")
+    expect(result).to_have_count(1)
+    expect(result.locator("strong")).to_have_text("lantern pinion" if en else "cévkový pastorek")
+    expect(result.locator("code")).to_have_text("type: lantern-pinion" if en else "typ: cevkovy-pastorek")
+    page.locator("#group").select_option("Soukolí")
+    other = "cs" if en else "en"
+    page.locator(f'#lang [data-l="{other}"]').click()
+    expect(result.locator("strong")).to_have_text("cévkový pastorek" if en else "lantern pinion")
+    expect(page.locator("#group")).to_have_value("Soukolí")
+    page.locator("#find").fill("lantern pinion")
+    expect(result).to_have_count(1)
+    page.locator("#find").fill("zzzz")
+    expect(result).to_have_count(0)
+    page.locator("#reset").click()
+    expect(result).to_have_count(48)
+    page.go_back()
+    expect(page.locator("html")).to_have_attribute("lang", lang)
+    page.go_forward()
+    expect(page.locator("html")).to_have_attribute("lang", other)
+    page.goto(base + f"gallery.html?example=__sym&layer=S&lang={lang}&styl=tisk-barva")
+    expect(page).to_have_url(re.compile("symbols.html[?].*#sheet-view$"))
+    expect(page.locator("#sheet-view")).to_have_js_property("open", True)
+    expect(page.locator("#style")).to_have_value("tisk-barva")
+    for style in ("tisk-barva", "web", "tisk", "prezentace"):
+        page.locator("#style").select_option(style)
+        prefix = "render/" if style == "web" else f"render/styly/{style}/"
+        path = prefix + ("symboly-en.svg" if en else "symboly.svg")
+        expect(page.locator("#download")).to_have_attribute("href", path)
+        expect(page.locator(".stage img")).to_have_attribute("src", path)
+        page.locator(".stage img").evaluate("img => img.decode()")
+        check_width(page)
+    page.locator('[data-action="in"]').click()
+    expect(page.locator(".diagram-tools output")).to_have_text("150%")
+    page.locator('a[data-i18n="more"]').click()
+    expect(page.locator("#sec-9")).to_be_in_viewport()
+    expect(page.locator('nav a[href*="symbols.html"]')).to_have_attribute("href", "../symbols.html?lang="+lang)
+    print(f"PASS: interactive elevation, bilingual symbol search and legacy sheets ({lang})")
 
 
 def check_olomouc(page, base, lang):
@@ -465,6 +535,7 @@ def main():
                     if width == 1280:
                         check_guide_history(tab, ROOT.as_uri() + "/", lang)
                     check_gallery(tab, base, lang)
+                    check_symbols(tab, base, lang)
                     check_olomouc(tab, base, lang)
                     if width in (320, 1280):
                         check_mesh_switch(tab, base, lang)

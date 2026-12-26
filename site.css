@@ -116,6 +116,13 @@ footer span { margin-right:auto; }
   nav { display:grid; grid-template-columns:1fr 1fr; }
   .action { width:100%; justify-content:center; }
 }
+@media (max-width:440px) {
+  nav:has(a:nth-child(5)) { display:grid; grid-template-columns:auto auto auto; justify-content:space-between; }
+  nav:has(a:nth-child(5)) a { padding-block:4px; }
+}
+@media (min-width:781px) and (max-width:880px) {
+  nav:has(a:nth-child(5)) { gap:14px; font-size:.94rem; }
+}
 
 .reading {
   display:grid; grid-template-columns:1fr 1fr; gap:6%; padding:40px 0;

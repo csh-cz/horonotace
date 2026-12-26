@@ -87,6 +87,9 @@ def main():
         if not filecmp.cmp(fresh, ref, shallow=False):
             differ.append(label)
 
+    catalogue = os.path.join(base, "symbols.js")
+    if os.path.exists(catalogue):
+        compare(["tools/symboly.py", "--catalogue", "{out}"], catalogue, "symbols.js", None)
     targets = [(None, base)]                       # (style, directory with the committed renders)
     if opt("styles", "yes") != "no" and os.path.isdir(STYLES_DIR):
         targets += [(st, os.path.join(STYLES_DIR, st)) for st in sorted(os.listdir(STYLES_DIR))

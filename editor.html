@@ -163,7 +163,7 @@
 <body>
 <header>
   <h1><a href="index.html">Horonotace</a></h1><span class="sub" id="sub">Použijte formulář, YAML nebo lineární zápis. Koncepty zůstávají v tomto prohlížeči.</span>
-  <nav><a href="gallery.html" id="nGal">← galerie</a> <a id="nSpec" href="spec/index.html">Specifikace</a> <a href="https://github.com/csh-cz/horonotace">GitHub</a></nav>
+  <nav><a href="gallery.html" id="nGal">← galerie</a> <a id="nSymbols" href="symbols.html">Symboly</a> <a id="nSpec" href="spec/index.html">Specifikace</a> <a href="https://github.com/csh-cz/horonotace">GitHub</a></nav>
 </header>
 <div class="controls">
   <label class="lbl" for="ex" id="lex">Příklad:</label>
@@ -321,7 +321,7 @@ const I = {
       title:"Horonotace — live editor", blHref:"index.html?lang=en#zapis", L:{overview:"Assembly overview",C:"C · elevation",D:"D · dial",E:"E · front"},
       styl:"Style:", ST:{web:"web", tisk:"print (technical)", "tisk-barva":"print in colour", prezentace:"slides"}}
 };
-const EX = clockExamples.filter(e => e.id !== "__sym");
+const EX = clockExamples;
 const $=s=>document.querySelector(s);
 function pickStyl(){                      // ?styl=web|tisk|tisk-barva|prezentace, jinak naposledy zvolený styl
   let s=new URLSearchParams(location.search).get("styl"); try{ s=s||localStorage.getItem("horonotace-styl"); }catch(_){}
@@ -699,6 +699,8 @@ function applyI18n(){
   $("#blab").href=t.blHref; $("#nGal").href="gallery.html?lang="+lang;
   $("h1 a").href="index.html?lang="+lang; $("#bmsg").textContent=$("#bmsg").dataset.err?t.bootErr+$("#bmsg").dataset.err:t.boot;
   $("#lstyl").textContent=t.styl; [...$("#styl").options].forEach(o=>o.textContent=t.ST[o.value]);
+  $("#nSymbols").href="symbols.html?lang="+lang;
+  $("#nSymbols").textContent=lang==="en"?"Symbols":"Symboly";
   $("#nSpec").href=specPath(lang);
   $("#nSpec").textContent=lang==="en"?"Specification":"Specifikace";
   applyTabs();

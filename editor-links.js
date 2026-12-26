@@ -6,9 +6,16 @@ function setupPartLinks(ed, pane, map, info, enablePicking) {
   const paint = document.querySelector("#yamlPaint");
   const ns = map.namespaceURI;
   let definitions, references, selected, source, lastPick;
+  const touchUI = matchMedia("(pointer: coarse)");
+  const tapDelay = 340;
+  let pendingTap, finger;
   const labels = {
     cs: ["Kliknutím součást vyberete, dvojklikem ji upravíte.", "Řádek", "V tomto pohledu není zobrazena", "Přejít na definici"],
     en: ["Click a part to select it. Double-click to edit it.", "Line", "Not shown in this view", "Go to definition"]
+  };
+  const tapHints = {
+    cs: "Klepnutím součást vyberete, dvojitým klepnutím ji upravíte.",
+    en: "Tap a part to select it. Double-tap to edit it."
   };
 
   // Only front drawings with selectable meshes have competing click actions.
@@ -65,7 +72,9 @@ function setupPartLinks(ed, pane, map, info, enablePicking) {
     }
     node.dataset.part = r.id;
     const title = document.createElementNS(ns,"title");
-    title.textContent = r.id + (lang === "cs" ? " · Dvojklikem upravit" : " · Double-click to edit");
+    const action = touchUI.matches ? ["Dvojitým klepnutím upravit", "Double-tap to edit"] :
+      ["Dvojklikem upravit", "Double-click to edit"];
+    title.textContent = r.id + " · " + action[lang === "cs" ? 0 : 1];
     node.append(title);
     return node;
   }
@@ -85,7 +94,7 @@ function setupPartLinks(ed, pane, map, info, enablePicking) {
     show.hidden = !first;
     info.hidden = !def && map.classList.contains("mesh-mode");
     if (!def) {
-      info.textContent = hint;
+      info.textContent = touchUI.matches ? tapHints[lang] : hint;
       return;
     }
     show.textContent = (lang === "cs" ? "Zobrazit ve výkresu" : "Show in drawing") + " · " + id + " ↓";
@@ -157,24 +166,46 @@ function setupPartLinks(ed, pane, map, info, enablePicking) {
     }
   }
 
+  // A single tap can scroll the drawing out of view. Wait for the second
+  // contact before navigating, even on browsers that send two single clicks.
+  function cancelTap() {
+    clearTimeout(pendingTap?.timer);
+    pendingTap = finger = null;
+  }
+  document.addEventListener("pointerdown", e => {
+    const previous = pendingTap;
+    cancelTap();
+    if (e.pointerType !== "touch" || !e.isPrimary || !pane.contains(e.target)) return;
+    // Click coordinates can snap to nearby SVG shapes on a small screen.
+    const x = e.clientX, y = e.clientY;
+    const second = previous && previous === lastPick &&
+      Math.hypot(previous.clientX-x, previous.clientY-y) <= 10;
+    finger = {x, y, second};
+  }, true);
+  pane.addEventListener("pointercancel", cancelTap);
   pane.addEventListener("click", e => {
+    const contact = finger;
+    finger = null;
     if (e.defaultPrevented || source !== ed.value || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
       lastPick = null;
       return;
     }
     // Click count reaches two before dblclick. Reuse the initial hit stack,
     // even if selection moved the page or revealed a mesh inset.
-    const touch = e.pointerType === "touch";
-    if (!touch && e.detail === 2 && lastPick && Math.hypot(lastPick.clientX-e.clientX, lastPick.clientY-e.clientY) <= 5) {
+    const touch = !!contact || e.pointerType === "touch";
+    const mouseDouble = !touch && e.detail === 2 && lastPick &&
+      Math.hypot(lastPick.clientX-e.clientX, lastPick.clientY-e.clientY) <= 5;
+    // Pointer capture during zoom retargets clicks to the viewport. Inspect
+    // the actual stack so coincident wheels can be selected in turn.
+    const hits = document.elementsFromPoint(e.clientX,e.clientY).filter(node => node.parentNode === map);
+    const ids = [...new Set(hits.map(node => node.dataset.part))];
+    const tapDouble = contact?.second && lastPick && ids.includes(lastPick.editId);
+    if (mouseDouble || tapDouble) {
       e.preventDefault();
       clearTimeout(lastPick.timer);
       activate(lastPick, true);
       return;
     }
-    // Pointer capture during zoom retargets clicks to the viewport. Inspect
-    // the actual stack so coincident wheels can be selected in turn.
-    const hits = document.elementsFromPoint(e.clientX,e.clientY).filter(node => node.parentNode === map);
-    const ids = [...new Set(hits.map(node => node.dataset.part))];
     if (!ids.length) {
       if (!map.classList.contains("mesh-mode")) select(null);
       lastPick = null;
@@ -190,15 +221,26 @@ function setupPartLinks(ed, pane, map, info, enablePicking) {
     // Repeated single clicks cycle. A double-click on a stack edits the
     // already highlighted part, or the topmost one if none was selected.
     const editId = ids.includes(selected) ? selected : ids[0];
-    const pick = lastPick = {x, y, id, editId, clientX:e.clientX, clientY:e.clientY};
-    if (map.classList.contains("mesh-mode") && !hits[0].classList.contains("inset")) {
+    const meshHit = map.classList.contains("mesh-mode") && !hits[0].classList.contains("inset");
+    const pick = lastPick = {x, y, id, editId,
+      clientX:contact?.x ?? e.clientX, clientY:contact?.y ?? e.clientY};
+    const expanded = pane.closest(".expanded");
+    if (contact) {
+      pendingTap = pick;
+      pick.timer = setTimeout(() => {
+        pendingTap = null;
+        if (!meshHit && lastPick === pick && pane.closest(".expanded") === expanded) activate(pick, false);
+      }, tapDelay);
+    }
+    if (meshHit) {
       // Let meshPicking handle the first click. For coaxial gears remember
       // the part belonging to the mesh it actually picked.
       pick.candidates = ids;
       return;
     }
     e.preventDefault();
-    if (!touch && pane.closest(".expanded")) {
+    if (contact) return;
+    if (!touch && expanded) {
       // Leaving fullscreen immediately would put the second click outside the drawing.
       pick.timer = setTimeout(() => {
         if (lastPick === pick && pane.closest(".expanded")) activate(pick, false);

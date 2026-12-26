@@ -7,12 +7,18 @@ Schematické značky pro komponenty hodinového stroje. Každá komponenta má *
 
 ```
 python3 tools/symboly.py --sheet render/symboly.svg   # přehledový list
+python3 tools/symboly.py --catalogue render/symbols.js  # webový katalog pro oba jazyky
 python3 tools/symboly.py --table                       # tato tabulka
 ```
 
 Slug je ASCII kebab-case; český termín a en/de jsou ukotvené na glosář (prameny
 Špatný 1882, Sušický 1900, Sladkovský 1947, Dietzschold 1905). Plné mapování typů
 a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
+
+[Webový katalog](../symbols.html#catalogue) přebírá značky, názvy, skupiny
+a obě jazykové varianty typu z vygenerovaného souboru `render/symbols.js`.
+Po přidání značky doplňte také český a anglický výklad v `meanings`
+v souboru `symbols.js`. Shodu s knihovnou ověří `python3 tools/check.py`.
 
 ## Tabulka podporovaných symbolů
 

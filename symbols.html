@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horonotace — jak číst elevaci a katalog symbolů</title>
+<link rel="icon" href="clock.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="diagram-view.css">
+<link rel="stylesheet" href="symbols.css">
+</head>
+<body id="top">
+<header>
+  <a class="brand" href="index.html">Horonotace</a>
+  <nav>
+    <a href="index.html#navod" data-i18n="guide">Jak začít</a>
+    <a href="#catalogue" data-i18n="symbols" aria-current="page">Symboly</a>
+    <a href="gallery.html" data-i18n="gallery">Galerie</a>
+    <a href="editor.html" data-i18n="editor">Živý editor</a>
+    <a href="spec/index.html" data-i18n="spec">Specifikace</a>
+  </nav>
+  <div id="lang">
+    <button data-l="cs" lang="cs" aria-label="Čeština" class="on">CS</button>
+    <button data-l="en" lang="en" aria-label="English">EN</button>
+  </div>
+</header>
+<main>
+  <div class="caption">
+    <h1 data-i18n="title">Jak číst elevaci</h1>
+    <a href="#catalogue" data-i18n="jump">Katalog 48 symbolů</a>
+  </div>
+  <p class="lead" data-i18n="intro">Elevace ukazuje hodinový stroj z boku. Vyberte číslo ve výkresu a sledujte, jak se pohyb od závaží přenáší přes soukolí až ke kroku.</p>
+  <div class="lesson">
+    <div id="drawing">
+      <svg viewBox="40 70 690 560" role="img" aria-labelledby="pictureTitle">
+        <title id="pictureTitle" data-i18n="picture">Závažový jicí stroj se třemi záběry a kyvadlem</title>
+        <image id="elevation" href="render/ukazka-jednoduchy.svg" width="821.5" height="683"/>
+        <g id="highlight">
+          <path d="M115 443H185V608H115Z"/>
+          <path d="M134 160H166V523H134Z"/>
+          <path d="M75 188H269V254H75Z"/>
+          <path d="M226 188H269V314H226Z"/>
+          <path d="M385 395H639V466H620V619H542V466H385Z"/>
+        </g>
+        <!-- Enlarge the tooth counts on the reduced drawing. -->
+        <g id="counts" text-anchor="middle" font-style="italic">
+          <text x="150" y="225">96</text><text x="247.7" y="225">12</text>
+          <text x="247.7" y="289">90</text><text x="340" y="289">12</text>
+          <text x="340" y="353">80</text><text x="421.5" y="353">10</text>
+          <text x="421.5" y="443">30</text>
+        </g>
+      </svg>
+      <button style="left:6.5%;top:73%">1</button>
+      <button style="left:8%;top:46%">2</button>
+      <button style="left:38%;top:28%">3</button>
+      <button style="left:22%;top:50%">4</button>
+      <button style="left:65%;top:72%">5</button>
+    </div>
+    <div id="legend" aria-live="polite">
+      <button><strong data-i18n="drive">Závaží a buben</strong>
+        <span data-i18n="driveText">Začněte vlevo dole. Klesající závaží odvíjí lano z bubnu. Buben roztáčí první hřídel a s ní hlavní kolo.</span></button>
+      <button><strong data-i18n="arbor">Hřídel mezi deskami</strong>
+        <span data-i18n="arborText">Svislá čára představuje hřídel. Dvě silné vodorovné čáry jsou desky, ve kterých je hřídel uložena.</span></button>
+      <button><strong data-i18n="mesh">Kolo a pastorek v záběru</strong>
+        <span data-i18n="meshText">Dlouhá úsečka je kolo s 96 zuby, krátká je pastorek s 12 zuby. Šikmá čárka mezi nimi značí záběr. Na jednu otáčku kola připadá osm otáček pastorku.</span></button>
+      <button><strong data-i18n="joint">Pevné spojení</strong>
+        <span data-i18n="jointText">Plný čtvereček spojuje součást s hřídelí napevno. Pastorek s 12 zuby a kolo s 90 zuby pod ním se proto otáčejí společně.</span></button>
+      <button><strong data-i18n="escape">Krok a kyvadlo</strong>
+        <span data-i18n="escapeText">Pilové konce označují krokové kolo s 30 zuby. Tečkovaná čára vede ke kotvě, která kolo střídavě zastavuje a uvolňuje v rytmu kyvadla.</span></button>
+    </div>
+  </div>
+  <div class="shortcuts">
+    <a href="gallery.html?example=ukazka-jednoduchy&amp;layer=C" data-i18n="example">Celý stroj v galerii</a>
+    <a href="spec/index.html#sec-6" data-i18n="rules">Pravidla elevace · § 6</a>
+  </div>
+  <section id="connections">
+    <h2 data-i18n="connections">Uložení kol a vazby</h2>
+    <p class="lead" data-i18n="lines">Délka úsečky znázorňuje roztečný průměr kola. U kol se stejným modulem je úměrná počtu zubů. V místě, kde úsečka protíná hřídel, hledejte značku uložení.</p>
+    <ul>
+      <li><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#mount"/><rect x="28" y="20" width="8" height="8" fill="currentColor"/></svg>
+        <div><strong data-i18n="fixed">Pevné uložení</strong><p data-i18n="fixedText">Plný čtvereček znamená, že kolo se otáčí s hřídelí.</p></div></li>
+      <li><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#mount"/><circle cx="32" cy="24" r="5" fill="var(--paper)"/></svg>
+        <div><strong data-i18n="friction">Třecí uložení</strong><p data-i18n="frictionText">Prázdný kroužek značí přenos třením. Kolo může při seřizování proklouznout.</p></div></li>
+      <li><svg viewBox="0 0 64 48" aria-hidden="true"><path id="mount" d="M32 2V46M5 24H59M5 18V30M59 18V30"/></svg>
+        <div><strong data-i18n="loose">Volné uložení</strong><p data-i18n="looseText">Bez čtverečku či kroužku se kolo může na hřídeli volně otáčet.</p></div></li>
+      <li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M32 1V47M22 9V43M42 9V43M12 17V39M52 17V39"/></svg>
+        <div><strong data-i18n="tubes">Soustředné trubky</strong><p data-i18n="tubesText">Po obou stranách osy jsou stěny trubek. Každá může nést vlastní kolo a otáčet se jinou rychlostí.</p></div></li>
+      <li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M3 24H54" stroke-dasharray="7 4"/><path d="M53 19L61 24L53 29Z" fill="currentColor"/></svg>
+        <div><strong data-i18n="release">Spouštění</strong><p data-i18n="releaseText">Čárkovaná šipka míří k tomu, co se spouští. Tak může jicí soukolí uvolnit bití.</p></div></li>
+      <li><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M3 24H61" stroke-dasharray="2 4"/><path d="M25 18L39 30" stroke-width="3"/></svg>
+        <div><strong data-i18n="lock">Blokování</strong><p data-i18n="lockText">Šikmá čárka přes tečkovanou čáru značí zámek. Závěrná páka tak zastaví bicí soukolí.</p></div></li>
+    </ul>
+    <div class="shortcuts">
+      <a href="gallery.html?example=orloj-astrolab&amp;layer=C" data-i18n="astro">Souosá kola astrolábu</a>
+      <a href="gallery.html?example=vezni-jici-bici&amp;layer=C" data-i18n="strike">Spouštění bití u věžních hodin</a>
+    </div>
+  </section>
+  <section id="catalogue">
+    <h2 data-i18n="catalogue">Katalog symbolů</h2>
+    <p class="lead" data-i18n="guideText">U každé značky najdete její význam a zápis typu součásti v YAML. Hledat můžete česky i anglicky.</p>
+    <div class="controls">
+      <label><span data-i18n="find">Hledat symbol</span>
+        <input id="find" type="search" placeholder="např. pastorek" autocomplete="off"></label>
+      <label><span data-i18n="group">Skupina</span>
+        <select id="group" autocomplete="off"><option value="" data-i18n="all">Všechny</option></select></label>
+      <span id="matches" role="status"></span>
+      <button id="reset" data-i18n="reset" hidden>Zrušit filtr</button>
+      <a href="#sheet-view" data-i18n="sheetLink">List symbolů pro tisk</a>
+    </div>
+    <div id="entries"></div>
+    <noscript><a href="render/symboly.svg">List všech symbolů</a></noscript>
+    <details id="sheet-view">
+      <summary data-i18n="sheetTitle">List symbolů pro tisk a prezentace</summary>
+      <div class="controls">
+        <label><span data-i18n="style">Styl</span>
+          <select id="style">
+            <option value="web" data-i18n="web">Web</option>
+            <option value="tisk" data-i18n="mono">Černobílý tisk</option>
+            <option value="tisk-barva" data-i18n="colour">Barevný tisk</option>
+            <option value="prezentace" data-i18n="slides">Prezentace</option>
+          </select>
+        </label>
+        <a id="download" href="render/symboly.svg" download data-i18n="download">Stáhnout SVG</a>
+      </div>
+      <a class="stage" href="render/symboly.svg"><img src="render/symboly.svg" alt="List symbolů"></a>
+    </details>
+    <div class="shortcuts">
+      <a href="#top" data-i18n="back">Zpět k elevaci</a>
+      <a href="spec/index.html#sec-9" data-i18n="more">Symboly ve specifikaci · § 9</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <span data-i18n="lic">© David Knespl / Český spolek horologický · EUPL-1.2 (kód) + CC-BY-4.0 (dokumentace)</span>
+  <a href="https://github.com/csh-cz/horonotace">GitHub</a>
+</footer>
+<script src="site.js"></script>
+<script src="diagram-view.js"></script>
+<script src="render/symbols.js"></script>
+<script src="symbols.js"></script>
+</body>
+</html>
