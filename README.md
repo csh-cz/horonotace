@@ -164,6 +164,11 @@ definici a nad výkresem ukáže identifikátor a číslo řádku. Při překryt
 několika součástí je postupně vyberete opakovaným kliknutím na stejné místo.
 Na celé obrazovce se po výběru vrátíte do editoru.
 
+V čelním pohledu orlojů zvolte **Vybrat → Definici v YAML**. Klepnutím na
+součást pak přejdete do zápisu a přehrávaný záběr se nezmění. Ve zvětšeném
+detailu záběru funguje přechod do YAML v obou režimech. Na telefonu se
+tlačítkem **Zobrazit ve výkresu** pod YAML vrátíte ke zvýrazněné součásti.
+
 Opačným směrem stačí umístit kurzor do definice součásti nebo na její ID
 v odkazu, třeba v seznamu `nese` nebo ve vazbě `zaber`. Výkres zvýrazní
 součást a její popisek, pokud mají v pohledu vlastní značku. Kliknutím na

@@ -1116,9 +1116,9 @@ def render(B, regions=None, links=None):
             return
         sqy = TOP_PLATE + 20
         for part in on_col:
-            if part.get("typ") == "natahovaci-ctyrhran":
+            if part.get("typ") in ("natahovaci-ctyrhran", "natahovani"):
                 target(part["id"], x, sqy, 6, 6)
-            elif part.get("typ") in ("klika", "natahovani"):
+            elif part.get("typ") == "klika":
                 target(part["id"], x+16, sqy, 12, 4)
                 target(part["id"], x+26, sqy-10, 4, 12)
         L(f'<rect x="{x-4}" y="{sqy-4}" width="8" height="8" fill="none" stroke="{DRV}" '
@@ -1126,6 +1126,9 @@ def render(B, regions=None, links=None):
         by_key = (any(p.get("typ") == "klicek" for p in P.values())
                   and not any(p.get("typ") == "klika" for p in on_col))
         if by_key:                                                                         # klíček (dřík + očko)
+            for part in P.values():
+                if part.get("typ") == "klicek" and part.get("ustroji") == wind.get("ustroji"):
+                    target(part["id"], x+15, sqy, 14, 8)
             L(f'<line x1="{x}" y1="{sqy}" x2="{x+17}" y2="{sqy}" stroke="{DRV}" stroke-width="1.6"/>')
             L(f'<ellipse cx="{x+23}" cy="{sqy}" rx="6" ry="8" fill="none" stroke="{DRV}" stroke-width="1.5"/>')
         elif any(p.get("typ") == "klika" for p in on_col):                                 # klika (rameno + držadlo)

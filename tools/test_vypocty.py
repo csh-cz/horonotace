@@ -1382,6 +1382,50 @@ class DiagramTests(unittest.TestCase):
                     if layer == "overview":
                         self.assertTrue(regions)
 
+    def test_source_links_keep_alias_uses_separate_from_the_definition(self):
+        for folder, lang, field in (("", "cs", "z"), ("en", "en", "from")):
+            text = (EXAMPLES / folder / "ukazka-jednoduchy.yaml").read_text()
+            text = text.replace("id: hlavni-kolo,", "id: &wheel hlavni-kolo,")
+            text = text.replace("[buben, hlavni-kolo]", "[buben, *wheel]")
+            text = text.replace(field + ": hlavni-kolo,", field + ": *wheel,")
+            ranges = {}
+            self.assertEqual(diagnostics.diagnose(text, lang, ranges=ranges), [])
+            uses = [text[a:b] for ident, a, b in ranges["references"] if ident == "hlavni-kolo"]
+            self.assertEqual(uses, ["*wheel", "*wheel"])
+            self.assertIn("id: &wheel hlavni-kolo", next(text[a:b] for ident, a, b in ranges["definitions"]
+                                                         if ident == "hlavni-kolo"))
+
+    def test_link_ranges_follow_merge_precedence_and_stop_at_alias(self):
+        text = """movement:
+  elements:
+    - &wheel {id: wheel, type: wheel}
+    - &pin {id: pin, type: pinion}
+  arbors:
+    - id: shaft
+      carries:
+        - &name pin
+        - *name
+    # comment outside the record
+  links:
+    - {<<: [{from: wheel}, {from: pin}], to: *name}
+"""
+        loader = diagnostics._LinkLoader(text)
+        try:
+            root = loader.get_single_node()
+            spans = diagnostics.source_ranges(root, True, loader.alias_spans)
+        finally:
+            loader.dispose()
+        self.assertTrue(text[slice(*spans["definitions"][-1][1:])].endswith("- *name"))
+        self.assertEqual([(ident, text[a:b]) for ident, a, b in spans["references"]],
+                         [("pin", "&name pin"), ("pin", "*name"), ("wheel", "wheel"), ("pin", "*name")])
+
+    def test_editor_uses_current_winding_geometry(self):
+        for name, targets in (("cech-1525", {"ctyrhran", "klicek"}),
+                              ("vezni-jici-bici", {"ctyrhran-j", "klika-j", "ctyrhran-b", "klika-b"})):
+            regions = []
+            api.render((EXAMPLES / (name + ".yaml")).read_text(), "C", regions=regions, editor=True)
+            self.assertTrue(targets.issubset({r["id"] for r in regions}), name)
+
     def test_source_links_skip_comments_and_distinguish_inline_records(self):
         text = """# 🕰
 movement:

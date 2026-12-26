@@ -1,5 +1,8 @@
 // The hit map shares the drawing's viewBox and zoom, but never enters its export.
-function setupPartLinks(ed, pane, map, info) {
+function setupPartLinks(ed, pane, map, info, picking) {
+  const mode = document.querySelector("#pickMode");
+  const modeLabel = document.querySelector("#pickLabel");
+  const show = document.querySelector("#showPart");
   const paint = document.querySelector("#yamlPaint");
   const ns = map.namespaceURI;
   let definitions, references, selected, source, lastPick;
@@ -8,10 +11,28 @@ function setupPartLinks(ed, pane, map, info) {
     en: ["Select a part in the drawing or YAML.", "Line", "Not shown in this view", "Go to definition"]
   };
 
+  // Only front drawings with selectable meshes have competing click actions.
+  // Their enlarged detail is always available for jumping to the source.
+  function setMode() {
+    const meshes = !modeLabel.hidden && mode.value === "mesh";
+    picking.enable(modeLabel.hidden || meshes);
+    map.classList.toggle("mesh-mode", meshes);
+    if (!modeLabel.hidden) document.querySelector("#meshHint").hidden = !meshes;
+    lastPick = null;
+    select(selected);
+  }
+  mode.addEventListener("change", setMode);
+  show.onclick = () => {
+    pane.focus({preventScroll:true});
+    pane.scrollIntoView({block:"center"});
+  };
+
   function clear() {
     source = selected = lastPick = null;
     map.replaceChildren();
-    info.hidden = true;
+    info.hidden = modeLabel.hidden = show.hidden = true;
+    picking.enable(true);
+    map.classList.remove("mesh-mode");
     paint.style.backgroundImage = "";
   }
 
@@ -61,10 +82,13 @@ function setupPartLinks(ed, pane, map, info) {
     }
     paint.style.backgroundImage = "";
     info.replaceChildren();
+    show.hidden = !first;
+    info.hidden = !def && map.classList.contains("mesh-mode");
     if (!def) {
       info.textContent = hint;
       return;
     }
+    show.textContent = (lang === "cs" ? "Zobrazit ve výkresu" : "Show in drawing") + " · " + id + " ↓";
     const start = source.slice(0,def.start).split("\n").length;
     const count = source.slice(def.start,def.end).trimEnd().split("\n").length;
     const css = getComputedStyle(ed), h = parseFloat(css.lineHeight);
@@ -108,21 +132,29 @@ function setupPartLinks(ed, pane, map, info) {
       select(item?.id,true);
     }
   }
+  ed.addEventListener("selectionchange",fromSource);
   ed.addEventListener("click",fromSource);
   ed.addEventListener("keyup",fromSource);
   ed.addEventListener("select",fromSource);
   pane.addEventListener("click", e => {
-    if (e.defaultPrevented || source !== ed.value) return;
+    if (e.defaultPrevented || source !== ed.value || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     // Pointer capture during zoom retargets clicks to the viewport. Inspect
     // the actual stack so coincident wheels can be selected in turn.
     const ids = [...new Set(document.elementsFromPoint(e.clientX,e.clientY)
       .filter(node => node.parentNode === map).map(node => node.dataset.part))];
-    if (!ids.length) { lastPick = null; select(null); return; }
-    // A first click always selects the visible target, even if the caret
-    // already points to it. Only repeated picks at the same spot cycle.
-    const repeat = lastPick && Math.hypot(lastPick.x-e.clientX, lastPick.y-e.clientY) < 4;
+    if (!ids.length) {
+      if (!map.classList.contains("mesh-mode")) select(null);
+      lastPick = null;
+      return;
+    }
+    // Jumping to YAML can scroll the page. Compare positions in the drawing
+    // so the next tap still cycles through coincident wheels after returning.
+    const box = map.getBoundingClientRect();
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    const tolerance = e.pointerType === "touch" ? 9 : 4;
+    const repeat = lastPick && Math.hypot(lastPick.x-x, lastPick.y-y) < tolerance;
     const id = repeat ? ids[(ids.indexOf(selected)+1)%ids.length] : ids[0];
-    lastPick = {x:e.clientX, y:e.clientY};
+    lastPick = {x, y};
     if (pane.closest(".expanded")) {
       const box = pane.closest(".diagram-view");
       const finish = () => go(id);
@@ -187,8 +219,12 @@ function setupPartLinks(ed, pane, map, info) {
     }
     map.append(...rims,...labels);
     mesh();
-    info.hidden = !map.childElementCount;
-    select(null);
+    if (!map.childElementCount) return clear();
+    modeLabel.hidden = !pane.classList.contains("pickable");
+    modeLabel.querySelector("span").textContent = lang === "cs" ? "Vybrat" : "Select";
+    mode.options[0].textContent = lang === "cs" ? "Záběr" : "Mesh";
+    mode.options[1].textContent = lang === "cs" ? "Definici v YAML" : "YAML definition";
+    setMode();
     fromSource();
   }
   return {clear,bind,mesh};

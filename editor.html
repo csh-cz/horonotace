@@ -129,7 +129,17 @@
     #partLayer [data-part]:hover:not(.selected) { stroke:#19716a; fill:#378c861a; }
     #partLayer .rim:hover:not(.selected) { fill:transparent; stroke-opacity:.55; }
   }
-  #partInfo { font-size:13px; padding:5px 10px; text-align:center; color:var(--mut); overflow-wrap:anywhere; }
+  #partLayer.mesh-mode [data-part]:not(.inset) { pointer-events:none; }
+  #partBar:has(> :not([hidden])) { display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    padding:4px 8px; gap:4px 12px; font-size:14px; color:var(--mut); }
+  #partInfo { text-align:center; overflow-wrap:anywhere; }
+  #pickMode { min-height:32px; color:var(--accent); }
+  #showPart { display:none; }
+  @media (max-width:720px) {
+    #showPart:not([hidden]) { display:block; font:14px Georgia,serif; color:var(--accent);
+      border:0; border-top:1px solid var(--line); background:var(--panel); min-height:36px; overflow-wrap:anywhere; }
+    #pickMode, #partInfo button { min-height:36px; }
+  }
   #partInfo button { font:inherit; font-weight:bold; color:var(--accent); background:none; border:0;
     padding:0; cursor:pointer; text-decoration:underline; overflow-wrap:anywhere; }
   #source #yamlPaint { background-attachment:local; }
@@ -197,6 +207,7 @@
       <textarea aria-labelledby="phL syntax" id="ed" wrap="off" spellcheck="false" autocapitalize="off"
         autocorrect="off" aria-autocomplete="list" aria-controls="yamlMenu" aria-keyshortcuts="Control+Space"></textarea>
     </div>
+    <button id="showPart" type="button" aria-controls="diagramPane" hidden></button>
     <ul id="yamlMenu" role="listbox" hidden></ul>
     <details class="bline" id="diagnostics" hidden>
       <summary><span id="diagnosticLabel" role="status"></span></summary>
@@ -234,7 +245,15 @@
       <a id="meshCompare" target="_blank" rel="noopener" hidden></a>
     </div>
     <div id="exportError" role="alert"></div>
-    <div id="partInfo" role="status" hidden></div>
+    <div id="partBar">
+      <label id="pickLabel" hidden><span></span>
+        <select id="pickMode" autocomplete="off">
+          <option value="mesh"></option>
+          <option value="yaml"></option>
+        </select>
+      </label>
+      <div id="partInfo" role="status" hidden></div>
+    </div>
     <div class="stage" id="diagramPane">
       <div id="stage"></div>
       <svg id="partLayer" aria-hidden="true"></svg>
@@ -444,9 +463,9 @@ async function loadExample(i){
   update();
 }
 const showDiagram = diagramView($(".stage"));
-const partLinks = setupPartLinks($("#ed"), $("#diagramPane"), $("#partLayer"), $("#partInfo"));
 const meshes = meshPicker($("#meshes"), showMesh);
 const picking = meshPicking($(".stage"), $("#meshes"));
+const partLinks = setupPartLinks($("#ed"), $("#diagramPane"), $("#partLayer"), $("#partInfo"), picking);
 let overlays = [], incoming = meshPlayback.take();
 meshPlayback.link($("#meshModel"), picking.snapshot);
 meshPlayback.link($("#meshCompare"), picking.snapshot);

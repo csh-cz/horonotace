@@ -7,7 +7,7 @@ function meshPicking(stage, controls) {
   const buttons = new Map([...controls.querySelectorAll("button[data-pair]")]
     .map(button => [button.dataset.pair, button]));
   const hint = document.getElementById("meshHint");
-  let drawing, bounds, previous, source, contact;
+  let drawing, bounds, previous, source, contact, enabled = true;
   const motion = meshMotion(stage);
   const pairs = new Map();
   let selected, example, pendingState, pendingSend, parts = [];
@@ -80,7 +80,7 @@ function meshPicking(stage, controls) {
   }
 
   function hit(event) {
-    if (!parts.length || controls.hidden) return;
+    if (!enabled || !parts.length || controls.hidden) return;
     // The transformed rectangle includes zoom and pan. Both views centre the
     // drawing with its aspect ratio intact, leaving margins on one axis.
     const box = drawing.getBoundingClientRect();
@@ -141,6 +141,11 @@ function meshPicking(stage, controls) {
   });
   return {
     image, clear, select,
+    enable(value) {
+      enabled = value;
+      previous = contact = null;
+      hover(null);
+    },
     snapshot: () => motion.snapshot() || pendingState,
     follow(state, send) {
       if (!meshPlayback.matches(state, example, selected)) return;

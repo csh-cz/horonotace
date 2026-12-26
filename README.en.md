@@ -168,6 +168,12 @@ The editor shows its ID and line number above the drawing. Click the same
 spot repeatedly to cycle through overlapping parts. Selecting a part in full
 screen returns you to the editor.
 
+In front views with mesh controls, change **Select** from **Mesh** to
+**YAML definition** to look up parts without switching the playing mesh.
+In the enlarged detail, tap a wheel or pinion in either mode to open its
+definition. On a phone, tap **Show in drawing** below the YAML to return
+to the highlighted part.
+
 Place the caret in a definition or on a reference such as an ID in `carries`
 or a mesh link. The drawing highlights the part and its label where they
 have a selectable shape. Click the ID above the drawing to jump from a

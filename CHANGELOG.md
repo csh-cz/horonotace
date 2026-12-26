@@ -9,6 +9,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - Živý editor propojuje český i anglický YAML s výkresem. Kliknutí na
   součást vybere její definici. Kurzor v definici nebo na odkazu zvýrazní
   součást v elevaci, čelním pohledu, na číselníku nebo v přehledu ústrojí.
+  V čelním pohledu lze přepnout mezi výběrem záběru a definice v YAML.
+  Na telefonu se od definice vrátíte tlačítkem **Zobrazit ve výkresu**.
 - Aplikace pro macOS převádí otevřený YAML mezi češtinou a angličtinou přímo
   ve formuláři i v zobrazení zdrojového textu. Používá stejný převodník jako živý editor.
 - Poměr velikostí výkresu a 3D modelu v režimu **Vedle sebe** lze měnit

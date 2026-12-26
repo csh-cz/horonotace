@@ -1326,10 +1326,28 @@ def check_part_links(page, base):
         before = download(page, "vezni-jici-bici-C-" + ui + "-web", "svg")
         wheel = page.locator('#partLayer [data-part="hlavni-kolo-j"]').first
         wheel.click()
-        expect(info).to_contain_text("hlavni-kolo-j · " + label)
+        line = source[:source.index("id: hlavni-kolo-j,")].count("\n") + 1
+        expect(info).to_have_text(f"hlavni-kolo-j · {label} {line}")
         assert count + ": 96" in model.evaluate(selection)
         assert model.input_value() == source
         assert download(page, "vezni-jici-bici-C-" + ui + "-web", "svg") == before
+        # Pointer capture changes the click target when zoomed. Cover both
+        # native fullscreen and the dialog used by embedded browsers.
+        if ui == "cs":
+            page.evaluate("Object.defineProperty(document, 'fullscreenEnabled', {value:false})")
+        choose("id: p-stredni")
+        page.locator('[data-action="fullscreen"]').click()
+        expect(page.locator(".diagram-view.expanded")).to_be_visible()
+        page.locator('[data-action="in"]').click()
+        expect(page.locator(".diagram-tools output")).to_have_text("150%")
+        # Pan the great wheel back into the zoomed viewport.
+        for _ in range(5):
+            page.locator("#diagramPane").press("ArrowLeft")
+        wheel.click()
+        expect(page.locator(".diagram-view.expanded")).to_have_count(0)
+        expect(model).to_be_focused()
+        assert count + ": 96" in model.evaluate(selection)
+        page.locator('[data-action="fit"]').click()
         choose("hlavni-kolo-j, ctyrhran-j")
         expect(active).to_have_attribute("data-part", "hlavni-kolo-j")
         info.locator("button").click()
@@ -1343,6 +1361,8 @@ def check_part_links(page, base):
         expect(active).to_have_attribute("data-part", "stredni-kolo")
         page.locator("#tOverview").click()
         expect(page.locator("#chip.ok")).to_be_visible()
+        expect(info).to_contain_text("Not shown in this view" if ui == "en" else "V tomto pohledu není zobrazena")
+        expect(active).to_have_count(0)
         page.locator('#partLayer [data-part="jdouci"]').click()
         assert "id: jdouci" in model.evaluate(selection)
         page.locator("#syntax").select_option(ui)
@@ -1376,6 +1396,76 @@ def check_part_links(page, base):
     page.locator('#partLayer rect.inset[data-part="sroub-drak"]').first.click()
     assert "id: sroub-drak" in model.evaluate(selection)
     print("PASS: bidirectional YAML links in both languages and all four diagram views")
+
+
+def check_touch_links(browser, base):
+    """Trace a reference and cycle through the coaxial wheels without changing the mesh."""
+    for lang, width in (("cs", 320), ("en", 390)):
+        mobile = browser.new_page(viewport={"width": width, "height": 700}, is_mobile=True, has_touch=True)
+        try:
+            errors = []
+            mobile.on("pageerror", lambda error: errors.append(str(error)))
+            mobile.goto(base + f"editor.html?lang={lang}&example=orloj-astrolab&layer=E&styl=web")
+            expect(mobile.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            source = mobile.locator("#ed")
+            original = source.input_value()
+            mode = mobile.locator("#pickMode")
+            expect(mode).to_have_value("mesh")
+            expect(mode).to_contain_text("Definici v YAML" if lang == "cs" else "YAML definition")
+            mode.select_option("yaml")
+            diagram = mobile.locator("#diagramPane")
+            wheel = mobile.locator('#partLayer path[data-part="kolo-slunce"]').first
+            selected = mobile.locator("#meshes [aria-pressed=true]")
+            show = mobile.locator("#showPart")
+            info = mobile.locator("#partInfo button")
+            diagram.evaluate("e => e.scrollIntoView({block:'center'})")
+
+            def tap_disc():
+                box = wheel.bounding_box()
+                mobile.touchscreen.tap(box["x"] + box["width"] * .60, box["y"] + box["height"] * .57)
+
+            visited = set()
+            for step in range(3):
+                if step == 1:
+                    mobile.evaluate("scrollBy(0, -30)")
+                tap_disc()
+                expect(show).to_be_in_viewport()
+                expect(selected).to_have_attribute("data-pair", "")
+                record = source.evaluate("e => e.value.slice(e.selectionStart,e.selectionEnd)")
+                ident = re.search(r"id: (kolo-[a-z]+)", record).group(1)
+                visited.add(ident)
+                expect(info).to_contain_text(ident)
+                show.tap()
+                expect(diagram).to_be_in_viewport()
+            assert visited == {"kolo-hvezd", "kolo-slunce", "kolo-mesic"}
+
+            # Mobile selection handles can move the caret without a key press.
+            source.evaluate("""e => {
+                e.focus();
+                const i = e.value.lastIndexOf("kolo-slunce");
+                e.setSelectionRange(i+2, i+2);
+            }""")
+            expect(show).to_contain_text("kolo-slunce")
+            show.tap()
+            expect(wheel).to_have_class(re.compile("selected"))
+            mobile.set_viewport_size({"width": 667, "height": 375})
+            expect(mode).to_have_value("yaml")
+            expect(wheel).to_have_class(re.compile("selected"))
+            assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            mobile.set_viewport_size({"width": width, "height": 700})
+            info.tap()
+            assert "id: kolo-slunce" in source.evaluate("e => e.value.slice(e.selectionStart,e.selectionEnd)")
+            mode.select_option("mesh")
+            diagram.evaluate("e => e.scrollIntoView({block:'center'})")
+            tap_disc()
+            expect(selected).not_to_have_attribute("data-pair", "")
+            expect(mobile.locator(".mesh-motion .play")).to_be_enabled()
+            assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert source.input_value() == original
+            assert not errors, errors
+            print(f"PASS: touch YAML links, overlapping wheels, rotation and mesh selection ({lang}, {width}px)")
+        finally:
+            mobile.close()
 
 
 def check_diagram_view(page, base):
@@ -1670,6 +1760,7 @@ def main():
             check_sunset_edits(page, base)
             check_front_export(page, base)
             check_part_links(page, base)
+            check_touch_links(browser, base)
             check_diagram_view(page, base)
             check_yaml_editing(page, base)
             check_diagnostics(page, base)
