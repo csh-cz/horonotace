@@ -549,14 +549,13 @@ def check_gallery(page, base):
                     expect(link).to_have_attribute("href", re.compile(f"lang={lang}"))
             else:
                 expect(note).to_be_hidden()
-            if name == "__sym":
-                expect(page.locator("#yaml")).to_be_hidden()
-            else:
-                prefix = "examples/en/" if lang == "en" else "examples/"
-                expect(page.locator("#yaml")).to_have_attribute("href", prefix + name + ".yaml")
+            prefix = "examples/en/" if lang == "en" else "examples/"
+            assert (ROOT / prefix / (name + ".yaml")).is_file()
+            expect(page.locator("#yaml")).to_be_visible()
+            expect(page.locator("#yaml")).to_have_attribute("href", prefix + name + ".yaml")
             for style in page.locator("#styl button:not(.dis)").all():
                 style.click()
-                # The symbol catalogue has a single view without layer tabs.
+                # The assembly overview has a single view without layer tabs.
                 for tab in page.locator("#tabs button").all() or [None]:
                     if tab is not None:
                         tab.click()

@@ -9,6 +9,15 @@
 <link rel="stylesheet" href="diagram-view.css">
 <meta name="description" content="Prohlédněte si hodinové stroje, jejich soukolí a číselníky. U každého příkladu najdete výkresy a zápis YAML.">
 <link rel="icon" href="clock.svg">
+<script>
+  // Preserve links to the former gallery sheet, including its language and style.
+  const legacy = new URLSearchParams(location.search);
+  if (legacy.get("example") === "__sym" || (!legacy.has("example") && legacy.get("layer") === "S")) {
+    legacy.delete("example");
+    legacy.delete("layer");
+    location.replace("symbols.html?" + legacy + "#sheet-view");
+  }
+</script>
 </head>
 <body id="top">
 <header>
@@ -17,6 +26,7 @@
   <nav>
     <a href="index.html" data-i18n="home">Úvod</a>
     <a href="index.html#navod" data-i18n="guide">Jak začít</a>
+    <a href="symbols.html" data-i18n="symbols">Symboly</a>
     <a id="nEd" href="editor.html" data-i18n="editor">Živý editor</a>
     <a id="nSpec" data-i18n="spec" href="spec/index.html">Specifikace</a>
   </nav>
@@ -72,7 +82,10 @@
     <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
   </div>
   <p id="reading" class="lead"></p>
-  <a id="related" href="spec/index.html#sec-6"></a>
+  <div class="shortcuts">
+    <a id="related" href="spec/index.html#sec-6"></a>
+    <a id="howToRead" href="symbols.html" data-i18n="howToRead">Jak číst elevaci</a>
+  </div>
   <section id="orloj" class="tip" hidden>
     <h2 data-i18n="evidence">Co víme o Staroměstském orloji?</h2>
     <p class="lead" data-i18n="orloj">Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Každé ze tří souosých kol má vlastní pastorek s 24 zuby. Od roku 1866 pohání měsíční pastorek na volné trubce opravný převod 157 → 26 a 28 → 169. Oba záběry najdete v čelním pohledu i ve 3D. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
@@ -141,8 +154,6 @@ const descriptions = {
     "The carrier turns once a day. Compare the motion of the wheel relative to its carrier with its motion relative to the frame."],
   "ukazka-prehled": ["U složitých hodin si nejprve projděte jednotlivá ústrojí. Tento příklad spojuje několik modelů a rozlišuje přenos pohybu od spouštění.",
     "For a complex clock, start with the assemblies. This example combines several models and distinguishes a drive from a release."],
-  "__sym": ["Jak poznáte pastorek, krokové kolo nebo páku? Tento list slouží jako klíč ke značkám v elevacích.",
-    "How do you recognise a pinion, an escape wheel or a lever? Use this sheet as a key to the symbols in the elevations."]
 };
 const EXAMPLES = clockExamples;
 let lang, exi, layer, styl, viewSearch;
@@ -160,7 +171,6 @@ const $=s=>document.querySelector(s);
 function file(style, e=EXAMPLES[exi], view=layer){
   const s=lang==="en"?"-en":"";
   const d=style!=="web" ? `render/styly/${style}/` : "render/";   // ukázky stylů mají stejná jména souborů
-  if(e.id==="__sym") return `${d}symboly${s}.svg`;
   if(e.overview || view==="overview") return `render/${e.id}-ustroji${s}.svg`;
   if(view==="C") return `${d}${e.id}${s}.svg`;
   if(view==="E") return `${d}${e.id}-front${s}.svg`;
@@ -169,7 +179,6 @@ function file(style, e=EXAMPLES[exi], view=layer){
 }
 function renderTabs(){
   const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
-  if(e.id==="__sym"){ layer="S"; return; }
   if(e.overview){ layer="C"; return; }
   const views=e.model3d ? [...e.L,"both","3D"] : e.L;
   if(!views.includes(layer)) layer=views[0];
@@ -343,15 +352,12 @@ function draw({keepAnchor = false, viewer} = {}){
   const editor = new URL("editor.html", location.href);
   editor.searchParams.set("lang", lang);
   editor.searchParams.set("styl", shownStyle);
-  if(e.id !== "__sym"){
-    editor.searchParams.set("example", e.id);
-    editor.searchParams.set("layer", e.overview ? "overview" : pair3D ? "E" : model ? "C" : layer);
-  }
+  editor.searchParams.set("example", e.id);
+  editor.searchParams.set("layer", e.overview ? "overview" : pair3D ? "E" : model ? "C" : layer);
   if (pair) editor.searchParams.set("pair", pair);
   $("#nEd").href=editor.href;
-  $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.id==="__sym"||e.overview?"":" — "+(T[lang].L[layer]||""))
+  $("#cap").textContent=(lang==="en"?e.en:e.cs)+(e.overview?"":" — "+(T[lang].L[layer]||""))
     +(shownStyle!=="web" ? " · "+T[lang].ST[shownStyle] : "");
-  $("#yaml").hidden=e.id==="__sym";
   $("#yaml").href=modelPath(e.id,lang);
   const notes = {
     "praga-orloj":["Zvolte Vybrat z 8 záběrů nebo klepněte na ozubené kolo. Přepínejte mezi celou dvojicí a detailem zubů. Posuvníkem můžete pomalu projít oba stupně opravy Měsíce z roku 1866.",
@@ -372,7 +378,6 @@ function draw({keepAnchor = false, viewer} = {}){
                  "Select a mesh. The arrow runs from driver to follower and the small ring marks their contact. Follow the Moon drive from 157 → 26 through 28 → 169 to the Moon pinion at 24 → 379."],
     E:["Středy kružnic označují polohy hřídelí. Kola v záběru se dotýkají na roztečných kružnicích. Bez zadaných rozměrů je rozložení schematické.",
        "Circle centres locate the arbors. Meshing wheels meet at their pitch circles. Where dimensions are missing the layout is schematic."],
-    S:["Porovnejte značky kroků, kol a pák s jejich podobou v elevaci.", "Compare the symbols for escapements, wheels and levers with those in the elevation."],
     overview:["Šipky mezi ústrojími ukazují, kudy se přenáší pohyb a co spouští další děj.", "Arrows between assemblies show how motion is transmitted and what triggers the next action."],
     sunset:["Nad Blíženci a Rakem hledejte dvě řady písmen. Podle výkladu Davida Knespla se šipka u 18 nastavuje podle znamení Slunce. Při rovnodennosti stojí pod XII a dvojitý hmatník u 24 ukazuje večerní VI.",
             "Look above Gemini and Cancer for two rows of initials. In David Knespl’s interpretation the arrow at 18 is set to the Sun’s zodiac sign. At the equinox it lies under XII and the double pin at 24 points to VI in the evening."]
@@ -393,7 +398,8 @@ function draw({keepAnchor = false, viewer} = {}){
   img.alt=$("#cap").firstChild.textContent + (!model && pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];
   const chapter = e.id==="ukazka-jednoduchy" ? "8-7" : e.id.startsWith("praga-orloj") ? "10"
-    : e.overview ? "8-5b" : {overview:"8-5b", both:"7b","3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
+    : e.overview ? "8-5b" : {overview:"8-5b", both:"7b","3D":"6", C:"6", D:"7", E:"7b"}[layer];
+  $("#howToRead").hidden = layer !== "C" || !!e.overview;
   $("#related").href=specPath(lang)+"#sec-"+chapter;
   const number=chapter.replace("-", ".");
   $("#related").textContent=lang==="en" ? "Read section "+number+" of the specification" : "Přečíst oddíl "+number+" specifikace";
@@ -492,7 +498,7 @@ const applyLanguage = setupLanguage({
   evidence:"What do we know about the Orloj?",
   orloj:"The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. Each of the three coaxial wheels has its own 24-tooth pinion. Since 1866 a correction train has driven the Moon pinion on a free sleeve. Follow both meshes (157 → 26 and 28 → 169) in the front view or in 3D. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",
-  all:"Browse all drawings", indexTitle:"Choose a drawing", yaml:"Download YAML model",
+  howToRead:"How to read an elevation", all:"Browse all drawings", indexTitle:"Choose a drawing", yaml:"Download YAML model",
   hint:"Drag to pan after zooming in. Click the background to open the original SVG.", home:"Home", catalogue:"Example gallery"}, language => {
   lang = language;
   const en=lang==="en";

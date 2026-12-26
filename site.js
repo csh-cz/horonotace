@@ -22,11 +22,11 @@ function setupLanguage(english, update) {
   const labels = [...document.querySelectorAll("[data-i18n]")];
   const cs = Object.fromEntries(labels.map(el => [el.dataset.i18n, el.textContent]));
   const en = {
-    guide: "First steps", gallery: "Gallery", editor: "Live editor", spec: "Specification",
+    guide: "First steps", symbols: "Symbols", gallery: "Gallery", editor: "Live editor", spec: "Specification",
     rel: "Downloads (DOCX, v0.1)", lic: "© David Knespl / Czech Horological Society · EUPL-1.2 (code) + CC-BY-4.0 (documentation)",
     ...english
   };
-  const links = [...document.querySelectorAll('a[href^="index.html"], a[href^="gallery.html"], a[href^="editor.html"]')];
+  const links = [...document.querySelectorAll('a[href^="index.html"], a[href^="gallery.html"], a[href^="symbols.html"], a[href^="editor.html"]')];
   const buttons = document.querySelectorAll("#lang button");
 
   function apply(lang) {
@@ -180,6 +180,5 @@ const clockExamples = [
   {id:"vezni-pocitadlo",      cs:"Věžní stroj — počitadlo",          en:"Tower clock — count wheel",      L:["C","E"]},
   {id:"ukazka-rozvod", cs:"Rozvod pohybu", en:"Motion transmission", L:["C","E","D"]},
   {id:"ukazka-planetova", cs:"Planetové soukolí", en:"Planetary train", L:["C","E","D"]},
-  {id:"ukazka-prehled", cs:"Přehled ústrojí", en:"Assembly overview", L:["C"], overview:true},
-  {id:"__sym",                cs:"Katalog symbolů",                  en:"Symbol catalogue",               L:["S"], st:true}
+  {id:"ukazka-prehled", cs:"Přehled ústrojí", en:"Assembly overview", L:["C"], overview:true}
 ];

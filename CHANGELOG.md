@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Stránka **Symboly** vysvětluje elevaci na výkresu závažového stroje,
+  porovnává uložení kol a vazby a nabízí 48 značek s českým a anglickým
+  popisem i zápisem v YAML. Galerie obsahuje jen příklady strojů.
+  Staré odkazy na list symbolů zachovají jazyk i zvolený styl.
 - Na telefonu a tabletu otevřete formulář dvojitým klepnutím na součást
   ve výkresu. Jednotlivými klepnutími dál vybíráte i překrývající se kola.
 - Dvojklik na součást ve výkresu otevře přímo formulář pro její úpravu.

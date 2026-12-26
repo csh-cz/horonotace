@@ -20,6 +20,7 @@
     Horonotace</a>
   <nav>
     <a href="#navod" data-i18n="guide">Jak začít</a>
+    <a href="symbols.html" data-i18n="symbols">Symboly</a>
     <a href="gallery.html" data-i18n="gallery">Galerie</a>
     <a id="nEd" href="editor.html" data-i18n="editor">Živý editor</a>
     <a id="nSpec" data-i18n="spec" href="spec/index.html">Specifikace</a>
@@ -42,6 +43,7 @@
           <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
         </a>
       </div>
+      <a class="review-link" href="symbols.html" data-i18n="readElevation">Jak číst elevaci a značky součástí</a><br>
       <a class="review-link" href="#review" data-i18n="reviewLink">Pro horology · Jak návrh připomínkovat</a>
     </div>
     <a class="dial" href="gallery.html?example=cech-1525&amp;layer=D">
@@ -62,6 +64,7 @@
         <button data-layer="D" aria-pressed="false"><b>D</b><span data-i18n="layer3">Číselník</span></button>
         <button data-layer="E" aria-pressed="false"><b>E</b><span data-i18n="layer4">Čelní pohled</span></button>
       </div>
+      <a href="symbols.html#catalogue" data-i18n="key">Katalog symbolů</a> ·
       <a href="spec/index.html#sec-4" data-i18n="layers">Pět vrstev ve specifikaci</a>
     </div>
     <figure id="sample">
@@ -92,7 +95,7 @@
     <h2 data-i18n="guide">Jak začít</h2>
     <ol class="steps">
       <li><h3><a href="gallery.html?example=vezni-jici-bici&amp;layer=C" data-i18n="choose">Vyberte hodiny</a></h3>
-        <p data-i18n="examples">V galerii začněte věžními hodinami. Červené jicí soukolí pohání ručky, zelené bicí soukolí ovládá kladivo. Značky vysvětluje katalog symbolů na konci nabídky.</p>
+        <p data-i18n="examples">V galerii začněte věžními hodinami. Červené jicí soukolí pohání ručky, zelené bicí soukolí ovládá kladivo.</p>
       </li>
       <li><h3><a href="gallery.html?example=cech-1525&amp;layer=C" data-i18n="compare">Porovnejte pohledy</a></h3>
         <p data-i18n="views">U hodin Jakuba Čecha sledujte v elevaci (C), která kola do sebe zabírají. V čelním pohledu (E) je uvidíte jako kružnice. Přepněte na číselník (D) a najděte ukazatel Slunce.</p>
@@ -195,6 +198,7 @@ const applyLanguage = setupLanguage({
   discussion:"Can you tell from the record how the movement is arranged and how it works? Choose one question below. Even a single specific observation will help.",
   reviewMesh:"Can you identify the mesh?",
   reviewMeshText:"The front view of the simplified astrolabe highlights the Moon drive. Can you tell which wheels mesh and which merely share an axis? Compare this view with elevation C.",
+  readElevation:"How to read an elevation and its symbols", key:"Symbol catalogue",
   reviewSymbols:"Component symbols · § 9",
   reviewRatio:"Does the ratio agree?",
   reviewRatioText:"Trace the tower clock’s going train from the great wheel to the escape wheel. Expand Calculations. Do you also get a ratio of 480? Which figures were hard to find?",
@@ -215,7 +219,7 @@ const applyLanguage = setupLanguage({
   create:"Choose “New clock” to describe your own movement. Start with a wheel and pinion, enter their tooth counts and see how the pinion speed changes. Choose “Show YAML” to see the source.",
   save:"Above the preview, choose a format and select Download. Use vector SVG for Word, PDF for A4 printing or PNG for a raster image.",
   choose:"Choose a clock",
-  examples:"Start with the tower clock in the gallery. The red going train drives the hands. The green striking train operates the hammer. See the symbol catalogue at the end of the list for a key.",
+  examples:"Start with the tower clock in the gallery. The red going train drives the hands. The green striking train operates the hammer.",
   compare:"Compare the views",
   views:"On the clock by Jakub Čech, follow the meshing wheels in the elevation (C). The front view (E) shows them as circles. Switch to the dial (D) and find the Sun indicator.",
   edit:"Change a tooth count", try:"In the tower clock drawing, double-click or double-tap the great wheel of the going train. For hlavni-kolo-j, change the tooth count from 96 to 97 and choose “Apply”. In the source, this changes",

@@ -2,7 +2,14 @@
 
 *Čeština · [English](README.en.md)*
 
-[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html) · [Specifikace na webu](https://csh-cz.github.io/horonotace/spec/index.html)
+[Úvod a návod](https://csh-cz.github.io/horonotace/) · [Symboly](https://csh-cz.github.io/horonotace/symbols.html?lang=cs) · [Galerie](https://csh-cz.github.io/horonotace/gallery.html) · [Živý editor](https://csh-cz.github.io/horonotace/editor.html) · [Specifikace na webu](https://csh-cz.github.io/horonotace/spec/index.html)
+
+Na stránce [Jak číst elevaci](symbols.html?lang=cs) vyberte číslo ve výkresu.
+Zvýrazní se příslušná část stroje a její výklad. Pod výkresem najdete značky
+uložení a vazeb. V [katalogu symbolů](symbols.html?lang=cs#catalogue) můžete
+hledat česky i anglicky, také bez diakritiky. U každé značky je popis
+a hodnota pole `typ` nebo `type` podle jazyka stránky.
+[List symbolů](symbols.html?lang=cs#sheet-view) lze stáhnout jako SVG ve čtyřech stylech.
 
 Na [úvodu](index.html#vrstvy) si porovnáte zápis YAML, lineární zápis a tři
 výkresy stejných věžních hodin. V [obrazovém přehledu](gallery.html#collection)

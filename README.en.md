@@ -2,7 +2,15 @@
 
 *[Čeština](README.md) · English*
 
-[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en) · [Read the specification](https://csh-cz.github.io/horonotace/spec/en.html)
+[Introduction and guide](https://csh-cz.github.io/horonotace/?lang=en) · [Symbols](https://csh-cz.github.io/horonotace/symbols.html?lang=en) · [Gallery](https://csh-cz.github.io/horonotace/gallery.html?lang=en) · [Live editor](https://csh-cz.github.io/horonotace/editor.html?lang=en) · [Read the specification](https://csh-cz.github.io/horonotace/spec/en.html)
+
+In [How to read an elevation](symbols.html?lang=en), choose a number in the drawing
+to highlight the corresponding part and its explanation. Below the drawing
+you can compare wheel mountings and links. Search the
+[symbol catalogue](symbols.html?lang=en#catalogue) in English or Czech, with
+or without accents. Each entry gives the meaning and the YAML `type` or `typ`
+in the selected language. Download the [symbol sheet](symbols.html?lang=en#sheet-view)
+as an SVG in any of four styles.
 
 The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
 and three drawings of the same tower clock. Choose an example from the

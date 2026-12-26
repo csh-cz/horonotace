@@ -1,0 +1,72 @@
+nav [aria-current], #reset { color:var(--accent); text-decoration:underline; text-underline-offset:.25em; }
+main { padding-block:2rem; }
+h1 { font-size:clamp(2.4rem,5vw,3.8rem); letter-spacing:-.03em; }
+.caption > a { font-size:1.15rem; }
+.lesson { display:grid; grid-template-columns:1.14fr 1fr; gap:4%; align-items:center; margin:1.4rem 0; }
+#drawing { position:relative; }
+#drawing svg { width:100%; display:block; }
+#counts { font-size:21px; fill:var(--ink); stroke:var(--paper); stroke-width:5; paint-order:stroke; }
+#highlight path { fill:#d09a2238; stroke:#a56b10; stroke-width:1.5; display:none; }
+#highlight .active { display:block; }
+#drawing button, #legend button::before { border:1px solid var(--accent); background:var(--paper); color:var(--accent);
+  border-radius:50%; width:1.8rem; height:1.8rem; display:grid; place-items:center;
+  font:italic 1.15rem Georgia,serif; position:absolute; }
+#drawing button { transform:translate(-50%,-50%); }
+#drawing button::after { content:""; position:absolute; inset:-7px; }
+#drawing button[aria-pressed=true], #legend button[aria-pressed=true]::before { background:var(--accent); color:#fffaf0; }
+#legend button { width:100%; position:relative; text-align:left; padding:.75rem .6rem .75rem 3.3rem;
+  border-top:1px solid var(--line); line-height:1.4; color:var(--mut); }
+#legend button::before { content:attr(data-number); left:.6rem; top:.75rem; }
+#legend strong { color:var(--ink); display:block; font-size:1.16rem; margin-bottom:.2em; }
+#legend [aria-pressed=true] { background:var(--panel); color:var(--ink); }
+#legend [aria-pressed=true] strong, #legend button:hover strong { color:var(--accent); }
+#drawing button:hover { border-width:2px; }
+#connections, #catalogue { margin-top:2rem; padding-top:2rem; border-top:1px solid var(--line); }
+#connections svg { fill:none; color:var(--accent); stroke:currentColor; stroke-width:1.75; }
+#connections .shortcuts { margin-top:1rem; }
+#catalogue .controls { flex-direction:row; align-items:end; }
+.controls label { display:grid; gap:.3em; color:var(--mut); min-width:0; }
+.controls input, .controls select { min-width:0; max-width:100%; font:1rem Georgia,serif; color:var(--ink);
+  height:42px; padding:6px 12px; background:#fffaf0; border:1px solid var(--line); border-radius:4px; }
+.controls :is(a,button,#matches) { line-height:1.4; padding-block:.6em; }
+#matches { color:var(--mut); }
+.controls a { margin-left:auto; }
+#entries h3 { margin:1.2em 0 0; font-size:1.65rem; color:var(--accent); }
+section ul { list-style:none; margin:.6em 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 2rem; }
+section li { display:grid; grid-template-columns:auto 1fr; gap:.7em; align-items:start; border-top:1px solid var(--line);
+  padding:1.1em 0; overflow-wrap:anywhere; break-inside:avoid; }
+#entries li[hidden] { display:none; }
+li svg { width:4.4rem; height:auto; }
+li strong { font-size:1.13rem; display:block; }
+li strong::first-letter { text-transform:uppercase; }
+#entries code { display:block; }
+#entries code { width:fit-content; white-space:normal; margin-top:.5em; font-size:.8rem; }
+li p { line-height:1.4; color:var(--mut); }
+#sheet-view { margin-block:2rem; border-block:1px solid var(--line); padding-block:1em; }
+summary { color:var(--accent); font-size:1.25rem; cursor:pointer; }
+@media (max-width:1060px) {
+  section ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #drawing { position:sticky; align-self:start; top:1rem; }
+}
+@media (max-width:780px) {
+  main { padding-block:1.5rem; }
+  .lesson { display:block; }
+  #drawing { position:relative; top:auto; max-width:32rem; margin:auto; }
+  #legend button:not([aria-pressed=true]) { display:none; }
+  #legend { margin-top:.5rem; }
+  .controls a { margin-left:0; }
+  .controls label { flex:1 1 11rem; }
+  li svg { width:3.6rem; }
+}
+@media (max-width:640px) {
+  #counts { font-size:27px; }
+  #counts text:last-child { transform:translateY(7px); }
+  section ul { grid-template-columns:1fr; }
+  li svg { width:4rem; }
+  #drawing button { width:1.55rem; height:1.55rem; font-size:1rem; }
+}
+@media print {
+  #legend button:not([aria-pressed=true]) { display:block; }
+  #drawing { position:relative; }
+  .controls, #sheet-view, .caption a { display:none; }
+}
