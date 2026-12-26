@@ -3,8 +3,10 @@
 async function loadFormEngine() {
   const paths = ["app/macos/core/model_yaml.py", "app/macos/core/source_edit.py",
     "app/macos/core/form.py", "spec/slovnik-typu.md", "tools/web_form.py"];
+  // A stalled optional download must not leave the editor behind its loading screen.
+  const signal = AbortSignal.timeout(15000);
   const files = await Promise.all(paths.map(async path => {
-    const response = await fetch(path);
+    const response = await fetch(path, {signal});
     if (!response.ok) throw Error(path);
     return response.text();
   }));

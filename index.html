@@ -98,13 +98,13 @@
         <p data-i18n="views">U hodin Jakuba Čecha sledujte v elevaci (C), která kola do sebe zabírají. V čelním pohledu (E) je uvidíte jako kružnice. Přepněte na číselník (D) a najděte ukazatel Slunce.</p>
       </li>
       <li><h3><a href="editor.html" data-i18n="edit">Změňte počet zubů</a></h3>
-        <p><span data-i18n="try">V živém editoru počkejte na načtení věžního stroje. V zápisu YAML změňte první</span>
+        <p><span data-i18n="try">V seznamu součástí věžního stroje najděte hlavni-kolo-j a zvolte „Upravit“. Změňte počet zubů z 96 na 97 a potvrďte tlačítkem „Použít“. V zápisu se změní</span>
           <code data-i18n="oldCount">zuby: 96</code> <span data-i18n="to">na</span> <code data-i18n="newCount">zuby: 97</code>.
           <span data-i18n="result">Rozbalte Výpočty. Celkový převod se změní ze 480 na 485. Proč teď nesouhlasí doba otáčky minutového kola? Koncept zůstane v prohlížeči. Soubor si stáhnete tlačítkem „Uložit YAML“.</span></p>
       </li>
     </ol>
     <p><a href="editor.html?input=form&amp;example=vezni-jici-bici&amp;layer=C" data-i18n="form">Vyzkoušejte formulář</a>.
-      <span data-i18n="create">Klepněte na součást ve výkresu a zvolte „Upravit“. Chcete popsat vlastní stroj bez psaní YAML? Zvolte „Nové hodiny“. Začněte kolem a pastorkem, zadejte počty zubů a sledujte, jak se mění otáčky pastorku.</span></p>
+      <span data-i18n="create">Pro vlastní stroj zvolte „Nové hodiny“. Začněte kolem a pastorkem, zadejte počty zubů a sledujte, jak se mění otáčky pastorku. K zápisu se dostanete přes „Zobrazit YAML“.</span></p>
     <p class="tip" data-i18n="save">Nad náhledem v editoru zvolte formát a stiskněte „Stáhnout“. Do Wordu se hodí vektorové SVG. Pro tisk na A4 vyberte PDF, pro obrázek v pixelech PNG.</p>
   </section>
   <section id="review" aria-labelledby="reviewTitle">
@@ -145,8 +145,8 @@
 const samples = {
   A: ["Buben a hlavní kolo jsou na stejné hřídeli. V zápisu YAML je najdete v seznamu nese. Hřídel se otočí jednou za osm hodin.",
       "The barrel and great wheel share an arbor. The YAML field carries lists both parts. The arbor turns once every eight hours."],
-  B: ["Lomítko označuje záběr a pomlčka společnou hřídel. Na poslední hřídeli je pastorek s osmi zuby a korunové kolo s patnácti zuby. V editoru vyberte vstup B · CS a zkuste zápis upravit.",
-      "In this excerpt a slash marks a mesh and a hyphen a shared arbor. The last pinion has eight leaves and shares an arbor with a 15-tooth crown wheel. In the editor, choose B · EN under Input to edit the notation."],
+  B: ["Lomítko označuje záběr a pomlčka společnou hřídel. Na poslední hřídeli je pastorek s osmi zuby a korunové kolo s patnácti zuby. V editoru zvolte „Zobrazit YAML“ a pak vstup B · CS.",
+      "In this excerpt a slash marks a mesh and a hyphen a shared arbor. The last pinion has eight leaves and shares an arbor with a 15-tooth crown wheel. In the editor, choose “Show YAML”, then B · EN under Input."],
   C: ["Každá svislice představuje jednu hřídel. Od bubnu se závažím sledujte pohyb až ke korunovému kolu vřetenového kroku.",
       "Each vertical line represents an arbor. Trace the movement from the weight-driven barrel to the crown wheel of the verge escapement."],
   D: ["Najděte dvě stupnice. Jedna dělí den na dva dvanáctihodinové úseky, druhá počítá všech 24 hodin od západu Slunce.",
@@ -212,13 +212,13 @@ const applyLanguage = setupLanguage({
   description:"What drives the hands and what releases the strike? How many teeth does each wheel have? Horonotace is a proposed notation for clock movements. A single description lets you draw a diagram, calculate ratios and cite a train on one line.",
   browse:"Explore the gallery", open:"Open the editor", clock:"Table clock by Jakub Čech, 1525",
   form:"Try the form",
-  create:"Select a part in the drawing and choose “Edit”. To describe your own movement without writing YAML, choose “New clock”. Start with a wheel and pinion, enter their tooth counts and see how the pinion speed changes.",
+  create:"Choose “New clock” to describe your own movement. Start with a wheel and pinion, enter their tooth counts and see how the pinion speed changes. Choose “Show YAML” to see the source.",
   save:"Above the preview, choose a format and select Download. Use vector SVG for Word, PDF for A4 printing or PNG for a raster image.",
   choose:"Choose a clock",
   examples:"Start with the tower clock in the gallery. The red going train drives the hands. The green striking train operates the hammer. See the symbol catalogue at the end of the list for a key.",
   compare:"Compare the views",
   views:"On the clock by Jakub Čech, follow the meshing wheels in the elevation (C). The front view (E) shows them as circles. Switch to the dial (D) and find the Sun indicator.",
-  edit:"Change a tooth count", try:"Wait for the tower clock to load in the live editor. In the YAML text, change the first",
+  edit:"Change a tooth count", try:"Find hlavni-kolo-j in the tower clock’s list of elements and choose “Edit”. Change the tooth count from 96 to 97 and choose “Apply”. In the source, this changes",
   to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? The draft stays in your browser. Select “Save YAML” to download a copy.",
 }, lang => {
   const comment = lang === "en"

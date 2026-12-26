@@ -163,10 +163,11 @@ clock and choose **Wheel and pinion**. The wheel turns once an hour. With
 60 teeth on the wheel and 12 on the pinion, the pinion turns five times an
 hour. Change 60 to 72 and choose **Create** to see an elevation with two arbors.
 
-For an example or a file of your own, choose **Form** in **A · YAML**.
+The editor opens in the form by default.
 Select a part in the drawing or list, choose **Edit** and then **Apply**.
 The editor updates the source, drawing and calculations and saves a draft
-in the browser. **Show YAML** returns to the source. **Save YAML** downloads
+in the browser. **Show YAML** opens the source and the linear notation
+menu. In **A · YAML**, choose **Form** to go back. **Save YAML** downloads
 the whole file.
 
 For a different layout, choose **Empty movement**. Use the form menu to add
@@ -182,6 +183,9 @@ browser and preserves comments on unchanged data. If a change cannot be
 applied safely, for instance because of a shared anchor, edit it in YAML.
 
 ### Working with the source
+
+The [direct YAML link](editor.html?lang=en&input=yaml) opens the source
+editor. Restoring a linear notation draft keeps its input mode.
 
 In **A · YAML**, the editor numbers lines and highlights keys, values and
 comments. Enter keeps the current indentation and adds two spaces after a
