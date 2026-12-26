@@ -6,6 +6,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Na telefonu a tabletu otevřete formulář dvojitým klepnutím na součást
+  ve výkresu. Jednotlivými klepnutími dál vybíráte i překrývající se kola.
 - Dvojklik na součást ve výkresu otevře přímo formulář pro její úpravu.
   Funguje ve všech čtyřech pohledech českého i anglického editoru,
   také při práci v YAML a na celé obrazovce.

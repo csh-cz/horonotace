@@ -163,14 +163,14 @@ clock and choose **Wheel and pinion**. The wheel turns once an hour. With
 60 teeth on the wheel and 12 on the pinion, the pinion turns five times an
 hour. Change 60 to 72 and choose **Create** to see an elevation with two arbors.
 
-The editor opens in the form by default. Double-click a part in the drawing
-to edit it, even when working in **A · YAML**. On a phone, tap the part
-and choose **Edit**. Choose **Apply** to confirm your changes.
+The editor opens in the form by default. Double-click or double-tap a part
+in the drawing to edit it, even when working in **A · YAML**. You can also
+choose **Edit** in the list. Choose **Apply** to confirm your changes.
 
-If wheels overlap, use separate clicks to highlight the wheel you want,
-then double-click it. In front views with mesh selection, switch to
-**Form record** to cycle through the wheels. You can also double-click
-a part in the enlarged mesh detail.
+If wheels overlap, wait for the highlight to move after each click or tap.
+When the right wheel is highlighted, double-click or double-tap it.
+In front views with mesh selection, switch to **Form record** to cycle
+through the wheels. Both gestures also work in the enlarged mesh detail.
 
 The editor updates the source, drawing and calculations and saves a draft
 in the browser. **Show YAML** opens the source and the linear notation

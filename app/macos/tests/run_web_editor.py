@@ -1606,8 +1606,102 @@ def check_touch_links(browser, base):
             expect(mobile.locator("#field-id")).to_have_value(re.compile("kolo-"))
             mobile.locator("#cancelRecord").tap()
             assert source.input_value() == original
+            # A double-tap must keep the highlighted wheel, not cycle twice.
+            chosen = row.locator("strong").text_content()
+            diagram.evaluate("e => e.scrollIntoView({block:'center'})")
+            tap_disc()
+            tap_disc()
+            expect(mobile.locator("#recordDialog")).to_be_visible()
+            expect(mobile.locator("#field-id")).to_have_value(chosen)
+            mobile.locator("#cancelRecord").tap()
+            mode.select_option("mesh")
+            diagram.evaluate("e => e.scrollIntoView({block:'center'})")
+            tap_disc()
+            tap_disc()
+            expect(mobile.locator("#recordDialog")).to_be_visible()
+            pair = selected.get_attribute("data-pair")
+            expected = {"sun": "kolo-slunce", "moon": "kolo-mesic", "zodiac": "kolo-hvezd"}
+            expect(mobile.locator("#field-id")).to_have_value(expected[pair])
+            mobile.locator("#cancelRecord").tap()
+            assert source.input_value() == original
             assert not errors, errors
             print(f"PASS: touch YAML links, overlapping wheels, rotation and mesh selection ({lang}, {width}px)")
+        finally:
+            mobile.close()
+
+
+def check_double_tap(browser, base):
+    """Keep the first touch target stationary until the second tap."""
+    for lang, width in (("cs", 320), ("en", 390)):
+        mobile = browser.new_page(viewport={"width": width, "height": 740}, is_mobile=True, has_touch=True)
+        try:
+            url = base + f"editor.html?lang={lang}&example=vezni-jici-bici&layer=C"
+            modal = mobile.locator("#recordDialog")
+            source = mobile.locator("#ed")
+            diagram = mobile.locator("#diagramPane")
+            wheel = mobile.locator('#partLayer [data-part="hlavni-kolo-j"]').first
+
+            def wheel_center():
+                diagram.evaluate("e => e.scrollIntoView({block:'center'})")
+                box = wheel.bounding_box()
+                return box["x"] + box["width"]/2, box["y"] + box["height"]/2
+
+            def double_tap():
+                x, y = wheel_center()
+                mobile.touchscreen.tap(x, y)
+                mobile.touchscreen.tap(x+2, y+1)
+                expect(modal).to_be_visible(timeout=25_000)
+                expect(mobile.locator("#field-id")).to_have_value("hlavni-kolo-j")
+                expect(mobile.locator("#recordTitle")).to_contain_text("Upravit" if lang == "cs" else "Edit")
+
+            for mode in ("form", "yaml"):
+                mobile.goto(url + "&input=" + mode)
+                expect(mobile.locator("#boot")).to_be_hidden(timeout=90_000)
+                expect(wheel).to_be_visible()
+                original = source.input_value()
+                if mode == "yaml":
+                    expect(source).to_be_visible()
+                else:
+                    expect(mobile.locator("#partInfo")).to_contain_text(
+                        "dvojitým klepnutím" if lang == "cs" else "Double-tap")
+                    # A second contact starting a pinch must cancel the pending tap.
+                    x, y = wheel_center()
+                    session = mobile.context.new_cdp_session(mobile)
+                    mobile.touchscreen.tap(x, y)
+                    for kind, distance in (("touchStart", 60), ("touchMove", 100), ("touchMove", 140)):
+                        session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [
+                            {"x": x, "y": y}, {"x": x+distance, "y": y}]})
+                    session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                    session.detach()
+                    expect(diagram).to_have_class(re.compile("enlarged"))
+                    expect(modal).to_be_hidden()
+                    mobile.locator('[data-action="fit"]').tap()
+                    # Rapid taps on different wheels select only the second one.
+                    x, y = wheel_center()
+                    mobile.touchscreen.tap(x, y)
+                    mobile.locator('#partLayer [data-part="hlavni-kolo-b"]').first.tap()
+                    expect(mobile.locator(".clock-row.current")).to_contain_text("hlavni-kolo-b")
+                    expect(modal).to_be_hidden()
+                double_tap()
+                expect(mobile.locator("#field-zuby")).to_have_value("96")
+                mobile.locator("#field-zuby").fill("97")
+                if mode == "form":
+                    mobile.locator("#cancelRecord").tap()
+                    assert source.input_value() == original
+                else:
+                    mobile.locator("#applyRecord").tap()
+                    expect(modal).to_be_hidden()
+                    teeth = "zuby" if lang == "cs" else "teeth"
+                    assert source.input_value() == original.replace(teeth + ": 96", teeth + ": 97", 1)
+
+            expect(mobile.locator("#chip.ok")).to_be_visible()
+            mobile.locator('[data-action="fullscreen"]').tap()
+            expect(mobile.locator(".diagram-view.expanded")).to_be_visible()
+            double_tap()
+            expect(mobile.locator("#field-zuby")).to_have_value("97")
+            expect(mobile.locator(".diagram-view.expanded")).to_have_count(0)
+            mobile.locator("#cancelRecord").tap()
+            print(f"PASS: double-tap in form, YAML and fullscreen ({lang}, {width}px)")
         finally:
             mobile.close()
 
@@ -2062,6 +2156,7 @@ def main():
             check_part_links(page, base)
             check_part_edit(page, base)
             check_touch_links(browser, base)
+            check_double_tap(browser, base)
             check_diagram_view(page, base)
             check_yaml_editing(page, base)
             check_diagnostics(page, base)

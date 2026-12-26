@@ -159,14 +159,15 @@ a vyberte **Kolo a pastorek**. Kolo se otočí jednou za hodinu. Při 60 zubech
 kola a 12 zubech pastorku se pastorek otočí pětkrát za hodinu. Zkuste změnit
 60 na 72 a stiskněte **Vytvořit**. Zobrazí se elevace se dvěma hřídeli.
 
-Editor se otevře ve formuláři. Dvojklikem na součást ve výkresu otevřete
-její údaje k úpravě, a to i z režimu **A · YAML**. Na telefonu klepněte
-na součást a zvolte **Upravit**. Změny potvrďte tlačítkem **Použít**.
+Editor se otevře ve formuláři. Na součást ve výkresu dvakrát klikněte
+myší nebo na ni dvakrát klepněte prstem. Otevře se formulář pro její úpravu
+i z režimu **A · YAML**. Stejný formulář otevřete tlačítkem **Upravit**
+v seznamu. Změny potvrďte tlačítkem **Použít**.
 
-Pokud se kola překrývají, jednotlivými kliknutími zvýrazněte požadované
-kolo a pak na něj dvakrát klikněte. V čelním pohledu s výběrem záběrů
-k tomu přepněte na **Součást ve formuláři**. Dvojklik funguje i přímo
-ve zvětšeném detailu záběru.
+Pokud se kola překrývají, po každém klepnutí počkejte na zvýraznění
+dalšího kola. Jakmile je zvýrazněné to správné, dvakrát na něj klepněte.
+V čelním pohledu s výběrem záběrů k tomu přepněte na **Součást ve formuláři**.
+Dvojklik i dvojité klepnutí fungují také ve zvětšeném detailu záběru.
 
 Editor aktualizuje zápis, výkres
 i výpočty a uloží koncept v prohlížeči. **Zobrazit YAML** otevře zdrojový zápis
