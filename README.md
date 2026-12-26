@@ -152,6 +152,33 @@ V českém modelu používejte `zuby`, v anglickém `teeth`. Obě jména jsou
 v prvku vyhrazená. Vlastní údaj můžete pojmenovat třeba `x-teeth`.
 Klíče nápisů na číselníku mají vlastní pravidlo popsané v §8 specifikace.
 
+### Jak zadat hodiny ve formuláři
+
+V [živém editoru](editor.html) zvolte **Nové hodiny**. Zadejte název
+a vyberte **Kolo a pastorek**. Kolo se otočí jednou za hodinu. Při 60 zubech
+kola a 12 zubech pastorku se pastorek otočí pětkrát za hodinu. Zkuste změnit
+60 na 72 a stiskněte **Vytvořit**. Zobrazí se elevace se dvěma hřídeli.
+
+U vlastního souboru nebo příkladu zvolte v režimu **A · YAML** tlačítko
+**Formulář**. Klepněte na součást ve výkresu nebo ji vyberte v seznamu.
+Zvolte **Upravit** a po změně **Použít**. Editor aktualizuje zápis, výkres
+i výpočty a uloží koncept v prohlížeči. **Zobrazit YAML** vás vrátí
+k zápisu. Tlačítkem **Uložit YAML** stáhnete celý soubor.
+
+Pro vlastní uspořádání zvolte **Prázdný stroj**. V nabídce formuláře
+postupně přidejte ústrojí, součásti a hřídele. U každé hřídele vyberte
+nesené součásti pomocí **Připojit**. Potom ve **Vazbách** vyberte typ
+**záběr** a obě součásti. Identifikátor lze nechat prázdný, editor ho
+vytvoří. Přejmenováním se upraví i místní odkazy. Před odstraněním součásti
+ji nejprve odeberte z hřídelí a vazeb, které na ni odkazují.
+
+Nový stroj používá jazyk rozhraní a verzi 0.3. U otevřeného konceptu
+se zachová jazyk zápisu. Formulář upravuje přímo zdrojový text v prohlížeči
+a zachovává komentáře u nezměněných údajů. Pokud změnu nelze bezpečně
+zapsat, například kvůli sdílené kotvě, upravte ji v YAML.
+
+### Práce se zdrojovým zápisem
+
 V režimu **A · YAML** editor čísluje řádky a barevně rozlišuje klíče, hodnoty
 a komentáře. Enter zachová odsazení a po klíči bez hodnoty přidá dvě mezery.
 Začněte psát klíč nebo stiskněte **Ctrl+mezerník** či tlačítko **Doplnit**.

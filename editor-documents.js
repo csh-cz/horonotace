@@ -45,6 +45,7 @@ function documentControls(){
   status.textContent = unsaved ? t.warning : draftKey ? t.local : "";
   status.classList.toggle("warning", unsaved);
   for(const button of document.querySelectorAll("#documents button")) button.disabled = loading;
+  clockForm.controls();
 }
 // Some browsers drop history state on an immediate reload. Only resume a
 // tab's fallback on reload, never when following a new example link.
@@ -102,6 +103,7 @@ function selectSource(){
   select.value = fileName ? "file" : exi;
 }
 function installSource(doc, key = null, raw = null){
+  clockForm.reset();
   fileName = doc.fileName || "";
   bom = !!doc.bom;
   newline = doc.newline || "\n";
@@ -215,7 +217,7 @@ function setupDocuments(){
   document.addEventListener("keydown", e => {
     if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && !e.altKey && !e.shiftKey){
       e.preventDefault();
-      if(ready && !loading && !$("#draftDialog").open) saveSource();
+      if(ready && !loading && !document.querySelector("dialog[open]")) saveSource();
     }
   });
 }

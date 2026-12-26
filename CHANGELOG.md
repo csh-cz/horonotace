@@ -6,6 +6,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- V živém editoru lze přes **Nové hodiny** sestavit stroj od začátku
+  nebo začít kolem a pastorkem. Český i anglický **Formulář** propojuje
+  seznam součástí s výkresem. Při přejmenování upraví i místní odkazy
+  a před smazáním součásti zkontroluje, zda se ještě používá.
 - Živý editor propojuje český i anglický YAML s výkresem. Kliknutí na
   součást vybere její definici. Kurzor v definici nebo na odkazu zvýrazní
   součást v elevaci, čelním pohledu, na číselníku nebo v přehledu ústrojí.

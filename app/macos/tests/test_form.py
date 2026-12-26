@@ -10,6 +10,7 @@ from model_yaml import load_model
 import api
 import notation
 import render_svg
+import web_form
 from form import handle_form, rows, display, field_specs, fields
 
 EXAMPLES = APP.parents[1] / "examples"
@@ -43,6 +44,42 @@ def build_simple():
             path = path.rsplit("/", 1)[0]
         source = apply(source, path, {k: display(v) for k, v in values.items()})
     return source
+
+
+class WebFormTests(unittest.TestCase):
+    def request(self, op, lang, **args):
+        return json.loads(web_form.request(json.dumps(dict(op=op, lang=lang, **args))))
+
+    def test_starters_render_in_both_languages(self):
+        for lang in ("cs", "en"):
+            for counts in (None, [72, 12]):
+                text = self.request("new", lang, name="Čas #1: 12", teeth=counts)["text"]
+                self.assertEqual(api.validate_text(text, lang)[0], [])
+                model = load_model(text)
+                self.assertEqual(model["hlavicka"]["nazev"], "Čas #1: 12")
+                machine = model["stroj"]
+                self.assertEqual([p["zuby"] for p in machine["prvky"]], counts or [])
+                self.assertEqual(len(machine["hridele"]), 2 if counts else 0)
+                self.assertEqual(len(machine["vazby"]), 1 if counts else 0)
+                for layer in ("C", "E"):
+                    self.assertIn("<svg", api.render(text, layer, lang, editor=True))
+            for invalid in ([0, 12], [12, -1], [1.5, 6], [True, 1], []):
+                result = self.request("new", lang, name="Test", teeth=invalid)
+                self.assertNotIn("text", result)
+
+    def test_all_examples_use_document_values_and_ui_labels(self):
+        for folder, english in ((EXAMPLES, False), (EXAMPLES / "en", True)):
+            for path in folder.glob("*.yaml"):
+                for lang in ("cs", "en"):
+                    with self.subTest(path=path.name, english=english, lang=lang):
+                        data = self.request("inspect", lang, text=path.read_text())
+                        self.assertEqual(data["issues"], [])
+                        self.assertEqual(data["english"], english)
+                        self.assertTrue(data["records"])
+                        link = next(f for f in data["fields"]["vazba"] if f["key"] == "typ")
+                        value = "mesh" if english else "zaber"
+                        self.assertIn(value, link["options"])
+                        self.assertEqual(link["labels"][value], "mesh" if lang == "en" else "záběr")
 
 
 class FormTests(unittest.TestCase):
