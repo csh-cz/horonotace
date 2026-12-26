@@ -27,6 +27,62 @@ výkresu klávesou Tab fungují také **+**, **−** a šipky. Tlačítko
 **Přizpůsobit** nebo klávesa **0** vrátí celý výkres do okna. Režim
 **Celá obrazovka** ukončíte klávesou Esc. Export vždy obsahuje celý výkres.
 
+V čelním pohledu **E** v galerii i editoru klepněte na kolo, pastorek nebo
+šnek. Když se kola překrývají, klepejte na stejné místo. Postupně projdete
+všechny záběry v daném místě a pak se znovu zobrazí celé soukolí. Zkuste
+třeba pastorek s 19 zuby v Clusone. Pohání kolo Slunce i kolo Měsíce.
+Na těsně sousedící obvody si výkres přibližte. V galerii otevřete původní
+SVG klepnutím na pozadí nebo klávesou Enter při zaměření výkresu.
+
+Po výběru záběru sledujte zlatou značku na hnací části a tyrkysovou na
+hnané. Při rychlosti **1×** trvá jedna otáčka rychlejší části 8 sekund.
+Posuvníkem přehrávání pozastavíte a projdete tuto otáčku ručně.
+Tlačítko **↺** vrátí obě značky na začátek. Při zapnutém omezení pohybu
+spusťte animaci tlačítkem **Přehrát**.
+
+Pohyb ukazuje převodový poměr podle počtu zubů nebo chodů šneku.
+V Clusone sledujete planetová kola vůči kolu Slunce a fázi Měsíce vůči
+měsíčnímu kotouči. Když v editoru změníte počty zubů, poměr se přepočítá.
+Značky jsou jen v interaktivním náhledu. Exporty zůstávají statické.
+
+V galerii vyberte záběr a klepněte na **Zobrazit ve 3D**. Když v modelu
+vyberete jinou dvojici, **Zobrazit v čelním pohledu** zvýrazní právě ji.
+U astrolábu, Prahy, Cremony i Clusone zůstane výběr zachovaný i po návštěvě
+číselníku nebo elevace. Zrušíte ho volbou **Všechny** nebo změnou příkladu.
+
+Na záložce **Vedle sebe** uvidíte čelní pohled i 3D model současně.
+Zkuste [opravu Měsíce v Praze](gallery.html?lang=cs&example=praga-orloj&layer=both&pair=correction-1).
+Vyberte záběr v jednom z pohledů. V druhém se zvýrazní stejná dvojice.
+Oběma sadami ovladačů můžete pohyb spustit, pozastavit, změnit rychlost
+nebo se vrátit na začátek. Na úzké obrazovce jsou pohledy pod sebou.
+Z editoru otevřete společný pohled na publikovaný příklad odkazem
+**Oba pohledy vedle sebe**.
+
+Tažením dělicí čáry dáte víc místa výkresu nebo modelu. Jsou-li pohledy
+pod sebou, táhněte nahoru nebo dolů. Dělicí čáru můžete vybrat klávesou
+**Tab** a posouvat šipkami. Dvojklikem nebo klávesou **Enter** obnovíte
+výchozí rozložení. Poměr se zachová při přechodu na celou obrazovku
+i zpět. Na malém displeji se dočasně upraví, aby zůstalo místo na ovladače.
+
+Tlačítkem **Oba pohledy na celou obrazovku** zvětšíte výkres i model.
+Záběr můžete změnit v horní nabídce. Výkres přiblížíte tlačítkem **+**,
+model natočíte tažením. Na telefonu na výšku se pohledy řadí pod sebe.
+Tlačítkem **Zavřít** nebo klávesou **Esc** se vrátíte do galerie.
+Poloha kol, rychlost i stav přehrávání se při přepnutí zachovají.
+Pokud prohlížeč celou obrazovku nepovolí, využijí pohledy celé jeho okno.
+
+Při přepnutí mezi **E** a **3D** zůstanou obě kola ve stejné poloze.
+Přehrávání po načtení pokračuje stejnou rychlostí. Pokud jste je pozastavili,
+zůstane stát. Posuvníky přitom ukazují různé úseky pohybu. V čelním pohledu
+jde obvykle o jednu otáčku, ve 3D o zvolený časový interval. U jicího stroje
+Staroměstského orloje zkuste ve 3D zvolit **5 min**. I v čelním pohledu pak
+uvidíte pět minutových kroků včetně prodlev mezi nimi.
+
+V samostatně otevřeném modelu vede odkaz **Čelní pohled** zpět do galerie.
+Z editoru otevřete v nové kartě **Původní záběr ve 3D**. Nová karta převezme
+stav přehrávání při otevření a dál ji ovládáte samostatně. Model vychází
+z publikovaného příkladu, změny YAML se do něj nepromítají.
+
 V [čelním pohledu Staroměstského orloje](gallery.html?lang=cs&example=praga-orloj&layer=E&pair=correction-1)
 lze zvýraznit každý z osmi záběrů. Projděte oba stupně **Opravy Měsíce**
 (**157 → 26**, **28 → 169**) a potom zvolte **Měsíc** (**24 → 379**).
@@ -207,6 +263,10 @@ upravit zdrojový YAML a sledovat výkres vedle něj i bez sítě. Začněte př
 **Ze šablony → ukazka-jednoduchy**. Aplikaci lze sestavit ze zdrojů na Macu
 s procesorem Apple. Veřejné vydání čeká na distribuční podpis a notarizaci.
 
+Vedle přepínače **Formulář / YAML** najdete **YAML do angličtiny** nebo
+**YAML do češtiny**. Převod zachová komentáře i identifikátory. Jazyk rozhraní
+a popisků výkresu se nezmění.
+
 Formulář zachová jazyk otevřeného YAML, jeho komentáře i formátování
 mimo upravovaná pole. Názvy klíčů, nabízené hodnoty, cesty k chybám a
 lineární zápis odpovídají souboru i po přepnutí jazyka aplikace.
@@ -337,6 +397,7 @@ python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.t
 python3 -m playwright install --only-shell chromium
 python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
+python3 model3d/check_mesh_links.py
 ```
 
 ## Licence

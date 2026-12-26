@@ -401,7 +401,8 @@ def panel_overlay(key, title, color, a, b, projected, width, bottom, left, panel
     teeth = f'{a["zuby"]} → {b["zuby"]}'
     ids = f'{a["id"]} → {b["id"]}'
     group = [
-        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{teeth}" fill="{INK}">',
+        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{teeth}" '
+        f'data-driver="{html.escape(a["id"])}" fill="{INK}">',
         f'<rect y="102" width="{width}" height="293" fill="{PAPER}" opacity="0.84"/>',
         # Clear the active panel, including counts for wheels sharing the same axis.
         f'<rect x="{left}" y="102" width="{panel_width}" height="293" fill="{PAPER}"/>',
@@ -415,7 +416,7 @@ def panel_overlay(key, title, color, a, b, projected, width, bottom, left, panel
         # Clear the rim of the larger wheel beside a small lantern pinion.
         label_y = y + 6 + (math.copysign(10, y1-y2 if part is a else y2-y1) if r < 10 else 0)
         group.extend([
-            f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" fill-opacity="{tint}" '
+            f'<circle data-part="{html.escape(part["id"])}" cx="{x}" cy="{y}" r="{r}" fill="{color}" fill-opacity="{tint}" '
             f'stroke="{color}" stroke-width="3"/>',
             f'<circle cx="{x}" cy="{y}" r="2"/>',
             f'<text transform="translate({label_x:.2f} {label_y:.2f})" '
@@ -453,11 +454,12 @@ def astrolabe_overlay(pair, title, color, pinion, wheel, a, b, rp, rw, contact, 
     size = min(15, 432 / len(ids))
     # Keep the annotations inside the driven wheel even when its dimensions change.
     return [
-        f'<g id="mesh-{pair}" class="astro-mesh" display="none" text-anchor="middle" fill="{INK}">',
+        f'<g id="mesh-{pair}" class="astro-mesh" display="none" text-anchor="middle" '
+        f'data-driver="{html.escape(pinion["id"])}" data-teeth="{pinion["zuby"]} → {wheel["zuby"]}" fill="{INK}">',
         f'<rect y="{top}" width="{width}" height="{height}" fill="{PAPER}" opacity="0.88"/>',
-        f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rw:.2f}" fill="{color}" fill-opacity="0.05" '
+        f'<circle data-part="{html.escape(wheel["id"])}" cx="{x:.2f}" cy="{y:.2f}" r="{rw:.2f}" fill="{color}" fill-opacity="0.05" '
         f'stroke="{color}" stroke-width="3"/>',
-        f'<circle cx="{px:.2f}" cy="{py:.2f}" r="{rp:.2f}" fill="{color}" fill-opacity="0.35" '
+        f'<circle data-part="{html.escape(pinion["id"])}" cx="{px:.2f}" cy="{py:.2f}" r="{rp:.2f}" fill="{color}" fill-opacity="0.35" '
         f'stroke="{color}" stroke-width="3"/>',
         f'<line x1="{px:.2f}" y1="{py:.2f}" x2="{x:.2f}" y2="{y:.2f}" '
         f'stroke="{color}" stroke-width="1.2" stroke-dasharray="4 4"/>',
@@ -776,7 +778,7 @@ def plan(B, regions=None, links=None):
                 sp.append(f"{round(c[0]+r_*math.cos(a0),1)},{round(c[1]-r_*math.sin(a0),1)}")
             A(f'<path d="M{" L".join(sp)}" fill="none" stroke="{clr}" stroke-width="0.7" stroke-opacity="0.4"/>')
             d_ = f" ⌀{num(p['vnejsi_prumer'])} mm" if p.get("vnejsi_prumer") else ""
-            labels.append((lv, pos(e), rr, T("perovník", "barrel") + d_, clr, 10))
+            labels.append((lv, pos(e), rr, T("pérovník", "barrel") + d_, clr, 10))
         elif kd == "fusee":
             ds = nums(p.get("prumer"))
             for d_ in (ds or [rr * 2 / k]):
@@ -875,7 +877,7 @@ def plan(B, regions=None, links=None):
         A(f'<line x1="{round(a[0],1)}" y1="{round(a[1],1)}" x2="{round(b[0],1)}" y2="{round(b[1],1)}" '
           f'stroke="{INK}" stroke-width="1.1" stroke-dasharray="8 2 1 2"/>')
 
-    # --- struna / řetízek: tečna z perovníku na šnek ---
+    # --- struna / řetízek: tečna z pérovníku na šnek ---
     for v in vazby:
         z, d = v.get("z"), v.get("do")
         if v.get("typ") == "pohon" and z in P and d in P and kind(z) == "barrel" and kind(d) == "fusee" \
@@ -1232,7 +1234,7 @@ def schematic_overlay(key, title, a, b, n, m, worm, projected, width, mid, cross
     u, v, s = projected[b]
     counts = f"{n} → {m}"
     group = [
-        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{counts}" fill="{INK}">',
+        f'<g id="mesh-{key}" class="astro-mesh" display="none" data-teeth="{counts}" data-driver="{a}" fill="{INK}">',
         f'<rect y="72" width="{width}" height="{2*mid-144:.1f}" fill="{PAPER}" opacity="0.84"/>',
         f'<line x1="{x}" y1="{y}" x2="{u}" y2="{v}" stroke="{THIN}" stroke-dasharray="4 3"/>',
     ]

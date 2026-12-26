@@ -1,3 +1,22 @@
+.mesh-action:has(> :not([hidden])) {
+  display:flex; align-items:center; flex:none; min-height:46px;
+  color:var(--mut); font-size:15px; line-height:1.35;
+}
+.pane .mesh-action { padding:0 12px; font-size:14px; }
+.mesh-action:has(:is(a,#compareHint):not([hidden])) #meshHint { display:none; }
+@media (max-width:640px) {
+  .mesh-action:has(> :not([hidden])) { min-height:62px; }
+}
+.diagram-view .stage.pickable { -webkit-tap-highlight-color:transparent; }
+.diagram-view .stage.over-gear:not(:active) { cursor:crosshair; }
+.mesh-picker button.gear-hover { box-shadow:0 0 0 2px var(--tone,var(--accent)); }
+#switchMesh:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:0 1.25em; width:fit-content;
+  padding:6px 0 10px; min-height:44px; font-size:.96rem; text-decoration:none;
+}
+#switchMesh span:first-child { color:var(--ink); font-variant-numeric:tabular-nums; }
+#switchMesh span:last-child { text-decoration:underline; }
+#switchMesh:hover span:last-child { text-decoration-thickness:2px; }
 /* Pair controls sit outside the drawing, including on narrow screens. */
 .mesh-picker:not([hidden]) {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; flex:none;
@@ -29,10 +48,10 @@
   .mesh-picker span { width:100%; }
   .mesh-picker button { flex:auto; padding:4px; font-size:14px; min-height:40px; }
 }
-/* Allow room for the zoom toolbar as well as the drawing under the pair list. */
-.pane:has(.named-meshes:not([hidden])) .diagram-view:not(.expanded) { min-height:310px; }
+/* Leave room for both toolbars and the drawing under the pair list. */
+.pane:has(.mesh-picker:not([hidden])) .diagram-view:not(.expanded) { min-height:350px; }
 @media (max-width:720px) {
-  .pane:has(.named-meshes:not([hidden])) .diagram-view:not(.expanded) { min-height:max(330px, calc(88vw + 50px)); }
+  .pane:has(.mesh-picker:not([hidden])) .diagram-view:not(.expanded) { min-height:max(350px, calc(88vw + 105px)); }
   /* Match the breakpoint where the editor stacks the preview below the source. */
   .pane:has(.mesh-picker:not([hidden])) { height:auto; min-height:52vh; }
 }
@@ -48,4 +67,140 @@
   .mesh-picker.named-meshes span { grid-column:1/3; }
   .mesh-picker.named-meshes button[data-pair="c-fg"] { grid-column:1/-1; }
   .mesh-picker.named-meshes button { font-size:13px; overflow-wrap:anywhere; }
+}
+
+.stage.pickable { position:relative; }
+.mesh-trace { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.mesh-motion:not([hidden]) {
+  margin:0; padding:6px; min-width:0; flex:none;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--panel); border:1px solid var(--line); border-top:none;
+  color:var(--ink); font:15px Georgia,serif; font-variant-numeric:tabular-nums;
+}
+.mesh-motion :is(button,select) {
+  font:inherit; border:1px solid var(--line); background:#fffdf6;
+  color:var(--accent); min-height:34px; padding:4px 7px; border-radius:5px; cursor:pointer;
+}
+.mesh-motion .play { min-width:5.2em; background:var(--accent); color:#fffdf6; }
+.mesh-motion .reset { font-size:21px; line-height:1; min-width:34px; }
+.mesh-motion input { min-width:0; flex:1; max-width:280px; margin:0; accent-color:var(--accent); }
+.mesh-motion:disabled { opacity:.64; }
+.mesh-motion :disabled { cursor:default; }
+.motion-ratio { display:flex; align-items:center; gap:6px; }
+.motion-ratio span {
+  position:relative; display:grid; place-items:center; font-weight:bold;
+  width:34px; height:34px; color:#99550b; border:1px solid; border-radius:50%;
+}
+.motion-ratio span+span { color:#106965; }
+.mesh-motion:enabled .motion-ratio span::before {
+  content:""; position:absolute; width:7px; height:7px; border-radius:50%;
+  background:currentColor; transform:rotate(var(--angle)) translateY(-17px);
+}
+@container (max-width:460px) {
+  .mesh-motion:not([hidden]) { gap:5px; font-size:14px; padding:6px 4px; }
+  .mesh-motion select { padding:2px; }
+  .mesh-motion .play { min-width:4.6em; padding-inline:4px; }
+  .motion-ratio { gap:3px; }
+}
+@container (max-width:355px) {
+  .mesh-motion:not([hidden]) { flex-wrap:wrap; }
+  .mesh-motion input { order:1; flex-basis:100%; height:23px; }
+}
+
+@container (max-width:260px) {
+  .together .diagram-tools { gap:3px; padding-inline:2px; }
+  .together .diagram-tools button { padding-inline:4px; font-size:13px; }
+  .together .mesh-motion:not([hidden]) { gap:3px; padding-inline:2px; font-size:13px; }
+  .together .mesh-motion .reset { min-width:28px; padding-inline:2px; }
+  .together .motion-ratio { gap:0; }
+  .together .motion-ratio span { width:27px; height:27px; }
+  .together .mesh-motion:enabled .motion-ratio span::before {
+    transform:rotate(var(--angle)) translateY(-13px);
+  }
+}
+
+/* Both panes share the space left after the divider. Keep the model links
+   outside the split so wrapping a link cannot move the divider. */
+#views.together {
+  --initial-share:50;
+  display:flex; height:clamp(620px,74dvh,840px);
+}
+.together .diagram-view:not(.expanded) {
+  display:flex; flex-direction:column; min-height:0;
+  flex:var(--front-share,50) 1 0px;
+}
+.together #model { flex:calc(100 - var(--front-share,50)) 1 0px; min-width:0; min-height:0; }
+#views.together #player, #views.together #player iframe { height:100%; min-height:0; }
+.together .stage { flex:1; min-height:0; padding:0; position:relative; }
+.together .stage img { position:absolute; inset:0; height:100%; max-height:none; }
+@media (min-width:880px) {
+  body:has(#views.together) { max-width:1680px; }
+  #views.together + #modelLinks { justify-content:flex-end; }
+}
+@media (max-width:879px) {
+  #comparison:not(.immersive) #views.together {
+    flex-direction:column; height:clamp(950px,122dvh,1200px); --initial-share:33;
+  }
+}
+
+/* A wide hit area surrounds a fine rule and a tactile grip. */
+#divider {
+  flex:0 0 24px; display:grid; place-items:center; position:relative;
+  cursor:col-resize; touch-action:none; user-select:none; color:var(--mut);
+}
+#divider::before, #divider::after { content:""; position:absolute; border-radius:12px; }
+#divider::before { width:1px; height:100%; background:var(--line); }
+#divider::after {
+  width:14px; height:54px; border:1px solid var(--line);
+  background:radial-gradient(circle,currentColor 1.5px,transparent 1.8px) center / 8px 8px
+             repeat-y var(--panel);
+}
+#divider[aria-orientation=horizontal] { cursor:row-resize; }
+#divider[aria-orientation=horizontal]::before { width:100%; height:1px; }
+#divider[aria-orientation=horizontal]::after { width:54px; height:14px; background-repeat:repeat-x; }
+#divider:focus-visible { outline:none; }
+#divider:focus-visible::after { outline:2px solid var(--accent); outline-offset:2px; }
+#divider:is(:hover,:focus-visible,.dragging)::before { background:var(--accent); }
+#divider:is(:hover,:focus-visible,.dragging)::after {
+  background-color:var(--accent); border-color:var(--accent); color:white;
+}
+#divider.dragging ~ #model { pointer-events:none; }
+
+/* The combined view has its own fullscreen control, independent of SVG zoom. */
+.mesh-action:has(#compareFull:not([hidden])) {
+  justify-content:space-between; flex-wrap:wrap; gap:6px 12px; padding:6px 0;
+}
+#compareFull {
+  color:var(--accent); background:#fffdf6; border:1px solid var(--accent);
+  border-radius:5px; padding:6px 12px; min-height:36px;
+}
+#compareFull::before { content:"⛶"; margin-right:.4em; }
+#compareFull[aria-pressed=true]::before { content:"✕"; }
+#compareFull:hover { color:white; background:var(--accent); }
+html:has(#comparison.immersive) { overflow:hidden; }
+#comparison.immersive {
+  position:fixed; inset:0; z-index:20; width:100%; height:100dvh;
+  display:grid; grid-template-rows:auto minmax(0,1fr);
+  background:var(--paper); color:var(--ink);
+  padding:0 max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+#comparison.immersive .mesh-action {
+  flex-wrap:nowrap; min-height:0; gap:8px; padding-top:max(6px,env(safe-area-inset-top));
+}
+.immersive #compareTitle {
+  display:block; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.immersive #comparePair { display:block; min-width:0; margin-left:auto; }
+.immersive #compareFull { flex:none; }
+.immersive :is(#compareHint, #modelLinks, [data-action=fullscreen]) { display:none; }
+.immersive #views.together { height:100%; min-height:0; }
+@media (max-width:760px) {
+  .immersive #compareTitle { display:none; }
+  .immersive #comparePair { margin-left:0; }
+  .immersive #compareFull { padding-inline:6px; }
+}
+@media (orientation:portrait), (max-width:539px) {
+  .immersive #views.together {
+    flex-direction:column; --initial-share:43;
+  }
 }

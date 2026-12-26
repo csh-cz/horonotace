@@ -44,17 +44,30 @@
   </div>
   <p class="lead" id="about"></p>
   <div class="mesh-picker" id="meshes" role="group" hidden></div>
-  <a class="stage" href="render/vezni-jici-bici.svg">
-    <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
-  </a>
-  <div id="model" hidden>
-    <div id="player"></div>
-    <div class="grp">
+  <div id="comparison">
+    <div class="mesh-action">
+      <strong id="compareTitle" hidden></strong>
+      <select id="comparePair" hidden></select>
+      <span id="meshHint" hidden></span>
+      <span id="compareHint" data-i18n="compareHint" hidden>Záběr i pohyb můžete ovládat v obou pohledech. Tažením dělicí čáry změníte jejich velikost.</span>
+      <button id="compareFull" type="button" aria-pressed="false" hidden></button>
+      <a id="switchMesh" hidden><span></span> <span></span></a>
+    </div>
+    <div id="views">
+      <a class="stage" href="render/vezni-jici-bici.svg">
+        <img id="view" src="render/vezni-jici-bici.svg" alt="Věžní stroj (jicí + bicí) — C · elevace">
+      </a>
+      <div id="divider" role="separator" aria-controls="view" tabindex="0" hidden></div>
+      <div id="model" hidden>
+        <div id="player"></div>
+      </div>
+    </div>
+    <div class="grp" id="modelLinks" hidden>
       <a id="openModel" target="_blank" rel="noopener" data-i18n="openModel">Otevřít model v nové kartě</a>
       <a id="glb" download data-i18n="glb">Stáhnout animovaný model GLB</a>
     </div>
   </div>
-  <p class="zoom" data-i18n="hint">Přiblížený výkres posouvejte tažením. Kliknutím otevřete původní SVG.</p>
+  <p class="zoom" data-i18n="hint">Přiblížený výkres posouvejte tažením. Klepnutím na pozadí otevřete původní SVG.</p>
   <div class="caption"><div class="cap" id="cap" aria-live="polite"></div>
     <a id="yaml" download data-i18n="yaml">Stáhnout zápis YAML</a>
   </div>
@@ -63,7 +76,7 @@
   <section id="orloj" class="tip" hidden>
     <h2 data-i18n="evidence">Co víme o Staroměstském orloji?</h2>
     <p class="lead" data-i18n="orloj">Zvěrokruh má 365 zubů, Slunce 366 a Měsíc 379. Každé ze tří souosých kol má vlastní pastorek s 24 zuby. Od roku 1866 pohání měsíční pastorek na volné trubce opravný převod 157 → 26 a 28 → 169. Oba záběry najdete v čelním pohledu i ve 3D. Jan Táborský v roce 1570 popsal čtyři „strany“ orloje, ale u většiny kol počet zubů neuvedl. V zápisu podle jeho zprávy zůstávají tyto údaje prázdné.</p>
-    <a href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
+    <a id="today" href="gallery.html?example=praga-orloj&amp;layer=E" data-i18n="today">Soukolí astrolábu</a> ·
     <a href="gallery.html?example=praga-orloj-taborsky&amp;layer=C" data-i18n="history">Táborského popis</a>
   </section>
   <section id="collection">
@@ -78,16 +91,20 @@
 </footer>
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-playback.js"></script>
+<script src="mesh-motion.js"></script>
+<script src="mesh-picking.js"></script>
+<script src="mesh-splitter.js"></script>
 <script>
 const T = {
   cs:{
-      L:{"3D":"3D model", C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
+      L:{overview:"Přehled ústrojí", both:"Vedle sebe", "3D":"3D model", C:"C · elevace", D:"D · číselník", E:"E · čelní pohled"},
       ST:{web:"web", tisk:"tisk", "tisk-barva":"barevný tisk", prezentace:"prezentace"},
       stTip:"Web · tisk (černobílý) · barevný tisk · prezentace (větší písmo a značky)",
       noSt:"Pro tento stroj je v galerii jen webový výkres. Vybraný styl si můžete",
       edSt:"otevřít v editoru."},
   en:{
-      L:{"3D":"3D model", C:"C · elevation", D:"D · dial", E:"E · front view"},
+      L:{overview:"Assembly overview", both:"Side by side", "3D":"3D model", C:"C · elevation", D:"D · dial", E:"E · front view"},
       ST:{web:"web", tisk:"print", "tisk-barva":"colour print", prezentace:"slides"},
       stTip:"Web · print (black and white) · colour print · slides (larger type and symbols)",
       noSt:"Only the web drawing is available here.",
@@ -106,6 +123,10 @@ const descriptions = {
     "Compare three coaxial wheels of equal diameter. In 3D, follow the Moon drive as modified in 1866."],
   "praga-orloj-taborsky": ["Jan Táborský rozdělil pražský orloj na čtyři „strany“. Zkuste podle jeho zprávy z roku 1570 rozlišit úlohu každé z nich.",
     "Jan Táborský described four divisions of the Prague astronomical clock in 1570. Follow the connections to discover what each one does."],
+  "olomouc-orloj-1811": ["Stav po opravě Johanna Martina Briegela, v němž orloj šel do roku 1823. Začněte přehledem ústrojí: plné čáry jsou doložené prameny, čárkované odvozené nebo předpokládané. Počty zubů mají jen dochovaná kola astrolábu a pastorky z nich odvozené.",
+    "The clock as repaired by Johann Martin Briegel, in use until 1823. Start with the assembly overview: solid lines are documented, broken lines inferred or assumed. Only the surviving wheels of the astrolabe and the pinions inferred from them have tooth counts."],
+  "olomouc-orloj-1866": ["Nerealizovaný návrh Johanna Holluba a Gustava Schmidta. Porovnejte astroláb, kde má každé kolo vlastní pastorek, s pražským orlojem. Zápis odlišuje doložené počty zubů od předpokládaného pořadí kol.",
+    "An unexecuted design by Johann Hollub and Gustav Schmidt. Compare its astrolabe, where each wheel has its own pinion, with the Prague clock. The notation separates documented tooth counts from the assumed order of the wheels."],
   "cech-1525": ["Stolní hodiny Jakuba Čecha z roku 1525 pohání pero. Sledujte přenos síly přes šnek a porovnejte soukolí s údaji na číselníku.",
     "A spring powers Jakub Čech’s 1525 table clock. Trace the drive through the fusee and compare the gearing with the indications on the dial."],
   "orloj-astrolab": ["Zjednodušený model odděluje pohon tří souosých kol od mechanismu měsíčních fází. Ten poznáte podle kola s 59 zuby.",
@@ -127,10 +148,10 @@ const EXAMPLES = clockExamples;
 let lang, exi, layer, styl, viewSearch;
 function readView() {
   const params = new URLSearchParams(location.search);
-  meshes.value = params.get("pair") || "";
   const requested = EXAMPLES.findIndex(e => e.id === params.get("example"));
   exi = requested < 0 ? 0 : requested;
   layer = params.get("layer") || "C";
+  meshes.value = ["E","3D","both"].includes(layer) ? params.get("pair") || "" : "";
   styl = ["tisk","tisk-barva","prezentace"].includes(params.get("styl")) ? params.get("styl") : "web";
   sel.value = exi;
   return params.get("lang");
@@ -140,7 +161,7 @@ function file(style, e=EXAMPLES[exi], view=layer){
   const s=lang==="en"?"-en":"";
   const d=style!=="web" ? `render/styly/${style}/` : "render/";   // ukázky stylů mají stejná jména souborů
   if(e.id==="__sym") return `${d}symboly${s}.svg`;
-  if(e.overview) return `render/${e.id}-ustroji${s}.svg`;
+  if(e.overview || view==="overview") return `render/${e.id}-ustroji${s}.svg`;
   if(view==="C") return `${d}${e.id}${s}.svg`;
   if(view==="E") return `${d}${e.id}-front${s}.svg`;
   if(view==="D") return `${d}${e.id}-cifernik${s}.svg`;
@@ -150,45 +171,173 @@ function renderTabs(){
   const e=EXAMPLES[exi], box=$("#tabs"); box.innerHTML="";
   if(e.id==="__sym"){ layer="S"; return; }
   if(e.overview){ layer="C"; return; }
-  const views=e.model3d ? [...e.L,"3D"] : e.L;
+  const views=e.model3d ? [...e.L,"both","3D"] : e.L;
   if(!views.includes(layer)) layer=views[0];
   views.forEach(L=>{
     const d=document.createElement("button");
     d.setAttribute("aria-pressed", L===layer);
     d.className="tab"+(L===layer?" on":""); d.textContent=T[lang].L[L];
-    d.onclick=()=>{ layer=L; draw(); box.querySelector(".on").focus({preventScroll:true}); }; box.appendChild(d);
+    d.onclick=()=>{
+      if (L === "both" && layer !== L && !meshes.value) meshes.value = Object.keys(publishedMeshes[e.id])[0];
+      layer=L;
+      draw();
+      box.querySelector(".on").focus({preventScroll:true});
+    };
+    box.appendChild(d);
   });
 }
-function draw({keepAnchor = false} = {}){
+function updateMeshLink(pair) {
+  const link = $("#switchMesh");
+  link.hidden = !pair || layer === "both";
+  if (EXAMPLES[exi].id === "praga-orloj" || EXAMPLES[exi].id === "praga-orloj-taborsky") {
+    const params = new URLSearchParams({lang, example:"praga-orloj", layer:"E"});
+    if (meshes.value) params.set("pair", meshes.value);
+    $("#today").href = "gallery.html?" + params;
+  }
+  if (!pair) {
+    link.removeAttribute("href");
+    return;
+  }
+  const front = layer === "3D";
+  const action = front ? ["Zobrazit v čelním pohledu", "Show in front view"] : ["Zobrazit ve 3D", "Show in 3D"];
+  link.firstElementChild.textContent = meshes.label();
+  link.lastElementChild.textContent = action[lang === "en" ? 1 : 0];
+  link.href = "gallery.html?" + new URLSearchParams({
+    lang, example:EXAMPLES[exi].id, styl, layer:front ? "E" : "3D", pair
+  });
+}
+// Keep the iframe mounted. Moving it to a dialog would reload the model.
+const comparison = $("#comparison"), compareFull = $("#compareFull"), comparePair = $("#comparePair");
+const updateDivider = meshSplitter($("#views"), $("#divider"));
+function comparisonLabel(){
+  const open = comparison.classList.contains("immersive");
+  compareFull.textContent = lang === "en"
+    ? (open ? "Exit full screen" : "Both views in full screen")
+    : (open ? "Zavřít" : "Oba pohledy na celou obrazovku");
+  compareFull.setAttribute("aria-pressed", String(open));
+}
+function comparisonMode(open){
+  for (const element of document.querySelectorAll("body > header, body > footer, #galerie > :not(#comparison)")) {
+    element.inert = open;
+  }
+  comparison.classList.toggle("immersive", open);
+  $("#compareTitle").hidden = comparePair.hidden = !open;
+  updateDivider(lang, layer === "both");
+  comparisonLabel();
+  compareFull.focus({preventScroll:true});
+}
+comparison.addEventListener("fullscreenchange", event => {
+  if (event.target === comparison) comparisonMode(document.fullscreenElement === comparison);
+});
+function closeComparison(){
+  if (document.fullscreenElement === comparison) return document.exitFullscreen();
+  if (!comparison.classList.contains("immersive")) return;
+  comparisonMode(false);
+}
+compareFull.onclick = async () => {
+  if (comparison.classList.contains("immersive")) return closeComparison();
+  if (document.fullscreenEnabled) {
+    try { await comparison.requestFullscreen(); return; }
+    catch { /* Fall back to the browser viewport when permission is denied. */ }
+  }
+  if (layer !== "both") return;
+  comparisonMode(true);
+};
+function comparisonKey(event){
+  if (event.key === "Escape" && !event.defaultPrevented && comparison.classList.contains("immersive")) {
+    event.preventDefault();
+    closeComparison();
+  }
+}
+document.addEventListener("keydown", comparisonKey);
+function comparisonControls(example, pair){
+  compareFull.hidden = layer !== "both";
+  if (compareFull.hidden) {
+    closeComparison();
+    return;
+  }
+  comparisonLabel();
+  $("#compareTitle").textContent = example[lang];
+  // Reuse the translated picker labels and the same selection handler.
+  const key = example.id + lang;
+  if (comparePair.dataset.source !== key) {
+    comparePair.dataset.source = key;
+    comparePair.setAttribute("aria-label", lang === "en" ? "Select a mesh" : "Vybrat záběr");
+    comparePair.replaceChildren();
+    for (const id of ["", ...Object.keys(publishedMeshes[example.id])]) {
+      comparePair.add(new Option(meshes.label(id), id));
+    }
+  }
+  comparePair.value = pair;
+}
+comparePair.onchange = () => meshes.select(comparePair.value);
+
+function draw({keepAnchor = false, viewer} = {}){
+  const previous = readPlayback();
+  const state = meshPlayback.matches(previous, EXAMPLES[exi].id, meshes.value) ? previous : null;
   renderTabs();
+  // Elevation and dial keep the selected pair, with the clock suspended.
+  const both = layer === "both";
+  const front = layer === "E" || both;
+  const model = layer === "3D" || both;
+  incoming = front || model ? undefined : state;
   const img=$("#view"), e=EXAMPLES[exi];
   // Keep the requested alternative in history even when the displayed sample is web.
   // An explicit drawing selection should open at the drawing, not the index.
   const hash = !keepAnchor && location.hash === "#collection" ? "" : location.hash;
   const available = publishedMeshes[e.id];
-  const pair3D = !!available && layer === "3D";
-  const pair = meshes.show(lang, pair3D || (!!available && layer === "E"), available);
-  if(pair3D) $("#meshes").hidden=true; // The viewer owns its own controls.
+  const pair3D = !!available && model;
+  // A visit to the dial or elevation hides the selection without discarding it.
+  const selected = meshes.show(lang, !!available, available);
+  const pair = front || pair3D ? selected : "";
+  $("#meshes").hidden = !available || !front;
+  updateMeshLink(pair);
   rememberView({lang, styl, layer, example:e.id, hash, pair});
   viewSearch = location.search;
   const shownStyle=e.st ? styl : "web";
-  const model=layer==="3D";
-  $(".stage").hidden=model;
-  showDiagram(lang, model ? null : e.id+"|"+layer);
+  const drawingLayer = both ? "E" : layer;
+  const svg = file(shownStyle, e, drawingLayer);
+  $("#views").classList.toggle("together", both);
+  $("#compareHint").hidden = !both;
+  comparisonControls(e, pair);
+  $(".stage").hidden=layer==="3D";
+  showDiagram(lang, layer==="3D" ? null : e.id+"|"+drawingLayer);
   $(".zoom").hidden=model;
   $("#styl").hidden=model;
-  $("#model").hidden=!model;
-  // Unmount the viewer on exit so its render loop and WebGL context stop.
-  $("#player").replaceChildren();
+  $("#model").hidden=$("#modelLinks").hidden=!model;
+  updateDivider(lang, both);
+  // A pair change in the combined view keeps the camera and WebGL scene alive.
+  if (!viewer) {
+    picking.detach();
+    $("#player").replaceChildren();
+  }
+  picking.image(img, front && available ? svg : null, pair, e.id, state);
   if(model){
-    const frame=document.createElement("iframe");
-    frame.title=e[lang]+" — "+T[lang].L[layer];
-    frame.src=`model3d/${e.id}/viewer.html?lang=${lang}` + (pair ? "&pair="+pair : "");
-    $("#openModel").href=frame.src;
+    const src = `model3d/${e.id}/viewer.html?lang=${lang}` + (pair ? "&pair="+pair : "");
+    $("#openModel").href=src;
     $("#glb").href=`model3d/${e.id}/${e.id}.glb`;
-    $("#player").append(frame);
-  }else{
-    img.src=file(shownStyle) + (pair ? "#mesh-" + pair : "");
+    if (!viewer) {
+      const frame=document.createElement("iframe");
+      // The drawing can already be in use while the model is loading.
+      frame.readPlayback = () => (both && picking.snapshot()) || state;
+      if (both) {
+        frame.addEventListener("load", () => frame.contentDocument?.addEventListener("keydown", comparisonKey));
+        frame.onMesh = key => {
+          if (!frame.isConnected || (key && !Object.hasOwn(available, key))) return;
+          meshes.value = key;
+          draw({viewer:frame});
+        };
+        frame.onPlayback = (pose, send) => {
+          if (frame.isConnected) picking.follow(pose, send);
+        };
+      }
+      frame.title=e[lang]+" — "+T[lang].L["3D"];
+      frame.src=src;
+      $("#player").append(frame);
+    }
+  }
+  if(layer!=="3D"){
+    img.src=svg + (pair ? "#mesh-" + pair : "");
     $(".stage").href=img.src;
   }
   const editor = new URL("editor.html", location.href);
@@ -207,8 +356,8 @@ function draw({keepAnchor = false} = {}){
   const notes = {
     "praga-orloj":["Zvolte Vybrat z 8 záběrů nebo klepněte na ozubené kolo. Přepínejte mezi celou dvojicí a detailem zubů. Posuvníkem můžete pomalu projít oba stupně opravy Měsíce z roku 1866.",
                    "Choose Explore 8 meshes or tap a gear. Switch between the whole pair and a close-up of the teeth. Use the slider to follow both stages of the 1866 lunar correction."],
-    "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Detail záběru automaticky zpomalí pohyb na pět minut za 48 sekund. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
-                      "Select a pair with a button or by tapping a wheel. Mesh detail automatically slows the simulation to five minutes in 48 seconds. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
+    "orloj-astrolab":["Vyberte dvojici tlačítkem nebo klepnutím na kolo. Pro pomalý pohyb zvolte interval 5 min. Posuvníkem můžete sledovat jednotlivé zuby. Kolo s 59 zuby ukazuje jen další záběr.",
+                      "Select a pair with a button or by tapping a wheel. Choose the 5 min interval for slow motion. Move the slider to follow individual teeth. The 59-tooth wheel illustrates only an additional mesh."],
     "clusone-fanzago":["Tlačítkem Vybrat záběr prozkoumejte sedm dvojic. Zkuste oba záběry pastorku s 19 zuby. U planetových kol sledujete pohyb z kola Slunce, u fáze Měsíce z měsíčního kotouče.",
                        "Use Select a mesh to explore seven pairs. Try both wheels driven by the 19-tooth pinion. The planetary gears are viewed from the Sun wheel and the phase gears from the Moon disc."],
     "cremona-torrazzo":["Tlačítkem Vybrat záběr prozkoumejte devět dvojic astrária od vstupního pastorku až po šnek pohánějící Draka. Jicí a bicí soukolí v kleci zůstávají v klidu.",
@@ -217,8 +366,8 @@ function draw({keepAnchor = false} = {}){
        "In the elevation, follow each vertical line as an arbor. Numbers give tooth counts."],
     D:["Na číselníku sledujte, co ukazuje každá ručka a na které stupnici se údaj čte. Polohy ruček jsou ilustrativní.",
        "Follow each hand to the scale it points to. The positions of the hands are illustrative."],
-    italyFront:["Zvolte záběr. Zlatá část pohání tyrkysovou. Vpravo je dvojice v samostatném měřítku. Stejný záběr si můžete přehrát ve 3D.",
-                "Select a mesh. The gold part drives the teal part. The diagram on the right shows the pair at its own scale. Switch to 3D to see the same pair in motion."],
+    italyFront:["Vpravo se vybraná dvojice zobrazí v samostatném měřítku.",
+                "The diagram on the right shows the selected pair at its own scale."],
     pragueFront:["Vyberte záběr. Šipka vede od hnacího kola k hnanému, kroužek označuje místo dotyku. Pohon Měsíce sledujte od 157 → 26 přes 28 → 169 až k měsíčnímu pastorku 24 → 379.",
                  "Select a mesh. The arrow runs from driver to follower and the small ring marks their contact. Follow the Moon drive from 157 → 26 through 28 → 169 to the Moon pinion at 24 → 379."],
     E:["Středy kružnic označují polohy hřídelí. Kola v záběru se dotýkají na roztečných kružnicích. Bez zadaných rozměrů je rozložení schematické.",
@@ -231,11 +380,20 @@ function draw({keepAnchor = false} = {}){
   const key=e.overview?"overview":e.id==="cech-1525" && layer==="D"?"sunset":layer;
   const frontNote = e.id === "praga-orloj" ? "pragueFront" : italianMeshes[e.id] ? "italyFront" : "E";
   $("#reading").textContent=notes[model ? e.id : key === "E" ? frontNote : key][lang==="en"?1:0];
+  if (front && pair) {
+    const reference = ["c6-7","c8-9","c10-11"].includes(pair)
+      ? ["Pohled z kola Slunce. ", "Viewed from the Sun wheel. "]
+      : pair === "c-fg" ? ["Pohled z kotouče Měsíce. ", "Viewed from the Moon disc. "] : ["", ""];
+    $("#reading").textContent = reference[lang === "en" ? 1 : 0] + (both ? "" : lang === "en"
+      ? "The gold mark tracks the driver, the teal mark the driven part. Drag the slider to pause. Switching to 3D keeps the position and speed. "
+      : "Zlatá značka sleduje hnací část, tyrkysová hnanou. Posuvníkem pohyb pozastavíte. Při přepnutí do 3D se poloha i rychlost zachovají. ")
+      + $("#reading").textContent;
+  }
   $("#orloj").hidden=e.id!=="praga-orloj" && e.id!=="praga-orloj-taborsky";
   img.alt=$("#cap").firstChild.textContent + (!model && pair ? " · " + meshes.label() : "");
   $("#about").textContent=descriptions[e.id][lang==="en"?1:0];
   const chapter = e.id==="ukazka-jednoduchy" ? "8-7" : e.id.startsWith("praga-orloj") ? "10"
-    : e.overview ? "8-5b" : {"3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
+    : e.overview ? "8-5b" : {overview:"8-5b", both:"7b","3D":"6", C:"6", D:"7", E:"7b", S:"9"}[layer];
   $("#related").href=specPath(lang)+"#sec-"+chapter;
   const number=chapter.replace("-", ".");
   $("#related").textContent=lang==="en" ? "Read section "+number+" of the specification" : "Přečíst oddíl "+number+" specifikace";
@@ -261,11 +419,32 @@ function draw({keepAnchor = false} = {}){
   }
 }
 const showDiagram = diagramView($(".stage"));
-const meshes = meshPicker($("#meshes"), () => draw());
+const meshes = meshPicker($("#meshes"), () => {
+  const frame = $("#player iframe");
+  if (layer === "both" && frame?.selectMesh) frame.selectMesh(meshes.value);
+  else draw();
+});
+const picking = meshPicking($(".stage"), $("#meshes"));
+let incoming = meshPlayback.take();
+function readPlayback() {
+  const frame = $("#player iframe");
+  return frame ? frame.readPlayback?.() : picking.snapshot() || incoming;
+}
+$("#switchMesh").onclick = event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  layer = layer === "E" ? "3D" : "E";
+  draw();
+  $("#switchMesh").focus({preventScroll:true});
+  $("#switchMesh").scrollIntoView({block:"start"});
+};
+for (const link of ["#switchMesh", "#nEd", "#openModel", "#today"]) {
+  meshPlayback.link($(link), readPlayback);
+}
 // Keep the clock running when a selection changes inside the embedded viewer.
 window.addEventListener("message", event => {
   const frame = $("#player iframe");
-  if(!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
+  if(layer === "both" || !frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
   const id = EXAMPLES[exi].id;
   const local = italianMeshes[id];
   const type = local ? "gear-pair" : id === "praga-orloj" ? "prague-pair" : id === "orloj-astrolab" ? "astrolabe-pair" : null;
@@ -274,6 +453,7 @@ window.addEventListener("message", event => {
   if(typeof pair !== "string") return;
   if(pair && !Object.hasOwn(publishedMeshes[id], pair)) return;
   meshes.value = pair;
+  updateMeshLink(pair);
   rememberView({pair});
   viewSearch = location.search;
   for(const a of [$("#openModel"), $("#nEd")]){
@@ -290,25 +470,30 @@ for (const example of EXAMPLES) {
   item.innerHTML='<a><img loading="lazy" alt=""><span></span></a>';
   $("#sheets").append(item);
 }
-function advance(step) {
-  exi=(exi+step+EXAMPLES.length)%EXAMPLES.length;
+function selectExample(index) {
+  if (index !== exi) {
+    const pairs = publishedMeshes[EXAMPLES[index].id];
+    meshes.value = layer === "both" && pairs ? Object.keys(pairs)[0] : "";
+  }
+  exi = index;
   sel.value=exi;
   draw();
 }
-$("#prev").onclick=()=>advance(-1);
-$("#next").onclick=()=>advance(1);
+$("#prev").onclick=()=>selectExample((exi+EXAMPLES.length-1)%EXAMPLES.length);
+$("#next").onclick=()=>selectExample((exi+1)%EXAMPLES.length);
 readView();
-sel.onchange = () => { exi = +sel.value; draw(); };
+sel.onchange = () => selectExample(+sel.value);
 $("#styl").querySelectorAll("button").forEach(button => {
   button.onclick = () => { styl = button.dataset.s; draw(); };
 });
 const applyLanguage = setupLanguage({
+  compareHint:"Choose a mesh and control playback in either view. Drag the divider to resize the views.",
   openModel:"Open model in a new tab", glb:"Download animated GLB model",
   evidence:"What do we know about the Orloj?",
   orloj:"The zodiac wheel has 365 teeth, the Sun wheel 366 and the Moon wheel 379. Each of the three coaxial wheels has its own 24-tooth pinion. Since 1866 a correction train has driven the Moon pinion on a free sleeve. Follow both meshes (157 → 26 and 28 → 169) in the front view or in 3D. In 1570 Jan Táborský described four divisions of the clock but gave few tooth counts. The model based on his account leaves those counts blank.",
   today:"Astrolabe gearing", history:"Táborský’s account",
   all:"Browse all drawings", indexTitle:"Choose a drawing", yaml:"Download YAML model",
-  hint:"Drag to pan after zooming in. Click to open the original SVG.", home:"Home", catalogue:"Example gallery"}, language => {
+  hint:"Drag to pan after zooming in. Click the background to open the original SVG.", home:"Home", catalogue:"Example gallery"}, language => {
   lang = language;
   const en=lang==="en";
   $("#prev").setAttribute("aria-label",en?"Previous example":"Předchozí příklad");

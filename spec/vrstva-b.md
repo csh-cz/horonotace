@@ -17,12 +17,13 @@ a rychlé zadání do nástroje. Vychází z tradičního zápisu převodů (`96
 indikace, větvení a vazby mezi ústrojími.
 
 ```
-J: Zv>>Bu-96/12-90(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}
+J: Zv>>Bu-96/12-90(>Ru=minuty)/12-80/10-Kk30, Ko, Kr:kotvovy, Ky{2 s}
 ```
 
 Čte se: *jicí soukolí – závaží pohání buben, na téže hřídeli kolo 96 zubů v záběru
 s pastorkem 12; s ním na hřídeli kolo 90, které pohání minutovou ručku a zabírá do
-pastorku 12; s ním krokové kolo 30 zubů a kotva. Krok kotvový, kyvadlo s periodou 2 s.*
+pastorku 12; s ním kolo 80 v záběru s pastorkem 10 a s ním krokové kolo 30 zubů. Kotva má
+vlastní hřídel. Krok kotvový, kyvadlo s periodou 2 s.*
 
 Vrstva B je **ztrátová projekce** vrstvy A. Nese topologii, počty zubů a hlavní
 upřesnění; nenese identifikátory, poznámky, názvy ani rozměry (viz §9). Zdrojem
@@ -105,7 +106,7 @@ nemá, se píše celým slugem v lomených závorkách: `<venec>57`.
 
 | Skupina | Značky |
 |---|---|
-| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` perovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
+| Pohon | `Zv` závaží · `Bu` buben · `Pe` pero · `Pv` pérovník · `Sn` šnek · `Rs` řetízek šnekový · `Ro` rohatka · `Zp` západka · `Kl` klika · `Ct` natahovací čtyřhran · `Kc` klíček |
 | Soukolí | `K` kolo · `P` pastorek · `Cp` cévkový pastorek · `Sk` šroub bez konce (číslo = počet chodů) · `Sg` segment · `Ra` rameno · `Va` vačka · `Vs` vstup · `Vy` výstup (od `Sk` dál 0.3 návrh) |
 | Krok | `Kr` krok · `Kk` krokové kolo · `Kn` korunové kolo · `Ki` kolíčkové kolo · `Cy` cylindrové kolo · `Ko` kotva · `Kg` kotva Grahamova · `Kp` kotva páková · `Vr` vřeteno · `Pk` paleta kolíková · `Cl` cylindr · `De` detent · `Pa` paleta |
 | Oscilátor | `Ky` kyvadlo · `Li` lihýř · `Fo` foliot · `Se` setrvačka · `Vl` vlásek |
@@ -216,8 +217,8 @@ větvemi, jejichž zápis je do písmene stejný.
 do běžného textu:
 
 ```
-J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+J: Zv>>Bu-Ct-Kl-96/12-96(!^1)(>Ru=minuty)/12-90/12-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-Ct-Kl-96^2/12-84/12-48(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 ## 8. Gramatika
@@ -267,7 +268,7 @@ Při převodu B → A se model **normalizuje**:
 - prvky dostanou `id` podle typu (`kolo-1`, `pastorek-2`, …), hřídele `h-1`, …,
 - prvky se do ústrojí zařadí podle typu (§6), i když je původní model řadil jinak,
 - doplní se běžný tok mezi ústrojími,
-- osamocený rotující prvek (kolo, pastorek, buben, závěrkové kolo, větrník, vřeteno…)
+- osamocený rotující prvek (kolo, pastorek, buben, závěrkové kolo, větrník, vřeteno, kotva…)
   dostane vlastní hřídel; páky, kyvadlo, ručka či ciferník bez `-` hřídel nemají.
 
 Zaručeno je: `B(A(B(M))) = B(M)` – zápis vygenerovaný z modelu se po přečtení
@@ -281,14 +282,14 @@ Kanonický zápis všech modelů z `examples/` (`python3 tools/terse.py --all`).
 **Jednoduchý závažový stroj** – `ukazka-jednoduchy.yaml`
 
 ```
-[desky] J: Zv>>Bu{6 h}-96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Sr>Ru=hodiny
+[desky] J: Zv>>Bu{8 h}-96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-80.mezitimni/10{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Sr>Ru=hodiny
 ```
 
 **Věžní stroj, jicí a bicí soukolí** – `vezni-jici-bici.yaml`
 
 ```
-[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
-B: Zv>>Bu-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
+[flatbed-ram] J: Zv>>Bu{8 h}-Ct-Kl-96.hlavni/12{1 h}-96.minutove(!^1)(>Ru=minuty)/12-90.mezitimni/12{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny;
+B: Zv>>Bu-Ct-Kl-96.hlavni^2/12-84/12-48.kolickove(!Kd!Ci)/8-Ve, Vp^1!Zr^3#^2, Za:pocitadlo#^3
 ```
 
 Regulace bití: minutové kolo spouští vypouštěcí páku (`^1`), ta závěrnou páku (`^3`),
@@ -298,7 +299,7 @@ která blokuje hlavní kolo bicího soukolí (`^2`); závěrkové kolo s počita
 **Věžní stroj s počitadlem** – `vezni-pocitadlo.yaml`
 
 ```
-[klecovy-ram] J: Zv{12 h}->>96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/10-80.mezitimni/8-Kk30-Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny, &J!&B;
+[klecovy-ram] J: Zv{8 h}->>96.hlavni/12{1 h}-90.minutove(>Ru=minuty)/12-80.mezitimni/10{1 min}-Kk30, Ko, Kr:kotvovy, Ky{2 s}, Cf, Sr>Ru=hodiny, &J!&B;
 B: Zv-Za:pocitadlo, Ci, Kd, Ve
 ```
 

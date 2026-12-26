@@ -9,6 +9,32 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - Živý editor propojuje český i anglický YAML s výkresem. Kliknutí na
   součást vybere její definici. Kurzor v definici nebo na odkazu zvýrazní
   součást v elevaci, čelním pohledu, na číselníku nebo v přehledu ústrojí.
+- Aplikace pro macOS převádí otevřený YAML mezi češtinou a angličtinou přímo
+  ve formuláři i v zobrazení zdrojového textu. Používá stejný převodník jako živý editor.
+- Poměr velikostí výkresu a 3D modelu v režimu **Vedle sebe** lze měnit
+  tažením dělicí čáry nebo šipkami i na celé obrazovce. Dvojklik nebo
+  klávesa **Enter** obnoví výchozí rozložení.
+- V režimu **Vedle sebe** lze u všech čtyř orlojů zvětšit oba pohledy
+  na celou obrazovku a vybírat záběr z horní nabídky. Přepnutí zachová
+  natočení 3D modelu i průběh přehrávání. Na výšku se pohledy řadí pod sebe.
+- Záložka **Vedle sebe** v galerii propojuje čelní pohled a 3D model
+  astrolábu, Staroměstského orloje, Cremony a Clusone. Výběr záběru
+  i ovládání pohybu fungují z obou pohledů. Společný pohled na publikovaný
+  příklad lze otevřít také z editoru.
+- Při přepnutí mezi čelním pohledem a 3D modelem se u všech 27 záběrů
+  astrolábu, Staroměstského orloje, Cremony a Clusone zachová poloha obou
+  kol, rychlost i stav přehrávání. Platí to i pro minutové kroky pražského
+  jicího stroje a pro otevření původního 3D modelu z editoru.
+- Galerie i editor přehrávají v čelním pohledu vybraný záběr astrolábu,
+  Staroměstského orloje, Cremony a Clusone. Pohyb lze zastavit, zpomalit
+  a procházet posuvníkem. Převod se řídí počty zubů a chodů šneku v zápisu.
+- V čelních pohledech astrolábu, Staroměstského orloje, Cremony a Clusone
+  lze v galerii i editoru vybrat záběr klepnutím na kolo, pastorek nebo šnek.
+  Opakovaným klepnutím na stejné místo projdete překrývající se záběry.
+- U všech čtyř orlojů lze přejít ze zvýrazněného záběru přímo do 3D
+  a zpět do čelního pohledu. Galerie si výběr pamatuje i při odbočce
+  na číselník nebo elevaci. Samostatný model odkazuje na odpovídající
+  výkres a editor na zvolený záběr v původním 3D modelu.
 - V čelních pohledech [Cremony](gallery.html?lang=cs&example=cremona-torrazzo&layer=E&pair=r16-17)
   a [Clusone](gallery.html?lang=cs&example=clusone-fanzago&layer=E&pair=c3-4)
   lze zvýraznit všech 16 záběrů. Výběr se zachová při přechodu mezi galerií,
@@ -54,6 +80,22 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - [Přehled českých a anglických klíčů YAML](spec/yaml-cs-en.md) a kontroly úplnosti slovníku
   ve schématech, příkladech a formuláři. Anglické příklady používají pro orloj
   `type: astronomical-clock` a anglické názvy indikací v Cremoně a Clusone.
+- [Olomoucký orloj — stav po Briegelově opravě 1810–1811](examples/olomouc-orloj-1811.yaml)
+  česky i [anglicky](examples/en/olomouc-orloj-1811.yaml), s přehledem ústrojí, elevací a čelním
+  pohledem v galerii. Co hlavní stroj poháněl, je zapsané podle Jurendeho kalendáře na rok 1813
+  (s. 128–131), vazba na věžní hodiny radnice podle spisu z roku 1811 (AMO, inv. č. 675).
+  Počty zubů jsou jen u dochovaných kol astrolábu (57/114, 57/118, 59, 30, 73) a u tří pastorků,
+  které z nich plynou. Tvar a rozmístění strojů podle Leowillova řezu z roku 1832 jsou předpoklad.
+- Galerie umí u jednoho příkladu ukázat přehled ústrojí vedle elevace a čelního pohledu.
+- [Olomoucký orloj — návrh obnovy z roku 1866](examples/olomouc-orloj-1866.yaml) česky
+  i [anglicky](examples/en/olomouc-orloj-1866.yaml), s elevací a čelním pohledem v galerii.
+  Nerealizovaný společný návrh J. Holluba (normální stroj s remontoárem, čtvrťové a hodinové
+  bití) a G. Schmidta (astronomické soukolí). Počty zubů jicího a bicích soukolí podle
+  Hollubovy „Proposition“ (AMO, inv. č. 675), astroláb s náhonem 43/64 a vlastními pastorky
+  247/331, 256/344 a předlohou 17/10 · 16/11 k měsíčnímu kolu 148/509 a fáze Měsíce s věncem
+  57 podle Schmidta (1868, s. 197–201). Pořadí kol v jicím a bicích soukolích, uvolňování
+  hlavního stroje každou minutu a jeho pohon jsou zapsány jako předpoklad: popis k Tab. II
+  se nedochoval.
 - [Fanzagův orloj v Clusone (1583)](examples/clusone-fanzago.yaml) česky
   i [anglicky](examples/en/clusone-fanzago.yaml), s elevací, čelním pohledem a číselníkem
   v galerii. Astronomické ústrojí podle rukopisného listu z konce 18. století a výukového
@@ -211,7 +253,7 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva D — šablona `prstence`**: ciferník popsaný seznamem prstenců se kreslí
   v měřítku, s legendou od okraje ke středu a s odečtem stáří Měsíce.
 - **Vrstva E — věrný plán**: skutečné průměry kol, patra stroje v samostatných panelech,
-  hřídel rovnoběžná s deskami z boku, perovník a šnek se strunou, rohatky, kolíky
+  hřídel rovnoběžná s deskami z boku, pérovník a šnek se strunou, rohatky, kolíky
   a hvězdice odlišené od kol v záběru; měřítko, obrys desky a kontrola dotyku záběrů.
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
@@ -253,10 +295,10 @@ verzování [SemVer](https://semver.org/lang/cs/).
   přegenerované z aktuálních Markdownů a renderů; postup zachycuje nový `tools/spec_docx.py`
   (pandoc, obrázky jako PNG 1700 px, odkazy do repozitáře jako text, obsah do úrovně 2).
 - **Popisky ve vrstvě E mimo vyplněné kotouče** — popisky nezasahují do vyplněných kotoučů
-  pastorků, perovníku ani šneku (jejich podklad by do kotouče vyřízl světlý pruh, např.
+  pastorků, pérovníku ani šneku (jejich podklad by do kotouče vyřízl světlý pruh, např.
   „korunové kolo 21" přes pastorek 10 u Čecha). Přednost má místo mimo kotouče; popisek celý
   uvnitř kotouče dostane podklad v jeho odstínu. Popisek rohatky může stát i vně souosého
-  perovníku; počty zubů souosých kol ve schematickém režimu stojí vně pastorku.
+  pérovníku; počty zubů souosých kol ve schematickém režimu stojí vně pastorku.
 - **Podklad popisků i ve vrstvách C a D** — popisky ve vrstvě C mají stejný podklad (halo)
   jako ve vrstvě E, asi půl em široký v barvě papíru. Ve vrstvě D (šablona prstenců) mají
   popisky podklad v barvě prstence pod nimi a kreslí se až po dělicích čarách; obvody
@@ -285,6 +327,21 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- V elevaci se otazník u kola s neznámým počtem zubů už nekryje s popiskem sousedního prvku,
+  například větrníku. Vydané výkresy se tím nezměnily.
+- **Příklady `ukazka-jednoduchy` a `vezni-pocitadlo`** — počty zubů odpovídají zapsaným
+  periodám: 96/12 (hřídel hlavního kola 8 h), 90/12 a 80/10 (krokové kolo 1 ot./min
+  s vteřinovým kyvadlem). Jednoduchý stroj proto dostal třetí kolo. Kotva má vlastní hřídel.
+  Opravené jsou i anglické příklady, opisy ve specifikaci a ve [spec/vrstva-b.md](spec/vrstva-b.md).
+- **Příklad `vezni-jici-bici`** — kotva má vlastní hřídel (`Kk30, Ko` místo `Kk30-Ko`)
+  a bicí soukolí má jako jicí natahovací čtyřhran a kliku. Upravené jsou i lineární zápisy
+  ve [spec/vrstva-b.md](spec/vrstva-b.md) a v obou článcích.
+- **Natahování v elevaci** — čtyřhran, klika a rohatka se kreslí jen tam, kde natahování
+  uvádí model (`klika`, `natahovaci-ctyrhran`, `klicek`, `natahovani`), ne u každého bubnu.
+  Značka tím zmizela z `ukazka-jednoduchy`, `italske-vezni` a z elevace pražského orloje.
+- **Kotva na vlastní hřídeli** — elevace ji staví vedle krokového kola, spojí je tečkovanou
+  čarou a pod kotvu kreslí kyvadlo; samostatné `Ko` v lineárním zápisu se čte jako kotva
+  s vlastní hřídelí.
 - 3D model Clusone: číslice na hodinovém prstenci i u hodin tmy mají jednotnou tloušťku tahů
   a ozdoby, lem a černá mezera kolem kotouče odpovídají fotografiím.
 - Formulář macOS upravuje anglické příklady v původním jazyce, zachovává
@@ -477,7 +534,7 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Italský věžní příklad: ručka italských hodin** — ručku už nepohání přímo minutové kolo
   (otočila by se jednou za hodinu), ale soukolí ručiček; perioda hlavního kola je 8 h podle
   převodu 96/12, ne 10 h. Elevace příkladu a ukázka ve `spec/vrstva-b.md` jsou přegenerované.
-- **Článek pro Zpravodaj: věcné opravy po revizi** — směr pohonu mezi perovníkem a šnekem
+- **Článek pro Zpravodaj: věcné opravy po revizi** — směr pohonu mezi pérovníkem a šnekem
   u Babbage, periody místo úhlových rychlostí, rozpor Babbageových 60 zubů krokového kola
   s vteřinovým kyvadlem, staročeské (italské) a německé hodiny, smyčka blokování bití,
   původ zápisu převodu zlomkem a dvě nejasné věty.
@@ -500,8 +557,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
   nedoloženého „kolo mezitimní“ (identifikátor role se nemění) a pastorek má zuby, ne
   „listy“; Word verze specifikace jsou přegenerované.
 - **Vrstva C — pohon perem**: hrana `pohon` vedoucí od `pero` / `perovnik` / `snek` už
-  nekreslí lano se závažím. Kreslí se perovník (kružnice se spirálou pera), šnek (závitek)
-  jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel perovníku bez kol stojí
+  nekreslí lano se závažím. Kreslí se pérovník (kružnice se spirálou pera), šnek (závitek)
+  jako kužel se šroubovicí a mezi nimi řetízek nebo struna; hřídel pérovníku bez kol stojí
   hned vedle hřídele, kterou pohání. Je-li v modelu `klicek`, natahuje se klíčkem, ne klikou.
   Stroje se závažím se kreslí beze změny.
 - **Anglický režim bez češtiny**: anglické rendery C, D, E překládají i názvy z modelů

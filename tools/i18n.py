@@ -51,11 +51,11 @@ TR = {
     "Regulace bití": "Striking regulation",
     "závaží": "weight", "kyvadlo 2 s": "pendulum 2 s", "kyvadlo": "pendulum",
     "natahování": "winding", "natahování klikou": "winding by crank",
-    "natahování klíčkem": "winding by key", "perovník": "mainspring barrel", "pero": "mainspring",
+    "natahování klíčkem": "winding by key", "pérovník": "mainspring barrel", "pero": "mainspring",
     "šnek (závitek)": "fusee", "řetízek": "fusee chain", "střívko": "gut line",
     "krok: kotvový": "escapement: recoil anchor",
     "krok: vřetenový (foliotový)": "escapement: verge (foliot)",
-    "krok: vřetenový": "escapement: verge", "lihýř": "foliot", "vřeteno": "verge",
+    "krok: vřetenový": "escapement: verge", "lihýř": "foliot", "vřeteno": "verge", "kotva": "anchor",
     "zarážka nátahu": "fusee stop", "struna": "line", "zvon": "bell",
     "natahování klíčkem, 8 otáček": "winding by key, 8 turns",
     "táž hřídel — prochází deskou k ciferníku": "same arbor — passes through the plate to the dial",
@@ -154,6 +154,30 @@ TR = {
     "Náhon sféry": "Drive of the sphere", "Slunce (ukazatel hodin)": "Sun (hour pointer)",
     "Zvěrokruh a kalendář": "Zodiac and calendar", "hodiny (2 × 12 h)": "hours (2 × 12 h)",
     "Kotvový krok": "Anchor escapement", "délka noci": "length of the night",
+    # --- Olomoucký orloj po opravě 1810–1811: názvy z modelu ---
+    "Olomoucký orloj — stav po Briegelově opravě 1810–1811":
+        "Olomouc astronomical clock — after Briegel’s repair of 1810–1811",
+    "oprava Johann Martin Briegel (Brügel, Bürgel) se synem; ukazovací stroj astrolábu starší…":
+        "repair by Johann Martin Briegel (Brügel, Bürgel) and his son; dial work of the astrolabe older…",
+    "Věžní hodiny radnice (nad orlojem, mimo jeho stroj)": "Tower clock of the Town Hall (above, separate movement)",
+    "Pohon hlavního stroje": "Drive of the main movement", "Hlavní stroj (Fig. I)": "Main movement (Fig. I)",
+    "Krok hlavního stroje": "Escapement of the main movement",
+    "Ukazovací stroj astrolábu (Fig. VII)": "Dial work of the astrolabe (Fig. VII)",
+    "Minuty a hodiny (Fig. IX)": "Minutes and hours (Fig. IX)", "Sekundový ciferník": "Seconds dial",
+    "Vládci dnů v týdnu (Fig. X)": "Rulers of the weekdays (Fig. X)", "Kalendář (Fig. VIII)": "Calendar (Fig. VIII)",
+    "Fáze Měsíce (Fig. XII)": "Moon phase (Fig. XII)",
+    "Had, dvě hvězdy a dva měšťané": "Snake, two stars and two burghers",
+    "Bicí stroj (Fig. II)": "Striking movement (Fig. II)",
+    "Stroj zvonkohry (Fig. IIII, VI)": "Carillon movement (Fig. IIII, VI)",
+    "Tři králové a zvířata (Fig. III, XI)": "Three Kings and animals (Fig. III, XI)",
+    "Ciferník v radním sále": "Dial in the council hall",
+    "Samostatné hodiny za sekundovým ciferníkem (Fig. V, jen výkres 1832)":
+        "Separate clock behind the seconds dial (Fig. V, only in the 1832 drawing)",
+    "vládci dnů v týdnu": "rulers of the weekdays", "zvěrokruh a hvězdy": "zodiac and stars", "sekundy": "seconds", "hodiny (12 h)": "hours (12 h)",
+    "á 1 h": "every 1 h",
+    # --- Olomoucký orloj, návrh 1866: název z modelu ---
+    "Olomoucký orloj — návrh obnovy 1866 (Hollub a Schmidt)":
+        "Olomouc astronomical clock — restoration design of 1866 (Hollub and Schmidt)",
     # --- vrstva D bez šablony číselníku ---
     "Pohled na číselník (vrstva D) — schematicky. Polohy ukazatelů jsou ilustrativní.":
         "Dial view (layer D) — schematic. Indicator positions are illustrative.",
@@ -173,8 +197,8 @@ def localize(svg, lang):
             return "▲ " + TR[core[2:]]
         if core.startswith("buben ⌀"):                    # dynamický popisek bubnu
             return core.replace("buben ⌀", "drum ⌀").replace(" ot.", " turns")
-        if core.startswith("perovník ⌀"):                 # dynamický popisek perovníku
-            return core.replace("perovník ⌀", "barrel ⌀")
+        if core.startswith("pérovník ⌀"):                 # dynamický popisek pérovníku
+            return core.replace("pérovník ⌀", "barrel ⌀")
         if core.startswith("krok: "):                     # nezachycený druh kroku
             return "escapement: " + core[6:]
         return None

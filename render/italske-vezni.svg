@@ -78,13 +78,6 @@
 <line x1="134.0" y1="554" x2="148.0" y2="554" stroke="#705f31" stroke-width="0.7"/>
 <line x1="134.0" y1="559" x2="148.0" y2="559" stroke="#705f31" stroke-width="0.7"/>
 <line x1="134.0" y1="564" x2="148.0" y2="564" stroke="#705f31" stroke-width="0.7"/>
-<rect x="146.0" y="185" width="8" height="8" fill="none" stroke="#705f31" stroke-width="1.2" transform="rotate(45 150.0 189)"/>
-<path d="M150.0,189 h26 v-20" fill="none" stroke="#705f31" stroke-width="1.6"/>
-<circle cx="176.0" cy="169" r="2.8" fill="#705f31"/>
-<circle cx="150.0" cy="208" r="6.5" fill="none" stroke="#705f31" stroke-width="1.1"/>
-<path d="M144.0,205 l2,-4 l2,4 l2,-4 l2,4 l2,-4" fill="none" stroke="#705f31" stroke-width="0.9"/>
-<circle cx="162.0" cy="199" r="1.5" fill="#705f31"/>
-<path d="M162.0,199 l-7,7" fill="none" stroke="#705f31" stroke-width="1.2"/>
 <rect x="150" y="644" width="9" height="9" fill="#1f1c14"/>
 <line x1="400" y1="642" x2="400" y2="655" stroke="#6b6253" stroke-width="1.1"/>
 <line x1="397" y1="645" x2="397" y2="655" stroke="#6b6253" stroke-width="1"/>
@@ -127,8 +120,6 @@
 <text x="165.0" y="476" font-size="9.5" fill="#705f31">buben ⌀150 mm, 10 ot.</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="5.78" stroke-linejoin="round" x="141.0" y="585" font-size="10.5" fill="#f4eedd" text-anchor="middle">závaží</text>
 <text x="141.0" y="585" font-size="10.5" fill="#705f31" text-anchor="middle">závaží</text>
-<text aria-hidden="true" stroke="#f4eedd" stroke-width="4.95" stroke-linejoin="round" x="184.0" y="192" font-size="9" fill="#f4eedd">natahování</text>
-<text x="184.0" y="192" font-size="9" fill="#705f31">natahování</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="164" y="653" font-size="11" fill="#f4eedd">klíny = kolo spojené se svou dráhou</text>
 <text x="164" y="653" font-size="11" fill="#6b6253">klíny = kolo spojené se svou dráhou</text>
 <text aria-hidden="true" stroke="#f4eedd" stroke-width="6.05" stroke-linejoin="round" x="414" y="653" font-size="11" fill="#f4eedd">osa (nejdelší) + kratší trubky → ukazatele</text>

@@ -22,6 +22,27 @@ extension PreviewTests {
         }
         print("OK: \(urls.count) templates and BOM/CRLF preserved in documents and backups")
         let core = PythonCore(resources: resources)
+        let sourceCS = "\u{feff}# 🕰 typ: kolo\r\nhoronotace: \"0.3\"\r\nstroj:\r\n" +
+            "  prvky: [{id: kolo, typ: kolo, zuby: 96}] # zuby: 12\r\n" +
+            "  hridele: [{id: h, nese: [kolo]}]\r\n"
+        let sourceEN = "\u{feff}# 🕰 typ: kolo\r\nhoronotace: \"0.3\"\r\nmovement:\r\n" +
+            "  elements: [{id: kolo, type: wheel, teeth: 96}] # zuby: 12\r\n" +
+            "  arbors: [{id: h, carries: [kolo]}]\r\n"
+        for ui in ["cs", "en"] {
+            for (input, expected, target) in [(sourceCS, sourceEN, "en"), (sourceEN, sourceCS, "cs")] {
+                let convert = Request(op: "convert", text: input, lang: ui, target: target)
+                guard let text = try await core.send(convert).text,
+                      ClockDocument(text: text).bytes == Data(expected.utf8) else {
+                    throw PreviewError("YAML conversion changed IDs, comments or formatting")
+                }
+                let form = try await core.send(Request(op: "inspect", text: text, lang: ui))
+                guard form.english == (target == "en"), form.issues?.isEmpty == true,
+                      Record.element("kolo", in: form.records ?? [])?["zuby"] == "96" else {
+                    throw PreviewError("Converted document is not editable in the target language")
+                }
+            }
+        }
+        print("OK: YAML conversion in both UI languages, comments, IDs, BOM and CRLF")
         let english = """
         horonotace: "0.3"
         movement:

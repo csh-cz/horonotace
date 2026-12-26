@@ -28,6 +28,61 @@ to use **+**, **−** and the arrow keys. Select **Fit** or press **0** to
 see the whole drawing again. Press Esc to leave **Full screen**.
 Exports always include the entire drawing.
 
+In the **E** front view of the gallery or editor, tap a wheel, pinion or worm.
+Where gears overlap, tap the same spot again to cycle through the meshes
+there and return to the complete train. Try the 19-tooth pinion in Clusone.
+It drives both the Sun and Moon wheels. Zoom in to distinguish nearby rims.
+In the gallery, tap the background or focus the drawing and press Enter to
+open the original SVG.
+
+Select a mesh to follow the gold mark on the driver and the teal mark on the
+driven part. At **1×** the faster part turns once in eight seconds. Drag the
+slider to pause and trace that turn by hand. Press **↺** to reset both marks.
+If you prefer reduced motion, press **Play** to start.
+
+The speed ratio follows the tooth counts or the number of worm starts.
+In Clusone the planetary gears move relative to the Sun wheel and the
+Moon phase gears relative to the Moon disc. Editing tooth counts updates
+the ratio in the live preview. Exports remain static and omit the moving marks.
+
+In the gallery, select a mesh and choose **Show in 3D**. Pick another pair
+in the model and **Show in front view** highlights that pair in the drawing.
+For the astrolabe, Prague, Cremona and Clusone, the selection also survives
+a visit to the dial or elevation. Choose **All** or switch examples to clear it.
+
+Choose **Side by side** to see the front drawing and the 3D model together.
+Try the [Prague lunar correction](gallery.html?lang=en&example=praga-orloj&layer=both&pair=correction-1).
+Select a mesh in either view to highlight the same pair in both. Use either
+set of controls to play, pause, adjust the speed or reset the gears.
+The views stack on narrow screens. The **Side by side** link in the editor
+opens the published example in a new tab.
+
+Drag the divider to give the drawing or the model more space. When the
+views are stacked, drag up or down. You can also press **Tab** to focus the
+divider and use the arrow keys to move it. Double-click or press **Enter**
+to restore the default layout. The split carries over when entering and
+leaving full screen. On small screens it adjusts to keep the controls usable.
+
+Choose **Both views in full screen** to enlarge the drawing and the model.
+Use the menu at the top to switch meshes. Press **+** to zoom in on the
+drawing or drag to rotate the model. The views stack in portrait mode.
+Choose **Exit full screen** or press **Esc** to return to the gallery.
+Gear positions, playback speed and play or pause state carry over in both
+directions. If full screen is unavailable, the views fill the browser window.
+
+Switch between **E** and **3D** to see both gears at the same position.
+Once the view loads, playback continues at the same speed or stays paused.
+The sliders cover different spans. The front view normally shows one turn,
+while the 3D model shows the selected time interval. Try **5 min** on the
+Prague going train in 3D. The front view will also show the five one-minute
+steps, including the pause between releases.
+
+In a standalone model, **Front view** returns to the gallery. In the editor,
+**Original mesh in 3D** opens the published example in a new tab.
+The new tab starts with the current playback settings and position.
+You can then control each tab independently. Local YAML edits do not
+change the 3D model.
+
 In the [front view of the Prague Orloj](gallery.html?lang=en&example=praga-orloj&layer=E&pair=correction-1),
 highlight any of the eight meshes. Follow the two **Lunar correction** stages
 (**157 → 26**, **28 → 169**), then choose **Moon** (**24 → 379**).
@@ -213,6 +268,10 @@ in YAML, with an offline preview alongside. Try **From Template → ukazka-jedno
 The app builds from source on Apple silicon. Public distribution still requires
 Developer ID signing and notarization.
 
+Choose **YAML to English** or **YAML to Czech** beside **Form / YAML** to convert
+the open document offline. Comments and IDs stay intact. The interface and diagram
+labels keep their own language settings.
+
 Form edits preserve the YAML language, comments and formatting outside
 the edited fields. The keys, available values, diagnostic paths and linear
 notation follow the document language even if you switch the interface language.
@@ -346,6 +405,7 @@ python3 -m pip install --only-binary=:all: -r app/macos/tests/requirements-web.t
 python3 -m playwright install --only-shell chromium
 python3 tools/test_site.py
 python3 app/macos/tests/run_web_editor.py
+python3 model3d/check_mesh_links.py
 ```
 
 ## Licence

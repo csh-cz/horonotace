@@ -20,6 +20,8 @@
   label.lbl { font-size:12px; color:var(--mut); }
   select { font-family:inherit; font-size:13px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; background:#fff; }
   .tab { font-family:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--mut); cursor:pointer; }
+  .mesh-action { flex-wrap:wrap; gap:0 16px; }
+  #meshModel, #meshCompare { color:var(--accent); font-size:14px; }
   .tab.on { background:var(--accent); color:#fff; border-color:var(--accent); }
   .seg { display:inline-flex; border:1px solid #b0863a; border-radius:20px; overflow:hidden; }
   .seg span { padding:5px 12px; font-size:13px; cursor:pointer; color:var(--mut); }
@@ -226,6 +228,11 @@
       </div>
     </div>
     <div class="mesh-picker" id="meshes" role="group" hidden></div>
+    <div class="mesh-action">
+      <span id="meshHint" hidden></span>
+      <a id="meshModel" target="_blank" rel="noopener" hidden></a>
+      <a id="meshCompare" target="_blank" rel="noopener" hidden></a>
+    </div>
     <div id="exportError" role="alert"></div>
     <div id="partInfo" role="status" hidden></div>
     <div class="stage" id="diagramPane">
@@ -238,6 +245,9 @@
 
 <script src="site.js"></script>
 <script src="diagram-view.js"></script>
+<script src="mesh-playback.js"></script>
+<script src="mesh-motion.js"></script>
+<script src="mesh-picking.js"></script>
 <script src="diagram-export.js"></script>
 <script src="editor-documents.js"></script>
 <script src="editor-yaml.js"></script>
@@ -410,6 +420,7 @@ async function loadExample(i){
     if(!response.ok) throw Error(response.statusText);
     const text=await response.text();
     if(id!==requestId) return;
+    if(i!==exi || fileName) meshes.value="";
     if(i!==exi){
       if(EX[i].overview) layer="overview";
       else if(layer==="overview") layer="C";
@@ -435,7 +446,11 @@ async function loadExample(i){
 const showDiagram = diagramView($(".stage"));
 const partLinks = setupPartLinks($("#ed"), $("#diagramPane"), $("#partLayer"), $("#partInfo"));
 const meshes = meshPicker($("#meshes"), showMesh);
-let overlays = [];
+const picking = meshPicking($(".stage"), $("#meshes"));
+let overlays = [], incoming = meshPlayback.take();
+meshPlayback.link($("#meshModel"), picking.snapshot);
+meshPlayback.link($("#meshCompare"), picking.snapshot);
+meshPlayback.link($("#nGal"), picking.snapshot);
 function showMesh(){
   const svg = $("#stage svg");
   $("#exportError").textContent="";
@@ -446,11 +461,26 @@ function showMesh(){
     if(g.id === "mesh-" + pair) svg.append(g);
     else g.remove();
   }
+  picking.select(pair);
   partLinks.mesh();
   const view={lang, styl, layer, example:fileName ? "" : EX[exi].id};
   rememberView({...view, pair});
   if(pair) view.pair=pair;
   $("#nGal").href="gallery.html?"+new URLSearchParams(view);
+  // Only the published examples have a matching static GLB. Keep drafts in this tab.
+  const published = pair && Object.hasOwn(publishedMeshes[view.example] || {}, pair);
+  for (const [id, target, cs, en] of [
+    ["#meshModel", "3D", "Původní záběr ve 3D", "Original mesh in 3D"],
+    ["#meshCompare", "both", "Oba pohledy vedle sebe", "Side by side"]
+  ]) {
+    const link = $(id);
+    link.hidden = !published;
+    if (!published) link.removeAttribute("href");
+    else {
+      link.textContent = (lang === "en" ? en : cs) + " ↗";
+      link.href = "gallery.html?" + new URLSearchParams({...view, layer:target});
+    }
+  }
 }
 const diagnosticLabels = {
   cs:{title:"Diagnostika", error:"Chyba", warning:"Varování", info:"Informace", line:"Řádek",
@@ -540,6 +570,8 @@ function update(){
         $("#stage .mesh-switch")?.remove();
         for(const g of overlays) g.removeAttribute("display");
       }
+      picking.preview($("#stage svg"), overlays, fileName ? "" : EX[exi].id, incoming);
+      incoming = undefined;
       showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
@@ -576,7 +608,10 @@ function chip(cls,txt){
   }
   conversionButton(null);
   $("#convertError").textContent="";
-  if(cls!=="ok") $("#meshes").hidden=true;
+  if(cls!=="ok"){
+    picking.clear();
+    $("#meshes").hidden=$("#meshModel").hidden=$("#meshCompare").hidden=true;
+  }
   $("#results").textContent="";
   const c=$("#chip");
   c.className="chip "+cls;

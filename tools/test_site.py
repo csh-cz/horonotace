@@ -1,5 +1,6 @@
 """Exercise the static bilingual guide, gallery and reference in Chromium."""
 
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -76,7 +77,7 @@ def check_guide_history(page, base, lang):
 def check_gallery(page, base, lang):
     page.goto(base + "gallery.html?lang=" + lang)
     sheets = page.locator("#sheets a")
-    expect(sheets).to_have_count(14)
+    expect(sheets).to_have_count(16)
     page.locator("#prev").click()
     expect(sheets.last).to_have_attribute("aria-current", "true")
     page.locator("#next").click()
@@ -89,6 +90,85 @@ def check_gallery(page, base, lang):
     expect(page.locator("#tabs .on")).to_contain_text("D")
     expect(page.locator("#about")).not_to_be_empty()
     check_width(page)
+
+
+def check_olomouc(page, base, lang):
+    # Neither state has a dial or a 3D model; the 1811 one opens with its assembly overview.
+    suffix = "-en" if lang == "en" else ""
+    for example, person, views in (
+        ("olomouc-orloj-1811", "Briegel", ["-ustroji", "", "-front"]),
+        ("olomouc-orloj-1866", "Hollub", ["", "-front"]),
+    ):
+        page.goto(base + f"gallery.html?example={example}&layer=D&lang={lang}")
+        tabs = page.locator("#tabs .tab")
+        expect(tabs).to_have_count(len(views))
+        expect(page.locator("#tabs .on")).to_have_text(tabs.first.text_content())
+        expect(page.locator("#about")).to_contain_text(person)
+        for index, name in enumerate(views):
+            tabs.nth(index).click()
+            view = page.locator("#view")
+            expect(view).to_have_attribute("src", re.compile(re.escape(example + name + suffix + ".svg") + "$"))
+            assert view.evaluate("img => img.decode().then(() => img.naturalWidth)") > 0
+            layer = "overview" if name == "-ustroji" else "E" if name else "C"
+            expect(page.locator("#nEd")).to_have_attribute("href", re.compile(f"layer={layer}(&|$)"))
+
+
+def check_mesh_switch(page, base, lang):
+    # Check navigation separately from the WebGL rendering in model3d/check_mesh_links.py.
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "gallery.html?example=praga-orloj&layer=E&pair=moon&lang=" + lang)
+    motion = page.locator(".mesh-motion")
+    expect(motion.locator(".play")).to_have_text("Přehrát" if lang == "cs" else "Play")
+    expect(motion.locator("input")).to_have_value("0")
+    expect(page.locator(".mesh-trace")).to_be_visible()
+    # Resume at the end of one pinion turn. The Moon wheel must keep the
+    # 24 teeth it has already advanced as the slider wraps back to zero.
+    motion.locator("input").press("End")
+    motion.locator(".play").click()
+    page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) < 1")
+    motion.locator(".play").click()
+    turns = motion.locator(".motion-ratio span").last.evaluate(
+        "e => parseFloat(e.style.getPropertyValue('--angle'))")
+    assert turns >= 24/379, turns
+    motion.locator(".reset").click()
+    expect(motion.locator("input")).to_have_value("0")
+    check_width(page)
+    switch = page.locator("#switchMesh")
+    expect(switch).to_contain_text("Měsíc" if lang == "cs" else "Moon")
+    switch.click()
+    expect(motion).to_be_hidden()
+    expect(page.locator(".mesh-trace")).to_have_count(0)
+    expect(page.locator("#player iframe")).to_have_attribute(
+        "src", f"model3d/praga-orloj/viewer.html?lang={lang}&pair=moon")
+    expect(switch).to_contain_text("čelním pohledu" if lang == "cs" else "front view")
+    assert parse_qs(urlsplit(page.locator("#today").get_attribute("href")).query)["pair"] == ["moon"]
+    page.locator("#tabs button").first.click()
+    expect(switch).to_be_hidden()
+    assert "pair=" not in page.url
+    page.locator('#tabs button', has_text="E ·").click()
+    expect(page.locator(".stage")).to_have_js_property("hash", "#mesh-moon")
+    # These two clocks share the same IDs, but the next clock starts with all gears.
+    label = page.locator('#sheets a[href*="example=orloj-astrolab&"] span').text_content()
+    page.locator("#ex").select_option(label=label)
+    expect(switch).to_be_hidden()
+    expect(page.locator('#meshes [data-pair=""]')).to_have_attribute("aria-pressed", "true")
+
+    # All three astronomical wheels share the same centre. The fourth tap
+    # restores the full train. No tap should follow the original SVG link.
+    expect(page.locator(".stage.pickable")).to_be_visible()
+    image = page.locator("#view")
+    image.evaluate("img => img.decode()")
+    image.evaluate("img => img.scrollIntoView({block:'center'})")
+    box = image.bounding_box()
+    press = page.touchscreen.tap if page.viewport_size["width"] == 320 else page.mouse.click
+    picked = []
+    for _ in range(4):
+        press(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        picked.append(page.locator("#meshes [aria-pressed=true]").get_attribute("data-pair"))
+    assert set(picked[:3]) == {"sun", "moon", "zodiac"} and picked[-1] == "", picked
+    expect(switch).to_be_hidden()
+    expect(page.locator(".mesh-trace")).to_have_count(0)
+    page.emulate_media(reduced_motion="no-preference")
 
 
 def check_history(page, base, lang):
@@ -385,6 +465,9 @@ def main():
                     if width == 1280:
                         check_guide_history(tab, ROOT.as_uri() + "/", lang)
                     check_gallery(tab, base, lang)
+                    check_olomouc(tab, base, lang)
+                    if width in (320, 1280):
+                        check_mesh_switch(tab, base, lang)
                     check_history(tab, base, lang)
                     check_count_wheel(tab, base, lang)
                     check_reference(tab, base, lang)

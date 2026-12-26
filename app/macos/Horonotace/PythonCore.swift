@@ -84,10 +84,12 @@ struct Request: Equatable, Encodable {
     var lang = "cs"
     var styl = "web"
     var change: Change?
+    var target: String?
 
     static func == (lhs: Request, rhs: Request) -> Bool {
         lhs.op == rhs.op && lhs.layer == rhs.layer && lhs.lang == rhs.lang &&
-        lhs.styl == rhs.styl && lhs.change == rhs.change && lhs.text.utf8.elementsEqual(rhs.text.utf8)
+        lhs.styl == rhs.styl && lhs.target == rhs.target &&
+        lhs.change == rhs.change && lhs.text.utf8.elementsEqual(rhs.text.utf8)
     }
 }
 

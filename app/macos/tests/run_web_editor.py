@@ -545,6 +545,29 @@ def check_gallery(page, base):
                 for tab in page.locator("#tabs button").all() or [None]:
                     if tab is not None:
                         tab.click()
+                        if tab.inner_text() in ("Vedle sebe", "Side by side"):
+                            assert has_model
+                            expect(page).to_have_url(re.compile("layer=both"))
+                            expect(page.locator(".stage")).to_be_visible()
+                            expect(page.locator("#player iframe")).to_be_visible()
+                            expect(page.locator("#meshes")).to_be_visible()
+                            expand = page.locator("#compareFull")
+                            expect(expand).to_have_text("Oba pohledy na celou obrazovku" if lang == "cs"
+                                                        else "Both views in full screen")
+                            expand.click()
+                            expect(page.locator("#comparePair")).to_be_visible()
+                            divider = page.locator("#divider")
+                            expect(divider).to_have_attribute("aria-orientation", "vertical")
+                            width = page.locator("#player").bounding_box()["width"]
+                            divider.press("ArrowRight")
+                            assert page.locator("#player").bounding_box()["width"] < width
+                            divider.press("Enter")
+                            expect(page.locator(".stage")).to_be_in_viewport()
+                            expect(page.locator("#player iframe")).to_be_in_viewport()
+                            expand.click()
+                            expect(page.locator("#comparePair")).to_be_hidden()
+                            page.locator('#meshes [data-pair=""]').click()
+                            continue
                         if tab.inner_text() == "3D model":
                             expect(page.locator(".stage")).to_be_hidden()
                             expect(page.locator("#styl")).to_be_hidden()
@@ -569,6 +592,170 @@ def check_gallery(page, base):
         print(f"PASS: decoded {len(seen)} gallery diagrams ({lang})")
 
 
+def check_mesh_motion(page, key, counts, lang, *, controls=False):
+    """Scrub one quarter turn and compare the two signed displacements."""
+    bar = page.locator(".mesh-motion")
+    expect(bar).to_be_enabled()
+    expect(bar.locator(".motion-ratio")).to_have_text(counts)
+    slider = bar.locator("input")
+    play = bar.locator(".play")
+    if controls:
+        expect(play).to_have_text("Pauza" if lang == "cs" else "Pause")
+        bar.locator("select").select_option("4")
+        page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) > 0")
+        play.click()
+        paused = slider.input_value()
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        expect(slider).to_have_value(paused)
+        bar.locator(".reset").click()
+        expect(slider).to_have_value("0")
+        play.click()
+        page.wait_for_function("() => Number(document.querySelector('.mesh-motion input').value) > 0")
+        bar.locator("select").select_option("1")
+    angles = bar.evaluate("""bar => {
+        const canvas = document.querySelector('.stage .mesh-trace');
+        const slider = bar.querySelector('input');
+        function scrub(value) {
+            slider.value = value;
+            slider.dispatchEvent(new Event('input'));
+            return canvas.toDataURL();
+        }
+        bar.querySelector('.reset').click();
+        const zero = scrub(0);
+        if (!canvas.width || !canvas.height || zero === scrub(.25)) throw Error('Static mesh');
+        return [...bar.querySelectorAll('.motion-ratio span')].map(e =>
+            parseFloat(e.style.getPropertyValue('--angle')));
+    }""")
+    expect(play).to_have_text("Přehrát" if lang == "cs" else "Play")
+    a, b = map(int, counts.split(" → "))
+    # Input senses in the 3D models, relative to the carrier in Clusone.
+    ccw = {"sun", "moon", "zodiac", "going-1", "going-3", "correction-1",
+           "r1-2", "r4-5", "r8-9", "r16-17", "c1-2", "c8-9", "c-fg"}
+    first = (-.25 if key in ccw else .25) * b / max(a, b)
+    second = first * a / b * (1 if key == "r12-13" else -1)
+    assert abs(angles[0]-first) < 1e-8 and abs(angles[1]-second) < 1e-8, (key, counts, angles)
+
+
+def check_gear_picks(page, example, lang, *, editor=False):
+    """Pick each end of every mesh using published coordinates, including shared arbors."""
+    path = ROOT / "render" / (example + ("-front-en.svg" if lang == "en" else "-front.svg"))
+    svg = ET.parse(path).getroot()
+    _, _, width, height = map(float, svg.get("viewBox").split())
+    groups = svg.findall(".//{*}g[@class='astro-mesh']")
+    stage = page.locator(".stage.pickable")
+    expect(stage).to_be_visible()
+    drawing = page.locator("#stage svg" if editor else "#view")
+    selected = page.locator("#meshes [aria-pressed=true]")
+    assert len(groups) == page.locator("#meshes button:visible").count() - 1
+    stage.evaluate("s => s.scrollIntoView({block:'center'})")
+
+    def click_at(x, y):
+        if not editor:
+            drawing.evaluate("img => img.decode()")
+        box = drawing.bounding_box()
+        scale = min(box["width"] / width, box["height"] / height)
+        page.mouse.click(box["x"] + box["width"]/2 + (x-width/2)*scale,
+                         box["y"] + box["height"]/2 + (y-height/2)*scale)
+
+    for group in groups:
+        key = group.get("id").removeprefix("mesh-")
+        parts = group.findall("./*[@data-part]")
+        assert len(parts) == 2, key
+        for part in parts:
+            page.locator('#meshes [data-pair=""]').evaluate("b => b.click()")
+            if part.get("r"):
+                x, y = float(part.get("cx")), float(part.get("cy"))
+            else:  # The worm is drawn from the side.
+                x = float(part.get("x")) + float(part.get("width"))/2
+                y = float(part.get("y")) + float(part.get("height"))/2
+            for _ in groups:
+                click_at(x, y)
+                if selected.get_attribute("data-pair") == key:
+                    break
+            else:
+                raise AssertionError((example, lang, key, part.get("data-part")))
+            if editor:
+                expect(drawing.locator(".astro-mesh")).to_have_id("mesh-" + key)
+                expect(page.locator("#meshModel")).to_have_attribute("href", re.compile("pair=" + key + "$"))
+            else:
+                expect(drawing).to_have_attribute("src", re.compile("#mesh-" + key + "$"))
+                expect(page.locator("#switchMesh")).to_have_attribute("href", re.compile("pair=" + key + "$"))
+        check_mesh_motion(page, key, group.get("data-teeth"), lang, controls=group is groups[0])
+    page.locator('#meshes [data-pair=""]').evaluate("b => b.click()")
+    expect(page.locator(".mesh-trace")).to_have_count(0)
+    expect(page.locator(".mesh-motion .play")).to_be_disabled()
+    if example == "praga-orloj":
+        # Capture retargets a zoomed click to the stage. A drag over the same
+        # part must pan without selecting anything or opening the full SVG.
+        page.locator('[data-action="in"]').click()
+        stage.evaluate("s => s.scrollIntoView({block:'center'})")
+        box = stage.bounding_box()
+        x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 30, y, steps=4)
+        page.mouse.up()
+        expect(selected).to_have_attribute("data-pair", "")
+        wheel = svg.find(".//{*}g[@id='mesh-correction-1']/{*}circle[@data-part]")
+        click_at(float(wheel.get("cx")), float(wheel.get("cy")))
+        expect(selected).to_have_attribute("data-pair", "correction-1")
+        expect(page.locator(".diagram-tools output")).to_have_text("150%")
+        page.locator('[data-action="fit"]').click()
+    print(f"PASS: playback and both parts of every {example} mesh ({lang}, {'editor' if editor else 'gallery'})")
+
+
+def check_mesh_model_link(page, example, lang, pair):
+    model = page.locator("#meshModel")
+    expect(model).to_be_visible()
+    expect(model).to_contain_text("Původní záběr" if lang == "cs" else "Original mesh")
+    url = urlsplit(model.get_attribute("href"))
+    assert url.path.endswith("gallery.html")
+    assert parse_qs(url.query) == {
+        "layer": ["3D"], "lang": [lang], "example": [example], "pair": [pair], "styl": ["web"]
+    }
+
+
+def open_editor_with_motion(page, lang):
+    """Navigation should preserve a paused selection even with autoplay enabled."""
+    bar = page.locator(".mesh-motion")
+    expect(page.locator(".mesh-trace")).to_be_visible()
+    bar.locator("select").select_option(".5")
+    bar.locator("input").evaluate("s => {s.value=.625; s.dispatchEvent(new Event('input'))}")
+    page.locator("#nEd").click()
+    expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+
+    def check_paused(tab):
+        controls = tab.locator(".mesh-motion")
+        expect(tab.locator(".mesh-trace")).to_be_visible()
+        expect(controls.locator(".play")).to_have_text("Přehrát" if lang == "cs" else "Play")
+        expect(controls.locator("input")).to_have_value("0.625")
+        expect(controls.locator("select")).to_have_value(".5")
+        assert not urlsplit(tab.url).fragment
+
+    check_paused(page)
+    # Switching straight back must work even before the GLB has finished loading.
+    with page.expect_popup() as popup:
+        page.locator("#meshModel").click()
+    model = popup.value
+    try:
+        expect(model.locator("#player iframe")).to_have_count(1)
+        model.locator("#switchMesh").click()
+        check_paused(model)
+    finally:
+        model.close()
+    with page.expect_popup() as popup:
+        page.locator("#meshCompare").click()
+    combined = popup.value
+    try:
+        expect(combined).to_have_url(re.compile("layer=both"))
+        expect(combined.locator("#player iframe")).to_be_visible()
+        check_paused(combined)
+    finally:
+        combined.close()
+    check_paused(page)
+    bar.locator(".play").click()
+
+
 def check_astrolabe_pairs(page, base):
     initial = page.viewport_size
     picker = page.locator("#meshes")
@@ -579,6 +766,7 @@ def check_astrolabe_pairs(page, base):
             page.goto(base + f"gallery.html?example=orloj-astrolab&layer=E&lang={lang}&styl=web")
             expect(picker).to_be_visible()
             expect(picker).to_contain_text("Zvěrokruh" if lang == "cs" else "Zodiac")
+            check_gear_picks(page, "orloj-astrolab", lang)
             images = set()
             for pair in ("", "sun", "moon", "zodiac"):
                 button = picker.locator(f'[data-pair="{pair}"]')
@@ -611,17 +799,18 @@ def check_astrolabe_pairs(page, base):
             expect(page.locator("#player iframe")).to_have_count(0)
             expect(picker.locator('[data-pair=""]')).to_have_attribute("aria-pressed", "true")
             picker.locator('[data-pair="zodiac"]').click()
-            page.locator("#nEd").click()
-            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            open_editor_with_motion(page, lang)
             selected = page.locator("#stage .astro-mesh")
             expect(selected).to_have_id("mesh-zodiac")
             source = page.locator("#ed").input_value()
+            check_gear_picks(page, "orloj-astrolab", lang, editor=True)
             for pair, name, count in (("sun", "slunce", 366), ("zodiac", "hvezd", 365), ("moon", "mesic", 379)):
                 picker.locator(f'[data-pair="{pair}"]').click()
                 expect(selected).to_have_count(1)
                 expect(selected).to_be_visible()
                 expect(selected).to_contain_text(f"24 → {count}")
                 expect(selected).to_contain_text(f"p-{name} → kolo-{name}")
+                check_mesh_model_link(page, "orloj-astrolab", lang, pair)
                 expect(page.locator("#ed")).to_have_value(source)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             stem = f"orloj-astrolab-E-{lang}-web-moon"
@@ -633,12 +822,23 @@ def check_astrolabe_pairs(page, base):
             field = "teeth" if lang == "en" else "zuby"
             page.locator("#ed").fill(source.replace(f"{field}: 379", f"{field}: 380"))
             expect(selected).to_contain_text("24 → 380")
+            check_mesh_motion(page, "moon", "24 → 380", lang)
+            check_mesh_model_link(page, "orloj-astrolab", lang, "moon")
             picker.locator('[data-pair=""]').click()
+            expect(page.locator("#meshModel")).to_be_hidden()
             expect(selected).to_have_count(0)
             assert "pair=" not in page.url
             page.locator("#tC").click()
             expect(picker).to_be_hidden()
             expect(page.locator("#chip.ok")).to_be_visible()
+            page.locator("#tE").click()
+            picker.locator('[data-pair="moon"]').click()
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.locator("#ex").select_option(label="Pražský orloj" if lang == "cs" else "Prague Orloj")
+            expect(page.locator("#chip.ok")).to_be_visible()
+            expect(picker.locator('[data-pair=""]')).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("#meshModel")).to_be_hidden()
+            assert "pair=" not in page.url
             print(f"PASS: astrolabe mesh selection, export, live edits and reset ({lang})")
     finally:
         page.set_viewport_size(initial)
@@ -667,6 +867,7 @@ def check_prague_pairs(page, base):
             expect(picker).to_contain_text("Jicí soukolí" if lang == "cs" else "Going train")
             expect(picker.locator("button:visible")).to_have_count(9)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            check_gear_picks(page, "praga-orloj", lang)
             drawings = set()
             view = page.locator("#view")
             for key in ["", *pairs]:
@@ -685,10 +886,10 @@ def check_prague_pairs(page, base):
                 page.locator(f'#lang [data-l="{language}"]').click()
                 expect(button("correction-2")).to_have_attribute("aria-pressed", "true")
                 expect(view).to_have_attribute("src", re.compile("#mesh-correction-2$"))
-            page.locator("#nEd").click()
-            expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+            open_editor_with_motion(page, lang)
             expect(selected).to_have_id("mesh-correction-2")
             source = page.locator("#ed").input_value()
+            check_gear_picks(page, "praga-orloj", lang, editor=True)
             for key, counts in pairs.items():
                 button(key).click()
                 expect(selected).to_have_count(1)
@@ -696,6 +897,7 @@ def check_prague_pairs(page, base):
                 expect(selected).to_be_visible()
                 expect(selected).to_contain_text(counts)
                 expect(page.locator("#nGal")).to_have_attribute("href", re.compile("pair=" + key))
+                check_mesh_model_link(page, "praga-orloj", lang, key)
             expect(page.locator("#ed")).to_have_value(source)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             stem = f"praga-orloj-E-{lang}-web-correction-2"
@@ -708,6 +910,7 @@ def check_prague_pairs(page, base):
             field = "teeth" if lang == "en" else "zuby"
             page.locator("#ed").fill(source.replace(f"{field}: 169", f"{field}: 170"))
             expect(selected).to_contain_text("28 → 170")
+            check_mesh_motion(page, "correction-2", "28 → 170", lang)
             expect(button("correction-2")).to_have_text("28 → 170")
             button("").click()
             expect(selected).to_have_count(0)
@@ -752,6 +955,7 @@ def check_italian_pairs(page, base):
                 expect(picker.locator("button:visible")).to_have_count(len(pairs) + 1)
                 assert "pair=" not in page.url
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                check_gear_picks(page, city, lang)
                 drawings = set()
                 view = page.locator("#view")
                 for key in ["", *pairs]:
@@ -772,10 +976,10 @@ def check_italian_pairs(page, base):
                     expect(view).to_have_attribute("src", re.compile("#mesh-" + last + "$"))
                     names = ("Šnek", "Worm") if worm else ("Fáze Měsíce", "Moon phase")
                     expect(button(last)).to_contain_text(names[language == "en"])
-                page.locator("#nEd").click()
-                expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+                open_editor_with_motion(page, lang)
                 expect(selected).to_have_id("mesh-" + last)
                 source = page.locator("#ed").input_value()
+                check_gear_picks(page, city, lang, editor=True)
                 for key, counts in pairs.items():
                     button(key).click()
                     expect(selected).to_have_count(1)
@@ -783,6 +987,7 @@ def check_italian_pairs(page, base):
                     expect(selected).to_be_visible()
                     expect(selected).to_contain_text(counts)
                     expect(page.locator("#nGal")).to_have_attribute("href", re.compile("pair=" + key))
+                    check_mesh_model_link(page, city, lang, key)
                 expect(page.locator("#ed")).to_have_value(source)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.set_viewport_size({"width": 667, "height": 375})
@@ -812,6 +1017,7 @@ def check_italian_pairs(page, base):
                 page.locator("#ed").fill(edited)
                 expect(selected).to_contain_text(expected)
                 expect(button(key).locator("small")).to_have_text(expected)
+                check_mesh_motion(page, key, expected, lang)
                 button("").click()
                 expect(selected).to_have_count(0)
                 assert "pair=" not in page.url

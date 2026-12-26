@@ -126,7 +126,7 @@ async function start(){
   ]);
   let days=0,base=0,last=performance.now(),playing;
   const meshes=pairViewer(T,{
-    pairs:clusone, en, objects, camera, orbit, canvas, scene, lights:[key,fill,sky],
+    example:'clusone-fanzago', pairs:clusone, en, objects, camera, orbit, canvas, scene, lights:[key,fill,sky],
     view, speed, note, pairPeriod:motion.pairPeriod, overviewIndex:2,
     onChange(){
       base=days;
@@ -169,7 +169,7 @@ async function start(){
     if(!meshes.active){frame();instructions()}
   };
   $('#mark').onclick=()=>{marked=!marked;$('#mark').setAttribute('aria-pressed',marked);frame();instructions()};
-  new ResizeObserver(frame).observe(canvas);
+  new ResizeObserver(() => meshes.resize(renderer)).observe(canvas);
   frame();
 
   function play(run){
@@ -211,8 +211,14 @@ async function start(){
     base=days;
     play(playing);
   };
-  meshes.init();
   slider.oninput=()=>{play(false);days=base+Number(slider.value)*Number(speed.value)};
+  meshes.init();
+  meshes.connect(() => ({time:days, base, playing}), (time, start, run) => {
+    days=time;
+    base=start;
+    motion.updatePair(days,meshes.active.carrier);
+    play(run);
+  });
   function draw(now){
     const span=Number(speed.value);
     if(playing) days+=Math.max(0,now-last)*span/48000;
@@ -223,6 +229,7 @@ async function start(){
     else motion.update(days,base,camera);
     $('#time').textContent=elapsed(days,!meshes.active && motion.long);
     renderer.render(scene,camera);
+    if (playing) meshes.present();
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
