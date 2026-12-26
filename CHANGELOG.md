@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Dvojklik na součást ve výkresu otevře přímo formulář pro její úpravu.
+  Funguje ve všech čtyřech pohledech českého i anglického editoru,
+  také při práci v YAML a na celé obrazovce.
 - Živý editor se v obou jazycích otevírá ve formuláři. Zápis lze otevřít
   tlačítkem **Zobrazit YAML** nebo přímo parametrem `?input=yaml`.
 - V živém editoru lze přes **Nové hodiny** sestavit stroj od začátku

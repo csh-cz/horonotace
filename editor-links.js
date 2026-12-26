@@ -1,5 +1,5 @@
 // The hit map shares the drawing's viewBox and zoom, but never enters its export.
-function setupPartLinks(ed, pane, map, info, picking) {
+function setupPartLinks(ed, pane, map, info, enablePicking) {
   const mode = document.querySelector("#pickMode");
   const modeLabel = document.querySelector("#pickLabel");
   const show = document.querySelector("#showPart");
@@ -7,15 +7,15 @@ function setupPartLinks(ed, pane, map, info, picking) {
   const ns = map.namespaceURI;
   let definitions, references, selected, source, lastPick;
   const labels = {
-    cs: ["Vyberte součást ve výkresu nebo v YAML.", "Řádek", "V tomto pohledu není zobrazena", "Přejít na definici"],
-    en: ["Select a part in the drawing or YAML.", "Line", "Not shown in this view", "Go to definition"]
+    cs: ["Kliknutím součást vyberete, dvojklikem ji upravíte.", "Řádek", "V tomto pohledu není zobrazena", "Přejít na definici"],
+    en: ["Click a part to select it. Double-click to edit it.", "Line", "Not shown in this view", "Go to definition"]
   };
 
   // Only front drawings with selectable meshes have competing click actions.
   // Their enlarged detail is always available for jumping to the source.
   function setMode() {
     const meshes = !modeLabel.hidden && mode.value === "mesh";
-    picking.enable(modeLabel.hidden || meshes);
+    enablePicking(modeLabel.hidden || meshes);
     map.classList.toggle("mesh-mode", meshes);
     if (!modeLabel.hidden) document.querySelector("#meshHint").hidden = !meshes;
     lastPick = null;
@@ -31,7 +31,7 @@ function setupPartLinks(ed, pane, map, info, picking) {
     source = selected = lastPick = null;
     map.replaceChildren();
     info.hidden = modeLabel.hidden = show.hidden = true;
-    picking.enable(true);
+    enablePicking(true);
     map.classList.remove("mesh-mode");
     paint.style.backgroundImage = "";
   }
@@ -65,7 +65,7 @@ function setupPartLinks(ed, pane, map, info, picking) {
     }
     node.dataset.part = r.id;
     const title = document.createElementNS(ns,"title");
-    title.textContent = r.id;
+    title.textContent = r.id + (lang === "cs" ? " · Dvojklikem upravit" : " · Double-click to edit");
     node.append(title);
     return node;
   }
@@ -85,8 +85,7 @@ function setupPartLinks(ed, pane, map, info, picking) {
     show.hidden = !first;
     info.hidden = !def && map.classList.contains("mesh-mode");
     if (!def) {
-      info.textContent = !clockForm.active() ? hint : lang==="cs" ?
-        "Vyberte součást ve výkresu nebo ve formuláři." : "Select a part in the drawing or form.";
+      info.textContent = hint;
       return;
     }
     show.textContent = (lang === "cs" ? "Zobrazit ve výkresu" : "Show in drawing") + " · " + id + " ↓";
@@ -138,12 +137,44 @@ function setupPartLinks(ed, pane, map, info, picking) {
   ed.addEventListener("click",fromSource);
   ed.addEventListener("keyup",fromSource);
   ed.addEventListener("select",fromSource);
+
+  function activate(pick, edit) {
+    const box = pane.closest(".diagram-view.expanded");
+    const finish = () => {
+      if (pick !== lastPick || source !== ed.value) return;
+      if (!edit) return go(pick.id);
+      select(pick.editId);
+      clockForm.editPart(pick.editId);
+    };
+    if (!box) return finish();
+    if (document.fullscreenElement === box) {
+      box.addEventListener("fullscreenchange",finish,{once:true});
+      document.exitFullscreen();
+    } else {
+      const dialog = box.closest("dialog");
+      dialog.addEventListener("close",finish,{once:true});
+      dialog.close();
+    }
+  }
+
   pane.addEventListener("click", e => {
-    if (e.defaultPrevented || source !== ed.value || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented || source !== ed.value || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+      lastPick = null;
+      return;
+    }
+    // Click count reaches two before dblclick. Reuse the initial hit stack,
+    // even if selection moved the page or revealed a mesh inset.
+    const touch = e.pointerType === "touch";
+    if (!touch && e.detail === 2 && lastPick && Math.hypot(lastPick.clientX-e.clientX, lastPick.clientY-e.clientY) <= 5) {
+      e.preventDefault();
+      clearTimeout(lastPick.timer);
+      activate(lastPick, true);
+      return;
+    }
     // Pointer capture during zoom retargets clicks to the viewport. Inspect
     // the actual stack so coincident wheels can be selected in turn.
-    const ids = [...new Set(document.elementsFromPoint(e.clientX,e.clientY)
-      .filter(node => node.parentNode === map).map(node => node.dataset.part))];
+    const hits = document.elementsFromPoint(e.clientX,e.clientY).filter(node => node.parentNode === map);
+    const ids = [...new Set(hits.map(node => node.dataset.part))];
     if (!ids.length) {
       if (!map.classList.contains("mesh-mode")) select(null);
       lastPick = null;
@@ -153,22 +184,26 @@ function setupPartLinks(ed, pane, map, info, picking) {
     // so the next tap still cycles through coincident wheels after returning.
     const box = map.getBoundingClientRect();
     const x = e.clientX - box.left, y = e.clientY - box.top;
-    const tolerance = e.pointerType === "touch" ? 9 : 4;
+    const tolerance = touch ? 9 : 4;
     const repeat = lastPick && Math.hypot(lastPick.x-x, lastPick.y-y) < tolerance;
     const id = repeat ? ids[(ids.indexOf(selected)+1)%ids.length] : ids[0];
-    lastPick = {x, y};
-    if (pane.closest(".expanded")) {
-      const box = pane.closest(".diagram-view");
-      const finish = () => go(id);
-      if (document.fullscreenElement === box) {
-        box.addEventListener("fullscreenchange",finish,{once:true});
-        document.exitFullscreen();
-      } else {
-        const dialog = box.closest("dialog");
-        dialog.addEventListener("close",finish,{once:true});
-        dialog.close();
-      }
-    } else go(id);
+    // Repeated single clicks cycle. A double-click on a stack edits the
+    // already highlighted part, or the topmost one if none was selected.
+    const editId = ids.includes(selected) ? selected : ids[0];
+    const pick = lastPick = {x, y, id, editId, clientX:e.clientX, clientY:e.clientY};
+    if (map.classList.contains("mesh-mode") && !hits[0].classList.contains("inset")) {
+      // Let meshPicking handle the first click. For coaxial gears remember
+      // the part belonging to the mesh it actually picked.
+      pick.candidates = ids;
+      return;
+    }
+    e.preventDefault();
+    if (!touch && pane.closest(".expanded")) {
+      // Leaving fullscreen immediately would put the second click outside the drawing.
+      pick.timer = setTimeout(() => {
+        if (lastPick === pick && pane.closest(".expanded")) activate(pick, false);
+      }, 400);
+    } else activate(pick, false);
   });
 
   // A selected mesh can include an enlarged inset in a separate coordinate
@@ -179,6 +214,11 @@ function setupPartLinks(ed, pane, map, info, picking) {
     const svg = pane.querySelector("#stage svg");
     const detail = svg?.querySelector(".astro-mesh");
     if (!detail) return;
+    if (lastPick?.candidates) {
+      const hit = [...detail.children].find(node => lastPick.candidates.includes(node.dataset.part));
+      if (hit) lastPick.editId = hit.dataset.part;
+      delete lastPick.candidates;
+    }
     const inverse = svg.getCTM().inverse();
     for (const part of detail.querySelectorAll(":scope g [data-part], text")) {
       const id = part.dataset.part || part.textContent;

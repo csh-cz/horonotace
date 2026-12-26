@@ -126,10 +126,11 @@
   #partLayer .rim { pointer-events:stroke; stroke-width:6; }
   #partLayer .selected:not(.rim) { stroke:#ab331a; fill:#ffab1850; }
   @media (hover:hover) {
-    #partLayer [data-part]:hover:not(.selected) { stroke:#19716a; fill:#378c861a; }
+    #partLayer:not(.mesh-mode) [data-part]:hover:not(.selected),
+    #partLayer .inset:hover:not(.selected) { stroke:#19716a; fill:#378c861a; }
     #partLayer .rim:hover:not(.selected) { fill:transparent; stroke-opacity:.55; }
   }
-  #partLayer.mesh-mode [data-part]:not(.inset) { pointer-events:none; }
+  #partLayer.mesh-mode [data-part]:not(.inset) { cursor:inherit; }
   #partBar:has(> :not([hidden])) { display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
     padding:4px 8px; gap:4px 12px; font-size:14px; color:var(--mut); }
   #partInfo { text-align:center; overflow-wrap:anywhere; }
@@ -493,8 +494,10 @@ async function loadExample(i){
 const clockForm = setupClockForm();
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), showMesh);
+// Handle part edits before a second click can advance the selected mesh.
+const partLinks = setupPartLinks($("#ed"), $("#diagramPane"), $("#partLayer"), $("#partInfo"),
+  enabled => picking.enable(enabled));
 const picking = meshPicking($(".stage"), $("#meshes"));
-const partLinks = setupPartLinks($("#ed"), $("#diagramPane"), $("#partLayer"), $("#partInfo"), picking);
 let overlays = [], incoming = meshPlayback.take();
 meshPlayback.link($("#meshModel"), picking.snapshot);
 meshPlayback.link($("#meshCompare"), picking.snapshot);
