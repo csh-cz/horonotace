@@ -11,13 +11,13 @@ header,footer,main{display:flex;align-items:center;gap:12px}
 header,footer{padding:12px clamp(12px,2.4vw,36px);justify-content:space-between}
 header{border-bottom:1px solid var(--line)}
 h1{font:normal clamp(21px,3vw,30px) Georgia,serif;letter-spacing:-.02em;margin:0}
-button,select{background:#1b2c37;border:1px solid #536571;border-radius:6px;color:inherit;padding:8px 11px;font:inherit;cursor:pointer;min-height:38px}
+button,select{background:#1b2c37;border:1px solid #7b8c91;border-radius:6px;color:inherit;padding:8px 11px;font:inherit;cursor:pointer;min-height:38px}
 button:hover,select:hover{border-color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 main{flex:1;min-height:0;background:radial-gradient(ellipse at 60% 48%,#304654,#12222e 68%,#0f1a23)}
 aside{padding-left:clamp(12px,2.4vw,36px);width:clamp(216px,25%,310px)}
 #choices{display:grid;gap:7px}
-#choices button{display:flex;align-items:center;justify-content:space-between;gap:2px;color:var(--tone);background:#101d2799;border-color:#485b658c}
+#choices button{display:flex;align-items:center;justify-content:space-between;gap:2px;color:var(--tone);background:#101d2799;border-color:#7b8c91}
 #choices button[aria-pressed=true],#choices button:hover{border-color:var(--tone);background:#243844}
 #choices small{font-variant-numeric:tabular-nums}
 #openMeshes{width:100%;margin-top:8px;color:var(--gold);border-color:#ad8950}
@@ -189,6 +189,9 @@ async function start(){
   const dial=nodes.sunset.userData;
   const copper=nodes.drive157.material.clone();
   copper.color.setRGB(.93,.38,.12);
+  // The cage shares its iron with the wheel arms. A lighter, warmer grey sets only the cage apart from the blue page.
+  nodes.frame.material=nodes.frame.material.clone();
+  nodes.frame.material.color.setRGB(.30,.27,.24);
   const originals=new Map([...gearPair.keys()].map(o=>[o,o.material]));
   const driving=nodes.sun366.material.clone(), driven=nodes.moon379.material.clone();
   driving.color.setRGB(1,.54,.12);
