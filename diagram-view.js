@@ -128,6 +128,13 @@ function diagramView(stage) {
     } else return;
     e.preventDefault();
   });
+  stage.addEventListener("revealpart", e => {
+    if (scale === 1) return;
+    const r = stage.getBoundingClientRect(), part = e.detail.getBoundingClientRect();
+    if (part.left < r.left || part.right > r.right) x += (r.left+r.right-part.left-part.right)/2;
+    if (part.top < r.top || part.bottom > r.bottom) y += (r.top+r.bottom-part.top-part.bottom)/2;
+    paint();
+  });
   stage.addEventListener("wheel", e => {
     if (!e.deltaY || e.ctrlKey || e.metaKey || (!e.altKey && !full() && !box.contains(document.activeElement))) return;
     e.preventDefault();

@@ -115,7 +115,34 @@
   #calculations { max-height:25vh; font-size:13px; }
   #calculations summary { color:var(--accent); cursor:pointer; padding:2px 0; }
   #results { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); margin:6px 0; line-height:1.55; }
-  #stage:not(:has(svg)) { overflow:auto; user-select:text; touch-action:auto; }
+  #diagramPane { flex:1; position:relative; min-height:0; }
+  #diagramPane #stage, #partLayer { position:absolute; inset:0; width:100%; height:100%; }
+  #stage > svg { transform:var(--drawing-transform); transform-origin:center; }
+  #diagramPane:has(.err) { user-select:text; touch-action:auto; }
+  #stage:not(:has(svg)) { overflow:auto; }
+  #partLayer { pointer-events:none; }
+  #partLayer [data-part] { fill:transparent; stroke:transparent; pointer-events:all; cursor:pointer;
+    stroke-width:2; vector-effect:non-scaling-stroke; }
+  #partLayer .rim { pointer-events:stroke; stroke-width:6; }
+  #partLayer .selected:not(.rim) { stroke:#ab331a; fill:#ffab1850; }
+  @media (hover:hover) {
+    #partLayer [data-part]:hover:not(.selected) { stroke:#19716a; fill:#378c861a; }
+    #partLayer .rim:hover:not(.selected) { fill:transparent; stroke-opacity:.55; }
+  }
+  #partLayer.mesh-mode [data-part]:not(.inset) { pointer-events:none; }
+  #partBar:has(> :not([hidden])) { display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+    padding:4px 8px; gap:4px 12px; font-size:14px; color:var(--mut); }
+  #partInfo { text-align:center; overflow-wrap:anywhere; }
+  #pickMode { min-height:32px; color:var(--accent); }
+  #showPart { display:none; }
+  @media (max-width:720px) {
+    #showPart:not([hidden]) { display:block; font:14px Georgia,serif; color:var(--accent);
+      border:0; border-top:1px solid var(--line); background:var(--panel); min-height:36px; overflow-wrap:anywhere; }
+    #pickMode, #partInfo button { min-height:36px; }
+  }
+  #partInfo button { font:inherit; font-weight:bold; color:var(--accent); background:none; border:0;
+    padding:0; cursor:pointer; text-decoration:underline; overflow-wrap:anywhere; }
+  #source #yamlPaint { background-attachment:local; }
   .diagram-view:not(:has(#stage svg)):not(.expanded) .diagram-tools { display:none; }
   .err { color:#9a3b2e; font-family:ui-monospace,monospace; font-size:12px; white-space:pre-wrap; padding:10px; }
   #boot { position:fixed; inset:0; background:rgba(244,238,221,.94); display:flex; align-items:center; justify-content:center;
@@ -180,6 +207,7 @@
       <textarea aria-labelledby="phL syntax" id="ed" wrap="off" spellcheck="false" autocapitalize="off"
         autocorrect="off" aria-autocomplete="list" aria-controls="yamlMenu" aria-keyshortcuts="Control+Space"></textarea>
     </div>
+    <button id="showPart" type="button" aria-controls="diagramPane" hidden></button>
     <ul id="yamlMenu" role="listbox" hidden></ul>
     <details class="bline" id="diagnostics" hidden>
       <summary><span id="diagnosticLabel" role="status"></span></summary>
@@ -217,7 +245,19 @@
       <a id="meshCompare" target="_blank" rel="noopener" hidden></a>
     </div>
     <div id="exportError" role="alert"></div>
-    <div class="stage" id="stage"></div>
+    <div id="partBar">
+      <label id="pickLabel" hidden><span></span>
+        <select id="pickMode" autocomplete="off">
+          <option value="mesh"></option>
+          <option value="yaml"></option>
+        </select>
+      </label>
+      <div id="partInfo" role="status" hidden></div>
+    </div>
+    <div class="stage" id="diagramPane">
+      <div id="stage"></div>
+      <svg id="partLayer" aria-hidden="true"></svg>
+    </div>
   </div>
 </main>
 <div id="boot"><div class="sp"></div><div id="bmsg">Načítám Python v prohlížeči (Pyodide, ~10&nbsp;s)…</div></div>
@@ -230,6 +270,7 @@
 <script src="diagram-export.js"></script>
 <script src="editor-documents.js"></script>
 <script src="editor-yaml.js"></script>
+<script src="editor-links.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
 const I = {
@@ -317,10 +358,16 @@ async function boot(){
 import sys
 sys.path.insert(0, '/tools')
 from yaml_source import convert_yaml, source_language
-from diagnostics import diagnostics_json
-from api import render as do_render, to_linear as do_terse, calculation_text, linear_yaml
+import json
+from diagnostics import editor_diagnostics_json
+from api import render, to_linear as do_terse, calculation_text, linear_yaml
+
+def do_render(text, layer, lang, style, interactive):
+    regions = [] if interactive else None
+    svg = render(text, layer, lang, style, regions=regions, editor=interactive)
+    return json.dumps([svg, regions], ensure_ascii=False)
 `);
-    diagnose = py.globals.get("diagnostics_json");
+    diagnose = py.globals.get("editor_diagnostics_json");
     convertYaml = py.globals.get("convert_yaml");
     sourceLanguage = py.globals.get("source_language");
     doRender = py.globals.get("do_render");
@@ -418,6 +465,7 @@ async function loadExample(i){
 const showDiagram = diagramView($(".stage"));
 const meshes = meshPicker($("#meshes"), showMesh);
 const picking = meshPicking($(".stage"), $("#meshes"));
+const partLinks = setupPartLinks($("#ed"), $("#diagramPane"), $("#partLayer"), $("#partInfo"), picking);
 let overlays = [], incoming = meshPlayback.take();
 meshPlayback.link($("#meshModel"), picking.snapshot);
 meshPlayback.link($("#meshCompare"), picking.snapshot);
@@ -433,6 +481,7 @@ function showMesh(){
     else g.remove();
   }
   picking.select(pair);
+  partLinks.mesh();
   const view={lang, styl, layer, example:fileName ? "" : EX[exi].id};
   rememberView({...view, pair});
   if(pair) view.pair=pair;
@@ -510,9 +559,10 @@ function update(){
   const text = $("#ed").value;
   timer=setTimeout(()=>{                 // setTimeout, ne rAF (běží i ve skryté záložce)
     try{
+      let data;
       if(syntax==="yaml"){
         let issues;
-        try { issues=JSON.parse(diagnose(text,lang)); }
+        try { data=JSON.parse(diagnose(text,lang)); issues=data.issues; }
         catch(error){
           console.error(error);
           issues=[{level:"error",line:1,column:0,message:diagnosticLabels[lang].failed}];
@@ -532,7 +582,7 @@ function update(){
         }
       }
       previewText=syntax==="yaml" ? text : linearYaml(text,syntax);
-      const svg = doRender(previewText, layer, lang, styl);
+      const [svg,regions] = JSON.parse(doRender(previewText, layer, lang, styl, syntax==="yaml"));
       $("#stage").innerHTML = svg;
       overlays = Array.from(document.querySelectorAll("#stage .astro-mesh"));
       if(overlays.length){
@@ -544,6 +594,7 @@ function update(){
       showMesh();
       const status = $("#stage svg [data-placeholder]") ? "unavailable" : "ok";
       chip(status, I[lang][status]);
+      if(status==="ok" && data) partLinks.bind(text,data,regions);
       if(syntax==="yaml") conversionButton(sourceLanguage(text));
     }catch(e){
       overlays = [];
@@ -568,6 +619,7 @@ $("#calculations").addEventListener("toggle", () => {
   if($("#calculations").open) showCalculations();
 });
 function chip(cls,txt){
+  if(cls!=="ok") partLinks.clear();
   if(cls!=="wait") showDiagram(lang, sourceName()+"|"+layer);
   if(cls==="wait"){
     $("#diagnostics").hidden=true;

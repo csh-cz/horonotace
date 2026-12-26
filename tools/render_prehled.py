@@ -138,7 +138,7 @@ def wrap(txt, size, width):
     return lines + [cur] if cur else lines
 
 
-def render(doc):
+def render(doc, links=None):
     us = (doc.get("stroj") or {}).get("ustroji") or []
     es = flows(doc)
     at = places(us, es)
@@ -263,6 +263,8 @@ def render(doc):
     for u in us:
         c, r = at[u["id"]]
         x0, y0, h, j = xs[c], ys[r], rowh[r], u.get("jistota")
+        if links is not None:
+            links.append(dict(id=u["id"], x=x0+boxw/2, y=y0+h/2, rx=boxw/2, ry=h/2))
         used.add(("u", None, j))
         dash = f' stroke-dasharray="{DASH[j]}"' if DASH.get(j) else ""
         s.append(f'<rect x="{x0}" y="{round(y0, 1)}" width="{boxw}" height="{round(h, 1)}" rx="3" fill="{PAPER}" '

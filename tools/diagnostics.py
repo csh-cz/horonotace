@@ -56,11 +56,97 @@ def syntax_issue(error, text, cs):
     return issue
 
 
-def diagnose(text, lang="cs"):
+class _LinkLoader(MergeLoader):
+    """Keep alias locations without changing construction or validation."""
+
+    def __init__(self, stream):
+        super().__init__(stream)
+        self.alias_spans = {}
+
+    def compose_node(self, parent, index):
+        event = self.peek_event()
+        if index is not None and isinstance(event, yaml.AliasEvent):
+            self.alias_spans[parent, index] = (event.start_mark.index, event.end_mark.index)
+        return super().compose_node(parent, index)
+
+
+def source_ranges(root, english, aliases=None):
+    """Map original YAML nodes to IDs without reserializing or matching prose."""
+    aliases = aliases or {}
+
+    def fields(node):
+        # The first merge source wins. Explicit keys always take precedence.
+        result = {}
+        if isinstance(node, yaml.MappingNode):
+            for key, value in node.value:
+                if key.tag == MERGE:
+                    parents = value.value if isinstance(value, yaml.SequenceNode) else [value]
+                    for parent in parents:
+                        for name, item in fields(parent).items():
+                            result.setdefault(name, item)
+                else:
+                    result[key.value] = (node, key, value)
+        return result
+
+    def span(node):
+        # A block ends at the next sibling's indentation, often after comments.
+        if isinstance(node, yaml.MappingNode) and not node.flow_style:
+            end = max((location(node, k, v)[1] for k, v in node.value), default=node.end_mark.index)
+        elif isinstance(node, yaml.SequenceNode) and not node.flow_style:
+            end = max((location(node, i, v)[1] for i, v in enumerate(node.value)), default=node.end_mark.index)
+        else:
+            end = node.end_mark.index
+        return node.start_mark.index, end
+
+    def location(parent, key, node):
+        return aliases.get((parent, key)) or span(node)
+
+    def value(data, name):
+        return data[name][2] if name in data else None
+
+    definitions, references = [], []
+
+    def reference(item):
+        if item and isinstance(item[2], yaml.ScalarNode):
+            references.append((item[2].value, *location(*item)))
+
+    machine = fields(value(fields(root), "movement" if english else "stroj"))
+    for group in ("prvky", "hridele", "ustroji", "vazby"):
+        records = value(machine, notation.FIELDS["stroj"][group] if english else group)
+        if not isinstance(records, yaml.SequenceNode):
+            continue
+        for record in records.value:
+            data = fields(record)
+            ident = value(data, "id")
+            if group != "vazby" and isinstance(ident, yaml.ScalarNode):
+                definitions.append((ident.value, *span(record)))
+            if group == "vazby":
+                for key in ("from", "to", "via") if english else ("z", "do", "pres"):
+                    reference(data.get(key))
+            elif group == "hridele":
+                carried = value(data, "carries" if english else "nese")
+                if isinstance(carried, yaml.SequenceNode):
+                    for i, element in enumerate(carried.value):
+                        reference((carried, i, element))
+                reference(data.get("carrier" if english else "unasec"))
+            elif group == "prvky":
+                reference(data.get("assembly" if english else "ustroji"))
+                reads = fields(value(data, "reads" if english else "cte"))
+                for key in ("scale", "pointer") if english else ("stupnice", "ukazatel"):
+                    reference(reads.get(key))
+                rings = value(data, "rings" if english else "prstence")
+                if isinstance(rings, yaml.SequenceNode):
+                    for ring in rings.value:
+                        for key in ("element", "carrier") if english else ("prvek", "nosic"):
+                            reference(fields(ring).get(key))
+    return dict(definitions=definitions, references=references)
+
+
+def diagnose(text, lang="cs", *, ranges=None):
     cs = lang == "cs"
     loader = None
     try:
-        loader = MergeLoader(text)
+        loader = _LinkLoader(text) if ranges is not None else MergeLoader(text)
         root = loader.get_single_node()
         doc = loader.construct_document(root) if root else None
     except (yaml.YAMLError, ValueError, RecursionError) as error:
@@ -215,7 +301,15 @@ def diagnose(text, lang="cs"):
                     key = "zuby_nejistota" if item.get("zuby_nejistota") else "jistota"
                     at(item, key, "Odhad. Výpočty používají jmenovité hodnoty." if cs else
                        "Estimate. Calculations use nominal values.", "info")
+    if ranges is not None and not any(i["level"] == "error" for i in issues):
+        ranges.update(source_ranges(root, english, loader.alias_spans))
     return issues
+
+
+def editor_diagnostics_json(text, lang):
+    ranges = {}
+    issues = diagnose(text, lang, ranges=ranges)
+    return json.dumps(dict(issues=issues, **ranges), ensure_ascii=False)
 
 
 def diagnostics_json(text, lang):

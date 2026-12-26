@@ -48,7 +48,13 @@ def celestial_hands(names):
     return sun, moon
 
 
-def astrolabe(cx, cy, R, names):
+def hand_region(links, pid, cx, cy, angle, start, end):
+    if links is not None and pid and end > start:
+        x, y = pol(cx, cy, (start + end)/2, angle)
+        links.append(dict(id=pid, x=x, y=y, rx=(end-start)/2, ry=5, angle=angle-90))
+
+
+def astrolabe(cx, cy, R, names, links=None, parts=()):
     """Astroláb jako STEREOGRAFICKÁ PROJEKCE ZE SEVERNÍHO PÓLU (pražský orloj).
 
     Na rozdíl od běžného evropského astrolábu (projekce z jižního pólu) je orloj
@@ -141,6 +147,12 @@ def astrolabe(cx, cy, R, names):
             grid((lon, lat) for lon in range(-180, 181, 4))
         s.append('</g>')
 
+    if links is not None:
+        for p in parts:
+            if p.get("druh") == "zverokruh":
+                links.append(dict(id=p["id"], x=cx, y=eclY, rx=Recl+6, inner=Recl-6))
+            if p.get("druh") == "staroceske-hodiny":
+                links.append(dict(id=p["id"], x=cx, y=cy, rx=R+7, inner=R-7))
     # --- ekliptika (zvěrokruh): excentrická kružnice, znamení v projekci ---
     s.append(f'<circle cx="{cx}" cy="{eclY:.1f}" r="{Recl:.1f}" fill="none" stroke="{GOLD}" stroke-width="6" stroke-opacity="0.9"/>')
     s.append(f'<circle cx="{cx}" cy="{eclY:.1f}" r="{Recl+5:.1f}" fill="none" stroke="{GOLD2}" stroke-width="0.8"/>')
@@ -184,6 +196,11 @@ def astrolabe(cx, cy, R, names):
         dx, dy = px - cx, py - cy
         d = math.hypot(dx, dy) or 1
         ex, ey = cx + dx / d * reach, cy + dy / d * reach
+        for p in parts:
+            if p.get("typ") == "rucka":
+                sun, moon = celestial_hands([(p.get("ukazuje") or p["id"], "")])
+                if (sun if kind == "sun" else moon):
+                    hand_region(links, p["id"], cx, cy, math.degrees(math.atan2(dx, -dy)), 0, reach)
         s.append(f'<line x1="{cx}" y1="{cy}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{color}" stroke-width="2.2"/>')
         if kind == "sun":
             s.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="6.5" fill="{SUN}" stroke="{GOLD2}"/>')
@@ -242,7 +259,7 @@ def roman(n):
     return out
 
 
-def concentric(cx, cy, R, names):
+def concentric(cx, cy, R, names, links=None, parts=()):
     """Imaginární italský koncentrický číselník: tři soustředné stupnice —
     vnější 24 italských hodin (od západu Slunce), střední 12 „francouzských" hodin,
     vnitřní minutová; jedna dlouhá ruka italských hodin + minutová."""
@@ -270,11 +287,14 @@ def concentric(cx, cy, R, names):
         x1, y1 = pol(cx, cy, R3, i * 6); x2, y2 = pol(cx, cy, R3 - (6 if i % 5 == 0 else 3), i * 6)
         s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{GOLD2}" stroke-width="0.8"/>')
     # ruky: dlouhá italská (24 h) + minutová
-    def hand(deg, ln, w, color):
+    def hand(deg, ln, w, color, term):
+        for p in parts:
+            if p.get("typ") == "rucka" and term in str(p.get("ukazuje", "")).lower():
+                hand_region(links, p["id"], cx, cy, deg, 0, ln)
         x2, y2 = pol(cx, cy, ln, deg)
         s.append(f'<line x1="{cx}" y1="{cy}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" stroke-width="{w}"/>')
-    hand(15 * 16 + 7, R - 18, 2.6, "#8a3a2a")     # italská ruka → ~16. hodina
-    hand(42 * 6, R3 - 6, 1.8, INK)                # minutová → ~42. min
+    hand(15 * 16 + 7, R - 18, 2.6, "#8a3a2a", "ital")     # italská ruka → ~16. hodina
+    hand(42 * 6, R3 - 6, 1.8, INK, "minut")                # minutová → ~42. min
     s.append(f'<circle cx="{cx}" cy="{cy}" r="6" fill="{GOLD2}"/>')
     s.append(f'<circle cx="{cx}" cy="{cy}" r="2.4" fill="{PAPER}"/>')
     # popisky stupnic
@@ -308,7 +328,7 @@ def dial_def(doc):
     return None, None
 
 
-def rings(doc, cif, cx, cy, R, lx):
+def rings(doc, cif, cx, cy, R, lx, links=None):
     """Ciferník z prstenců podle pole `prstence` (od okraje ke středu).
 
     Nic se neodhaduje z názvů indikací: každý prstenec nese svůj druh, průměry, pohyb
@@ -550,6 +570,11 @@ def rings(doc, cif, cx, cy, R, lx):
         wid = ro - ri
         out = outline(it) if ro else (0.0, 0.0, 0.0)
         inn = inner_outline(i, ri) if ro else (0.0, 0.0, 0.0)
+        pid = it.get("prvek") or it.get("nosic") or cif["id"]
+        if links is not None and ro and d not in ("rucka", "ukazatel"):
+            x, y = pol(cx, cy, out[1], out[2])
+            ix, iy = pol(cx, cy, inn[1], inn[2])
+            links.append(dict(id=pid, x=x, y=y, rx=ro, inner=ri, ix=ix, iy=iy))
         def across(f, a):                                # fraction f of the band width in direction a
             r0, r1 = reach(inn, a), reach(out, a)
             return r0 + (r1 - r0) * f
@@ -698,6 +723,7 @@ def rings(doc, cif, cx, cy, R, lx):
             a = ang.get(car, 0.0)
             tip = rpx(2 * it["delka"]) if it.get("delka") is not None else tip_default
             if d == "rucka":
+                hand_region(links, pid, cx, cy, a, -16, tip+7)
                 x1, y1 = pol(cx, cy, tip, a); bx, by = pol(cx, cy, 16, a + 180)
                 s.append(f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{INK}" stroke-width="3" stroke-linecap="round"/>')
                 p1 = pol(cx, cy, tip + 7, a); p2 = pol(cx, cy, tip - 9, a - 2.4); p3 = pol(cx, cy, tip - 9, a + 2.4)
@@ -706,6 +732,7 @@ def rings(doc, cif, cx, cy, R, lx):
             else:
                 own = disc_r.get(car)
                 base = own if own else max([r_ for r_ in all_discs if r_ < tip] + [8.0])
+                hand_region(links, pid, cx, cy, a, base*0.92, tip)
                 pointer(a, base * 0.92, tip, SUN if it.get("znak") == "slunce" else MOON, it.get("znak"))
                 main = T("ukazatel: ", "pointer: ") + name(it.get("prvek"))
         else:
@@ -727,6 +754,9 @@ def rings(doc, cif, cx, cy, R, lx):
     rowh = min(38.0, 420.0 / max(1, len(legend)))
     for q, (i, it, main) in enumerate(legend):
         y = 128 + q * rowh
+        if links is not None:
+            links.append(dict(id=it.get("prvek") or it.get("nosic") or cif["id"],
+                              x=lx+165, y=y+1, rx=165, ry=min(13, rowh/2), label=True))
         s.append(f'<circle cx="{lx + 8}" cy="{y - 4:.1f}" r="8.5" fill="none" stroke="{GOLD2}" stroke-width="0.9"/>')
         s.append(f'<text x="{lx + 8}" y="{y:.1f}" font-size="10" fill="{GOLD2}" text-anchor="middle">{q + 1}</text>')
         s.append(f'<text x="{lx + 24}" y="{y - 1:.1f}" font-size="11.5" fill="{INK}">{esc(main)}</text>')
@@ -838,7 +868,7 @@ def eccentric_notes(shifted, cx, cy, lx, top, reach, name, fnum):
     return s
 
 
-def render(doc):
+def render(doc, links=None):
     names = indicators(doc)
     has = " ".join(n.lower() for n, _ in names)
     astro = all(celestial_hands(names))
@@ -872,14 +902,23 @@ def render(doc):
         s.append(f'<text x="40" y="58" font-size="12" fill="{THIN}">{sub}</text>')
     # defs (clipy) musí být uvnitř svg; vložíme je z astrolabe() na začátek
     body = []
+    parts = doc["stroj"].get("prvky", [])
     if astro:
-        body += astrolabe(280, 300, 218, names)
+        body += astrolabe(280, 300, 218, names, links, parts)
     elif ital:
-        body += concentric(300 if cal else 470, 300, 218, names)
+        body += concentric(300 if cal else 470, 300, 218, names, links, parts)
+        if links is not None:
+            for p in parts:
+                if p.get("typ") == "cifernik":
+                    links.append(dict(id=p["id"], x=300 if cal else 470, y=300, rx=218))
     if cal:
+        if links is not None:
+            for p in parts:
+                if p.get("druh") == "kalendar" or p.get("sablona") == "kalendar":
+                    links.append(dict(id=p["id"], x=710, y=318, rx=150))
         body += calendar(710, 318, 150, names)
     if sab == "prstence" and not missing_rings:
-        body += rings(doc, cif, 292, 372, 262, 572) if shifted else rings(doc, cif, 292, 316, 226, 572)
+        body += rings(doc, cif, 292, 372 if shifted else 316, 262 if shifted else 226, 572, links)
     if not body:
         message = "Pro tento stroj zatím není šablona číselníku."
         if missing_rings:
