@@ -185,15 +185,25 @@ def check_specification(page, base):
     print("PASS: local specification, chapters, language, figures and model links")
 
 
+def show_yaml(page):
+    """Start in the form, then deliberately switch to the source editor."""
+    expect(page.locator("#clockGroup")).to_be_visible(timeout=25_000)
+    expect(page.locator("#ed")).to_be_hidden()
+    page.locator("#formToggle").click()
+    expect(page.locator("#ed")).to_be_visible()
+
+
 def check_models(page, base):
     page.goto(base + "editor.html?lang=en")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
+    expect(page.locator("#clockGroup")).to_be_visible(timeout=25_000)
     model = page.locator("#ed")
     examples = ROOT / "examples"
     names = {path.name for path in examples.glob("*.yaml")}
     for option in page.locator("#ex option").all():
         page.locator("#ex").select_option(option.get_attribute("value"))
         expect(page.locator("#chip.ok")).to_be_visible()
+        expect(page.locator("#clockForm")).to_be_visible(timeout=25_000)
         name = parse_qs(urlsplit(page.url).query)["example"][0] + ".yaml"
         names.remove(name)
         expect(model).to_have_value((examples / "en" / name).read_text())
@@ -209,6 +219,7 @@ def check_models(page, base):
     source = (examples / "vezni-jici-bici.yaml").read_text()
     expect(model).to_have_value(source)
     draft = source.replace("zuby: 96", "zuby: 97", 1)
+    show_yaml(page)
     model.fill(draft)
     page.locator('#lang [data-l="en"]').click()
     expect(page.locator("#bstr")).to_contain_text("97.great")
@@ -256,8 +267,11 @@ def check_models(page, base):
 
 
 def check_yaml_conversion(page, base):
-    page.goto(base + "editor.html?lang=cs&example=cremona-torrazzo&layer=C")
+    page.goto(base + "editor.html?input=yaml&lang=cs&example=cremona-torrazzo&layer=C")
     editor, button = page.locator("#ed"), page.locator("#convertYaml")
+    expect(page.locator("#boot")).to_be_hidden(timeout=90_000)
+    expect(editor).to_be_visible()
+    expect(page.locator("#clockForm")).to_be_hidden()
     expect(button).to_be_enabled(timeout=90_000)
     initial = page.viewport_size
     try:
@@ -381,7 +395,7 @@ def check_notation_inputs(page, base):
     try:
         for lang, label, worm in (("cs", "J", "Sk"), ("en", "G", "Wo")):
             page.set_viewport_size({"width": 390, "height": 844})
-            page.goto(base + "editor.html?lang=" + lang)
+            page.goto(base + "editor.html?input=yaml&lang=" + lang)
             expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
             check_mounting(page, lang)
             check_yaml_inputs(page, lang)
@@ -479,6 +493,7 @@ def check_overview_edit(page, base):
     expect(page.locator("#tOverview.on")).to_be_visible()
     model = page.locator("#ed")
     draft = (ROOT / "examples/cech-1525.yaml").read_text() + "\n# imported\n"
+    show_yaml(page)
     model.fill(draft)
     expect(page.locator("#chip.ok")).to_be_visible()
     views = {}
@@ -754,6 +769,7 @@ def open_editor_with_motion(page, lang):
         combined.close()
     check_paused(page)
     bar.locator(".play").click()
+    show_yaml(page)
 
 
 def check_astrolabe_pairs(page, base):
@@ -1097,7 +1113,7 @@ def check_history(page, base):
 
 
 def check_sunset_edits(page, base):
-    page.goto(base + "editor.html?lang=en&example=cech-1525&layer=D&styl=web")
+    page.goto(base + "editor.html?input=yaml&lang=en&example=cech-1525&layer=D&styl=web")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     model = page.locator("#ed")
     stage = page.locator("#stage")
@@ -1144,7 +1160,7 @@ def check_small_editor(page):
 
 
 def check_front_export(page, base):
-    page.goto(base + "editor.html?lang=cs&example=cech-1525&layer=E&styl=web")
+    page.goto(base + "editor.html?input=yaml&lang=cs&example=cech-1525&layer=E&styl=web")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     page.locator("#calcLabel").click()
     expect(page.locator("#results")).to_contain_text("h-snek → h-signal    6")
@@ -1209,6 +1225,7 @@ def check_site(page, base):
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     model = page.locator("#ed")
     expect(page.locator("#bstr")).to_contain_text("96.great")
+    show_yaml(page)
     check_small_editor(page)
     page.get_by_text("Calculations", exact=True).click()
     results = page.locator("#results")
@@ -1317,7 +1334,7 @@ def check_part_links(page, base):
         model.press("ArrowRight")
 
     for ui, folder, count, label in (("en", "", "zuby", "Line"), ("cs", "en", "teeth", "Řádek")):
-        page.goto(base + "editor.html?lang=" + ui + "&example=vezni-jici-bici&layer=C&styl=web")
+        page.goto(base + "editor.html?input=yaml&lang=" + ui + "&example=vezni-jici-bici&layer=C&styl=web")
         expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         original = (ROOT / "examples" / folder / "vezni-jici-bici.yaml").read_text()
         source = "# 🕰 id: hlavni-kolo-j\n" + original
@@ -1374,7 +1391,7 @@ def check_part_links(page, base):
         expect(page.locator("#chip.err")).to_be_visible()
         model.fill(original)
         expect(page.locator("#chip.ok")).to_be_visible()
-    page.goto(base + "editor.html?lang=cs&example=cremona-torrazzo&layer=D")
+    page.goto(base + "editor.html?input=yaml&lang=cs&example=cremona-torrazzo&layer=D")
     expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
     choose("rucka-slunce")
     expect(active).to_have_attribute("data-part", "rucka-slunce")
@@ -1408,6 +1425,10 @@ def check_touch_links(browser, base):
             mobile.goto(base + f"editor.html?lang={lang}&example=orloj-astrolab&layer=E&styl=web")
             expect(mobile.locator("#chip.ok")).to_be_visible(timeout=90_000)
             source = mobile.locator("#ed")
+            expect(mobile.locator("#clockGroup")).to_be_visible(timeout=25_000)
+            expect(source).to_be_hidden()
+            mobile.locator("#formToggle").tap()
+            expect(source).to_be_visible()
             original = source.input_value()
             mode = mobile.locator("#pickMode")
             expect(mode).to_have_value("mesh")
@@ -1514,6 +1535,7 @@ def check_diagram_view(page, base):
         if kind == "editor":
             # The viewport never changes the SVG serialized for download.
             assert download(page, "cremona-torrazzo-E-en-web", "svg") == original
+            show_yaml(page)
             model = page.locator("#ed")
             model.fill(model.input_value() + "\n# viewport test\n")
             expect(page.locator("#chip.ok")).to_be_visible()
@@ -1542,7 +1564,7 @@ def check_yaml_editing(page, base):
         ("cs", "Doplnit · EN", "movement", "elements", "teeth"),
         ("en", "Suggest · CS", "stroj", "prvky", "zuby"),
     ):
-        page.goto(base + "editor.html?lang=" + ui)
+        page.goto(base + "editor.html?input=yaml&lang=" + ui)
         expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         original = model.input_value()
         prefix = f'horonotace: "0.3"\n{root}: # test'
@@ -1605,7 +1627,7 @@ def check_yaml_editing(page, base):
 def check_diagnostics(page, base):
     model = page.locator("#ed")
     for lang, folder, count, label in (("cs", "en", "teeth", "Řádek"), ("en", "", "zuby", "Line")):
-        page.goto(base + "editor.html?lang=" + lang)
+        page.goto(base + "editor.html?input=yaml&lang=" + lang)
         expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         source = (ROOT / "examples" / folder / "vezni-jici-bici.yaml").read_text()
         changed = "# 🕰\n" + source.replace(count + ": 96", count + ": 97", 1)
@@ -1649,6 +1671,7 @@ def check_documents(page, base):
         page.goto(base + "editor.html?lang=" + lang)
         expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         expect(page.locator("#saveYaml")).to_have_text(label)
+        show_yaml(page)
         name = f"hodiny-{lang}.yml"
         data = source.replace("\n", "\r\n").encode("utf-8-sig")
         picker = page.locator("#yamlFile")
@@ -1679,6 +1702,7 @@ def check_documents(page, base):
             page.evaluate("history.replaceState(null, '', location.href)")
         page.reload()
         expect(model).to_have_value(converted, timeout=90_000)
+        show_yaml(page)
         page.once("dialog", lambda dialog: dialog.dismiss())
         picker.set_input_files(dict(name="other.yaml", mimeType="application/yaml", buffer=data))
         expect(model).to_have_value(converted)
@@ -1706,6 +1730,8 @@ def check_documents(page, base):
         model.fill("draft B")
         page.reload()
         expect(model).to_have_value("draft B", timeout=90_000)
+        expect(model).to_be_visible()
+        expect(page.locator("#clockForm")).to_be_hidden()
         page.locator("#syntax").select_option("yaml")
         expect(model).to_have_value(edited)
         page.locator("#showDrafts").click()
@@ -1762,18 +1788,20 @@ def check_clock_form(page, base):
         expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         expect(group).to_be_visible(timeout=15_000)
         expect(group).to_have_value("prvek")
-        toggle.click()
+        # A plain editor URL does not require the legacy input=form parameter.
+        if lang == "cs":
+            page.route("**/tools/web_form.py", lambda r: r.fulfill(status=404), times=1)
         page.goto(base + "editor.html?lang=" + lang + "&example=vezni-jici-bici&layer=C&styl=web")
         expect(page.locator("#chip.ok")).to_be_visible(timeout=90_000)
         original = source.input_value()
         if lang == "cs":
-            page.route("**/tools/web_form.py", lambda r: r.fulfill(status=404), times=1)
-            toggle.click()
-            expect(page.locator("#formError")).not_to_be_empty()
+            expect(page.locator("#formError")).not_to_be_empty(timeout=25_000)
             expect(source).to_be_visible()
             expect(source).to_have_value(original)
-        toggle.click()
-        expect(group).to_be_visible(timeout=15_000)
+            toggle.click()
+        expect(group).to_be_visible(timeout=25_000)
+        expect(source).to_be_hidden()
+        expect(toggle).to_have_text("Zobrazit YAML" if lang == "cs" else "Show YAML")
         group.select_option("prvek")
         assert page.locator("#clockRows").evaluate("e => e.scrollHeight > e.clientHeight")
         expect(page.locator("#diagramPane")).to_be_in_viewport()
@@ -1836,6 +1864,8 @@ def check_clock_form(page, base):
         saved = source.input_value()
         page.reload()
         expect(source).to_have_value(saved, timeout=90_000)
+        expect(group).to_be_visible(timeout=25_000)
+        expect(rows.first).to_contain_text("drive01")
         expect(page.locator("#chip.ok")).to_be_visible()
         page.locator(f'#lang [data-l="{lang}"]').click()
         page.locator("#newClock").click()
@@ -1873,6 +1903,12 @@ def check_clock_form(page, base):
         expect(page.locator("#formError")).not_to_be_empty()
         expect(source).to_be_visible()
         expect(source).to_have_value("broken: [")
+        # A syntax error in a resumed draft must not trap the user in the form.
+        page.reload()
+        expect(page.locator("#boot")).to_be_hidden(timeout=90_000)
+        expect(source).to_be_visible()
+        expect(source).to_have_value("broken: [")
+        expect(page.locator("#formError")).not_to_be_empty()
         page.set_viewport_size(initial)
         print(f"PASS: {lang} form, mobile layout, diagram links, round trip and building a movement")
 

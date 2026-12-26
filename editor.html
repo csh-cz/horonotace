@@ -401,12 +401,11 @@ def do_render(text, layer, lang, style, interactive):
     doCalculate = py.globals.get("calculation_text");
     refreshSource = setupYamlEditor($("#ed"), yamlSchemas);
     ready = true;
+    if(!resumeDraft()) await loadExample(exi);
+    // Keep a restored linear draft editable. The form only edits YAML documents.
+    if(syntax==="yaml" && $("#ed").value && new URLSearchParams(location.search).get("input")!=="yaml")
+      await clockForm.show();
     $("#boot").style.display="none";
-    if(!resumeDraft()){
-      await loadExample(exi);
-      if(new URLSearchParams(location.search).get("input")==="form" && $("#ed").value)
-        clockForm.show();
-    }
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;
   }

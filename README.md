@@ -159,11 +159,11 @@ a vyberte **Kolo a pastorek**. Kolo se otočí jednou za hodinu. Při 60 zubech
 kola a 12 zubech pastorku se pastorek otočí pětkrát za hodinu. Zkuste změnit
 60 na 72 a stiskněte **Vytvořit**. Zobrazí se elevace se dvěma hřídeli.
 
-U vlastního souboru nebo příkladu zvolte v režimu **A · YAML** tlačítko
-**Formulář**. Klepněte na součást ve výkresu nebo ji vyberte v seznamu.
+Editor se otevře ve formuláři. Klepněte na součást ve výkresu nebo ji vyberte v seznamu.
 Zvolte **Upravit** a po změně **Použít**. Editor aktualizuje zápis, výkres
-i výpočty a uloží koncept v prohlížeči. **Zobrazit YAML** vás vrátí
-k zápisu. Tlačítkem **Uložit YAML** stáhnete celý soubor.
+i výpočty a uloží koncept v prohlížeči. **Zobrazit YAML** otevře zdrojový zápis
+a nabídku lineární notace. Z režimu **A · YAML** se vrátíte tlačítkem **Formulář**.
+Tlačítkem **Uložit YAML** stáhnete celý soubor.
 
 Pro vlastní uspořádání zvolte **Prázdný stroj**. V nabídce formuláře
 postupně přidejte ústrojí, součásti a hřídele. U každé hřídele vyberte
@@ -178,6 +178,9 @@ a zachovává komentáře u nezměněných údajů. Pokud změnu nelze bezpečn�
 zapsat, například kvůli sdílené kotvě, upravte ji v YAML.
 
 ### Práce se zdrojovým zápisem
+
+[Přímý odkaz na YAML](editor.html?lang=cs&input=yaml) otevře editor
+bez formuláře. Při obnovení konceptu v lineární notaci se zachová jeho režim.
 
 V režimu **A · YAML** editor čísluje řádky a barevně rozlišuje klíče, hodnoty
 a komentáře. Enter zachová odsazení a po klíči bez hodnoty přidá dvě mezery.
