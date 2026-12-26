@@ -85,7 +85,8 @@ function setupPartLinks(ed, pane, map, info, picking) {
     show.hidden = !first;
     info.hidden = !def && map.classList.contains("mesh-mode");
     if (!def) {
-      info.textContent = hint;
+      info.textContent = !clockForm.active() ? hint : lang==="cs" ?
+        "Vyberte součást ve výkresu nebo ve formuláři." : "Select a part in the drawing or form.";
       return;
     }
     show.textContent = (lang === "cs" ? "Zobrazit ve výkresu" : "Show in drawing") + " · " + id + " ↓";
@@ -109,6 +110,7 @@ function setupPartLinks(ed, pane, map, info, picking) {
     const def = definitions.get(id);
     if (!def) return;
     select(id);
+    if (clockForm.locate(id)) return;
     const prefix = source.slice(0,def.start).split("\n");
     const css = getComputedStyle(ed);
     const ctx = document.createElement("canvas").getContext("2d");
@@ -121,7 +123,7 @@ function setupPartLinks(ed, pane, map, info, picking) {
   }
 
   function fromSource() {
-    if (source !== ed.value) return;
+    if (source !== ed.value || clockForm.active()) return;
     const at = ed.selectionStart;
     const contains = r => r.start <= at && at < r.end;
     const defs = [...definitions.values()];
@@ -223,9 +225,17 @@ function setupPartLinks(ed, pane, map, info, picking) {
     modeLabel.hidden = !pane.classList.contains("pickable");
     modeLabel.querySelector("span").textContent = lang === "cs" ? "Vybrat" : "Select";
     mode.options[0].textContent = lang === "cs" ? "Záběr" : "Mesh";
-    mode.options[1].textContent = lang === "cs" ? "Definici v YAML" : "YAML definition";
+    syncMode();
     setMode();
     fromSource();
   }
-  return {clear,bind,mesh};
+  function syncMode() {
+    mode.options[1].textContent = clockForm.active() ? (lang === "cs" ? "Součást ve formuláři" : "Form record") :
+      (lang === "cs" ? "Definici v YAML" : "YAML definition");
+    if (source === ed.value) select(selected);
+  }
+  function highlight(id) {
+    if (source === ed.value) select(id, true);
+  }
+  return {clear, bind, mesh, highlight, go, syncMode, current:()=>selected};
 }

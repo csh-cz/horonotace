@@ -156,6 +156,33 @@ Use `teeth` in English and `zuby` in Czech. Both spellings are reserved on an
 element. Use a distinct key such as `x-teeth` for custom data. Section 8 of
 the specification explains how free keys in dial inscriptions work.
 
+### Entering a clock in the form
+
+Choose **New clock** in the [live editor](editor.html?lang=en). Name the
+clock and choose **Wheel and pinion**. The wheel turns once an hour. With
+60 teeth on the wheel and 12 on the pinion, the pinion turns five times an
+hour. Change 60 to 72 and choose **Create** to see an elevation with two arbors.
+
+For an example or a file of your own, choose **Form** in **A · YAML**.
+Select a part in the drawing or list, choose **Edit** and then **Apply**.
+The editor updates the source, drawing and calculations and saves a draft
+in the browser. **Show YAML** returns to the source. **Save YAML** downloads
+the whole file.
+
+For a different layout, choose **Empty movement**. Use the form menu to add
+assemblies, elements and arbors in that order. On each arbor, use **Append**
+to select the elements it carries. In **Links**, choose **mesh** and the two
+elements. Leave the identifier blank to generate one. Renaming a part
+updates local references. Before removing it, remove its references from
+arbors and links.
+
+New movements use the interface language and notation version 0.3. Existing
+drafts keep their document language. The form edits the source in the
+browser and preserves comments on unchanged data. If a change cannot be
+applied safely, for instance because of a shared anchor, edit it in YAML.
+
+### Working with the source
+
 In **A · YAML**, the editor numbers lines and highlights keys, values and
 comments. Enter keeps the current indentation and adds two spaces after a
 key with no value. Start typing a key, press **Ctrl+Space** or click **Suggest**.

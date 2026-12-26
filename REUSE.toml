@@ -1,13 +1,13 @@
 version = 1
 
 [[annotations]]
-path = ["tools/**", "schema/**", "app/macos/**", ".github/workflows/**", "diagram-export.js", "diagram-view.js", "mesh-motion.js", "mesh-playback.js", "mesh-picking.js", "mesh-splitter.js", "editor-documents.js", "editor-yaml.js", "editor-links.js", "site.js", "model3d/**/*.py", "model3d/**/*.mjs", "model3d/**/viewer.html"]
+path = ["tools/**", "schema/**", "app/macos/**", ".github/workflows/**", "diagram-export.js", "diagram-view.js", "mesh-motion.js", "mesh-playback.js", "mesh-picking.js", "mesh-splitter.js", "editor-documents.js", "editor-yaml.js", "editor-links.js", "editor-form.js", "site.js", "model3d/**/*.py", "model3d/**/*.mjs", "model3d/**/viewer.html"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 David Knespl / Český spolek horologický"
 SPDX-License-Identifier = "EUPL-1.2"
 
 [[annotations]]
-path = ["docs/**", "spec/**", "examples/**", "render/**", "model3d/**/*.md", "model3d/**/*.glb", "model3d/**/nahledy/**", "README.md", "README.en.md", "NOTICE", "LICENSE.md", "CHANGELOG.md", "index.html", "gallery.html", "editor.html", "clock.svg", "site.css", "mesh.css", "model3d/compact.css", "diagram-view.css", ".gitignore", "REUSE.toml"]
+path = ["docs/**", "spec/**", "examples/**", "render/**", "model3d/**/*.md", "model3d/**/*.glb", "model3d/**/nahledy/**", "README.md", "README.en.md", "NOTICE", "LICENSE.md", "CHANGELOG.md", "index.html", "gallery.html", "editor.html", "clock.svg", "site.css", "mesh.css", "model3d/compact.css", "diagram-view.css", "editor-form.css", ".gitignore", "REUSE.toml"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 David Knespl / Český spolek horologický"
 SPDX-License-Identifier = "CC-BY-4.0"
