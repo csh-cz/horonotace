@@ -119,6 +119,14 @@ def check_symbols(page, base, lang):
     expect(page.locator("#entries li:visible svg")).to_have_count(48)
     expect(page.locator("#entries li p:not(:empty)")).to_have_count(48)
     expect(page.locator("#entries h3")).to_have_count(8)
+    links = page.locator("#entries li a")
+    expect(links).to_have_count(48)
+    assert links.evaluate_all("""(links, lang) => links.every((link, i) => {
+        const url = new URL(link.href), item = symbolCatalogue[i], column = lang === "en" ? 1 : 0;
+        return url.pathname.endsWith("/editor.html") && url.searchParams.get("lang") === lang &&
+            url.searchParams.get("symbol") === item.type[column] &&
+            link.getAttribute("aria-label").includes(item.name[column]) && link.querySelector("svg");
+    })""", lang)
     check_width(page)
     if page.viewport_size["width"] not in (320, 1280):
         return
@@ -131,6 +139,8 @@ def check_symbols(page, base, lang):
     other = "cs" if en else "en"
     page.locator(f'#lang [data-l="{other}"]').click()
     expect(result.locator("strong")).to_have_text("cévkový pastorek" if en else "lantern pinion")
+    target = parse_qs(urlsplit(result.locator("a").get_attribute("href")).query)
+    assert target == {"lang": [other], "symbol": ["cevkovy-pastorek" if en else "lantern-pinion"]}
     expect(page.locator("#group")).to_have_value("Soukolí")
     page.locator("#find").fill("lantern pinion")
     expect(result).to_have_count(1)

@@ -12,6 +12,12 @@ or without accents. Each entry gives the meaning and the YAML `type` or `typ`
 in the selected language. Download the [symbol sheet](symbols.html?lang=en#sheet-view)
 as an SVG in any of four styles.
 
+Select a symbol in the catalogue to start a new, empty movement with the
+element type filled in. To add an element to your current clock, choose
+**From catalogue** in the form. Select a symbol, enter any details such as
+the tooth count and choose **Apply**. **Cancel** leaves the source unchanged.
+The type follows the document language even if you switch the editor language.
+
 The [introduction](index.html?lang=en#vrstvy) compares YAML, linear notation
 and three drawings of the same tower clock. Choose an example from the
 [illustrated index](gallery.html?lang=en#collection). Each drawing links to

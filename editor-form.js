@@ -20,6 +20,9 @@ function setupClockForm() {
   const section = $("#clockForm"), pane = section.closest(".pane"), toggle = $("#formToggle");
   const ed = $("#ed"), rows = $("#clockRows"), group = $("#clockGroup"), add = $("#addRecord");
   const dialog = $("#recordDialog"), form = $("#recordForm"), fields = $("#recordFields");
+  const picker = $("#symbolDialog"), pick = $("#pickSymbol");
+  const catalogueAvailable = typeof symbolCatalogue !== "undefined" && typeof setupSymbolPicker === "function";
+  let translatePicker;
   const remove = $("#removeRecord"), errors = $("#recordErrors");
   const say = (cs,en) => lang === "cs" ? cs : en;
   const kinds = {
@@ -98,6 +101,17 @@ function setupClockForm() {
     section.inert = loading;
   }
   function translate() {
+    pick.hidden = !catalogueAvailable;
+    pick.textContent = say("Z katalogu","From catalogue");
+    pick.title = say("Přidat součást z katalogu","Add an element from the catalogue");
+    $("#symbolTitle").textContent = say("Přidat součást","Add element");
+    $("#closeSymbols").textContent = say("Zavřít","Close");
+    $("#findLabel").textContent = say("Hledat symbol","Find a symbol");
+    $("#groupLabel").textContent = say("Skupina","Group");
+    $("#group option").textContent = say("Všechny","All");
+    $("#reset").textContent = say("Zrušit filtr","Clear filters");
+    $("#symbolGuide").textContent = say("Jak číst elevaci ↗","How to read an elevation ↗");
+    $("#symbolGuide").href = "symbols.html?lang="+lang;
     $("#newClock").textContent = say("Nové hodiny","New clock");
     section.setAttribute("aria-label",say("Formulář hodin","Clock form"));
     group.setAttribute("aria-label",say("Část formuláře","Form section"));
@@ -122,7 +136,7 @@ function setupClockForm() {
     refresh();
     if (active()) partLinks.syncMode();
   }
-  async function start(create, editId) {
+  async function start({create = false, editId, symbol} = {}) {
     if (!ready || loading || pending) return;
     $("#formError").textContent = "";
     pending = true;
@@ -131,7 +145,20 @@ function setupClockForm() {
     try {
       engine ??= await loadFormEngine();
       if (requestId !== id || ed.value !== original || language !== lang || mode !== syntax) return;
-      if (create) newClock();
+      if (symbol) {
+        // A public catalogue link starts an independent clock. Save only on Apply.
+        const result = request("new", {name:say("Moje hodiny","My clock")});
+        if (!result.text) throw Error("Cannot start a new clock");
+        layer = "C";
+        applyTabs();
+        installSource({yaml:result.text, fileName:say("moje-hodiny.yaml","my-clock.yaml")});
+        open();
+        if (active()) {
+          group.value = "prvek";
+          group.onchange();
+          addSymbol(symbol);
+        }
+      } else if (create) newClock();
       else {
         const id = partLinks.current();
         if (editId && id !== editId) return;
@@ -148,9 +175,9 @@ function setupClockForm() {
         "Could not load the form. Try again.");
     } finally { pending = false; controls(); }
   }
-  $("#newClock").onclick = () => start(true);
+  $("#newClock").onclick = () => start({create:true});
   toggle.onclick = () => {
-    if (!active()) return start(false);
+    if (!active()) return start();
     const id = selected()?.values.id;
     close();
     if (id) partLinks.go(id);
@@ -269,6 +296,31 @@ function setupClockForm() {
     highlight();
   };
   add.onclick = () => edit({kind:group.value, path:lists[group.value], values:{}},true);
+
+  function addSymbol(item) {
+    // The interface and the source can use different languages.
+    const typ = item.type[model.english ? 1 : 0];
+    edit({kind:"prvek", path:lists.prvek, values:{typ}}, true);
+  }
+  function showPicker() {
+    translatePicker ??= setupSymbolPicker(picker, item => {
+      picker.close();
+      addSymbol(item);
+    });
+    translatePicker(lang);
+    picker.showModal();
+    $("#entries").scrollTop = 0;
+  }
+  pick.onclick = showPicker;
+  $("#closeSymbols").onclick = () => picker.close();
+  $("#nSymbols").onclick = async event => {
+    if (!catalogueAvailable || syntax !== "yaml" || !ready ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (pending || loading) return;
+    if (!active()) await start();
+    if (active()) showPicker();
+  };
 
   function inputFor(spec, initial) {
     const {key,type,required} = spec;
@@ -455,7 +507,7 @@ function setupClockForm() {
       const {label,read}=inputFor(spec,original);
       const common = spec.required || primary.includes(spec.key) || Object.hasOwn(values,spec.key);
       (common?fields:additional).append(label);
-      changes.push({key:spec.key,read,initial:read()});
+      changes.push({key:spec.key,read,initial:create ? "" : read()});
     }
     if (additional.children.length) fields.append(more);
     if (specs.some(s=>s.key==="id")) {
@@ -491,5 +543,5 @@ function setupClockForm() {
     showDialog();
   }
   return {reset, controls, refresh, translate, locate, highlight, close, active,
-    show:()=>start(false), editPart:id=>start(false,id)};
+    fromCatalogue:symbol=>start({symbol}), show:()=>start(), editPart:editId=>start({editId})};
 }

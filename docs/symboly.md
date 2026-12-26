@@ -18,7 +18,11 @@ a rolí viz [spec/slovnik-typu.md](../spec/slovnik-typu.md).
 [Webový katalog](../symbols.html#catalogue) přebírá značky, názvy, skupiny
 a obě jazykové varianty typu z vygenerovaného souboru `render/symbols.js`.
 Po přidání značky doplňte také český a anglický výklad v `meanings`
-v souboru `symbols.js`. Shodu s knihovnou ověří `python3 tools/check.py`.
+v souboru `symbol-picker.js`. Výběr v editoru i stránka katalogu používají
+stejné značky a vyhledávání. Odkaz z katalogu předává v parametru `symbol`
+pouze známý typ součásti. Volba **Z katalogu** ve formuláři zachová otevřený
+dokument a použije českou nebo anglickou hodnotu typu podle jeho zápisu.
+Shodu s knihovnou ověří `python3 tools/check.py`.
 
 ## Tabulka podporovaných symbolů
 

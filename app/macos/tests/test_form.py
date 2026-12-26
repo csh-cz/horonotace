@@ -10,6 +10,7 @@ from model_yaml import load_model
 import api
 import notation
 import render_svg
+import symboly
 import web_form
 from form import handle_form, rows, display, field_specs, fields
 
@@ -66,6 +67,24 @@ class WebFormTests(unittest.TestCase):
             for invalid in ([0, 12], [12, -1], [1.5, 6], [True, 1], []):
                 result = self.request("new", lang, name="Test", teeth=invalid)
                 self.assertNotIn("text", result)
+
+    def test_catalogue_types_can_be_added_without_other_fields(self):
+        for lang, ui in (("cs", "en"), ("en", "cs")):
+            text = self.request("new", lang, name="Test")["text"]
+            options = next(f["options"] for f in self.request("inspect", ui, text=text)["fields"]["prvek"]
+                           if f["key"] == "typ")
+            for slug, *_ in symboly.SYM:
+                with self.subTest(lang=lang, slug=slug):
+                    value = slug if lang == "cs" else notation.VALUES["prvek", "typ"][slug]
+                    self.assertIn(value, options)
+                    change = dict(action="save", path="stroj/prvky", values={"typ": value})
+                    result = self.request("edit", ui, text=text, change=change)
+                    self.assertEqual(result["issues"], [])
+                    text = result["text"]
+            parts = load_model(text)["stroj"]["prvky"]
+            self.assertEqual([part["typ"] for part in parts], [row[0] for row in symboly.SYM])
+            self.assertEqual(len({part["id"] for part in parts}), len(parts))
+            self.assertEqual(api.validate_text(text, lang)[0], [])
 
     def test_all_examples_use_document_values_and_ui_labels(self):
         for folder, english in ((EXAMPLES, False), (EXAMPLES / "en", True)):
