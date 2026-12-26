@@ -6,6 +6,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Kliknutím nebo klepnutím na symbol otevřete formulář nové součásti.
+  Ze samostatného katalogu začnete nový stroj, tlačítkem **Z katalogu**
+  přidáte součást do otevřených hodin. Výběr respektuje jazyk zápisu YAML.
 - Stránka **Symboly** vysvětluje elevaci na výkresu závažového stroje,
   porovnává uložení kol a vazby a nabízí 48 značek s českým a anglickým
   popisem i zápisem v YAML. Galerie obsahuje jen příklady strojů.

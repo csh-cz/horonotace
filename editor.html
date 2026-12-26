@@ -209,10 +209,25 @@
     <section id="clockForm" hidden>
       <div class="form-bar">
         <select id="clockGroup"></select>
+        <button id="pickSymbol" type="button" aria-haspopup="dialog" hidden></button>
         <button id="addRecord" type="button"></button>
       </div>
       <div id="clockRows"></div>
     </section>
+    <dialog id="symbolDialog" aria-labelledby="symbolTitle">
+      <div class="symbol-head">
+        <h2 id="symbolTitle"></h2>
+        <button id="closeSymbols" type="button"></button>
+      </div>
+      <div class="symbol-filters">
+        <label><span id="findLabel"></span><input id="find" type="search" autocomplete="off"></label>
+        <label><span id="groupLabel"></span><select id="group" autocomplete="off"><option value=""></option></select></label>
+        <span id="matches" role="status"></span>
+        <button id="reset" type="button" hidden></button>
+      </div>
+      <div id="entries"></div>
+      <a id="symbolGuide" target="_blank" rel="noopener"></a>
+    </dialog>
     <dialog id="recordDialog" aria-labelledby="recordTitle">
       <form id="recordForm">
         <h2 id="recordTitle"></h2>
@@ -296,6 +311,8 @@
 <script src="editor-documents.js"></script>
 <script src="editor-yaml.js"></script>
 <script src="editor-links.js"></script>
+<script src="render/symbols.js"></script>
+<script src="symbol-picker.js"></script>
 <script src="editor-form.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <script>
@@ -402,10 +419,26 @@ def do_render(text, layer, lang, style, interactive):
     doCalculate = py.globals.get("calculation_text");
     refreshSource = setupYamlEditor($("#ed"), yamlSchemas);
     ready = true;
-    if(!resumeDraft()) await loadExample(exi);
+    const url = new URL(location.href);
+    const type = url.searchParams.get("symbol");
+    const restored = resumeDraft();
+    const item = !restored && type && typeof symbolCatalogue !== "undefined" &&
+      symbolCatalogue.find(entry => entry.type.includes(type));
+    if (item) await clockForm.fromCatalogue(item);
+    if (!restored && (!item || !$("#ed").value)) await loadExample(exi);
     // Keep a restored linear draft editable. The form only edits YAML documents.
-    if(syntax==="yaml" && $("#ed").value && new URLSearchParams(location.search).get("input")!=="yaml")
+    if (!item && syntax==="yaml" && $("#ed").value && url.searchParams.get("input")!=="yaml")
       await clockForm.show();
+    if (type !== null) {
+      if (!restored && !$("#recordDialog").open) {
+        $("#formError").textContent = lang === "en" ?
+          "Could not open this symbol. Return to the catalogue and try again." :
+          "Symbol se nepodařilo otevřít. Vraťte se do katalogu a zkuste to znovu.";
+      }
+      // Consume the request once. Reloading a saved draft must not add another part.
+      url.searchParams.delete("symbol");
+      try { history.replaceState(history.state, "", url); } catch {}
+    }
     $("#boot").style.display="none";
   }catch(e){
     $("#bmsg").dataset.err=String(e).slice(0,300); $("#bmsg").textContent=I[lang].bootErr+$("#bmsg").dataset.err;

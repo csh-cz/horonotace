@@ -11,6 +11,12 @@ hledat česky i anglicky, také bez diakritiky. U každé značky je popis
 a hodnota pole `typ` nebo `type` podle jazyka stránky.
 [List symbolů](symbols.html?lang=cs#sheet-view) lze stáhnout jako SVG ve čtyřech stylech.
 
+Klepnutím na symbol v katalogu otevřete nový prázdný stroj s předvyplněným
+typem součásti. Chcete-li přidat součást do rozpracovaných hodin, použijte
+ve formuláři **Z katalogu**. Vyberte značku, doplňte například počet zubů
+a potvrďte tlačítkem **Použít**. Tlačítko **Zrušit** ponechá zápis beze změny.
+Typ se zapíše v jazyce dokumentu i po přepnutí jazyka editoru.
+
 Na [úvodu](index.html#vrstvy) si porovnáte zápis YAML, lineární zápis a tři
 výkresy stejných věžních hodin. V [obrazovém přehledu](gallery.html#collection)
 vyberte příklad podle výkresu. Pod ním najdete odkaz na příslušný oddíl

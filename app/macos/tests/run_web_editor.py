@@ -1966,6 +1966,79 @@ def check_documents(page, base):
     print("PASS: file round trips, conversions, recovery, linear drafts, replacement and quota errors")
 
 
+def check_symbol_form(browser, base):
+    """Select a public symbol, then add to the same draft in the opposite UI language."""
+    for lang, other, width, pinion, wheel, key in (
+        ("cs", "en", 320, "cevkovy-pastorek", "kolo", "typ"),
+        ("en", "cs", 390, "lantern-pinion", "wheel", "type"),
+    ):
+        page = browser.new_page(viewport={"width": width, "height": 700}, is_mobile=True, has_touch=True)
+        try:
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(base + "symbols.html?lang=" + lang + "#catalogue")
+            page.locator("#find").fill("lantern pinion")
+            page.locator("#entries li:visible svg").tap()
+            dialog = page.locator("#recordDialog")
+            source = page.locator("#ed")
+            rows = page.locator(".clock-row")
+            expect(dialog).to_be_visible(timeout=90_000)
+            assert "symbol" not in parse_qs(urlsplit(page.url).query)
+            expect(page.locator("#field-typ")).to_have_value(pinion)
+            expect(rows).to_have_count(0)
+            assert not page.evaluate("history.state?.draftKey")
+            expect(page.locator("#applyRecord")).to_be_in_viewport()
+            page.locator("#applyRecord").tap()
+            expect(rows).to_have_count(1)
+            original = source.input_value()
+            assert key + ": " + pinion in original
+            draft = page.evaluate("history.state.draftKey")
+            assert draft
+            page.reload()
+            expect(page.locator("#boot")).to_be_hidden(timeout=90_000)
+            expect(dialog).to_be_hidden()
+            expect(source).to_have_value(original)
+
+            page.locator(f'#lang [data-l="{other}"]').tap()
+            expect(page.locator("#formHeading")).to_contain_text("YAML " + lang.upper())
+            page.locator("#clockGroup").select_option("hridel")
+            page.locator("#pickSymbol").tap()
+            picker = page.locator("#symbolDialog")
+            expect(picker).to_be_visible()
+            expect(picker.locator("li button")).to_have_count(48)
+            assert picker.evaluate("e => e.scrollWidth <= e.clientWidth")
+            page.locator("#group").select_option("Soukolí")
+            page.locator("#find").fill("ozubene kolo")
+            page.set_viewport_size({"width": 667, "height": 375})
+            expect(picker.locator("li:visible")).to_have_count(1)
+            picker.locator("li:visible svg").tap()
+            expect(page.locator("#field-typ")).to_have_value(wheel)
+            page.locator("#cancelRecord").tap()
+            expect(source).to_have_value(original)
+            expect(page.locator("#clockGroup")).to_have_value("hridel")
+
+            # The navigation link must also keep the open document, even in YAML mode.
+            page.set_viewport_size({"width": 1280, "height": 850})
+            page.locator("#formToggle").click()
+            page.locator("#nSymbols").click()
+            expect(picker).to_be_visible()
+            page.locator("#reset").click()
+            page.locator("#find").fill("ozubene kolo")
+            picker.locator("li:visible button").press("Enter")
+            expect(page.locator("#field-typ")).to_have_value(wheel)
+            page.locator("#field-zuby").fill("72")
+            page.locator("#applyRecord").click()
+            expect(rows).to_have_count(2)
+            result = source.input_value()
+            assert key + ": " + pinion in result and key + ": " + wheel in result
+            assert ("zuby: 72" if lang == "cs" else "teeth: 72") in result
+            assert page.evaluate("history.state.draftKey") == draft
+            assert not errors, errors
+            print(f"PASS: catalogue, mobile element form, cancellation and draft language ({lang})")
+        finally:
+            page.close()
+
+
 def check_clock_form(page, base):
     initial = page.viewport_size
     source = page.locator("#ed")
@@ -2161,6 +2234,7 @@ def main():
             check_diagnostics(page, base)
             check_documents(page, base)
             check_clock_form(page, base)
+            check_symbol_form(browser, base)
             check_editor(page, base)
             if errors:
                 raise RuntimeError("\n".join(errors))

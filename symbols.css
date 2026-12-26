@@ -70,3 +70,9 @@ summary { color:var(--accent); font-size:1.25rem; cursor:pointer; }
   #drawing { position:relative; }
   .controls, #sheet-view, .caption a { display:none; }
 }
+#entries li a { display:grid; justify-items:center; font-size:.9rem; text-decoration:none; border-radius:5px; }
+#entries li a span { border-bottom:1px solid currentColor; line-height:1.35; }
+#entries li a:hover { background:var(--panel); }
+@media print {
+  #entries li a span { display:none; }
+}

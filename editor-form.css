@@ -12,8 +12,8 @@
 #clockForm:not([hidden]) {
   display:flex; flex:1; flex-direction:column; min-height:210px; background:#fbf7ec; contain:size;
 }
-.form-bar { display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line); }
-#clockGroup { flex:1; min-width:0; color:var(--ink); font-size:16px; }
+.form-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line); }
+#clockGroup { flex:1 1 9rem; min-width:0; color:var(--ink); font-size:16px; }
 #clockForm #addRecord, #recordDialog #applyRecord { background:var(--accent); color:white; border:1px solid var(--accent); }
 #clockRows { flex:1; overflow:auto; min-height:0; }
 #clockRows > p { padding:0 12px; font-size:14px; color:var(--mut); }
@@ -55,4 +55,30 @@
 @media (max-width:480px) {
   #recordFields,.extra-fields,.pair-fields:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:10px; }
   #recordFields { padding:12px; }
+}
+
+/* The catalogue stays in the editor so selecting a part never replaces a draft. */
+#symbolDialog { width:min(48rem,96vw); max-width:96vw; padding:0; max-height:94dvh;
+  background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:10px; }
+#symbolDialog[open] { display:flex; flex-direction:column; height:min(44rem,94dvh); }
+#symbolDialog::backdrop { background:#211c154d; }
+.symbol-head, .symbol-filters { display:flex; gap:8px; align-items:center; padding:10px 14px; }
+.symbol-head h2 { font-size:20px; font-weight:normal; margin:0 auto 0 0; }
+.symbol-filters { flex-wrap:wrap; background:var(--panel); font-size:14px; color:var(--mut); }
+.symbol-filters label { flex:1 1 10rem; min-width:0; }
+.symbol-filters :is(input,select) { width:100%; min-height:38px; margin-top:4px; background:white;
+  font:16px Georgia,serif; color:var(--ink); border:1px solid var(--line); border-radius:4px; padding:4px; }
+#symbolDialog button { min-height:38px; font-size:15px; }
+#symbolDialog #entries { overflow:auto; overscroll-behavior:contain; padding:0 14px 12px; }
+#symbolDialog h3 { margin:14px 0 6px; color:var(--accent); font-weight:normal; }
+#symbolDialog ul { list-style:none; margin:0; padding:0; display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,12.5rem),1fr)); gap:6px; }
+#symbolDialog li button { display:flex; align-items:center; gap:8px; width:100%; height:100%; text-align:left;
+  background:#fffdf6; color:var(--ink); overflow-wrap:anywhere; }
+#symbolDialog li button:is(:hover,:focus-visible) { background:var(--panel); border-color:var(--accent); }
+#symbolDialog svg { flex:none; width:46px; height:46px; }
+#symbolGuide { color:var(--accent); padding:12px 14px; border-top:1px solid var(--line); font-size:14px; }
+@media (max-width:480px) {
+  #clockGroup { flex-basis:100%; }
+  .symbol-filters label { flex-basis:42%; }
 }
