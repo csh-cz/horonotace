@@ -1415,6 +1415,117 @@ def check_part_links(page, base):
     print("PASS: bidirectional YAML links in both languages and all four diagram views")
 
 
+def check_part_edit(page, base):
+    """Double-clicks edit parts without advancing overlapping hits a second time."""
+    source = page.locator("#ed")
+    modal = page.locator("#recordDialog")
+    mode = page.locator("#pickMode")
+
+    def ready():
+        expect(page.locator("#boot")).to_be_hidden(timeout=90_000)
+        expect(page.locator("#chip.ok")).to_be_visible()
+
+    def part(ident):
+        return page.locator(f'#partLayer [data-part="{ident}"]').first
+
+    def opened(ident):
+        expect(modal).to_be_visible(timeout=25_000)
+        expect(page.locator("#field-id")).to_have_value(ident)
+
+    for lang, action, teeth in (("cs", "Upravit", "zuby"), ("en", "Edit", "teeth")):
+        url = base + "editor.html?lang=" + lang + "&styl=web&example="
+        page.goto(url + "vezni-jici-bici&layer=C")
+        ready()
+        original = source.input_value()
+        wheel = part("hlavni-kolo-j")
+        wheel.dblclick(modifiers=["Shift"])
+        expect(modal).to_be_hidden()
+        page.locator("#diagramPane").dblclick(position={"x": 3, "y": 3})
+        expect(modal).to_be_hidden()
+        wheel.dblclick()
+        opened("hlavni-kolo-j")
+        expect(page.locator("#recordTitle")).to_contain_text(action)
+        expect(page.locator("#field-zuby")).to_have_value("96")
+        page.locator("#field-zuby").fill("97")
+        page.locator("#cancelRecord").click()
+        expect(source).to_have_value(original)
+
+        # The wheel overlaps its arbor. Reopening the same target from YAML
+        # must not silently switch to the next part in the stack.
+        page.locator("#formToggle").click()
+        expect(source).to_be_visible()
+        wheel.dblclick()
+        opened("hlavni-kolo-j")
+        page.locator("#field-zuby").fill("97")
+        page.locator("#applyRecord").click()
+        expect(modal).to_be_hidden()
+        ready()
+        assert source.input_value() == original.replace(teeth + ": 96", teeth + ": 97", 1)
+        expect(page.locator(".clock-row.current")).to_contain_text("hlavni-kolo-j")
+
+        if lang == "cs":
+            page.evaluate("Object.defineProperty(document, 'fullscreenEnabled', {value:false})")
+        page.locator('[data-action="fullscreen"]').click()
+        expect(page.locator(".diagram-view.expanded")).to_be_visible()
+        page.locator('[data-action="in"]').click()
+        for _ in range(5):
+            page.locator("#diagramPane").press("ArrowLeft")
+        wheel.dblclick()
+        opened("hlavni-kolo-j")
+        expect(page.locator(".diagram-view.expanded")).to_have_count(0)
+        expect(page.locator("#field-zuby")).to_have_value("97")
+        page.keyboard.press("Escape")
+        page.locator("#tOverview").click()
+        ready()
+        part("jdouci").dblclick()
+        opened("jdouci")
+        page.locator("#cancelRecord").click()
+
+        # Source-only links have not loaded the form engine yet.
+        page.goto(url + "cremona-torrazzo&layer=D&input=yaml")
+        ready()
+        expect(source).to_be_visible()
+        original = source.input_value()
+        page.locator('#partLayer [data-part="rucka-mesic"]').last.dblclick()
+        opened("rucka-mesic")
+        page.locator("#cancelRecord").click()
+        expect(source).to_have_value(original)
+        page.locator("#tE").click()
+        ready()
+        page.locator('#meshes [data-pair="r16-17"]').click()
+        page.locator('#partLayer rect.inset[data-part="sroub-drak"]').first.dblclick()
+        opened("sroub-drak")
+        page.locator("#cancelRecord").click()
+        expect(page.locator('#meshes [aria-pressed=true]')).to_have_attribute("data-pair", "r16-17")
+
+        page.goto(url + "orloj-astrolab&layer=E")
+        ready()
+        expect(mode).to_have_value("mesh")
+        disc = part("kolo-slunce")
+
+        def pick_disc(double=False):
+            box = disc.bounding_box()
+            click = page.mouse.dblclick if double else page.mouse.click
+            click(box["x"] + box["width"] * .6, box["y"] + box["height"] * .57)
+
+        pick_disc(double=True)
+        pair = page.locator('#meshes [aria-pressed=true]').get_attribute("data-pair")
+        opened({"sun": "kolo-slunce", "moon": "kolo-mesic", "zodiac": "kolo-hvezd"}[pair])
+        page.locator("#cancelRecord").click()
+        mode.select_option("yaml")
+        pick_disc()
+        first = page.locator(".clock-row.current strong").text_content()
+        pick_disc()
+        second = page.locator(".clock-row.current strong").text_content()
+        assert first != second
+        expect(modal).to_be_hidden()
+        pick_disc(double=True)
+        opened(second)
+        page.locator("#cancelRecord").click()
+        expect(page.locator('#meshes [aria-pressed=true]')).to_have_attribute("data-pair", pair)
+        print(f"PASS: double-click edits, four views, fullscreen, overlapping parts and mesh detail ({lang})")
+
+
 def check_touch_links(browser, base):
     """Trace a reference and cycle through the coaxial wheels without changing the mesh."""
     for lang, width in (("cs", 320), ("en", 390)):
@@ -1949,6 +2060,7 @@ def main():
             check_sunset_edits(page, base)
             check_front_export(page, base)
             check_part_links(page, base)
+            check_part_edit(page, base)
             check_touch_links(browser, base)
             check_diagram_view(page, base)
             check_yaml_editing(page, base)

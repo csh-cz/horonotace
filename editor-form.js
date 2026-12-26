@@ -122,7 +122,7 @@ function setupClockForm() {
     refresh();
     if (active()) partLinks.syncMode();
   }
-  async function start(create) {
+  async function start(create, editId) {
     if (!ready || loading || pending) return;
     $("#formError").textContent = "";
     pending = true;
@@ -134,10 +134,12 @@ function setupClockForm() {
       if (create) newClock();
       else {
         const id = partLinks.current();
+        if (editId && id !== editId) return;
         selectedPath = null;
         open();
-        if (id) locate(id);
-        else mark();
+        if (id && locate(id)) {
+          if (editId) edit(selected());
+        } else mark();
       }
     } catch (error) {
       console.error(error);
@@ -488,5 +490,6 @@ function setupClockForm() {
     };
     showDialog();
   }
-  return {reset, controls, refresh, translate, locate, highlight, close, active, show:()=>start(false)};
+  return {reset, controls, refresh, translate, locate, highlight, close, active,
+    show:()=>start(false), editPart:id=>start(false,id)};
 }
