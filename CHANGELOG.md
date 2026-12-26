@@ -266,6 +266,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
 - **Vrstva B — operátor `+`** pro vazbu `spojka`.
 
 ### Změněno
+- V prohlížečích 3D modelů pražského orloje, astrolábu a Cremony jsou zřetelnější
+  okraje tlačítek a výběrových polí. Klec pražského orloje je v prohlížeči světlejší a teplejší,
+  aby v pohledu **Celý stroj** nesplývala s tmavým pozadím.
 - Prohlížeče 3D modelů Cremony a Clusone při delší době simulace neroztáčejí rychlá kola
   a ručky. Ty stojí a zvýrazní se ukazatel jevu, který k době patří: stáří nebo oběh Měsíce,
   roční pohyb Slunce, u Cremony i uzly měsíční dráhy. Oblouk ukazuje uraženou dráhu a popisek
