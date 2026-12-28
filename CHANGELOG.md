@@ -6,6 +6,8 @@ verzování [SemVer](https://semver.org/lang/cs/).
 ## [Nevydáno]
 
 ### Přidáno
+- Připomínku k návrhu lze z úvodní stránky poslat e-mailem s předvyplněnou
+  osnovou, bez účtu na GitHubu. Odkaz na veřejnou připomínku zůstává.
 - Kliknutím nebo klepnutím na symbol otevřete formulář nové součásti.
   Ze samostatného katalogu začnete nový stroj, tlačítkem **Z katalogu**
   přidáte součást do otevřených hodin. Výběr respektuje jazyk zápisu YAML.

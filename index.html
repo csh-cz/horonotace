@@ -127,12 +127,13 @@
     <div class="reading">
       <div>
         <h3 data-i18n="reply">Jak poslat připomínku</h3>
-        <p data-i18n="replyText">Odpovězte přímo na zprávu, ve které vám přišel odkaz na web. Uveďte stroj, pohled nebo oddíl specifikace, co je nejasné a jak byste zápis upravili. U odborného názvu pomůže pramen nebo místní úzus.</p>
+        <p data-i18n="replyText">Připomínku pošlete e-mailem na admin@horologie.cz, žádný účet k tomu nepotřebujete. Kdo používá GitHub, může ji napsat veřejně tam. Stejnou cestou můžete poslat i zápis vlastního stroje. Uveďte stroj, pohled nebo oddíl specifikace, co je nejasné a jak byste zápis upravili. U odborného názvu pomůže pramen nebo místní úzus.</p>
         <a href="spec/index.html#sec-12" data-i18n="feedback">Další otázky k odborné diskusi</a>
       </div>
       <div class="train">
         <h3 data-i18n="replyExample">Příklad připomínky</h3>
         <p data-i18n="replySample">„Cremona, pohled C. U krokového kola bych potřeboval rozlišit počet kolíků odhadnutý z fotografie od počtu ověřeného na stroji. Šlo by tuto informaci uvést přímo u značky kola?“</p>
+        <a id="mail" href="mailto:admin@horologie.cz?subject=Horonotace%20%E2%80%93%20p%C5%99ipom%C3%ADnka" data-i18n="mail">Napsat připomínku e-mailem</a><br>
         <a id="issue" href="https://github.com/csh-cz/horonotace/issues/new" data-i18n="issue">Napsat veřejnou připomínku na GitHubu</a>
       </div>
     </div>
@@ -207,10 +208,11 @@ const applyLanguage = setupLanguage({
   reviewSourceText:"At Cremona the tooth counts of the astronomical train are documented. The sources give no counts for the going and striking trains. Can you distinguish documented details from inferences in the model and the record?",
   reviewProof:"Cremona in the editor · certainty and evidence",
   reply:"How to comment",
-  replyText:"Reply to the message that brought you here. Identify the clock, view or section, explain what was unclear and suggest a change. For terminology, a source or an example of local usage helps.",
+  replyText:"Send your comment by e-mail to admin@horologie.cz; no account is needed. If you use GitHub, you can leave a public comment there. You can send a record of your own clock the same way. Identify the clock, view or section, explain what was unclear and suggest a change. For terminology, a source or an example of local usage helps.",
   feedback:"Further questions for reviewers",
   replyExample:"Sample comment",
   replySample:"“Cremona, elevation C. I’d like to distinguish a pin count estimated from a photograph from one verified on the escape wheel itself. Could the drawing show this next to the wheel symbol?”",
+  mail:"Send a comment by e-mail",
   issue:"Leave a public comment on GitHub",
   heading:"How to describe", subject:"a clock movement",
   description:"What drives the hands and what releases the strike? How many teeth does each wheel have? Horonotace is a proposed notation for clock movements. A single description lets you draw a diagram, calculate ratios and cite a train on one line.",
@@ -229,6 +231,8 @@ const applyLanguage = setupLanguage({
     ? "Clock, view or section\n\nObservation\n\nSuggested change\n\nSource or example (optional)\n"
     : "Stroj, pohled nebo oddíl\n\nPřipomínka\n\nNávrh úpravy\n\nPramen nebo příklad (nepovinné)\n";
   document.querySelector("#issue").search = new URLSearchParams({body:comment});
+  const subject = lang === "en" ? "Horonotace – comment" : "Horonotace – připomínka";
+  document.querySelector("#mail").href = "mailto:admin@horologie.cz?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(comment);
   showLayer(document.querySelector('#layers [aria-pressed="true"]').dataset.layer, lang);
   rememberView({lang});
   viewSearch = location.search;
