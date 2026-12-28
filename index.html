@@ -127,13 +127,31 @@
     <div class="reading">
       <div>
         <h3 data-i18n="reply">Jak poslat připomínku</h3>
-        <p data-i18n="replyText">Odpovězte přímo na zprávu, ve které vám přišel odkaz na web. Uveďte stroj, pohled nebo oddíl specifikace, co je nejasné a jak byste zápis upravili. U odborného názvu pomůže pramen nebo místní úzus.</p>
+        <p data-i18n="replyText">Vyplňte formulář na této stránce. Uveďte stroj, pohled nebo oddíl specifikace, co je nejasné a jak byste zápis upravili. U odborného názvu pomůže pramen nebo místní úzus. Stejně můžete poslat i zápis vlastního stroje.</p>
+        <h3 data-i18n="replyExample">Příklad připomínky</h3>
+        <p data-i18n="replySample">„Cremona, pohled C. U krokového kola bych potřeboval rozlišit počet kolíků odhadnutý z fotografie od počtu ověřeného na stroji. Šlo by tuto informaci uvést přímo u značky kola?“</p>
         <a href="spec/index.html#sec-12" data-i18n="feedback">Další otázky k odborné diskusi</a>
       </div>
       <div class="train">
-        <h3 data-i18n="replyExample">Příklad připomínky</h3>
-        <p data-i18n="replySample">„Cremona, pohled C. U krokového kola bych potřeboval rozlišit počet kolíků odhadnutý z fotografie od počtu ověřeného na stroji. Šlo by tuto informaci uvést přímo u značky kola?“</p>
-        <a id="issue" href="https://github.com/csh-cz/horonotace/issues/new" data-i18n="issue">Napsat veřejnou připomínku na GitHubu</a>
+        <p id="sent" role="status" hidden data-i18n="sent">Děkujeme, připomínka je odeslaná.</p>
+        <form id="comment" action="https://formsubmit.co/admin@horologie.cz" method="POST">
+          <input type="hidden" name="_subject" value="Horonotace – připomínka">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_next" value="https://csh-cz.github.io/horonotace/index.html?sent=1#review">
+          <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label><span data-i18n="fSubject">Stroj, pohled nebo oddíl</span>
+            <input type="text" name="Stroj, pohled nebo oddíl" autocomplete="off"></label>
+          <label><span data-i18n="fComment">Připomínka nebo zápis stroje</span>
+            <textarea name="Připomínka" rows="6" required></textarea></label>
+          <label><span data-i18n="fSource">Pramen nebo příklad (nepovinné)</span>
+            <input type="text" name="Pramen nebo příklad" autocomplete="off"></label>
+          <label><span data-i18n="fName">Jméno (nepovinné)</span>
+            <input type="text" name="Jméno" autocomplete="name"></label>
+          <label><span data-i18n="fEmail">E-mail pro odpověď (nepovinné)</span>
+            <input type="email" name="email" autocomplete="email"></label>
+          <button type="submit" data-i18n="fSend">Odeslat připomínku</button>
+          <p class="note" data-i18n="fNote">Formulář odesílá služba FormSubmit, která před odesláním ověří, že nejste robot. Jméno a e-mail vyplňte, jen pokud chcete odpověď.</p>
+        </form>
       </div>
     </div>
   </section>
@@ -145,6 +163,7 @@
 </footer>
 <script src="site.js"></script>
 <script>
+if (new URLSearchParams(location.search).has("sent")) document.querySelector("#sent").hidden = false;
 const samples = {
   A: ["Buben a hlavní kolo jsou na stejné hřídeli. V zápisu YAML je najdete v seznamu nese. Hřídel se otočí jednou za osm hodin.",
       "The barrel and great wheel share an arbor. The YAML field carries lists both parts. The arbor turns once every eight hours."],
@@ -207,11 +226,14 @@ const applyLanguage = setupLanguage({
   reviewSourceText:"At Cremona the tooth counts of the astronomical train are documented. The sources give no counts for the going and striking trains. Can you distinguish documented details from inferences in the model and the record?",
   reviewProof:"Cremona in the editor · certainty and evidence",
   reply:"How to comment",
-  replyText:"Reply to the message that brought you here. Identify the clock, view or section, explain what was unclear and suggest a change. For terminology, a source or an example of local usage helps.",
+  replyText:"Fill in the form on this page. Identify the clock, view or section, explain what was unclear and suggest a change. For terminology, a source or an example of local usage helps. You can send a record of your own clock the same way.",
   feedback:"Further questions for reviewers",
   replyExample:"Sample comment",
   replySample:"“Cremona, elevation C. I’d like to distinguish a pin count estimated from a photograph from one verified on the escape wheel itself. Could the drawing show this next to the wheel symbol?”",
-  issue:"Leave a public comment on GitHub",
+  sent:"Thank you, your comment has been sent.",
+  fSubject:"Clock, view or section", fComment:"Comment or clock record", fSource:"Source or example (optional)",
+  fName:"Name (optional)", fEmail:"E-mail for a reply (optional)", fSend:"Send the comment",
+  fNote:"The form is sent by the FormSubmit service, which first checks that you are not a robot. Enter your name and e-mail only if you would like a reply.",
   heading:"How to describe", subject:"a clock movement",
   description:"What drives the hands and what releases the strike? How many teeth does each wheel have? Horonotace is a proposed notation for clock movements. A single description lets you draw a diagram, calculate ratios and cite a train on one line.",
   browse:"Explore the gallery", open:"Open the editor", clock:"Table clock by Jakub Čech, 1525",
@@ -225,10 +247,9 @@ const applyLanguage = setupLanguage({
   edit:"Change a tooth count", try:"In the tower clock drawing, double-click or double-tap the great wheel of the going train. For hlavni-kolo-j, change the tooth count from 96 to 97 and choose “Apply”. In the source, this changes",
   to:"to", result:"Expand Calculations. The train ratio changes from 480 to 485. Why does the minute wheel no longer turn once an hour? The draft stays in your browser. Select “Save YAML” to download a copy.",
 }, lang => {
-  const comment = lang === "en"
-    ? "Clock, view or section\n\nObservation\n\nSuggested change\n\nSource or example (optional)\n"
-    : "Stroj, pohled nebo oddíl\n\nPřipomínka\n\nNávrh úpravy\n\nPramen nebo příklad (nepovinné)\n";
-  document.querySelector("#issue").search = new URLSearchParams({body:comment});
+  const form = document.querySelector("#comment");
+  form.elements._subject.value = lang === "en" ? "Horonotace – comment" : "Horonotace – připomínka";
+  form.elements._next.value = location.origin + location.pathname + "?lang=" + lang + "&sent=1#review";
   showLayer(document.querySelector('#layers [aria-pressed="true"]').dataset.layer, lang);
   rememberView({lang});
   viewSearch = location.search;
