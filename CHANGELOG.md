@@ -352,6 +352,11 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- **Příklad `olomouc-orloj-1811`** — pastorky se 6 a 3 cévkami na slunečním kole se dochovaly
+  (VMO CH 939), zápis je už nevede jako odvozené; nedochoval se jen hnací pastorek. Přibyl pohon
+  měsíční koule 30 : 30 (CH 942 a 943), Leowillův list z roku 1834 a dva prameny o dochovaných
+  kolech. V elevaci leží pastorky v řadě s koly, se kterými zabírají. Upravené jsou i anglický
+  zápis, výkresy a popis v galerii.
 - V elevaci se otazník u kola s neznámým počtem zubů už nekryje s popiskem sousedního prvku,
   například větrníku. Vydané výkresy se tím nezměnily.
 - **Příklady `ukazka-jednoduchy` a `vezni-pocitadlo`** — počty zubů odpovídají zapsaným

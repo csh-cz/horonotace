@@ -11,7 +11,7 @@
 #       drive of the seconds hand differ from Jurende. Whatever is known only from the drawing therefore carries
 #       `certainty: assumed`.
 #   (3) The surviving wheels of the dial work in the Regional Museum in Olomouc — tooth counts after
-#       Knespl and Šimek 2019, pp. 20–23, and Vacková 2023, pp. 23–27.
+#       Knespl and Šimek 2019, pp. 20–23, Vacková 2023, pp. 23–27, and Šimková and Horský 1985, pp. 12 and 14.
 # Peyscha 1886, pp. 9–11, and after him Parsch 1900 repeat Jurende's description; they are not independent witnesses.
 #
 #   (4) File of the municipal council on the astronomical clock and the Town Hall clock — Zemský archiv v Opavě,
@@ -52,8 +52,8 @@ header:
   note: >
     Jurende 1813 describes what each movement drove; the shape and position of the movements follow
     Leowille's section of 1832 (an assumption for 1811); only the surviving wheels of the dial work
-    and the pinions inferred from them have tooth counts. The tooth counts of the main, striking and
-    carillon movements are unknown and the record does not supply them.
+    and their driving pinion, inferred from them, have tooth counts. The tooth counts of the main,
+    striking and carillon movements are unknown and the record does not supply them.
 
 movement:
   construction:
@@ -99,7 +99,7 @@ movement:
 
     # === MINUTES AND HOURS (Fig. VII left and Fig. IX) ===
     - { id: hnaci-vii, type: wheel, toothing: bevel, assembly: hodiny, certainty: assumed, evidence: "Leowille 1832, Fig. VII, small wheel below the end of the vertical arbor", note: "tooth count unknown; the vertical arbor from the main movement ends just above it and no mesh is drawn, so the link between the wheels is left out here" }
-    - { id: p-vii,     type: pinion, assembly: astrolab, teeth: 6, certainty: inferred, evidence: "Vacková 2023, p. 23: calculation with 6 teeth (72 : 6), so that the arbor turns once an hour", note: "lost" }
+    - { id: p-vii,     type: pinion, assembly: astrolab, teeth: 6, certainty: inferred, evidence: "Vacková 2023, p. 23: calculation with 6 teeth (72 : 6), so that the arbor turns once an hour", note: "lost (Vacková 2023, pp. 23 and 26; Bartušek, fig. 1)" }
     - { id: sikma-a,   type: wheel, toothing: bevel, assembly: hodiny, certainty: assumed, evidence: "Leowille 1832, Fig. IX, oblique arbor" }
     - { id: sikma-b,   type: wheel, toothing: bevel, assembly: hodiny, certainty: assumed, evidence: "Leowille 1832, Fig. IX, wheel at the upper end of the vertical rod", note: "transmission from the oblique arbor through the wheel of the lower dial to the vertical rod of the upper dial; the drawing does not show how the parts mesh" }
     - { id: r-minuty,  type: hand, assembly: hodiny, shows: "minutes", certainty: documented, evidence: "Jurende 1813, p. 130: “ein Minutenzeiger, welcher alle Stunden seine Runde macht”; p. 131: the dial remained unchanged", note: "in Leowille the upper left dial (1832, sheet 3)" }
@@ -111,13 +111,16 @@ movement:
     - { id: kolo-slunce, type: wheel, role: sun, assembly: astrolab, teeth: 114, outer_diameter: 930, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 939)" }
     - { id: kolo-mesic,  type: wheel, role: moon, assembly: astrolab, teeth: 118, outer_diameter: 930, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 938)" }
     - { id: kolo-59,     type: wheel, assembly: astrolab, teeth: 59, outer_diameter: 407, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 938)", note: "fixed to the moon wheel" }
-    - { id: p-6,         type: pinion, role: idler, assembly: astrolab, teeth: 6, certainty: inferred, evidence: "Vacková 2023, p. 24; lost (p. 26); the small ring between the wheels in Fig. VII", note: "idler pinion on the sun wheel, reverses the direction" }
+    - { id: p-6,         type: lantern-pinion, role: idler, assembly: astrolab, teeth: 6, certainty: documented, evidence: "surviving; Šimková and Horský 1985, p. 12 (CH 939); the small ring between the wheels in Fig. VII", note: "idler pinion on the sun wheel, reverses the direction" }
     - { id: kolo-30,     type: wheel, assembly: astrolab, teeth: 30, outer_diameter: 210, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 939)", note: "mounted on the sun wheel, travels round with it" }
-    - { id: p-3,         type: pinion, assembly: astrolab, teeth: 3, certainty: inferred, evidence: "Vacková 2023, p. 24; only three teeth give a year of 365 days" }
+    - { id: p-3,         type: lantern-pinion, assembly: astrolab, teeth: 3, certainty: documented, evidence: "surviving; Šimková and Horský 1985, p. 12 (CH 939): “pastorek o 3 tyčinkách”", note: "only three trundles give a year of 365 days (Vacková 2023, p. 24)" }
     - { id: kolo-73,     type: wheel, role: ecliptic, assembly: astrolab, teeth: 73, outer_diameter: 640, certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 937)" }
     - { id: rete,        type: indication, kind: zodiac, assembly: astrolab, shows: "zodiac and stars", target: "365.2422 d (tropical year)", certainty: documented, evidence: "surviving rete, diameter 146 cm; Knespl and Šimek 2019, note 4 (CH 936)" }
     - { id: r-slunce,    type: hand, assembly: astrolab, shows: "Sun", certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 942)" }
     - { id: r-mesic,     type: hand, assembly: astrolab, shows: "Moon", target: "29.5306 d (synodic month)", certainty: documented, evidence: "surviving; Knespl and Šimek 2019, note 4 (CH 943)" }
+    - { id: koliky-30,   type: pins, assembly: astrolab, teeth: 30, certainty: documented, evidence: "surviving; Šimková and Horský 1985, p. 14 (CH 942)", note: "in a circle 145 mm in diameter at the centre of the sun hand" }
+    - { id: kolo-koule,  type: wheel, assembly: astrolab, teeth: 30, certainty: documented, evidence: "surviving; Šimková and Horský 1985, p. 14 (CH 943): “rovněž 30 zubů”", note: "in the housing of the moon hand" }
+    - { id: koule,       type: indication, kind: moon-phase, assembly: astrolab, shows: "Moon phase on the moon hand", target: "29.5306 d (synodic month)", certainty: documented, evidence: "surviving; Šimková and Horský 1985, p. 14 (CH 943)", note: "globe 130 mm in diameter, one half gilt, the other black with stars" }
 
     # === SECONDS DIAL (Jurende: third dial, formerly the unequal hours) ===
     - { id: r-sekundy, type: hand, assembly: sekundy, shows: "seconds", certainty: documented, evidence: "Jurende 1813, p. 131", note: "lower right dial, replaced the unequal hours; “Hier schlägt … jede Sekund-Minute an” (omitted: “überraschend für den Idioten”, that is, for the layman)" }
@@ -198,11 +201,12 @@ movement:
     - { id: h-svisla, carries: [sikma-b], direction: parallel, certainty: assumed, note: "vertical rod to the upper left dial" }
     # dial work of the astrolabe
     - { id: h-mezikolo, carries: [mezikolo-72, mezikolo-57], period: "12 h", certainty: inferred, evidence: "114 : 57" }
-    - { id: h-slunce, axis: os-astrolab, carries: [kolo-slunce, r-slunce, kolik-tyden], period: "24 h", sense: clockwise, certainty: inferred, evidence: "the sun hand goes round once a day" }
-    - { id: h-mesic,  axis: os-astrolab, carries: [kolo-mesic, kolo-59, r-mesic], period: "472/19 h", sense: clockwise, certainty: inferred, evidence: "24 h · 118/114; 29.5 d relative to the Sun" }
+    - { id: h-slunce, axis: os-astrolab, carries: [kolo-slunce, r-slunce, kolik-tyden, koliky-30], period: "24 h", sense: clockwise, certainty: inferred, evidence: "the sun hand goes round once a day" }
+    - { id: h-mesic,  axis: os-astrolab, carries: [kolo-59, kolo-mesic, r-mesic], period: "472/19 h", sense: clockwise, certainty: inferred, evidence: "24 h · 118/114; 29.5 d relative to the Sun" }
     - { id: h-p6,     carrier: h-slunce, carries: [p-6], period: "3 d", certainty: inferred }
-    - { id: h-30,     carrier: h-slunce, carries: [kolo-30, p-3], period: "15 d", certainty: inferred }
+    - { id: h-30,     carrier: h-slunce, carries: [p-3, kolo-30], period: "15 d", certainty: inferred }
     - { id: h-rete,   axis: os-astrolab, carrier: h-slunce, carries: [kolo-73, rete], period: "365 d", sense: clockwise, certainty: inferred, evidence: "relative to the Sun 29.5 · 30/59 · 73/3 = 365 d" }
+    - { id: h-koule,  carrier: h-mesic, carries: [kolo-koule, koule], period: "29.5 d", direction: parallel, certainty: inferred, evidence: "30 : 30; relative to the moon hand" }
     # week, calendar, Moon
     - { id: h-paka-t, carries: [paka-tyden], motion: oscillating, certainty: assumed }
     - { id: h-tyden,  carries: [kotouc-tyden], period: "7 d", certainty: inferred, evidence: "seven fields, one a day" }
@@ -257,12 +261,14 @@ movement:
     - { type: mesh, from: p-vii, to: mezikolo-72, certainty: inferred }          # 6 : 72
     - { type: mesh, from: mezikolo-57, to: kolo-slunce, certainty: documented }    # 57 : 114
     - { type: mesh, from: mezikolo-57, to: kolo-mesic, certainty: documented }     # 57 : 118
-    - { type: mesh, from: kolo-59, to: p-6, certainty: inferred }                # 59 : 6
-    - { type: mesh, from: p-6, to: kolo-30, certainty: inferred }                # 6 : 30
-    - { type: mesh, from: p-3, to: kolo-73, certainty: inferred }                # 3 : 73
+    - { type: mesh, from: kolo-59, to: p-6, certainty: documented }                # 59 : 6
+    - { type: mesh, from: p-6, to: kolo-30, certainty: documented }                # 6 : 30
+    - { type: mesh, from: p-3, to: kolo-73, certainty: documented }                # 3 : 73
+    - { type: mesh, from: koliky-30, to: kolo-koule, angle: 90, certainty: documented, evidence: "Šimková and Horský 1985, p. 14" }  # 30 : 30
     - { type: drives, from: kolo-slunce, to: r-slunce }
     - { type: drives, from: kolo-mesic, to: r-mesic }
     - { type: drives, from: kolo-73, to: rete }
+    - { type: drives, from: kolo-koule, to: koule }
     # --- week, calendar, Moon ---
     - { type: drives, from: kolik-tyden, to: paka-tyden, certainty: assumed }
     - { type: drives, from: paka-tyden, to: kotouc-tyden, certainty: assumed }
@@ -299,7 +305,9 @@ movement:
 references:
   - "Jurende's Mährischer Wanderer. Geschäfts- und Unterhaltungs-Kalender für die Länder der Monarchie auf das Jahr 1813, pp. 128–131."
   - "F. Peyscha, Olmützer Kunstuhr. Olmütz 1886, pp. 9–11."
-  - "L. Leowille, section of the movement and front of the Olomouc astronomical clock, Olomouc, 28 September 1832. Státní okresní archiv Olomouc, Archiv města Olomouce, M1-1, inv. no. 318, box 74, sign. 45, sheets 1 and 3."
+  - "L. Leowille, section of the movement and front of the Olomouc astronomical clock, Olomouc, 28 September 1832 (sheets 1 and 3); front, Olomouc, 20 July 1834 (sheet 2). Státní okresní archiv Olomouc, Archiv města Olomouce, M1-1, inv. no. 318, box 74, sign. 45."
+  - "A. Šimková, Z. Horský, Olomoucký orloj. Exhibition catalogue, Krajské vlastivědné muzeum, Olomouc 1985, pp. 11–20."
+  - "J. Bartušek, Olomoucký orloj z roku 1574, pp. 8–13 (cited from a scan; the journal and volume could not be identified)."
   - "G. Oestmann, Die astronomische Uhr am Rathaus zu Olmütz/Olomouc. In: M. Schukowski, U. Jahnke, W. Fehlberg (eds.), Mittelalterliche astronomische Großuhren (Acta Historica Astronomiae 49), Leipzig 2014, pp. 125–154, here p. 143."
   - "D. Knespl, M. Šimek, Replika číselníkového patra olomouckého orloje dle zobrazení Josefa Vladislava Fischera z roku 1805. Zpravodaj Společnosti přátel starožitných hodin 34/2019, pp. 20–23."
   - "V. Vacková, Olomoucký orloj. Bachelor's thesis, Faculty of Science, Palacký University, Olomouc 2023, pp. 22–27 and 45."
