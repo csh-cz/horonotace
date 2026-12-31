@@ -173,7 +173,7 @@ TR = {
     "Ciferník v radním sále": "Dial in the council hall",
     "Samostatné hodiny za sekundovým ciferníkem (Fig. V, jen výkres 1832)":
         "Separate clock behind the seconds dial (Fig. V, only in the 1832 drawing)",
-    "vládci dnů v týdnu": "rulers of the weekdays", "zvěrokruh a hvězdy": "zodiac and stars", "sekundy": "seconds", "hodiny (12 h)": "hours (12 h)",
+    "vládci dnů v týdnu": "rulers of the weekdays", "fáze Měsíce na měsíční ručce": "Moon phase on the moon hand", "zvěrokruh a hvězdy": "zodiac and stars", "sekundy": "seconds", "hodiny (12 h)": "hours (12 h)",
     "á 1 h": "every 1 h",
     # --- Olomoucký orloj, návrh 1866: název z modelu ---
     "Olomoucký orloj — návrh obnovy 1866 (Hollub a Schmidt)":

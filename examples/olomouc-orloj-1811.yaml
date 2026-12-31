@@ -10,7 +10,7 @@
 #       podobný (Knespl a Šimek 2019, s. 20), ale počet zvonků a pohon sekundové ručky se liší od Jurendeho.
 #       Co je jen na výkresu, má proto jistotu „predpoklad“.
 #   (3) Dochovaná kola ukazovacího stroje ve Vlastivědném muzeu v Olomouci — počty zubů podle
-#       Knespl a Šimek 2019, s. 20–23, a Vacková 2023, s. 23–27.
+#       Knespl a Šimek 2019, s. 20–23, Vacková 2023, s. 23–27, a Šimková a Horský 1985, s. 12 a 14.
 # Peyscha 1886, s. 9–11, a po něm Parsch 1900 opakují popis z Jurendeho; samostatným svědectvím nejsou.
 #
 #   (4) Spis magistrátu o orloji a radničních hodinách — Zemský archiv v Opavě, SOkA Olomouc, Archiv města
@@ -49,7 +49,7 @@ hlavicka:
   pozn: >
     Co který stroj poháněl, popisuje Jurende 1813; tvar a umístění strojů je podle Leowillova řezu
     z roku 1832 (pro rok 1811 předpoklad); počty zubů mají jen dochovaná kola ukazovacího stroje
-    a pastorky z nich odvozené.
+    a jeho hnací pastorek, který je z nich odvozený.
     Počty zubů hlavního, bicího a hracího stroje nejsou známé a zápis je nedoplňuje.
 
 stroj:
@@ -96,7 +96,7 @@ stroj:
 
     # === MINUTY A HODINY (Fig. VII vlevo a Fig. IX) ===
     - { id: hnaci-vii, typ: kolo, ozubeni: kuzelove, ustroji: hodiny, jistota: predpoklad, doklad: "Leowille 1832, Fig. VII, malé kolo pod koncem svislého hřídele", pozn: "počet zubů neznámý; svislý hřídel od hlavního stroje končí těsně nad ním, záběr zakreslený není, proto tu vazba mezi koly chybí" }
-    - { id: p-vii,     typ: pastorek, ustroji: astrolab, zuby: 6, jistota: odvozeno, doklad: "Vacková 2023, s. 23: výpočet se 6 zuby (72 : 6), aby se hřídel otočil za hodinu", pozn: "nedochovaný" }
+    - { id: p-vii,     typ: pastorek, ustroji: astrolab, zuby: 6, jistota: odvozeno, doklad: "Vacková 2023, s. 23: výpočet se 6 zuby (72 : 6), aby se hřídel otočil za hodinu", pozn: "nedochovaný (Vacková 2023, s. 23 a 26; Bartušek, obr. 1)" }
     - { id: sikma-a,   typ: kolo, ozubeni: kuzelove, ustroji: hodiny, jistota: predpoklad, doklad: "Leowille 1832, Fig. IX, šikmý hřídel" }
     - { id: sikma-b,   typ: kolo, ozubeni: kuzelove, ustroji: hodiny, jistota: predpoklad, doklad: "Leowille 1832, Fig. IX, kolo na horním konci svislé tyče", pozn: "převod od šikmého hřídele přes kolo dolního ciferníku ke svislé tyči horního ciferníku; jak spolu části zabírají, výkres neukazuje" }
     - { id: r-minuty,  typ: rucka, ustroji: hodiny, ukazuje: "minuty", jistota: dolozeno, doklad: "Jurende 1813, s. 130: „ein Minutenzeiger, welcher alle Stunden seine Runde macht“; s. 131: tabule zůstala beze změny", pozn: "u Leowilla ciferník vlevo nahoře (1832, list 3)" }
@@ -108,13 +108,16 @@ stroj:
     - { id: kolo-slunce, typ: kolo, role: slunce, ustroji: astrolab, zuby: 114, vnejsi_prumer: 930, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 939)" }
     - { id: kolo-mesic,  typ: kolo, role: mesic, ustroji: astrolab, zuby: 118, vnejsi_prumer: 930, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 938)" }
     - { id: kolo-59,     typ: kolo, ustroji: astrolab, zuby: 59, vnejsi_prumer: 407, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 938)", pozn: "pevně spojené s měsíčním kolem" }
-    - { id: p-6,         typ: pastorek, role: vlozene, ustroji: astrolab, zuby: 6, jistota: odvozeno, doklad: "Vacková 2023, s. 24; nedochovaný (s. 26); malý kroužek mezi koly na Fig. VII", pozn: "vložený pastorek na slunečním kole, obrací smysl" }
+    - { id: p-6,         typ: cevkovy-pastorek, role: vlozene, ustroji: astrolab, zuby: 6, jistota: dolozeno, doklad: "dochovaný; Šimková a Horský 1985, s. 12 (CH 939); malý kroužek mezi koly na Fig. VII", pozn: "vložený pastorek na slunečním kole, obrací smysl" }
     - { id: kolo-30,     typ: kolo, ustroji: astrolab, zuby: 30, vnejsi_prumer: 210, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 939)", pozn: "uložené na slunečním kole, obíhá s ním" }
-    - { id: p-3,         typ: pastorek, ustroji: astrolab, zuby: 3, jistota: odvozeno, doklad: "Vacková 2023, s. 24; jen se třemi zuby vyjde rok 365 dní" }
+    - { id: p-3,         typ: cevkovy-pastorek, ustroji: astrolab, zuby: 3, jistota: dolozeno, doklad: "dochovaný; Šimková a Horský 1985, s. 12 (CH 939): „pastorek o 3 tyčinkách“", pozn: "jen se třemi cévkami vyjde rok 365 dní (Vacková 2023, s. 24)" }
     - { id: kolo-73,     typ: kolo, role: ekliptika, ustroji: astrolab, zuby: 73, vnejsi_prumer: 640, jistota: dolozeno, doklad: "dochované; Knespl a Šimek 2019, pozn. 4 (CH 937)" }
     - { id: rete,        typ: indikace, druh: zverokruh, ustroji: astrolab, ukazuje: "zvěrokruh a hvězdy", cil: "365,2422 d (tropický rok)", jistota: dolozeno, doklad: "dochovaná síť ø 146 cm; Knespl a Šimek 2019, pozn. 4 (CH 936)" }
     - { id: r-slunce,    typ: rucka, ustroji: astrolab, ukazuje: "Slunce", jistota: dolozeno, doklad: "dochovaná; Knespl a Šimek 2019, pozn. 4 (CH 942)" }
     - { id: r-mesic,     typ: rucka, ustroji: astrolab, ukazuje: "Měsíc", cil: "29,5306 d (synodický měsíc)", jistota: dolozeno, doklad: "dochovaná; Knespl a Šimek 2019, pozn. 4 (CH 943)" }
+    - { id: koliky-30,   typ: koliky, ustroji: astrolab, zuby: 30, jistota: dolozeno, doklad: "dochované; Šimková a Horský 1985, s. 14 (CH 942)", pozn: "v kruhu ø 145 mm uprostřed sluneční ručky" }
+    - { id: kolo-koule,  typ: kolo, ustroji: astrolab, zuby: 30, jistota: dolozeno, doklad: "dochované; Šimková a Horský 1985, s. 14 (CH 943): „rovněž 30 zubů“", pozn: "v pouzdru měsíční ručky" }
+    - { id: koule,       typ: indikace, druh: faze-mesice, ustroji: astrolab, ukazuje: "fáze Měsíce na měsíční ručce", cil: "29,5306 d (synodický měsíc)", jistota: dolozeno, doklad: "dochovaná; Šimková a Horský 1985, s. 14 (CH 943)", pozn: "koule ø 130 mm, polovina zlacená, polovina černá s hvězdami" }
 
     # === SEKUNDOVÝ CIFERNÍK (Jurende: třetí tabule, dříve nerovnoměrné hodiny) ===
     - { id: r-sekundy, typ: rucka, ustroji: sekundy, ukazuje: "sekundy", jistota: dolozeno, doklad: "Jurende 1813, s. 131", pozn: "ciferník vpravo dole, nahradil nerovnoměrné hodiny; „Hier schlägt … jede Sekund-Minute an“ (vynecháno „überraschend für den Idioten“, tj. pro laika)" }
@@ -195,11 +198,12 @@ stroj:
     - { id: h-svisla, nese: [sikma-b], smer: rovnobezna, jistota: predpoklad, pozn: "svislá tyč k hornímu levému ciferníku" }
     # ukazovací stroj astrolábu
     - { id: h-mezikolo, nese: [mezikolo-72, mezikolo-57], perioda: "12 h", jistota: odvozeno, doklad: "114 : 57" }
-    - { id: h-slunce, osa: os-astrolab, nese: [kolo-slunce, r-slunce, kolik-tyden], perioda: "24 h", smysl: po-smeru, jistota: odvozeno, doklad: "ručka Slunce oběhne za den" }
-    - { id: h-mesic,  osa: os-astrolab, nese: [kolo-mesic, kolo-59, r-mesic], perioda: "472/19 h", smysl: po-smeru, jistota: odvozeno, doklad: "24 h · 118/114; proti Slunci 29,5 d" }
+    - { id: h-slunce, osa: os-astrolab, nese: [kolo-slunce, r-slunce, kolik-tyden, koliky-30], perioda: "24 h", smysl: po-smeru, jistota: odvozeno, doklad: "ručka Slunce oběhne za den" }
+    - { id: h-mesic,  osa: os-astrolab, nese: [kolo-59, kolo-mesic, r-mesic], perioda: "472/19 h", smysl: po-smeru, jistota: odvozeno, doklad: "24 h · 118/114; proti Slunci 29,5 d" }
     - { id: h-p6,     unasec: h-slunce, nese: [p-6], perioda: "3 d", jistota: odvozeno }
-    - { id: h-30,     unasec: h-slunce, nese: [kolo-30, p-3], perioda: "15 d", jistota: odvozeno }
+    - { id: h-30,     unasec: h-slunce, nese: [p-3, kolo-30], perioda: "15 d", jistota: odvozeno }
     - { id: h-rete,   osa: os-astrolab, unasec: h-slunce, nese: [kolo-73, rete], perioda: "365 d", smysl: po-smeru, jistota: odvozeno, doklad: "vůči Slunci 29,5 · 30/59 · 73/3 = 365 d" }
+    - { id: h-koule,  unasec: h-mesic, nese: [kolo-koule, koule], perioda: "29,5 d", smer: rovnobezna, jistota: odvozeno, doklad: "30 : 30; vůči měsíční ručce" }
     # týden, kalendář, Měsíc
     - { id: h-paka-t, nese: [paka-tyden], pohyb: kyvavy, jistota: predpoklad }
     - { id: h-tyden,  nese: [kotouc-tyden], perioda: "7 d", jistota: odvozeno, doklad: "sedm polí, jedno na den" }
@@ -254,12 +258,14 @@ stroj:
     - { typ: zaber, z: p-vii, do: mezikolo-72, jistota: odvozeno }          # 6 : 72
     - { typ: zaber, z: mezikolo-57, do: kolo-slunce, jistota: dolozeno }    # 57 : 114
     - { typ: zaber, z: mezikolo-57, do: kolo-mesic, jistota: dolozeno }     # 57 : 118
-    - { typ: zaber, z: kolo-59, do: p-6, jistota: odvozeno }                # 59 : 6
-    - { typ: zaber, z: p-6, do: kolo-30, jistota: odvozeno }                # 6 : 30
-    - { typ: zaber, z: p-3, do: kolo-73, jistota: odvozeno }                # 3 : 73
+    - { typ: zaber, z: kolo-59, do: p-6, jistota: dolozeno }                # 59 : 6
+    - { typ: zaber, z: p-6, do: kolo-30, jistota: dolozeno }                # 6 : 30
+    - { typ: zaber, z: p-3, do: kolo-73, jistota: dolozeno }                # 3 : 73
+    - { typ: zaber, z: koliky-30, do: kolo-koule, uhel: 90, jistota: dolozeno, doklad: "Šimková a Horský 1985, s. 14" }  # 30 : 30
     - { typ: pohani, z: kolo-slunce, do: r-slunce }
     - { typ: pohani, z: kolo-mesic, do: r-mesic }
     - { typ: pohani, z: kolo-73, do: rete }
+    - { typ: pohani, z: kolo-koule, do: koule }
     # --- týden, kalendář, Měsíc ---
     - { typ: pohani, z: kolik-tyden, do: paka-tyden, jistota: predpoklad }
     - { typ: pohani, z: paka-tyden, do: kotouc-tyden, jistota: predpoklad }
@@ -296,7 +302,9 @@ stroj:
 reference:
   - "Jurende's Mährischer Wanderer. Geschäfts- und Unterhaltungs-Kalender für die Länder der Monarchie auf das Jahr 1813, s. 128–131."
   - "F. Peyscha, Olmützer Kunstuhr. Olmütz 1886, s. 9–11."
-  - "L. Leowille, řez strojem a líc olomouckého orloje, Olomouc 28. 9. 1832. Státní okresní archiv Olomouc, Archiv města Olomouce, M1-1, inv. č. 318, kart. 74, sign. 45, listy 1 a 3."
+  - "L. Leowille, řez strojem a líc olomouckého orloje, Olomouc 28. 9. 1832 (listy 1 a 3); líc, Olomouc 20. 7. 1834 (list 2). Státní okresní archiv Olomouc, Archiv města Olomouce, M1-1, inv. č. 318, kart. 74, sign. 45."
+  - "A. Šimková, Z. Horský, Olomoucký orloj. Katalog výstavy, Krajské vlastivědné muzeum, Olomouc 1985, s. 11–20."
+  - "J. Bartušek, Olomoucký orloj z roku 1574, s. 8–13 (citováno podle skenu; časopis a ročník se nepodařilo určit)."
   - "G. Oestmann, Die astronomische Uhr am Rathaus zu Olmütz/Olomouc. In: M. Schukowski, U. Jahnke, W. Fehlberg (Hg.), Mittelalterliche astronomische Großuhren (Acta Historica Astronomiae 49), Leipzig 2014, s. 125–154, zde s. 143."
   - "D. Knespl, M. Šimek, Replika číselníkového patra olomouckého orloje dle zobrazení Josefa Vladislava Fischera z roku 1805. Zpravodaj Společnosti přátel starožitných hodin 34/2019, s. 20–23."
   - "V. Vacková, Olomoucký orloj. Bakalářská práce, Přírodovědecká fakulta Univerzity Palackého, Olomouc 2023, s. 22–27 a 45."
