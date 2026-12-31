@@ -341,6 +341,20 @@ def build(doc, own_rows=False):
         left.sort(key=lambda c: min((row[g] for g in col_gears[c]), default=0))
         corder = left[::-1] + [rootcol] + output + [c for c in corder if col_rank(c)]
 
+    # Vložený pastorek stojí mezi koly, která spojuje: hřídele na témže rameni si prohodí místa,
+    # jen když tím ubude spojů vedených přes cizí kolo.
+    if newer(doc):
+        for a in dict.fromkeys(unasec.values()):
+            at = [i for i, c in enumerate(corder) if c in carried(a)]
+            if not 2 <= len(at) <= 6 or not cost(corder)[0]: continue
+            def swapped(perm):
+                order = list(corder)
+                for i, c in zip(at, perm): order[i] = c
+                return order
+            best = min((swapped(pm) for pm in itertools.permutations([corder[i] for i in at])
+                        if [col_rank(c) for c in pm] == [col_rank(corder[i]) for i in at]), key=cost)
+            if cost(best)[0] < cost(corder)[0]: corder = best
+
     crossed = 0                                  # spoje záběru, které vedou přes cizí kolo nebo součást
     pos = {c: i for i, c in enumerate(corder)}
     for z, d in meshes:
