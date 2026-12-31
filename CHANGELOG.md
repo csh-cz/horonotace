@@ -352,6 +352,9 @@ verzování [SemVer](https://semver.org/lang/cs/).
   `italske-vezni`).
 
 ### Opraveno
+- V elevaci stojí vložený pastorek na rameni mezi koly, která spojuje. U příkladu `olomouc-orloj-1811`
+  dřív výkres budil dojem, že kolo 59 zabírá přímo do kola 30 místo do pastorku 6. Ostatní vydané
+  výkresy se nezměnily.
 - **Příklad `olomouc-orloj-1811`** — pastorky se 6 a 3 cévkami na slunečním kole se dochovaly
   (VMO CH 939), zápis je už nevede jako odvozené; nedochoval se jen hnací pastorek. Přibyl pohon
   měsíční koule 30 : 30 (CH 942 a 943), Leowillův list z roku 1834 a dva prameny o dochovaných

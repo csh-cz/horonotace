@@ -15,6 +15,7 @@ import diagnostics
 import periody
 import render_dial
 import render_front
+import render_svg
 import vypocty
 from yaml_merge import load_model_file
 
@@ -1014,6 +1015,13 @@ class SiteTests(unittest.TestCase):
 
 
 class DiagramTests(unittest.TestCase):
+    def test_carried_idler_stands_between_the_wheels_it_joins(self):
+        built = render_svg.build(load_model_file(EXAMPLES / "olomouc-orloj-1811.yaml"))
+        self.assertEqual(built["row"]["kolo-59"], built["row"]["p-6"])
+        self.assertEqual(built["row"]["p-6"], built["row"]["kolo-30"])
+        wheel, idler, planet = (built["corder"].index(built["col_of"](gear)) for gear in ("kolo-59", "p-6", "kolo-30"))
+        self.assertIn(idler, range(min(wheel, planet) + 1, max(wheel, planet)))
+
     def test_prague_1866_train(self):
         for lang in ("cs", "en"):
             with self.subTest(lang=lang):
